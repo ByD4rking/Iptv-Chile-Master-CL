@@ -98,7 +98,9 @@ jobs:
             scripts/auditar_fuentes.py \
             scripts/test_pluto_identity_validation.py \
             scripts/test_m3ucl_resilience.py \
-            scripts/test_history_documentales.py \\\n            scripts/validar_orden_carpetas.py \\\n            scripts/test_orden_carpetas.py
+            scripts/test_history_documentales.py \
+            scripts/validar_orden_carpetas.py \
+            scripts/test_orden_carpetas.py
 
       - name: Probar detector de cambios de fuentes
         run: python -m unittest scripts.test_auditar_fuentes
@@ -138,7 +140,10 @@ jobs:
       - name: Auditoría integral de la M3U generada
         run: python scripts/selftest_sincronizacion_real.py --audit-only --before /tmp/principal_before.m3u
 
-      - name: Bloquear desorden de carpetas en la lista principal\n        run: python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u\n\n      - name: Validar aprendizaje
+      - name: Bloquear desorden de carpetas en la lista principal
+        run: python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+
+      - name: Validar aprendizaje
         run: |
           python scripts/aprendizaje.py
           if [ -f scripts/aprendizaje.json ]; then
