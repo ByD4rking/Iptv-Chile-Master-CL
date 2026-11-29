@@ -3,7 +3,7 @@ import argparse, re, sys, unicodedata
 from pathlib import Path
 
 PRIORITY_GROUPS = ["CHILE TV","Anime","Competencia","Infantiles","Entretenimiento / Cine / Series","Cine / Películas","Entretenimiento Premium","Cine / Películas Premium","Documentales y Cultura","Doramas / Asia","Comedia","South Park","Reality","Retro","Series","Informativos"]
-COUNTRY_GROUPS = {"espana","argentina","peru","bolivia","venezuela","ecuador","costa rica","colombia","mexico","brasil","republica dominicana","paraguay","honduras","guatemala","el salvador","panama","uruguay"}
+COUNTRY_GROUPS = {"chile","espana","argentina","peru","bolivia","venezuela","ecuador","costa rica","colombia","mexico","brasil","republica dominicana","paraguay","honduras","guatemala","el salvador","panama","uruguay"}
 
 def normalize(value):
     value = unicodedata.normalize("NFD", value)
