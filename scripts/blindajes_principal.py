@@ -402,12 +402,41 @@ def ordenar_categorias_definitivo(lineas):
         "Doramas",
         "Comedia",
         "South Park",
+        "Noticieros",
+        "Deportes",
+        "Música",
         "Reality",
         "Retro",
         "Series",
-        "Informativos",
-    ]
+        "Novelas"
+]
+    extras = [
+        "Cine",
+        "Cultura",
+        "Curiosidad",
+        "Fashion",
+        "Investigación",
+        "Estilo De Vida",
+        "Zona Paranormal",
+        "LG Channels",
+        "DSports",
+        "ESPN",
+        "FIFA+",
+        "FOX",
+        "FOX Sports",
+        "Movistar Deportes",
+        "Sky Sports",
+        "Sony Channels",
+        "Tigo Sports / Fox",
+        "Win Sports",
+        "Canela TV",
+        "Rakuten TV",
+        "RUN:TIME TV",
+        "FreeTV",
+        "Religiosos"
+]
     priority_index = {_norm(name): index for index, name in enumerate(priority)}
+    extra_index = {_norm(name): index for index, name in enumerate(extras)}
     countries = {_norm(name) for name in PAISES_ORDEN_FINAL}
     countries.update(_norm(name) for name in CATEGORIAS_PAIS.values())
     countries.update(
@@ -427,10 +456,12 @@ def ordenar_categorias_definitivo(lineas):
 
     def sort_key(key):
         if key in priority_index:
-            return (0, priority_index[key], order.index(key))
+            return (0, priority_index[key], key)
+        if key in extra_index:
+            return (1, extra_index[key], key)
         if key in countries or key.startswith("el salvador"):
-            return (2, order.index(key), key)
-        return (1, order.index(key), key)
+            return (3, key)
+        return (2, order.index(key), key)
 
     sorted_keys = sorted(order, key=sort_key)
     output = list(prefix)
