@@ -4273,6 +4273,8 @@ def mover_paises_al_final(lineas):
         for valor in PAIS_POR_FUENTE.values()
         if normalizar(valor) not in {"religiosos", "musica", "latam"}
     )
+    # CHILE es una carpeta prioritaria, no una carpeta-país del bloque final.
+    categorias_pais.discard("chile")
 
     i = 0
     while i < len(lineas):
