@@ -121,12 +121,12 @@ def validate_special_placements(text):
 
     pauta = [(group, name) for group, name in entries if channel_key(name).startswith("pauta")]
     if pauta and any(normalize(group).strip() != "noticieros" for group, _ in pauta):
-        errors.append("Pauta TV debe estar en Noticieros.")
+        errors.append(f"Pauta TV debe estar en Noticieros. Encontradas: {pauta}")
     if not pauta:
         errors.append("Falta Pauta TV en Noticieros.")
     chocolate = [(group, name) for group, name in entries if channel_key(name).replace(" ", "").startswith("chocolatefm")]
     if chocolate and any(normalize(group).strip() != "musica" for group, _ in chocolate):
-        errors.append("ChocolateFM debe estar en Música.")
+        errors.append(f"ChocolateFM debe estar en Música. Encontradas: {chocolate}")
     if not chocolate:
         errors.append("Falta ChocolateFM en Música.")
 
