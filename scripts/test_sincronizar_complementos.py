@@ -1318,11 +1318,11 @@ class InformativosClassificationTests(unittest.TestCase):
     def test_categorias_heredadas_se_mapean_a_carpetas_canonicas(self):
         categories = ["Noticieros", "Entretenimiento"]
         self.assertEqual(
-            ap.determinar_destino_iptvsv("Informativos", "Canal Noticias", categories),
+            ap.determinar_destino_iptvsv("Informativos", "Canal genérico", categories),
             "Noticieros",
         )
         self.assertEqual(
-            ap.determinar_destino_iptvsv("Tecnología", "Platzi TV", categories),
+            ap.determinar_destino_iptvsv("Tecnología", "Canal genérico", categories),
             "Entretenimiento",
         )
         self.assertEqual(
@@ -1344,8 +1344,8 @@ class InformativosClassificationTests(unittest.TestCase):
 
     def test_integridad_iptvsv_acepta_alias_de_carpetas_eliminadas(self):
         channels = [
-            {"categoria": "Informativos", "nombre": "Canal Noticias", "url": "https://news.example/live.m3u8"},
-            {"categoria": "Tecnología", "nombre": "Platzi TV", "url": "https://tech.example/live.m3u8"},
+            {"categoria": "Informativos", "nombre": "Canal genérico", "url": "https://news.example/live.m3u8"},
+            {"categoria": "Tecnología", "nombre": "Canal genérico", "url": "https://tech.example/live.m3u8"},
         ]
         result = ap.validar_integridad_iptvsv(
             ["#EXTM3U"],
