@@ -565,7 +565,7 @@ def main(args: argparse.Namespace) -> None:
         # Informativos se ordena deliberadamente por prioridad y deja los
         # canales regionales al final. La integridad/cantidad ya se comprobó
         # arriba; no comparar aquí su orden histórico anterior.
-        if category == norm("Informativos"):
+        if category == norm("Noticieros"):
             continue
 
         # La agrupación puede mover miembros dentro de una familia; lo que

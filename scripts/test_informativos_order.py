@@ -31,7 +31,7 @@ def informativos_names(lines):
         if not line.startswith("#EXTINF"):
             continue
         group = re.search(r'group-title="([^"]*)"', line, re.I)
-        if group and group.group(1).casefold() == "informativos":
+        if group and group.group(1).casefold() == "noticieros":
             result.append(line.split(",", 1)[1].strip() if "," in line else "")
     return result
 
@@ -75,21 +75,21 @@ class InformativosOrderTests(unittest.TestCase):
     def test_prioritizer_keeps_options_and_moves_regional_signals_to_the_end(self):
         sample = ["#EXTM3U"]
         for category, name in [
-            ("Informativos", "N+ Foro (Televisa) (Nacional)"),
-            ("Informativos", "Telemundo Noticias Texas"),
-            ("Informativos", "TN HD (Buenos Aires) [Opción 2]"),
-            ("Informativos", "TN 🇦🇷"),
-            ("Informativos", "CNN en Español [Opción 2]"),
-            ("Informativos", "CNN Chile"),
-            ("Informativos", "RTVE Canal 24 Horas (España)"),
-            ("Informativos", "TeleSUR"),
-            ("Informativos", "Telesur | VE"),
-            ("Informativos", "Telesur English | VE"),
-            ("Informativos", "Telesur Costa Rica | CR"),
-            ("Informativos", "Telemundo Noticias Ahora"),
-            ("Informativos", "T13 En Vivo (Chile - Nacional)"),
-            ("Informativos", "Canal 33 Tijuana (Baja California)"),
-            ("Informativos", "Meganoticias"),
+            ("Noticieros", "N+ Foro (Televisa) (Nacional)"),
+            ("Noticieros", "Telemundo Noticias Texas"),
+            ("Noticieros", "TN HD (Buenos Aires) [Opción 2]"),
+            ("Noticieros", "TN 🇦🇷"),
+            ("Noticieros", "CNN en Español [Opción 2]"),
+            ("Noticieros", "CNN Chile"),
+            ("Noticieros", "RTVE Canal 24 Horas (España)"),
+            ("Noticieros", "TeleSUR"),
+            ("Noticieros", "Telesur | VE"),
+            ("Noticieros", "Telesur English | VE"),
+            ("Noticieros", "Telesur Costa Rica | CR"),
+            ("Noticieros", "Telemundo Noticias Ahora"),
+            ("Noticieros", "T13 En Vivo (Chile - Nacional)"),
+            ("Noticieros", "Canal 33 Tijuana (Baja California)"),
+            ("Noticieros", "Meganoticias"),
         ]:
             sample.extend([
                 f'#EXTINF:-1 group-title="{category}",{name}',
@@ -172,8 +172,8 @@ class InformativosOrderTests(unittest.TestCase):
         self.assertFalse(any(re.search(r'group-title="General"', line, re.I) for line in result))
 
     def test_news_theme_overrides_source_country(self):
-        destination = ap.determinar_destino("Argentina", "TN 🇦🇷", "argentina", ["Informativos", "Argentina"])
-        self.assertEqual(destination, "Informativos")
+        destination = ap.determinar_destino("Argentina", "TN 🇦🇷", "argentina", ["Noticieros", "Argentina"])
+        self.assertEqual(destination, "Noticieros")
 
     def test_unknown_general_channel_blocks_generation(self):
         sample = [

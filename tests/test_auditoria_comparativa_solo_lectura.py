@@ -41,14 +41,14 @@ class AuditoriaComparativaSoloLecturaTests(unittest.TestCase):
     def test_channel_id_generico_y_cambio_de_categoria_no_falsifican_cambio_de_logo(self):
         with tempfile.TemporaryDirectory() as folder:
             before = self.write(folder, "before.m3u",
-                '#EXTM3U\\n'
-                '#EXTINF:-1 channelId="-1" group-title="CHILE" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\\nhttps://stream/chocolate\\n'
-                '#EXTINF:-1 channelId="-1" group-title="CHILE" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\\nhttps://stream/pauta\\n')
+                '#EXTM3U\n'
+                '#EXTINF:-1 channelId="-1" group-title="CHILE" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\nhttps://stream/chocolate\n'
+                '#EXTINF:-1 channelId="-1" group-title="CHILE" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\nhttps://stream/pauta\n')
             after = self.write(folder, "after.m3u",
-                '#EXTM3U\\n'
-                '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\\nhttps://stream/chocolate\\n'
-                '#EXTINF:-1 channelId="-1" group-title="Informativos" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\\nhttps://stream/pauta\\n'
-                '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/new.png" logo="https://a/new.png",Nuevo canal\\nhttps://stream/new\\n')
+                '#EXTM3U\n'
+                '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\nhttps://stream/chocolate\n'
+                '#EXTINF:-1 channelId="-1" group-title="Noticieros" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\nhttps://stream/pauta\n'
+                '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/new.png" logo="https://a/new.png",Nuevo canal\nhttps://stream/new\n')
             result = compare_playlists(parse_playlist(before), parse_playlist(after))
             self.assertEqual(result["logo_changed_channels"], 0)
             self.assertEqual(protected_logo_changes(result), [])
@@ -150,6 +150,49 @@ class AuditoriaComparativaSoloLecturaTests(unittest.TestCase):
         self.assertIn("token=%2A%2A%2A", row["source"])
         self.assertIn("region=cl", row["source"])
         self.assertIn("sig=%2A%2A%2A", row["detail"])
+
+
+    def test_ids_repetidos_con_nombres_distintos_no_cruzan_logos_al_ordenar_paises(self):
+        with tempfile.TemporaryDirectory() as folder:
+            before = self.write(folder, "before.m3u", "\n".join([
+                "#EXTM3U",
+                '#EXTINF:-1 channelId="4840" group-title="Venezuela" tvg-logo="https://img.test/tves.png" logo="https://img.test/tves.png",TVES',
+                "https://stream.test/tves.m3u8",
+                '#EXTINF:-1 channelId="4840" group-title="Guatemala" tvg-logo="https://img.test/canal10.png" logo="https://img.test/canal10.png",CANAL 10 (TELEVISION CHICHICASTECA)',
+                "https://stream.test/canal10.m3u8",
+            ]))
+            after = self.write(folder, "after.m3u", "\n".join([
+                "#EXTM3U",
+                '#EXTINF:-1 channelId="4840" group-title="Guatemala" tvg-logo="https://img.test/canal10.png" logo="https://img.test/canal10.png",CANAL 10 (TELEVISION CHICHICASTECA)',
+                "https://stream.test/canal10.m3u8",
+                '#EXTINF:-1 channelId="4840" group-title="Venezuela" tvg-logo="https://img.test/tves.png" logo="https://img.test/tves.png",TVES',
+                "https://stream.test/tves.m3u8",
+            ]))
+            result = compare_playlists(parse_playlist(before), parse_playlist(after))
+            self.assertEqual(result["logo_changed_channels"], 0)
+            self.assertEqual(result["added"], 0)
+            self.assertEqual(result["removed"], 0)
+
+    def test_nombres_repetidos_en_paises_distintos_no_cruzan_logos_al_ordenar(self):
+        with tempfile.TemporaryDirectory() as folder:
+            before = self.write(folder, "before.m3u", "\n".join([
+                "#EXTM3U",
+                '#EXTINF:-1 group-title="Honduras" tvg-logo="https://img.test/honduras.png" logo="https://img.test/honduras.png",Canal 11 SD (Nacional)',
+                "https://stream.test/honduras.m3u8",
+                '#EXTINF:-1 group-title="Guatemala" tvg-logo="https://img.test/guatemala.png" logo="https://img.test/guatemala.png",Canal 11 SD (Nacional)',
+                "https://stream.test/guatemala.m3u8",
+            ]))
+            after = self.write(folder, "after.m3u", "\n".join([
+                "#EXTM3U",
+                '#EXTINF:-1 group-title="Guatemala" tvg-logo="https://img.test/guatemala.png" logo="https://img.test/guatemala.png",Canal 11 SD (Nacional)',
+                "https://stream.test/guatemala.m3u8",
+                '#EXTINF:-1 group-title="Honduras" tvg-logo="https://img.test/honduras.png" logo="https://img.test/honduras.png",Canal 11 SD (Nacional)',
+                "https://stream.test/honduras.m3u8",
+            ]))
+            result = compare_playlists(parse_playlist(before), parse_playlist(after))
+            self.assertEqual(result["logo_changed_channels"], 0)
+            self.assertEqual(result["added"], 0)
+            self.assertEqual(result["removed"], 0)
 
 
 if __name__ == "__main__":

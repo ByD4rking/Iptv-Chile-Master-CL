@@ -174,7 +174,7 @@ class TvnLogoTests(unittest.TestCase):
         logo = "https://logos.example/24-horas-historico.png"
         reference = [
             "#EXTM3U",
-            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{logo}" logo="{logo}" group-title="Informativos",24 horas tvn',
+            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{logo}" logo="{logo}" group-title="Noticieros",24 horas tvn',
             "https://old.example/24horas.m3u8",
         ]
         current = [
@@ -189,7 +189,7 @@ class TvnLogoTests(unittest.TestCase):
         wrong_logo = "https://logos.example/24-horas-no-autorizado.png"
         reference = [
             "#EXTM3U",
-            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{old_logo}" logo="{old_logo}" group-title="Informativos",24 horas tvn',
+            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{old_logo}" logo="{old_logo}" group-title="Noticieros",24 horas tvn',
             "https://old.example/24horas.m3u8",
         ]
         current = [
