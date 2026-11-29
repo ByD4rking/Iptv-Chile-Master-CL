@@ -77,7 +77,7 @@ class M3UCLResilienceTests(unittest.TestCase):
                 self.m3ucl_responses = [
                     Response(403, "Forbidden"),
                     Response(403, "Forbidden"),
-                    Response(200, "#EXTM3U\n#EXTINF:-1 group-title=\"CHILE TV\",Canal CL\nhttps://stream.example/cl.m3u8\n"),
+                    Response(200, "#EXTM3U\n#EXTINF:-1 group-title=\"CHILE\",Canal CL\nhttps://stream.example/cl.m3u8\n"),
                 ]
 
             def get(self, url, timeout=30, headers=None):
@@ -100,14 +100,14 @@ class M3UCLResilienceTests(unittest.TestCase):
         self.assertTrue(any(item["url"] == "https://stream.example/cl.m3u8" for item in candidates))
 
     def test_energeek_fan_is_routed_to_anime_without_moving_energeek_radio(self):
-        categories = ["CHILE TV", "Anime"]
+        categories = ["CHILE", "Anime"]
         self.assertEqual(
-            ap.determinar_destino("CHILE TV", "EnerGeek FAN ✪ | CL", "chile", categories),
+            ap.determinar_destino("CHILE", "EnerGeek FAN ✪ | CL", "chile", categories),
             "Anime",
         )
         self.assertEqual(
-            ap.determinar_destino("CHILE TV", "EnerGeek Radio ✪ | CL", "chile", categories),
-            "CHILE TV",
+            ap.determinar_destino("CHILE", "EnerGeek Radio ✪ | CL", "chile", categories),
+            "CHILE",
         )
 
 
@@ -117,7 +117,7 @@ class M3UCLResilienceTests(unittest.TestCase):
             "nombre": "Canal Chile",
             "url": "https://stream.example/chile.m3u8",
         }
-        categories = ["CHILE TV"]
+        categories = ["CHILE"]
         for source_url in (
             "https://m3u.cl/lista/total.m3u",
             "https://m3u.cl/lista/top.m3u",
@@ -125,7 +125,7 @@ class M3UCLResilienceTests(unittest.TestCase):
             with self.subTest(source=source_url):
                 self.assertEqual(
                     sc._destination(source_url, channel, categories),
-                    "CHILE TV",
+                    "CHILE",
                 )
 
 

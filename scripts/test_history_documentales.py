@@ -11,7 +11,7 @@ from scripts.blindajes_principal import (
 from alimentar_principal import validar_orden_canales
 
 
-def bloque(nombre, categoria="Documentales y Cultura"):
+def bloque(nombre, categoria="Documentales"):
     return [
         f'#EXTINF:-1 tvg-name="{nombre}" group-title="{categoria}",{nombre}',
         f"https://example.com/{nombre.lower().replace(' ', '-')}.m3u8",
@@ -79,7 +79,7 @@ class DocumentalesHistoryOrderTests(unittest.TestCase):
             validar_orden_canales(original, invalid)
 
     def test_other_categories_are_untouched(self):
-        lines = ["#EXTM3U"] + bloque("History (720p)", "CHILE TV") + bloque("History 2", "Anime")
+        lines = ["#EXTM3U"] + bloque("History (720p)", "CHILE") + bloque("History 2", "Anime")
         self.assertEqual(priorizar_history_documentales(lines), lines)
 
 

@@ -16,7 +16,7 @@ TV_CHILE_LOGO = TVN_LOGO
 
 def channel(name, logo):
     return [
-        f'#EXTINF:-1 tvg-name="{name}" tvg-logo="{logo}" group-title="CHILE TV",{name}',
+        f'#EXTINF:-1 tvg-name="{name}" tvg-logo="{logo}" group-title="CHILE",{name}',
         f"https://example.com/{name.lower().replace(' ', '-')}.m3u8",
     ]
 
@@ -91,12 +91,12 @@ class TvnLogoTests(unittest.TestCase):
         logo = "https://logos.example/mega-original.png"
         reference = [
             "#EXTM3U",
-            f'#EXTINF:-1 channelId="mega-cl" tvg-name="Mega" tvg-logo="{logo}" logo="{logo}" group-title="CHILE TV",Mega',
+            f'#EXTINF:-1 channelId="mega-cl" tvg-name="Mega" tvg-logo="{logo}" logo="{logo}" group-title="CHILE",Mega',
             "https://old.example/mega.m3u8",
         ]
         current = [
             "#EXTM3U",
-            '#EXTINF:-1 channelId="mega-cl" tvg-name="Mega" tvg-logo="https://wrong.example/mega.png" logo="https://wrong.example/mega.png" group-title="CHILE TV",Mega',
+            '#EXTINF:-1 channelId="mega-cl" tvg-name="Mega" tvg-logo="https://wrong.example/mega.png" logo="https://wrong.example/mega.png" group-title="CHILE",Mega',
             "https://new.example/mega.m3u8",
         ]
         result, _ = blindar_logos(current, reference)
@@ -114,7 +114,7 @@ class TvnLogoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder) / "logos_autorizados.json"
             config.write_text(
-                json.dumps({"logos": {"CHILE TV::Mega": new_logo}}),
+                json.dumps({"logos": {"CHILE::Mega": new_logo}}),
                 encoding="utf-8",
             )
             with patch("scripts.blindajes_principal.LOGOS_AUTORIZADOS_PATH", config):
@@ -129,14 +129,14 @@ class TvnLogoTests(unittest.TestCase):
         reference = ["#EXTM3U"] + channel("Mega", "https://logos.example/mega.png")
         current = [
             "#EXTM3U",
-            f'#EXTINF:-1 tvg-name="EnerGeek ✪ | CL" tvg-logo="{logo}" logo="{logo}" group-title="CHILE TV",EnerGeek ✪ | CL',
+            f'#EXTINF:-1 tvg-name="EnerGeek ✪ | CL" tvg-logo="{logo}" logo="{logo}" group-title="CHILE",EnerGeek ✪ | CL',
             "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=D3m0M3UCLWeb&PlaylistM3UCL",
         ]
 
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder) / "logos_autorizados.json"
             config.write_text(
-                json.dumps({"logos": {"CHILE TV::EnerGeek ✪ | CL": logo}}),
+                json.dumps({"logos": {"CHILE::EnerGeek ✪ | CL": logo}}),
                 encoding="utf-8",
             )
             with patch("scripts.blindajes_principal.LOGOS_AUTORIZADOS_PATH", config):
@@ -152,14 +152,14 @@ class TvnLogoTests(unittest.TestCase):
         reference = ["#EXTM3U"] + channel("Mega", "https://logos.example/mega.png")
         current = [
             "#EXTM3U",
-            f'#EXTINF:-1 tvg-name="EnerGeek Radio ✪ | CL" tvg-logo="{logo}" logo="{logo}" group-title="CHILE TV",EnerGeek Radio ✪ | CL',
+            f'#EXTINF:-1 tvg-name="EnerGeek Radio ✪ | CL" tvg-logo="{logo}" logo="{logo}" group-title="CHILE",EnerGeek Radio ✪ | CL',
             "https://example.com/energeek-radio.m3u8",
         ]
 
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder) / "logos_autorizados.json"
             config.write_text(
-                json.dumps({"logos": {"CHILE TV::EnerGeek Radio ✪ | CL": logo}}),
+                json.dumps({"logos": {"CHILE::EnerGeek Radio ✪ | CL": logo}}),
                 encoding="utf-8",
             )
             with patch("scripts.blindajes_principal.LOGOS_AUTORIZADOS_PATH", config):
@@ -179,7 +179,7 @@ class TvnLogoTests(unittest.TestCase):
         ]
         current = [
             "#EXTM3U",
-            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{logo}" logo="{logo}" group-title="CHILE TV",24 horas tvn',
+            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{logo}" logo="{logo}" group-title="CHILE",24 horas tvn',
             "https://new.example/24horas.m3u8",
         ]
         self.assertTrue(validar_logos_chile_tv(current, reference))
@@ -194,23 +194,23 @@ class TvnLogoTests(unittest.TestCase):
         ]
         current = [
             "#EXTM3U",
-            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{wrong_logo}" logo="{wrong_logo}" group-title="CHILE TV",24 horas tvn',
+            f'#EXTINF:-1 channelId="24horas-cl" tvg-id="24horas.cl" tvg-name="24 horas tvn" tvg-logo="{wrong_logo}" logo="{wrong_logo}" group-title="CHILE",24 horas tvn',
             "https://new.example/24horas.m3u8",
         ]
-        with self.assertRaisesRegex(AssertionError, "Logo alterado en CHILE TV"):
+        with self.assertRaisesRegex(AssertionError, "Logo alterado en CHILE"):
             validar_logos_chile_tv(current, reference)
 
     def test_chile_tv_validator_rejects_any_unapproved_logo_change(self):
         reference = ["#EXTM3U"] + channel("Mega", "https://logos.example/mega.png")
         changed = ["#EXTM3U"] + channel("Mega", "https://logos.example/wrong.png")
-        with self.assertRaisesRegex(AssertionError, "Logo alterado en CHILE TV"):
+        with self.assertRaisesRegex(AssertionError, "Logo alterado en CHILE"):
             validar_logos_chile_tv(changed, reference)
 
     def test_chile_tv_validator_rejects_logo_on_unmatched_new_channel(self):
         reference = ["#EXTM3U"] + channel("Mega", "https://logos.example/mega.png")
         current = [
             "#EXTM3U",
-            '#EXTINF:-1 tvg-name="Canal nuevo" tvg-logo="https://logos.example/new.png" group-title="CHILE TV",Canal nuevo',
+            '#EXTINF:-1 tvg-name="Canal nuevo" tvg-logo="https://logos.example/new.png" group-title="CHILE",Canal nuevo',
             "https://new.example/channel.m3u8",
         ]
         with self.assertRaisesRegex(AssertionError, "Logo no autorizado en señal nueva"):

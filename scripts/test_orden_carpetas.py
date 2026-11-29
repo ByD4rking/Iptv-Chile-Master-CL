@@ -12,16 +12,16 @@ class CategoryOrderTests(unittest.TestCase):
         self.assertEqual(
             PRIORITY_GROUPS,
             [
-                "CHILE TV",
+                "CHILE",
                 "Anime",
                 "Competencia",
                 "Infantiles",
-                "Entretenimiento / Cine / Series",
-                "Cine / Películas",
+                "Entretenimiento",
+                "Películas",
                 "Entretenimiento Premium",
-                "Cine / Películas Premium",
-                "Documentales y Cultura",
-                "Doramas / Asia",
+                "Películas Premium",
+                "Documentales",
+                "Doramas",
                 "Comedia",
                 "South Park",
                 "Reality",
@@ -34,9 +34,9 @@ class CategoryOrderTests(unittest.TestCase):
     def test_prioridades_y_paises(self):
         groups = [
             "Informativos",
-            "CHILE TV",
+            "CHILE",
             "Cine",
-            "Doramas / Asia",
+            "Doramas",
             "Anime",
             "Argentina",
             "España",
@@ -45,9 +45,9 @@ class CategoryOrderTests(unittest.TestCase):
         self.assertEqual(
             expected_group_order(groups),
             [
-                "CHILE TV",
+                "CHILE",
                 "Anime",
-                "Doramas / Asia",
+                "Doramas",
                 "Comedia",
                 "Informativos",
                 "Cine",
@@ -56,16 +56,16 @@ class CategoryOrderTests(unittest.TestCase):
             ],
         )
 
-    def test_extras_alfabeticos(self):
+    def test_extras_conservan_orden_actual(self):
         self.assertEqual(
             expected_group_order(["Tecnología", "Cultura", "Deportes", "Anime"]),
-            ["Anime", "Cultura", "Deportes", "Tecnología"],
+            ["Anime", "Tecnología", "Cultura", "Deportes"],
         )
 
     def test_paises_al_final_sin_reordenarlos(self):
         self.assertEqual(
-            expected_group_order(["Uruguay", "Cultura", "Argentina", "Anime", "Chile"]),
-            ["Anime", "Cultura", "Uruguay", "Argentina", "Chile"],
+            expected_group_order(["Uruguay", "Cultura", "Argentina", "Anime", "CHILE"]),
+            ["CHILE", "Anime", "Cultura", "Uruguay", "Argentina"],
         )
 
     def test_detecta_orden_incorrecto(self):

@@ -112,10 +112,10 @@ def main():
         original_lines,
         ordered_lines,
         categorias_reordenables={
-            "Entretenimiento / Cine / Series",
+            "Entretenimiento",
             "Infantiles",
             "Anime",
-            "CHILE TV",
+            "CHILE",
             # España recibe reclasificaciones regionales desde Anime.
             "España",
         },
@@ -131,14 +131,14 @@ def main():
     _trace_pitufos_mx("después de agrupar/priorizar", ordered_lines)
 
     # Última restauración de orden después de sincronizar y agrupar alternativas.
-    # CHILE TV y Anime no son categorías reordenables: los canales históricos
+    # CHILE y Anime no son categorías reordenables: los canales históricos
     # mantienen su posición; los nuevos quedan al final. Infantiles y MAGMA
     # conservan sus reglas explícitas.
     ordered_lines = alimentador.restaurar_orden_original_por_categoria(
         ordered_lines,
         original_lines,
         categorias_reordenables={
-            "Entretenimiento / Cine / Series",
+            "Entretenimiento",
             "Infantiles",
         },
     )
@@ -286,7 +286,7 @@ def main():
     validar_prioridad_history_documentales(ordered_lines)
     validar_logos_tvn_autorizados(ordered_lines)
     print("[ORQUESTADOR] Blindaje global de logos:", blindaje_logos_stats)
-    print("[ORQUESTADOR] Logos CHILE TV: congelados y validados por URL, channelId, tvg-id y nombre.")
+    print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] History + History 2/H2: prioridad y cobertura validadas.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
     print("[ORQUESTADOR] Orden global definitivo de categorías: validado.")
@@ -318,7 +318,7 @@ def main():
         original_lines,
         ordered_lines,
         categorias_reordenables={
-            "Entretenimiento / Cine / Series",
+            "Entretenimiento",
             "Infantiles",
             "Anime",
             "Informativos",  # Se ordena explícitamente por prioridad y regionales.

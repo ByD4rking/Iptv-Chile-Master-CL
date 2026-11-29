@@ -3,7 +3,7 @@ import unittest
 import alimentar_principal as ap
 
 
-def bloque(nombre, categoria="Entretenimiento / Cine / Series", url=None):
+def bloque(nombre, categoria="Entretenimiento", url=None):
     url = url or "https://example.com/" + str(abs(hash(nombre)))
     return [
         f'#EXTINF:-1 tvg-name="{nombre}" group-title="{categoria}",{nombre}',
@@ -39,16 +39,16 @@ class FamilyGroupingTests(unittest.TestCase):
         original = ["#EXTM3U"]
         original += bloque("Naruto", categoria="Anime")
         original += bloque("Dragon Ball Z", categoria="Anime")
-        original += bloque("Retro TV", categoria="Entretenimiento / Cine / Series")
-        original += bloque("Los Simpson Latino", categoria="Entretenimiento / Cine / Series")
+        original += bloque("Retro TV", categoria="Entretenimiento")
+        original += bloque("Los Simpson Latino", categoria="Entretenimiento")
 
         current = ["#EXTM3U"]
         current += bloque("Dragon Ball Z", categoria="Anime")
         current += bloque("Dragon Ball Super", categoria="Anime")
         current += bloque("Naruto", categoria="Anime")
-        current += bloque("Los Simpson Latino", categoria="Entretenimiento / Cine / Series")
-        current += bloque("Los Simpson Latino [Opción 2]", categoria="Entretenimiento / Cine / Series")
-        current += bloque("Retro TV", categoria="Entretenimiento / Cine / Series")
+        current += bloque("Los Simpson Latino", categoria="Entretenimiento")
+        current += bloque("Los Simpson Latino [Opción 2]", categoria="Entretenimiento")
+        current += bloque("Retro TV", categoria="Entretenimiento")
 
         result = ap.agrupar_familias_por_categoria(current, original)
         names = [line.rsplit(",", 1)[-1] for line in result if line.startswith("#EXTINF")]

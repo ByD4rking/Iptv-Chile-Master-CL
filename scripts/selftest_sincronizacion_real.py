@@ -532,7 +532,7 @@ def main(args: argparse.Namespace) -> None:
         # específicas: MAGMA se consolida en Entretenimiento y los tres
         # prioritarios se ponen al inicio de Infantiles.
         if category in {
-            norm("Entretenimiento / Cine / Series"),
+            norm("Entretenimiento"),
             norm("Infantiles"),
             norm("Anime"),
             # España recibe reclasificaciones regionales; se audita integridad global, no orden nominal.
@@ -574,10 +574,10 @@ def main(args: argparse.Namespace) -> None:
         after_families = after_families_by_category.get(category, [])
 
         # History y History 2 tienen prioridad explícita al inicio de
-        # Documentales y Cultura. Se excluyen solo de esta comparación;
+        # Documentales. Se excluyen solo de esta comparación;
         # las pruebas unitarias verifican su orden y el resto debe conservar
         # exactamente su orden relativo.
-        if category == norm("Documentales y Cultura"):
+        if category == norm("Documentales"):
             before_families = [
                 family for family in before_families
                 if not (

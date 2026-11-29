@@ -1,4 +1,4 @@
-"""Filtro estricto de calidad para canales MAGMA de Cine / Películas.
+"""Filtro estricto de calidad para canales MAGMA de Películas.
 
 Solo se aceptan señales verificadas como 1920x1080 progresivas y 16:9.
 Los errores de red/sondeo se clasifican como no verificados y nunca provocan
@@ -18,8 +18,8 @@ UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like G
 TIMEOUT = 10
 MAX_PLAYLIST_BYTES = 512 * 1024
 CINE_CATEGORIES = {
-    "cine / peliculas", "cine / películas",
-    "cine / peliculas premium", "cine / películas premium",
+    "peliculas", "películas",
+    "peliculas premium", "películas premium",
 }
 
 

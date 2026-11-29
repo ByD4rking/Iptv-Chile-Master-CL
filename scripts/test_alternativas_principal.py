@@ -76,9 +76,9 @@ class TestAlternativasPrincipal(unittest.TestCase):
                         "No se conservó/reagrupó la alternativa histórica de Cartoonito.")
 
     def test_cygtvcl_alternatives_become_adjacent_and_numbered(self):
-        lines = ["#EXTM3U"] + block("cygtvcl.id", "CHILE TV", "CYGTVCL", "https://a.example/live.m3u8")
-        lines += block("cygtvcl.id", "CHILE TV", "CYGTVCL", "https://other.example/live.m3u8")
-        lines += block("other.id", "CHILE TV", "Canal distinto", "https://other.example/other.m3u8")
+        lines = ["#EXTM3U"] + block("cygtvcl.id", "CHILE", "CYGTVCL", "https://a.example/live.m3u8")
+        lines += block("cygtvcl.id", "CHILE", "CYGTVCL", "https://other.example/live.m3u8")
+        lines += block("other.id", "CHILE", "Canal distinto", "https://other.example/other.m3u8")
         output = ap.agrupar_alternativas_por_identidad(lines)
         parsed = self.entries(output)
         names = [item[0].split(",", 1)[1] for item in parsed]
@@ -120,11 +120,11 @@ class TestAlternativasPrincipal(unittest.TestCase):
         # Incluso una única aparición histórica del ID puede pertenecer a otro
         # nombre. C y G TV no debe heredar la posición de Canal ajeno.
         original = ["#EXTM3U"]
-        original += block("1626", "CHILE TV", "Canal ajeno", "https://a.example/ajeno.m3u8")
-        original += block("cadena.id", "CHILE TV", "Cadenartv", "https://b.example/cadenartv.m3u8")
+        original += block("1626", "CHILE", "Canal ajeno", "https://a.example/ajeno.m3u8")
+        original += block("cadena.id", "CHILE", "Cadenartv", "https://b.example/cadenartv.m3u8")
         current = ["#EXTM3U"]
-        current += block("1626", "CHILE TV", "C y G TV", "https://c.example/cygtv.m3u8")
-        current += block("cadena.id", "CHILE TV", "Cadenartv", "https://b.example/cadenartv.m3u8")
+        current += block("1626", "CHILE", "C y G TV", "https://c.example/cygtv.m3u8")
+        current += block("cadena.id", "CHILE", "Cadenartv", "https://b.example/cadenartv.m3u8")
         # Simula la última consolidación de alternativas que se ejecutaba
         # después de restaurar el orden y podía volver a adelantar el bloque.
         grouped = ap.agrupar_alternativas_por_identidad(current)
@@ -137,8 +137,8 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_grouping_does_not_assign_new_id_to_historical_primary(self):
         lines = ["#EXTM3U"]
-        lines += block("", "CHILE TV", "Canal A", "https://a.example/canal-a.m3u8")
-        lines += block("1626", "CHILE TV", "Canal A", "https://b.example/canal-a.m3u8")
+        lines += block("", "CHILE", "Canal A", "https://a.example/canal-a.m3u8")
+        lines += block("1626", "CHILE", "Canal A", "https://b.example/canal-a.m3u8")
         output = ap.agrupar_alternativas_por_identidad(lines)
         parsed = self.entries(output)
         self.assertEqual(len(parsed), 2)
@@ -163,13 +163,13 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_restore_recognizes_historical_opc_dot_suffix(self):
         original = ["#EXTM3U"]
-        original += block("", "CHILE TV", "La Red SD (Nacional)[Opc.2]", "https://a.example/la-red-2.m3u8")
-        original += block("", "CHILE TV", "La Red SD (Nacional)[Opc.3]", "https://a.example/la-red-3.m3u8")
-        original += block("", "CHILE TV", "ChileVisión HD (Geo-Blocked)", "https://a.example/chv.m3u8")
+        original += block("", "CHILE", "La Red SD (Nacional)[Opc.2]", "https://a.example/la-red-2.m3u8")
+        original += block("", "CHILE", "La Red SD (Nacional)[Opc.3]", "https://a.example/la-red-3.m3u8")
+        original += block("", "CHILE", "ChileVisión HD (Geo-Blocked)", "https://a.example/chv.m3u8")
         current = ["#EXTM3U"]
-        current += block("", "CHILE TV", "ChileVisión HD (Geo-Blocked)", "https://a.example/chv.m3u8")
-        current += block("", "CHILE TV", "La Red SD (Nacional)", "https://a.example/la-red-2.m3u8")
-        current += block("", "CHILE TV", "La Red SD (Nacional) [Opción 2]", "https://a.example/la-red-3.m3u8")
+        current += block("", "CHILE", "ChileVisión HD (Geo-Blocked)", "https://a.example/chv.m3u8")
+        current += block("", "CHILE", "La Red SD (Nacional)", "https://a.example/la-red-2.m3u8")
+        current += block("", "CHILE", "La Red SD (Nacional) [Opción 2]", "https://a.example/la-red-3.m3u8")
         restored = ap.restaurar_orden_original_por_categoria(current, original)
         parsed = self.entries(restored)
         names = [item[0].split(",", 1)[1] for item in parsed]
@@ -188,12 +188,12 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_restore_keeps_first_position_when_historical_channel_gains_id(self):
         original = ["#EXTM3U"]
-        original += block("", "CHILE TV", "C y G TV", "https://a.example/cygtv-legacy.m3u8")
-        original += block("", "CHILE TV", "Cadena-RTV", "https://a.example/cadena.m3u8")
-        original += block("1626", "CHILE TV", "C y G TV", "https://a.example/cygtv-id.m3u8")
+        original += block("", "CHILE", "C y G TV", "https://a.example/cygtv-legacy.m3u8")
+        original += block("", "CHILE", "Cadena-RTV", "https://a.example/cadena.m3u8")
+        original += block("1626", "CHILE", "C y G TV", "https://a.example/cygtv-id.m3u8")
         current = ["#EXTM3U"]
-        current += block("", "CHILE TV", "Cadena-RTV", "https://a.example/cadena.m3u8")
-        current += block("1626", "CHILE TV", "C y G TV", "https://a.example/cygtv-id.m3u8")
+        current += block("", "CHILE", "Cadena-RTV", "https://a.example/cadena.m3u8")
+        current += block("1626", "CHILE", "C y G TV", "https://a.example/cygtv-id.m3u8")
         restored = ap.restaurar_orden_original_por_categoria(current, original)
         parsed = self.entries(restored)
         names = [item[0].split(",", 1)[1] for item in parsed]
@@ -333,8 +333,8 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_grouping_unifies_spacing_and_symbol_variants_of_same_channel(self):
         lines = ["#EXTM3U"]
-        lines += block("", "CHILE TV", "Solo TV", "https://a.example/solo-tv.m3u8")
-        lines += block("", "CHILE TV", "SoloTV ✪", "https://b.example/solotv.m3u8")
+        lines += block("", "CHILE", "Solo TV", "https://a.example/solo-tv.m3u8")
+        lines += block("", "CHILE", "SoloTV ✪", "https://b.example/solotv.m3u8")
         output = ap.agrupar_alternativas_por_identidad(lines)
         parsed = self.entries(output)
         self.assertEqual(len(parsed), 2)
@@ -376,8 +376,8 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_hd_sd_variants_remain_separate(self):
         lines = ["#EXTM3U"]
-        lines += block("", "Cine / Películas", "Cine Marvel", "https://cine.example/sd.m3u8")
-        lines += block("", "Cine / Películas", "Cine Marvel HD", "https://cine.example/hd.m3u8")
+        lines += block("", "Películas", "Cine Marvel", "https://cine.example/sd.m3u8")
+        lines += block("", "Películas", "Cine Marvel HD", "https://cine.example/hd.m3u8")
         parsed = self.entries(ap.agrupar_alternativas_por_identidad(lines))
         names = [item[0].split(",", 1)[1] for item in parsed]
         self.assertEqual(names, ["Cine Marvel", "Cine Marvel HD"])
@@ -443,7 +443,7 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_iptvsv_chichicasteca_maps_only_to_existing_guatemala(self):
         self.assertEqual(ap.determinar_destino_iptvsv("TV Chichicasteca", "", ["Guatemala"]), "Guatemala")
-        self.assertIsNone(ap.determinar_destino_iptvsv("TV Chichicasteca", "", ["CHILE TV"]))
+        self.assertIsNone(ap.determinar_destino_iptvsv("TV Chichicasteca", "", ["CHILE"]))
     def test_spanish_country_has_priority_over_anime_thematic_category(self):
         categories = ["Anime", "España"]
         self.assertEqual(ap.determinar_destino("Anime", "Canal Anime", "espana", categories), "España")
@@ -494,15 +494,15 @@ class TestAlternativasPrincipal(unittest.TestCase):
 
     def test_exact_url_restores_source_display_name_without_tvg_id(self):
         url = "https://cine.example/cine-marvel-hd.m3u8"
-        lines = ["#EXTM3U"] + block("", "Cine / Películas", "Cine Marvel [Opción 2]", url)
+        lines = ["#EXTM3U"] + block("", "Películas", "Cine Marvel [Opción 2]", url)
         source = {
-            "extinf": "#EXTINF:-1 tvg-name=\"Cine Marvel HD\" group-title=\"Cine / Películas\",Cine Marvel HD",
+            "extinf": "#EXTINF:-1 tvg-name=\"Cine Marvel HD\" group-title=\"Películas\",Cine Marvel HD",
             "nombre": "Cine Marvel HD",
-            "categoria": "Cine / Películas",
+            "categoria": "Películas",
             "url": url,
             "extras": [],
         }
-        output, stats = ap.sincronizar_enlaces_existentes(lines, [(source, "Cine / Películas")])
+        output, stats = ap.sincronizar_enlaces_existentes(lines, [(source, "Películas")])
         extinf = next(line for line in output if line.startswith("#EXTINF"))
         self.assertEqual(ap.extraer_nombre(extinf), "Cine Marvel HD")
         self.assertIn("tvg-name=\"Cine Marvel HD\"", extinf)
@@ -577,7 +577,7 @@ class TestAlternativasPrincipal(unittest.TestCase):
         lines = ["#EXTM3U"]
         lines += block("", "Argentina", "Canal Argentina", "https://x.example/ar.m3u8")
         lines += block("", "Anime", "Canal Anime", "https://x.example/anime.m3u8")
-        lines += block("", "CHILE TV", "Canal Chile", "https://x.example/cl.m3u8")
+        lines += block("", "CHILE", "Canal Chile", "https://x.example/cl.m3u8")
         lines += block("", "España", "Canal España", "https://x.example/es.m3u8")
         lines += block("", "Canal Internacional", "Canal Internacional", "https://x.example/int.m3u8")
         lines += block("", "Bolivia", "Canal Bolivia", "https://x.example/bo.m3u8")
@@ -600,7 +600,7 @@ class TestAlternativasPrincipal(unittest.TestCase):
         ]
         self.assertEqual(
             categories,
-            ["CHILE TV", "Anime", "Canal Internacional", "Argentina", "España", "Bolivia", "Japón"],
+            ["CHILE", "Anime", "Canal Internacional", "Argentina", "España", "Bolivia", "Japón"],
         )
 
 if __name__ == "__main__":
