@@ -240,7 +240,7 @@ def encontrar_categoria_tematica(texto, categorias):
         ("COMEDIA", [r"\b(comedia|comedy)\b"]),
         ("RELIGIOSOS", [r"\b(religioso|religiosos|religion)\b"]),
         ("DOCUMENTALES", [r"\b(documental|documentales|documentary)\b"]),
-        ("INFORMATIVOS", [
+        ("NOTICIEROS", [
             r"\b(noticias|noticia|informativos|news|tn|todo noticias)\b",
             r"\brtve\b.*\b(24\s*horas|24h)\b",
             r"\b(24\s*horas|24h)\b.*\brtve\b",
@@ -362,10 +362,10 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
 
     categoria_norm = normalizar(categoria)
     if categoria_norm == "telemundo noticias" or es_canal_prioritario_informativos(nombre):
-        return buscar_categoria_existente("Informativos", categorias)
+        return buscar_categoria_existente("Noticieros", categorias)
 
     tema = encontrar_categoria_tematica(nombre, categorias)
-    if tema and normalizar(tema) == "informativos":
+    if tema and normalizar(tema) in {"noticieros", "informativos"}:
         return tema
 
     aliases = {
@@ -382,7 +382,7 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
         "documentales": "Documentales",
         "infantil": "Infantiles",
         "teen": "Infantiles",
-        "noticias": "Informativos",
+        "noticias": "Noticieros",
     }
     if categoria_norm == "tv mas importantes de cada pais":
         return buscar_categoria_existente("TV MÁS IMPORTANTES DE CADA PAÍS", categorias)
@@ -574,7 +574,7 @@ def determinar_destino(categoria, nombre, pais_fuente, categorias):
     # La temática comprobable prevalece sobre el país: noticias a Informativos,
     # novelas a Novelas, deportes a Deportes, etc. País solo es fallback.
     if es_canal_prioritario_informativos(nombre):
-        destino = buscar_categoria_existente("Informativos", categorias)
+        destino = buscar_categoria_existente("Noticieros", categorias)
         if destino:
             return destino
 
@@ -1553,9 +1553,9 @@ def destino_especial_total_otros(nombre, categoria, categorias):
         (r"\b(comedia|humor)\b", "Comedia"),
         (r"\b(south park)\b", "South Park"),
         (r"\b(religioso|religiosos|supreme master|ad venir)\b", "Religiosos"),
-        (r"\b(noticias|noticia|news|aljazeera|dw |france 24|rt |hispantv|palestine|kan 11|tv5 monde|tvge)\b", "Informativos"),
+        (r"\b(noticias|noticia|news|aljazeera|dw |france 24|rt |hispantv|palestine|kan 11|tv5 monde|tvge)\b", "Noticieros"),
         (r"\b(fashiontv|fashion)\b", "Fashion"),
-        (r"\b(platzi|cloudflare)\b", "Tecnología"),
+        (r"\b(platzi|cloudflare)\b", "Entretenimiento"),
     ]
     for patron, destino in reglas:
         if re.search(patron, texto):
@@ -1596,7 +1596,7 @@ def blindar_categoria_general(lineas):
         (r"\b(series?|drama)\b", "Series"),
         (r"\b(cine|peliculas?|movies?)\b", "Películas"),
         (r"\b(religioso|religiosos|audaz tv)\b", "Religiosos"),
-        (r"\b(noticias|noticia|news)\b", "Informativos"),
+        (r"\b(noticias|noticia|news)\b", "Noticieros"),
         (r"\b(deportes?|sports?|futbol)\b", "Deportes"),
         (r"\b(musica|music|radio)\b", "Música"),
         (r"\b(documentales?|cultura)\b", "Documentales"),
@@ -2349,7 +2349,7 @@ def ordenar_y_normalizar_carpetas(lineas):
     )
     cat_informativos = next(
         (b["categoria"] for b in bloques
-         if normalizar(b["categoria"]) == "informativos"),
+         if normalizar(b["categoria"]) in {"noticieros", "informativos"}),
         None,
     )
 
@@ -2412,16 +2412,48 @@ def ordenar_y_normalizar_carpetas(lineas):
     # antes de la reorganización accidental. NO usar la lista antigua como
     # plantilla de carpetas: solo sirve para auditar dónde pertenece cada canal.
     ORDEN_MAESTRO_ACTUAL = [
-        "chile", "anime", "competencia", "infantiles",
-        "entretenimiento", "peliculas", "entretenimiento premium",
-        "peliculas premium", "documentales", "doramas", "comedia",
-        "south park", "reality", "retro", "series", "informativos",
-        "canela tv", "cine", "cultura", "curiosidad", "deportes",
-        "dsports", "espn", "estilo de vida", "fashion", "fifa+",
-        "fox", "fox sports", "freetv", "investigacion", "lg channels",
-        "movistar deportes", "musica", "novelas", "rakuten tv",
-        "religiosos", "run:time tv", "sky sports", "sony channels",
-        "tecnologia", "tigo sports / fox", "win sports", "zona paranormal",
+        "chile",
+        "anime",
+        "competencia",
+        "infantiles",
+        "entretenimiento",
+        "peliculas",
+        "entretenimiento premium",
+        "peliculas premium",
+        "documentales",
+        "doramas",
+        "comedia",
+        "south park",
+        "noticieros",
+        "deportes",
+        "musica",
+        "reality",
+        "retro",
+        "series",
+        "novelas",
+        "cine",
+        "cultura",
+        "curiosidad",
+        "fashion",
+        "investigacion",
+        "estilo de vida",
+        "zona paranormal",
+        "lg channels",
+        "dsports",
+        "espn",
+        "fifa+",
+        "fox",
+        "fox sports",
+        "movistar deportes",
+        "sky sports",
+        "sony channels",
+        "tigo sports / fox",
+        "win sports",
+        "canela tv",
+        "rakuten tv",
+        "run:time tv",
+        "freetv",
+        "religiosos",
     ]
     orden_indice = {cat: i for i, cat in enumerate(ORDEN_MAESTRO_ACTUAL)}
 
@@ -2596,7 +2628,7 @@ def restaurar_no_pluto_existente(lineas, iniciales):
                 "chile": "CHILE",
                 "infantil": "INFANTILES",
                 "teen": "INFANTILES",
-                "noticias": "INFORMATIVOS",
+                "noticias": "NOTICIEROS",
             }
             destino = buscar_categoria_existente(
                 aliases.get(normalizar(categoria_original), categoria_original),
@@ -3034,7 +3066,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     categorias_orden_intencional = {
         normalizar("Entretenimiento"),
         normalizar("Anime"),
-        normalizar("Informativos"),
+        normalizar("Noticieros"),
     }
 
     salida = []
@@ -4323,7 +4355,7 @@ def ordenar_informativos(lineas):
         raw = lineas[inicio:j]
         categoria = normalizar(extraer_categoria(raw[0]))
         nombre = extraer_nombre(raw[0])
-        es_informativo = categoria == "informativos"
+        es_informativo = categoria in {"noticieros", "informativos"}
         bloques.append({
             "lineas": raw,
             "informativo": es_informativo,
@@ -5368,7 +5400,7 @@ def main():
             # Informativos se ordena deliberadamente al final: nacionales/prioritarios
             # primero y señales regionales después. Su orden se valida con la prueba
             # específica de prioridad de Informativos, no con la protección histórica.
-            "Informativos",
+            "Noticieros",
             # España recibe canales reclasificados desde Anime; la restauración
             # conserva el orden de URLs, pero su validación por nombre es ambigua.
             "España",
