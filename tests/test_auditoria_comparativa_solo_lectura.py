@@ -47,7 +47,7 @@ class AuditoriaComparativaSoloLecturaTests(unittest.TestCase):
             after = self.write(folder, "after.m3u",
                 '#EXTM3U\\n'
                 '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\\nhttps://stream/chocolate\\n'
-                '#EXTINF:-1 channelId="-1" group-title="Informativos" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\\nhttps://stream/pauta\\n'
+                '#EXTINF:-1 channelId="-1" group-title="Noticieros" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\\nhttps://stream/pauta\\n'
                 '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/new.png" logo="https://a/new.png",Nuevo canal\\nhttps://stream/new\\n')
             result = compare_playlists(parse_playlist(before), parse_playlist(after))
             self.assertEqual(result["logo_changed_channels"], 0)
