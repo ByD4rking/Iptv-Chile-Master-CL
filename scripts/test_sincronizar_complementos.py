@@ -1252,7 +1252,7 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
 
 class RTVEInformativosDestinationTests(unittest.TestCase):
     def test_rtve_24_horas_stays_in_informativos_even_when_source_says_spain(self):
-        categories = ["Informativos", "España"]
+        categories = ["Noticieros", "España"]
         main_channel = {
             "categoria": "España",
             "nombre": "RTVE Canal 24 Horas (España)",
@@ -1265,11 +1265,11 @@ class RTVEInformativosDestinationTests(unittest.TestCase):
         }
         self.assertEqual(
             _destination("https://m3u.cl/lista/ES.m3u", main_channel, categories),
-            "Informativos",
+            "Noticieros",
         )
         self.assertEqual(
             _destination(ap.FUENTE_IPTVSV, iptvsv_channel, categories),
-            "Informativos",
+            "Noticieros",
         )
 
 
@@ -1297,7 +1297,7 @@ class IdentityMetadataEnrichmentTests(unittest.TestCase):
 class InformativosClassificationTests(unittest.TestCase):
     def test_iptvsv_priority_news_override_country_or_source_folder(self):
         categories = [
-            "Informativos", "Argentina", "España",
+            "Noticieros", "Argentina", "España",
             "Entretenimiento", "Telemundo Noticias",
         ]
         cases = [
@@ -1311,7 +1311,7 @@ class InformativosClassificationTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(
                     ap.determinar_destino_iptvsv(category, name, categories),
-                    "Informativos",
+                    "Noticieros",
                 )
 
 
@@ -1325,7 +1325,7 @@ class IPTVSVConflictQuarantineTests(unittest.TestCase):
         result = ap.validar_integridad_iptvsv(
             ["#EXTM3U"],
             channels,
-            ["Anime", "Infantiles", "Informativos"],
+            ["Anime", "Infantiles", "Noticieros"],
         )
         self.assertEqual(channels, [])
         self.assertEqual(result["conflictos_fuente"], 0)
@@ -1412,7 +1412,7 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
 
     def test_global_category_order_keeps_countries_at_the_end(self):
         categories = [
-            "Informativos", "Argentina 🇦🇷", "Anime", "CHILE", "Perú",
+            "Noticieros", "Argentina 🇦🇷", "Anime", "CHILE", "Perú",
             "Competencia", "Infantiles", "Música", "Películas",
             "Entretenimiento", "Bolivia",
         ]
@@ -1426,7 +1426,7 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
         self.assertEqual(actual, [
             "CHILE", "Anime", "Competencia", "Infantiles",
             "Entretenimiento", "Películas",
-            "Informativos", "Música", "Argentina 🇦🇷", "Perú", "Bolivia",
+            "Noticieros", "Música", "Argentina 🇦🇷", "Perú", "Bolivia",
         ])
         self.assertTrue(blindajes.validar_orden_categorias(output))
 
