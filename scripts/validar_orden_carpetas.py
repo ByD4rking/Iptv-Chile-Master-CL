@@ -48,7 +48,12 @@ EXTRA_GROUPS = [
     "FreeTV",
     "Religiosos"
 ]
-COUNTRY_GROUPS = {"espana", "argentina", "peru", "bolivia", "venezuela", "ecuador", "costa rica", "colombia", "mexico", "brasil", "republica dominicana", "paraguay", "honduras", "guatemala", "el salvador", "panama", "uruguay"}
+COUNTRY_ORDER = [
+    "espana", "argentina", "peru", "bolivia", "venezuela", "ecuador",
+    "costa rica", "colombia", "mexico", "brasil", "republica dominicana",
+    "paraguay", "honduras", "guatemala", "el salvador", "panama", "uruguay",
+]
+COUNTRY_GROUPS = set(COUNTRY_ORDER)
 
 def normalize(value):
     value = unicodedata.normalize("NFD", value)
@@ -68,7 +73,7 @@ def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
     extras=[g for g in EXTRA_GROUPS if g in present]
-    countries=sorted((g for g in present if normalize(g) in COUNTRY_GROUPS), key=normalize)
+    countries=[g for country in COUNTRY_ORDER for g in present if normalize(g) == country]
     unknown=[g for g in present if g not in priority and g not in extras and normalize(g) not in COUNTRY_GROUPS]
     return priority+extras+unknown+countries
 
@@ -95,5 +100,5 @@ def main():
     if errors:
         for error in errors: print(f"::error::{error}",file=sys.stderr)
         return 1
-    print("OK: carpetas en el orden editorial autorizado, países alfabéticos y sin bloques partidos."); return 0
+    print("OK: carpetas en el orden editorial autorizado, países en el orden solicitado y sin bloques partidos."); return 0
 if __name__=="__main__": raise SystemExit(main())
