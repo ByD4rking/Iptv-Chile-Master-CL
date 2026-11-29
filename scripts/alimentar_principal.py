@@ -383,6 +383,8 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
         "infantil": "Infantiles",
         "teen": "Infantiles",
         "noticias": "Noticieros",
+        "informativos": "Noticieros",
+        "tecnologia": "Entretenimiento",
     }
     if categoria_norm == "tv mas importantes de cada pais":
         return buscar_categoria_existente("TV MÁS IMPORTANTES DE CADA PAÍS", categorias)
@@ -560,6 +562,11 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 
 def determinar_destino(categoria, nombre, pais_fuente, categorias):
     texto = normalizar(f"{categoria or ''} {nombre or ''}")
+    categoria_norm = normalizar(categoria or "")
+    if categoria_norm == "informativos":
+        return buscar_categoria_existente("Noticieros", categorias)
+    if categoria_norm == "tecnologia":
+        return buscar_categoria_existente("Entretenimiento", categorias)
 
     if pais_fuente == "religiosos":
         return buscar_categoria_existente("RELIGIOSOS", categorias)
@@ -633,6 +640,8 @@ def determinar_destino_magma(categoria, nombre, categorias):
         "documentales y cultura": "Documentales",
         "doramas / asia": "Doramas",
         "entretenimiento / cine / series": "Entretenimiento",
+        "informativos": "Noticieros",
+        "tecnologia": "Entretenimiento",
     }
     destino = aliases.get(normalizar(categoria), categoria)
     existente = buscar_categoria_existente(destino, categorias)
@@ -688,6 +697,11 @@ def determinar_destino_pluto(categoria, nombre, categorias):
     categoria = (categoria or "").strip()
     nombre = (nombre or "").strip()
     texto = normalizar(f"{categoria} {nombre}")
+    categoria_norm = normalizar(categoria)
+    if categoria_norm == "informativos":
+        return buscar_categoria_existente("Noticieros", categorias)
+    if categoria_norm == "tecnologia":
+        return buscar_categoria_existente("Entretenimiento", categorias)
 
     # Pluto TV Brazil: exclusivamente carpeta-país Brasil.
     if re.search(r"\b(pluto\s*tv\s*)?(brazil|brasil)\b", texto):
@@ -2629,6 +2643,8 @@ def restaurar_no_pluto_existente(lineas, iniciales):
                 "infantil": "INFANTILES",
                 "teen": "INFANTILES",
                 "noticias": "NOTICIEROS",
+                "informativos": "NOTICIEROS",
+                "tecnologia": "ENTRETENIMIENTO",
             }
             destino = buscar_categoria_existente(
                 aliases.get(normalizar(categoria_original), categoria_original),
