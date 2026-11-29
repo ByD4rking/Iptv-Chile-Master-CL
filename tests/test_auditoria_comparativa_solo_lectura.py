@@ -37,6 +37,22 @@ class AuditoriaComparativaSoloLecturaTests(unittest.TestCase):
         path.write_text(content, encoding="utf-8")
         return path
 
+
+    def test_channel_id_generico_y_cambio_de_categoria_no_falsifican_cambio_de_logo(self):
+        with tempfile.TemporaryDirectory() as folder:
+            before = self.write(folder, "before.m3u",
+                '#EXTM3U\\n'
+                '#EXTINF:-1 channelId="-1" group-title="CHILE TV" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\\nhttps://stream/chocolate\\n'
+                '#EXTINF:-1 channelId="-1" group-title="CHILE TV" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\\nhttps://stream/pauta\\n')
+            after = self.write(folder, "after.m3u",
+                '#EXTM3U\\n'
+                '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/chocolate.png" logo="https://a/chocolate.png",ChocolateFM\\nhttps://stream/chocolate\\n'
+                '#EXTINF:-1 channelId="-1" group-title="Informativos" tvg-logo="https://a/pauta.png" logo="https://a/pauta.png",Pauta TV\\nhttps://stream/pauta\\n'
+                '#EXTINF:-1 channelId="-1" group-title="Música" tvg-logo="https://a/new.png" logo="https://a/new.png",Nuevo canal\\nhttps://stream/new\\n')
+            result = compare_playlists(parse_playlist(before), parse_playlist(after))
+            self.assertEqual(result["logo_changed_channels"], 0)
+            self.assertEqual(protected_logo_changes(result), [])
+
     def test_detecta_tvg_logo_y_logo_legacy_por_separado(self):
         with tempfile.TemporaryDirectory() as folder:
             before = self.write(folder, "before.m3u",
