@@ -108,6 +108,7 @@ def main():
         lines.extend(block)
     lines, cambios_orden = ordenar_y_normalizar_carpetas(lines)
     lines = mover_paises_al_final(lines)
+    # Reaplica el orden de Zona Latina/Vía X después de consolidar categorías.
     lines = reordenar_canales_especiales(lines)
 
     content = "\n".join(lines).rstrip("\n") + "\n"
