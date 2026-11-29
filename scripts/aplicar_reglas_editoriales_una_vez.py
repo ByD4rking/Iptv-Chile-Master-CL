@@ -15,6 +15,7 @@ from alimentar_principal import (
     ordenar_y_normalizar_carpetas,
     mover_paises_al_final,
     reordenar_canales_especiales,
+    ordenar_informativos,
     extract_groups,
     validate_groups,
     validate_special_placements,
@@ -108,7 +109,8 @@ def main():
         lines.extend(block)
     lines, cambios_orden = ordenar_y_normalizar_carpetas(lines)
     lines = mover_paises_al_final(lines)
-    # Reaplica el orden de Zona Latina/Vía X después de consolidar categorías.
+    lines = ordenar_informativos(lines)
+    # Reaplica el orden de CHILE y WEST/Zoom después de ordenar Noticieros.
     lines = reordenar_canales_especiales(lines)
 
     content = "\n".join(lines).rstrip("\n") + "\n"
