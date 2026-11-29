@@ -600,7 +600,7 @@ class TestAlternativasPrincipal(unittest.TestCase):
         ]
         self.assertEqual(
             categories,
-            ["CHILE", "Anime", "Canal Internacional", "Argentina", "España", "Bolivia", "Japón"],
+            ["CHILE", "Anime", "Canal Internacional", "España", "Argentina", "Bolivia", "Japón"],
         )
 
 if __name__ == "__main__":
