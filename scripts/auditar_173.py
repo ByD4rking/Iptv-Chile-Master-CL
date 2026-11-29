@@ -116,6 +116,12 @@ def main():
         ]
         safe_alternatives.append(safe_item)
     safe_spongebob = [{**entry, "url": safe_url(entry["url"])} for entry in spongebob_es]
+    safe_exact = [{**entry, "url": safe_url(entry["url"])} for entry in exact]
+    safe_new = [{**entry, "url": safe_url(entry["url"])} for entry in new]
+    safe_duplicate_urls = [
+        {"url": safe_url(url), "count": count}
+        for url, count in repeated_source_urls.items()
+    ]
     report = {
         "source_file": args.source_b64.name,
         "source_count": len(source),
@@ -123,11 +129,11 @@ def main():
         "exact_url_duplicates": len(exact),
         "same_name_different_url_candidates": len(alternatives),
         "new_name_candidates": len(new),
-        "duplicate_urls_inside_source": repeated_source_urls,
+        "duplicate_urls_inside_source": safe_duplicate_urls,
         "spongebob_spain_in_master": safe_spongebob,
-        "exact_duplicates": exact,
+        "exact_duplicates": safe_exact,
         "alternative_candidates": safe_alternatives,
-        "new_candidates": new,
+        "new_candidates": safe_new,
     }
     (args.outdir / "audit_173.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -135,7 +141,7 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=["classification", "name", "source_group", "source_url", "matched_master_names", "matched_master_groups", "matched_master_urls"])
         writer.writeheader()
         for entry in exact:
-            writer.writerow({"classification": "DUPLICADO_URL_EXACTA", "name": entry["name"], "source_group": entry["group"], "source_url": entry["url"]})
+            writer.writerow({"classification": "DUPLICADO_URL_EXACTA", "name": entry["name"], "source_group": entry["group"], "source_url": safe_url(entry["url"])})
         for entry in alternatives:
             writer.writerow({
                 "classification": "CANDIDATO_ALTERNATIVA_URL_DISTINTA",
@@ -161,11 +167,11 @@ def main():
         "",
         "## Candidatos a alternativa",
     ]
-    lines += [f"- {e['name']} — {e['group']} — {e['url']}" for e in alternatives] or ["- Ninguno"]
+    lines += [f"- {e['name']} — {e['group']} — {safe_url(e['url'])}" for e in alternatives] or ["- Ninguno"]
     lines += ["", "## Candidatos nuevos"]
-    lines += [f"- {e['name']} — {e['group']} — {e['url']}" for e in new] or ["- Ninguno"]
+    lines += [f"- {e['name']} — {e['group']} — {safe_url(e['url'])}" for e in new] or ["- Ninguno"]
     lines += ["", "## Bob Esponja en carpeta España"]
-    lines += [f"- {e['name']} — {e['url']}" for e in spongebob_es] or ["- No se encontraron entradas con ese nombre en la carpeta España."]
+    lines += [f"- {e['name']} — {safe_url(e['url'])}" for e in spongebob_es] or ["- No se encontraron entradas con ese nombre en la carpeta España."]
     lines += ["", "Nota: este informe clasifica candidatos por URL exacta y nombre normalizado; no aprueba incorporaciones por sí solo."]
     (args.outdir / "audit_173.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -177,10 +183,10 @@ def main():
     print(f"BOB_ESPONJA_ESPANA={len(spongebob_es)}")
     print("ALTERNATIVAS:")
     for entry in alternatives:
-        print(f"ALT | {entry['name']} | {entry['group']} | {entry['url']}")
+        print(f"ALT | {entry['name']} | {entry['group']} | {safe_url(entry['url'])}")
     print("NUEVOS:")
     for entry in new:
-        print(f"NEW | {entry['name']} | {entry['group']} | {entry['url']}")
+        print(f"NEW | {entry['name']} | {entry['group']} | {safe_url(entry['url'])}")
     print("BOB_ESPONJA_ESPANA:")
     for entry in spongebob_es:
         print(f"SPONGE | {entry['name']} | {entry['url']}")
