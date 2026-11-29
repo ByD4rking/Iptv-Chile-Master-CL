@@ -100,9 +100,9 @@ def main() -> None:
 def test_ordenamiento_solicitado_de_entretenimiento_no_bloquea_la_lista() -> None:
     before = [
         "#EXTM3U",
-        '#EXTINF:-1 tvg-id="ent-a" group-title="Entretenimiento / Cine / Series",Canal A',
+        '#EXTINF:-1 tvg-id="ent-a" group-title="Entretenimiento",Canal A',
         "https://example.test/a.m3u8",
-        '#EXTINF:-1 tvg-id="ent-b" group-title="Entretenimiento / Cine / Series",Canal B',
+        '#EXTINF:-1 tvg-id="ent-b" group-title="Entretenimiento",Canal B',
         "https://example.test/b.m3u8",
         '#EXTINF:-1 tvg-id="sports-a" group-title="Deportes",Canal Deportes A',
         "https://example.test/sports-a.m3u8",
@@ -115,15 +115,15 @@ def test_ordenamiento_solicitado_de_entretenimiento_no_bloquea_la_lista() -> Non
         "https://example.test/sports-a.m3u8",
         '#EXTINF:-1 tvg-id="sports-b" group-title="Deportes",Canal Deportes B',
         "https://example.test/sports-b.m3u8",
-        '#EXTINF:-1 tvg-id="ent-b" group-title="Entretenimiento / Cine / Series",Canal B',
+        '#EXTINF:-1 tvg-id="ent-b" group-title="Entretenimiento",Canal B',
         "https://example.test/b.m3u8",
-        '#EXTINF:-1 tvg-id="ent-a" group-title="Entretenimiento / Cine / Series",Canal A',
+        '#EXTINF:-1 tvg-id="ent-a" group-title="Entretenimiento",Canal A',
         "https://example.test/a.m3u8",
     ]
     validar_orden_canales(
         before,
         after,
-        categorias_reordenables={"Entretenimiento / Cine / Series"},
+        categorias_reordenables={"Entretenimiento"},
     )
 
 
@@ -131,24 +131,24 @@ def test_ordenamiento_solicitado_de_entretenimiento_no_bloquea_la_lista() -> Non
 def test_guard_ignora_reordenamiento_de_pluto_verificado() -> None:
     before = [
         "#EXTM3U",
-        '#EXTINF:-1 tvg-id="5ddc503ac7ef120009b101a2" group-title="Documentales y Cultura",Pluto documental A',
+        '#EXTINF:-1 tvg-id="5ddc503ac7ef120009b101a2" group-title="Documentales",Pluto documental A',
         "https://jmp2.uk/plu-5ddc503ac7ef120009b101a2.m3u8",
-        '#EXTINF:-1 tvg-id="63a084934734f30007457b2c" group-title="Documentales y Cultura",Pluto documental B',
+        '#EXTINF:-1 tvg-id="63a084934734f30007457b2c" group-title="Documentales",Pluto documental B',
         "https://jmp2.uk/plu-63a084934734f30007457b2c.m3u8",
-        '#EXTINF:-1 tvg-id="animal" group-title="Documentales y Cultura",Animal Planet',
+        '#EXTINF:-1 tvg-id="animal" group-title="Documentales",Animal Planet',
         "https://example.test/animal.m3u8",
-        '#EXTINF:-1 tvg-id="discovery" group-title="Documentales y Cultura",Discovery Channel',
+        '#EXTINF:-1 tvg-id="discovery" group-title="Documentales",Discovery Channel',
         "https://example.test/discovery.m3u8",
     ]
     after = [
         "#EXTM3U",
-        '#EXTINF:-1 tvg-id="animal" group-title="Documentales y Cultura",Animal Planet',
+        '#EXTINF:-1 tvg-id="animal" group-title="Documentales",Animal Planet',
         "https://example.test/animal.m3u8",
-        '#EXTINF:-1 tvg-id="discovery" group-title="Documentales y Cultura",Discovery Channel',
+        '#EXTINF:-1 tvg-id="discovery" group-title="Documentales",Discovery Channel',
         "https://example.test/discovery.m3u8",
-        '#EXTINF:-1 tvg-id="5ddc503ac7ef120009b101a2" group-title="Documentales y Cultura",Pluto documental A',
+        '#EXTINF:-1 tvg-id="5ddc503ac7ef120009b101a2" group-title="Documentales",Pluto documental A',
         "https://jmp2.uk/plu-5ddc503ac7ef120009b101a2.m3u8",
-        '#EXTINF:-1 tvg-id="63a084934734f30007457b2c" group-title="Documentales y Cultura",Pluto documental B',
+        '#EXTINF:-1 tvg-id="63a084934734f30007457b2c" group-title="Documentales",Pluto documental B',
         "https://jmp2.uk/plu-63a084934734f30007457b2c.m3u8",
     ]
     before[1] = before[1].replace('tvg-id="5ddc503ac7ef120009b101a2"', 'tvg-id="mtv-classic"')
@@ -246,7 +246,7 @@ def test_identidad_tvg_id_no_hereda_orden_por_nombre_compartido() -> None:
 def test_iptvsv_reclasifica_urls_existentes_antes_de_validar_categoria() -> None:
     before = [
         "#EXTM3U",
-        '#EXTINF:-1 tvg-id="channel-a" group-title="Documentales y Cultura",Canal A',
+        '#EXTINF:-1 tvg-id="channel-a" group-title="Documentales",Canal A',
         "https://example.test/channel-a.m3u8",
         '#EXTINF:-1 tvg-id="channel-b" group-title="Anime",Canal B',
         "https://example.test/channel-b.m3u8",
@@ -255,7 +255,7 @@ def test_iptvsv_reclasifica_urls_existentes_antes_de_validar_categoria() -> None
         {"url": "https://example.test/channel-a.m3u8", "categoria": "Entretenimiento Premium", "nombre": "Canal A"},
         {"url": "https://example.test/channel-b.m3u8", "categoria": "Infantiles", "nombre": "Canal B"},
     ]
-    categories = ["Documentales y Cultura", "Entretenimiento Premium", "Anime", "Infantiles"]
+    categories = ["Documentales", "Entretenimiento Premium", "Anime", "Infantiles"]
     updated, moved, conflicts = reclasificar_iptvsv_existente(before, channels, categories)
     assert moved == 2, moved
     assert conflicts == 0, conflicts
@@ -302,20 +302,20 @@ def test_validar_orden_ignora_pluto_movido_al_final_de_categoria() -> None:
 def test_restaurar_orden_de_duplicados_historicos_sin_tvg_id() -> None:
     before = [
         "#EXTM3U",
-        '#EXTINF:-1 group-title="Documentales y Cultura",Animal Planet HD [Opc.2]',
+        '#EXTINF:-1 group-title="Documentales",Animal Planet HD [Opc.2]',
         "https://example.test/animal-hd-1.m3u8",
-        '#EXTINF:-1 group-title="Documentales y Cultura",Animal Planet HD [Opc.2]',
+        '#EXTINF:-1 group-title="Documentales",Animal Planet HD [Opc.2]',
         "https://example.test/animal-hd-2.m3u8",
-        '#EXTINF:-1 group-title="Documentales y Cultura",Animal Planet SD [Opc.3]',
+        '#EXTINF:-1 group-title="Documentales",Animal Planet SD [Opc.3]',
         "https://example.test/animal-sd.m3u8",
     ]
     after = [
         "#EXTM3U",
-        '#EXTINF:-1 group-title="Documentales y Cultura",Animal Planet SD [Opc.3]',
+        '#EXTINF:-1 group-title="Documentales",Animal Planet SD [Opc.3]',
         "https://example.test/animal-sd.m3u8",
-        '#EXTINF:-1 group-title="Documentales y Cultura",Animal Planet HD [Opc.2]',
+        '#EXTINF:-1 group-title="Documentales",Animal Planet HD [Opc.2]',
         "https://example.test/animal-hd-1.m3u8",
-        '#EXTINF:-1 group-title="Documentales y Cultura",Animal Planet HD [Opc.2]',
+        '#EXTINF:-1 group-title="Documentales",Animal Planet HD [Opc.2]',
         "https://example.test/animal-hd-2.m3u8",
     ]
     restored = restaurar_orden_original_por_categoria(after, before)
@@ -415,16 +415,16 @@ def test_restaurar_no_pluto_no_fusiona_ids_distintos_por_nombre() -> None:
 def test_sincronizar_url_y_nombre_por_tvg_id() -> None:
     lineas = [
         "#EXTM3U",
-        '#EXTINF:-1 tvg-id="channel-a" tvg-name="Nombre viejo" group-title="Documentales y Cultura",Nombre viejo [Opc.2]',
+        '#EXTINF:-1 tvg-id="channel-a" tvg-name="Nombre viejo" group-title="Documentales",Nombre viejo [Opc.2]',
         "https://old.example/channel-a.m3u8",
     ]
     canal = {
-        "extinf": '#EXTINF:-1 tvg-id="channel-a" tvg-name="Nombre nuevo" group-title="Documentales y Cultura",Nombre nuevo',
+        "extinf": '#EXTINF:-1 tvg-id="channel-a" tvg-name="Nombre nuevo" group-title="Documentales",Nombre nuevo',
         "nombre": "Nombre nuevo",
-        "categoria": "Documentales y Cultura",
+        "categoria": "Documentales",
         "url": "https://new.example/channel-a.m3u8",
     }
-    updated, stats = sincronizar_enlaces_existentes(lineas, [(canal, "Documentales y Cultura")])
+    updated, stats = sincronizar_enlaces_existentes(lineas, [(canal, "Documentales")])
     assert updated[-1] == "https://new.example/channel-a.m3u8", updated
     assert updated[1].endswith(",Nombre nuevo [Opc.2]"), updated[1]
     assert stats["urls_actualizadas"] == 1, stats
@@ -618,7 +618,7 @@ def test_pluto_mx_importer() -> None:
         "https://example.test/baby.m3u8",
         '#EXTINF:-1 tvg-id="wipeout" group-title="Competencia",Wipe Out',
         "https://example.test/wipeout.m3u8",
-        '#EXTINF:-1 tvg-id="docs" group-title="Documentales y Cultura",Documental base',
+        '#EXTINF:-1 tvg-id="docs" group-title="Documentales",Documental base',
         "https://example.test/docs.m3u8",
         '#EXTINF:-1 tvg-id="life" group-title="Estilo De Vida",Estilo base',
         "https://example.test/life.m3u8",
@@ -641,7 +641,7 @@ def test_pluto_mx_importer() -> None:
     assert "Cazador de Homicidas (OPCIÓN 2)" in result_text
     assert "Claro Sports (México) (OPCIÓN 2)" in result_text
     assert "I Shouldn't Be Alive (OPCIÓN 2)" in result_text
-    assert 'group-title="Documentales y Cultura",I Shouldn\'t Be Alive' in result_text
+    assert 'group-title="Documentales",I Shouldn\'t Be Alive' in result_text
     assert 'group-title="Estilo De Vida",Pluto TV Mi Obsesión Favorita' in result_text
     again, audit_again = integrar_pluto_mx(result, FakeSession())
     assert audit_again["agregadas"] == 0, audit_again
@@ -747,45 +747,45 @@ def test_magma_and_original_entertainment_blocks_are_sorted() -> None:
         def get(self, url: str, timeout: int):
             return FakeResponse("\n".join([
                 "#EXTM3U",
-                '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Alpha',
+                '#EXTINF:-1 group-title="Entretenimiento",Alpha',
                 "https://magma.example/alpha.m3u8",
-                '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Zulu',
+                '#EXTINF:-1 group-title="Entretenimiento",Zulu',
                 "https://magma.example/zulu.m3u8",
             ]))
 
     lines = [
         "#EXTM3U",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Retro TV',
+        '#EXTINF:-1 group-title="Entretenimiento",Retro TV',
         "https://original.example/retro.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Zulu [MAGMA]',
+        '#EXTINF:-1 group-title="Entretenimiento",Zulu [MAGMA]',
         "https://magma.example/zulu.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Original Zulu',
+        '#EXTINF:-1 group-title="Entretenimiento",Original Zulu',
         "https://original.example/zulu.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Venevisión Internacional (Venezuela)',
+        '#EXTINF:-1 group-title="Entretenimiento",Venevisión Internacional (Venezuela)',
         "https://original.example/venevision-int.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Venevisión [V3](Venezuela)',
+        '#EXTINF:-1 group-title="Entretenimiento",Venevisión [V3](Venezuela)',
         "https://original.example/venevision-v3.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Venevisión (Venezuela)[Opc.2]',
+        '#EXTINF:-1 group-title="Entretenimiento",Venevisión (Venezuela)[Opc.2]',
         "https://original.example/venevision-opc2.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Venevisión [V2](Venezuela)',
+        '#EXTINF:-1 group-title="Entretenimiento",Venevisión [V2](Venezuela)',
         "https://original.example/venevision-v2.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Venevisión (Venezuela)',
+        '#EXTINF:-1 group-title="Entretenimiento",Venevisión (Venezuela)',
         "https://original.example/venevision.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Chespirito TV',
+        '#EXTINF:-1 group-title="Entretenimiento",Chespirito TV',
         "https://original.example/chespirito.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Alpha [MAGMA]',
+        '#EXTINF:-1 group-title="Entretenimiento",Alpha [MAGMA]',
         "https://magma.example/alpha.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Los Simpson Latino Opc. 2',
+        '#EXTINF:-1 group-title="Entretenimiento",Los Simpson Latino Opc. 2',
         "https://original.example/simpson2.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Original Alpha',
+        '#EXTINF:-1 group-title="Entretenimiento",Original Alpha',
         "https://original.example/alpha.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",El Chavo TV',
+        '#EXTINF:-1 group-title="Entretenimiento",El Chavo TV',
         "https://original.example/chavo.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Los Simpson Latino',
+        '#EXTINF:-1 group-title="Entretenimiento",Los Simpson Latino',
         "https://original.example/simpson.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Canal fijo extra',
+        '#EXTINF:-1 group-title="Entretenimiento",Canal fijo extra',
         "https://original.example/fijo-extra.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Canal original extra',
+        '#EXTINF:-1 group-title="Entretenimiento",Canal original extra',
         "https://original.example/extra.m3u8",
         '#EXTINF:-1 group-title="Anime",Delmi TV [V2]',
         "https://original.example/delmi.m3u8",
@@ -794,7 +794,7 @@ def test_magma_and_original_entertainment_blocks_are_sorted() -> None:
     names = [
         line.split(",", 1)[1]
         for line in result
-        if line.startswith("#EXTINF") and 'group-title="Entretenimiento / Cine / Series"' in line
+        if line.startswith("#EXTINF") and 'group-title="Entretenimiento"' in line
     ]
     assert names[:5] == [
         "Los Simpson Latino",

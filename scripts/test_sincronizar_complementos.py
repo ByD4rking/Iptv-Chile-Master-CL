@@ -1138,9 +1138,9 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
     def test_same_visible_cygtvcl_name_groups_when_tvg_name_differs(self):
         lines = [
             "#EXTM3U",
-            '#EXTINF:-1 tvg-name="CYGTVCL principal" group-title="CHILE TV",CYGTVCL',
+            '#EXTINF:-1 tvg-name="CYGTVCL principal" group-title="CHILE",CYGTVCL',
             "https://cygtvcl.example/primary.m3u8",
-            '#EXTINF:-1 tvg-name="CYGTVCL alternativa" group-title="CHILE TV",CYGTVCL',
+            '#EXTINF:-1 tvg-name="CYGTVCL alternativa" group-title="CHILE",CYGTVCL',
             "https://cygtvcl.example/alternative.m3u8",
         ]
         output = _group_and_label_alternatives(lines, {})
@@ -1163,8 +1163,8 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
 
     def test_hd_sd_variants_are_not_grouped_as_alternatives(self):
         lines = ["#EXTM3U"] + (
-            entry("", "Cine / Películas", "Cine Marvel", "https://cine.example/sd.m3u8")
-            + entry("", "Cine / Películas", "Cine Marvel HD", "https://cine.example/hd.m3u8")
+            entry("", "Películas", "Cine Marvel", "https://cine.example/sd.m3u8")
+            + entry("", "Películas", "Cine Marvel HD", "https://cine.example/hd.m3u8")
         )
         output = _group_and_label_alternatives(lines, {})
         names = [ap.extraer_nombre(line) for line in output if line.startswith("#EXTINF")]
@@ -1298,11 +1298,11 @@ class InformativosClassificationTests(unittest.TestCase):
     def test_iptvsv_priority_news_override_country_or_source_folder(self):
         categories = [
             "Informativos", "Argentina", "España",
-            "Entretenimiento / Cine / Series", "Telemundo Noticias",
+            "Entretenimiento", "Telemundo Noticias",
         ]
         cases = [
             ("Argentina", "TN 🇦🇷"),
-            ("Entretenimiento / Cine / Series", "CGTN Español"),
+            ("Entretenimiento", "CGTN Español"),
             ("Telemundo Noticias", "Telemundo Noticias Ahora"),
             ("España", "Euronews Español"),
             ("España", "RTVE Canal 24 Horas (España)"),
@@ -1412,9 +1412,9 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
 
     def test_global_category_order_keeps_countries_at_the_end(self):
         categories = [
-            "Informativos", "Argentina 🇦🇷", "Anime", "CHILE TV", "Perú",
-            "Competencia", "Infantiles", "Música", "Cine / Películas",
-            "Entretenimiento / Cine / Series", "Bolivia",
+            "Informativos", "Argentina 🇦🇷", "Anime", "CHILE", "Perú",
+            "Competencia", "Infantiles", "Música", "Películas",
+            "Entretenimiento", "Bolivia",
         ]
         sample = ["#EXTM3U"]
         for index, category in enumerate(categories):
@@ -1424,8 +1424,8 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
         output = blindajes.ordenar_categorias_definitivo(sample)
         actual = [block["category"] for block in blindajes._split_blocks(output)[1]]
         self.assertEqual(actual, [
-            "CHILE TV", "Anime", "Competencia", "Infantiles",
-            "Entretenimiento / Cine / Series", "Cine / Películas",
+            "CHILE", "Anime", "Competencia", "Infantiles",
+            "Entretenimiento", "Películas",
             "Informativos", "Música", "Argentina 🇦🇷", "Perú", "Bolivia",
         ])
         self.assertTrue(blindajes.validar_orden_categorias(output))
@@ -1436,7 +1436,7 @@ class AuthorizedLogoOverrideTests(unittest.TestCase):
         other = "https://logos.example/other.png"
         current = ["#EXTM3U"]
         current += [
-            '#EXTINF:-1 tvg-id="tvn.local" group-title="CHILE TV" tvg-logo="https://source.example/wrong.png",TVN HD (LOCAL)',
+            '#EXTINF:-1 tvg-id="tvn.local" group-title="CHILE" tvg-logo="https://source.example/wrong.png",TVN HD (LOCAL)',
             "https://streams.example/tvn.m3u8",
             '#EXTINF:-1 tvg-id="tvchile.1080" group-title="Entretenimiento Premium" tvg-logo="https://source.example/wrong.png",TV Chile (1080p) [Geo-blocked]',
             "https://streams.example/tvchile.m3u8",
@@ -1445,7 +1445,7 @@ class AuthorizedLogoOverrideTests(unittest.TestCase):
         ]
         original = ["#EXTM3U"]
         original += [
-            f'#EXTINF:-1 tvg-id="tvn.local" group-title="CHILE TV" tvg-logo="{old}",TVN HD (LOCAL)',
+            f'#EXTINF:-1 tvg-id="tvn.local" group-title="CHILE" tvg-logo="{old}",TVN HD (LOCAL)',
             "https://streams.example/tvn-old.m3u8",
             f'#EXTINF:-1 tvg-id="tvchile.1080" group-title="Entretenimiento Premium" tvg-logo="{old}",TV Chile (1080p) [Geo-blocked]',
             "https://streams.example/tvchile-old.m3u8",
