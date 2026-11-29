@@ -5,6 +5,7 @@ from pathlib import Path
 import alimentar_principal as ap
 
 PLAYLIST = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u")
+# Pauta TV es prioridad nacional y debe quedar antes de las señales regionales.
 EXPECTED = [
     re.compile(r"^CNN Chile", re.I),
     re.compile(r"^24 Horas TVN", re.I),
