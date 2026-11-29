@@ -106,7 +106,7 @@ def main():
     lines = list(preamble)
     for block in blocks:
         lines.extend(block)
-    lines = ordenar_y_normalizar_carpetas(lines)
+    lines, cambios_orden = ordenar_y_normalizar_carpetas(lines)
     lines = mover_paises_al_final(lines)
     lines = reordenar_canales_especiales(lines)
 
