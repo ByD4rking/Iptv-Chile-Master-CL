@@ -11,7 +11,7 @@ import json
 import re
 import sys
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
@@ -35,8 +35,8 @@ def parse_playlist(path: Path) -> dict[str, dict]:
     lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
     if not any(line.strip().startswith("#EXTM3U") for line in lines[:5]):
         raise ValueError(f"{path}: no contiene cabecera #EXTM3U")
-    records: dict[str, dict] = {}
-    occurrences: defaultdict[str, int] = defaultdict(int)
+
+    parsed = []
     for line_no, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line.startswith("#EXTINF:"):
@@ -46,28 +46,43 @@ def parse_playlist(path: Path) -> dict[str, dict]:
         tvg_id = attribute(line, "tvg-id")
         channel_id = attribute(line, "channelId")
         group = attribute(line, "group-title")
-        # channelId="-1" es un marcador genérico, no una identidad única.
-        # Usar ese valor agrupaba casi toda la lista y desplazaba los logos al
-        # insertar canales nuevos. El nombre estable permite tolerar cambios de categoría.
-        identity = (
+        group_key = normalize(group)
+        if group_key == "informativos":
+            group_key = "noticieros"
+
+        # channelId puede repetirse en países distintos: el nombre estable
+        # evita que al ordenar países se intercambien sus logos.
+        base_identity = (
             "tvg-id:" + normalize(tvg_id) if tvg_id else
-            "channel-id:" + normalize(channel_id)
+            "channel-id:" + normalize(channel_id) + "|name:" + normalize(tvg_name)
             if channel_id and normalize(channel_id) not in {"-1", "0"} else
             "name:" + normalize(tvg_name)
         )
+        parsed.append({
+            "line": line_no, "name": name, "tvg_name": tvg_name,
+            "group": group, "group_key": group_key,
+            "base_identity": base_identity,
+            "tvg_logo": attribute(line, "tvg-logo"),
+            "logo": attribute(line, "logo"),
+        })
+
+    # Los nombres únicos conservan identidad al cambiar de carpeta. Solo los
+    # homónimos usan la categoría como desempate, evitando cruces entre países.
+    base_counts = Counter(row["base_identity"] for row in parsed)
+    occurrences: defaultdict[str, int] = defaultdict(int)
+    records: dict[str, dict] = {}
+    for row in parsed:
+        identity = row["base_identity"]
+        if base_counts[identity] > 1:
+            identity += "|group:" + row["group_key"]
         occurrences[identity] += 1
         key = identity if occurrences[identity] == 1 else f"{identity}#{occurrences[identity]}"
         records[key] = {
-            "identity": key,
-            "name": name,
-            "tvg_name": tvg_name,
-            "group": group,
-            "tvg_logo": attribute(line, "tvg-logo"),
-            "logo": attribute(line, "logo"),
-            "line": line_no,
+            "identity": key, "name": row["name"], "tvg_name": row["tvg_name"],
+            "group": row["group"], "tvg_logo": row["tvg_logo"],
+            "logo": row["logo"], "line": row["line"],
         }
     return records
-
 
 def compare_playlists(before: dict[str, dict], after: dict[str, dict]) -> dict:
     old_keys, new_keys = set(before), set(after)
