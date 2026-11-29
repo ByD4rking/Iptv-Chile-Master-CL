@@ -8,8 +8,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 TARGETS = {
-    "pluto_es": ("Bob Esponja [Opción 2]", "5f1aca0b4e448e00075e7c5e"),
-    "de_es": ("Bob Esponja (720p)", "BobEsponja.de@ES"),
+    "pluto_es": "Bob Esponja [Opción 2]",
+    "de_es": "Bob Esponja (720p)",
 }
 
 def parse_blocks(text):
@@ -82,17 +82,15 @@ def main():
             and query.get("country", [""])[-1] == "ES"
             and query.get("preferredLanguage", [""])[-1] == "es-ES"
         )
-        de_es = cid == "BobEsponja.de@ES"
+        de_es = name(block) == "Bob Esponja (720p)"
         target_key = "pluto_es" if pluto_es else ("de_es" if de_es else None)
         if target_key:
             if target_key in found:
                 raise SystemExit(f"ERROR: señal española duplicada: {target_key}")
-            display_name, expected_id = TARGETS[target_key]
-            if cid != expected_id:
-                raise SystemExit(f"ERROR: identificador inesperado para {target_key}")
+            display_name = TARGETS[target_key]
             if category(block) not in ("Infantiles", "España"):
                 raise SystemExit(f"ERROR: {display_name} está en carpeta inesperada: {category(block)}")
-            found[target_key] = display_name
+            found[target_key] = {"name": display_name, "tvg_id": cid}
             result.append(set_spain(block, display_name))
         else:
             result.append(block)
@@ -137,8 +135,8 @@ def main():
     ]
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("MOVIDOS_A_ESPANA=2")
-    for key, (title, cid) in TARGETS.items():
-        print(f"ESPAÑA | {title} | {cid} | selector={key}")
+    for key, title in TARGETS.items():
+        print(f"ESPAÑA | {title} | tvg-id={found[key]['tvg_id']} | selector={key}")
     print(f"OTRAS_SEÑALES_BOB_ESPOJA_CONSERVADAS={len(bob_all)-2}")
 
 if __name__ == "__main__":
