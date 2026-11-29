@@ -13,19 +13,19 @@ def main():
         errors="replace"
     )
 
-    # La categoría oficial de Chile en la principal es CHILE TV.
+    # La categoría oficial de Chile en la principal es CHILE.
     # Este paso NO crea/recrea ninguna categoría eliminada y solo
-    # normaliza variantes antiguas de Chile hacia CHILE TV.
+    # normaliza variantes antiguas de Chile hacia CHILE.
     texto = re.sub(
         r'group-title="CHILE\s+TV"',
-        'group-title="CHILE TV"',
+        'group-title="CHILE"',
         texto,
         flags=re.IGNORECASE
     )
 
     texto = re.sub(
         r'group-title="CHILE"',
-        'group-title="CHILE TV"',
+        'group-title="CHILE"',
         texto,
         flags=re.IGNORECASE
     )
@@ -47,7 +47,7 @@ def main():
     print("=" * 70)
     print("CATEGORÍA CHILE CORREGIDA")
     print("=" * 70)
-    print(f"Entradas CHILE TV: {cantidad}")
+    print(f"Entradas CHILE: {cantidad}")
     print("=" * 70)
 
 

@@ -10,11 +10,11 @@ def buscar_categoria_principal(
     Devuelve la categoría destino del país.
 
     CHILE:
-        Siempre -> CHILE TV
+        Siempre -> CHILE
 
     Nunca:
         CHILE
-        CHILE TV Y RADIO
+        CHILE Y RADIO
 
     Resto:
         Busca la categoría correspondiente al país.
@@ -36,7 +36,7 @@ def buscar_categoria_principal(
             if normalizar_texto(categoria) == "chile tv":
                 return categoria
 
-        # Si todavía no existe, el llamador creará CHILE TV.
+        # Si todavía no existe, el llamador creará CHILE.
         return None
 
     # ========================================================
@@ -170,9 +170,9 @@ def resolver_categoria(
 
     Reglas:
 
-    - CL.m3u -> CHILE TV
-    - Nunca usar CHILE
-    - Nunca usar CHILE TV Y RADIO para CL.m3u
+    - CL.m3u -> CHILE
+    - CHILE es el nombre oficial de la carpeta principal
+    - CHILE es el nombre oficial de la carpeta principal Y RADIO para CL.m3u
     - Cada país va a su categoría correspondiente.
     """
 
@@ -194,12 +194,12 @@ def resolver_categoria(
 
         categoria_forzada = categoria_configurada
 
-        # Seguridad: nunca permitir CHILE.
+        # Seguridad: normalizar Chile a la carpeta oficial CHILE.
         if (
             normalizar_texto(categoria_forzada)
             == "chile"
         ):
-            return "CHILE TV"
+            return "CHILE"
 
         return categoria_forzada
 
@@ -227,12 +227,12 @@ def resolver_categoria(
         #
         # NO devolver:
         #   CHILE
-        #   CHILE TV Y RADIO
+        #   CHILE Y RADIO
         #
         # SIEMPRE:
-        #   CHILE TV
+        #   CHILE
 
-        return "CHILE TV"
+        return "CHILE"
 
     # ========================================================
     # RESTO DE PAÍSES

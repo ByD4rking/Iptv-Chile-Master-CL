@@ -222,13 +222,13 @@ def blindar_logos(lineas, referencia):
     }
 
 def validar_logos_chile_tv(lineas, referencia):
-    """Falla si un logo histórico de CHILE TV cambia o si una señal nueva trae uno no autorizado."""
+    """Falla si un logo histórico de CHILE cambia o si una señal nueva trae uno no autorizado."""
     _, original_blocks = _split_blocks(referencia)
     _, current_blocks = _split_blocks(lineas)
-    target = _norm("CHILE TV")
+    target = _norm("CHILE")
 
     candidates = defaultdict(set)
-    # La identidad histórica es global: un canal que se reclasifica a CHILE TV
+    # La identidad histórica es global: un canal que se reclasifica a CHILE
     # conserva exactamente su logo previo aunque antes estuviera en otra carpeta.
     # La categoría sigue formando parte de la clave category_name, por lo que
     # un nombre coincidente por sí solo no autoriza logos de otra categoría.
@@ -261,7 +261,7 @@ def validar_logos_chile_tv(lineas, referencia):
             if actual not in allowed:
                 name = record["name"] or record["tvg_name"] or "(sin nombre)"
                 raise AssertionError(
-                    "Logo manual autorizado incorrecto en CHILE TV: " + name
+                    "Logo manual autorizado incorrecto en CHILE: " + name
                     + "; esperado=" + repr(sorted(allowed)) + ", actual=" + repr(actual)
                 )
             continue
@@ -269,13 +269,13 @@ def validar_logos_chile_tv(lineas, referencia):
             if any(actual):
                 name = record["name"] or record["tvg_name"] or "(sin nombre)"
                 raise AssertionError(
-                    f"Logo no autorizado en señal nueva de CHILE TV: {name}"
+                    f"Logo no autorizado en señal nueva de CHILE: {name}"
                 )
             continue
         if actual != match:
             name = record["name"] or record["tvg_name"] or "(sin nombre)"
             raise AssertionError(
-                f"Logo alterado en CHILE TV: {name}; esperado={match!r}, actual={actual!r}"
+                f"Logo alterado en CHILE: {name}; esperado={match!r}, actual={actual!r}"
             )
     return True
 
@@ -306,13 +306,13 @@ def restaurar_categoria_bloqueada(lineas, referencia, categoria="Anime"):
 
 
 def priorizar_history_documentales(lineas):
-    """Mueve History y luego History 2 al inicio de Documentales y Cultura.
+    """Mueve History y luego History 2 al inicio de Documentales.
 
     Conserva el orden original dentro de cada familia y el orden relativo
     de todos los demás canales y categorías.
     """
     prefix, blocks = _split_blocks(lineas)
-    target = _norm("Documentales y Cultura")
+    target = _norm("Documentales")
     category_records = [record for record in blocks if record["category_key"] == target]
     if not category_records:
         return list(lineas)
@@ -356,7 +356,7 @@ def validar_prioridad_history_documentales(lineas):
     if expected != list(lineas):
         raise AssertionError(
             "History y History 2/H2 no están completos y agrupados al inicio "
-            "de Documentales y Cultura."
+            "de Documentales."
         )
     return True
 
@@ -390,15 +390,15 @@ def ordenar_categorias_definitivo(lineas):
     from alimentar_principal import PAISES_ORDEN_FINAL, CATEGORIAS_PAIS, PAIS_POR_FUENTE
 
     priority = [
-        "CHILE TV",
+        "CHILE",
         "Anime",
         "Competencia",
         "Infantiles",
-        "Entretenimiento / Cine / Series",
-        "Cine / Películas",
+        "Entretenimiento",
+        "Películas",
         "Entretenimiento Premium",
-        "Cine / Películas Premium",
-        "Documentales y Cultura",
+        "Películas Premium",
+        "Documentales",
         "Doramas",
         "Comedia",
         "South Park",

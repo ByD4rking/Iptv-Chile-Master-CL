@@ -369,12 +369,12 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
         return tema
 
     aliases = {
-        "chile": "CHILE TV",
+        "chile": "CHILE",
         "el salvador": "EL Salvador",
         "el salvador - tcs": "EL Salvador",
         "el salvador local": "EL Salvador",
         "tv chichicasteca": "Guatemala",
-        "documentales": "Documentales y Cultura",
+        "documentales": "Documentales",
         "infantil": "Infantiles",
         "teen": "Infantiles",
         "noticias": "Informativos",
@@ -579,7 +579,7 @@ def determinar_destino(categoria, nombre, pais_fuente, categorias):
 
     # LATAM/Chile y los demás países solo se usan cuando no hay temática clara.
     if pais_fuente == "chile":
-        return buscar_categoria_existente("CHILE TV", categorias)
+        return buscar_categoria_existente("CHILE", categorias)
 
     if pais_fuente in CATEGORIAS_PAIS:
         destino = buscar_categoria_existente(CATEGORIAS_PAIS[pais_fuente], categorias)
@@ -603,10 +603,10 @@ def determinar_destino(categoria, nombre, pais_fuente, categorias):
     }
     for pais, nombres in aliases.items():
         if any(normalizar(alias) in texto for alias in nombres):
-            # Chile usa CHILE TV como destino, pero no se agrega al mapa general
-            # de países: esa colección también controla el orden final y CHILE TV
+            # Chile usa CHILE como destino, pero no se agrega al mapa general
+            # de países: esa colección también controla el orden final y CHILE
             # debe permanecer siempre en la primera posición.
-            categoria_destino = "CHILE TV" if pais == "chile" else CATEGORIAS_PAIS[pais]
+            categoria_destino = "CHILE" if pais == "chile" else CATEGORIAS_PAIS[pais]
             destino = buscar_categoria_existente(categoria_destino, categorias)
             if destino:
                 return destino
@@ -616,16 +616,16 @@ def determinar_destino(categoria, nombre, pais_fuente, categorias):
 def determinar_destino_magma(categoria, nombre, categorias):
     """Clasifica MAGMA usando exclusivamente carpetas ya existentes."""
     aliases = {
-        "chile": "CHILE TV",
+        "chile": "CHILE",
         "espn": "ESPN",
         "dsports": "DSports",
         "fox sports": "FOX Sports",
         "deportes": "Deportes",
-        "cine / peliculas": "Cine / Películas",
+        "cine / peliculas": "Películas",
         "infantiles": "Infantiles",
         "anime": "Anime",
-        "documentales y cultura": "Documentales y Cultura",
-        "entretenimiento / cine / series": "Entretenimiento / Cine / Series",
+        "documentales y cultura": "Documentales",
+        "entretenimiento / cine / series": "Entretenimiento",
     }
     destino = aliases.get(normalizar(categoria), categoria)
     existente = buscar_categoria_existente(destino, categorias)
@@ -1533,13 +1533,13 @@ def destino_especial_total_otros(nombre, categoria, categorias):
         (r"\b(infantil|kids|kid|junior|nick jr|rugrats|bob esponja|babyfirst|chiquilines|dreiko)\b", "Infantiles"),
         (r"\b(novela|novelas)\b", "Novelas"),
         (r"\b(series?|csi|drama)\b", "Series"),
-        (r"\b(cine|pelicula|peliculas|horrorfy|fmtv)\b", "Cine / Películas"),
+        (r"\b(cine|pelicula|peliculas|horrorfy|fmtv)\b", "Películas"),
         (r"\b(reality|masterchef|survivor|hell.?s kitchen)\b", "Reality"),
         (r"\b(deporte|deportes|sport|sports|velocidad|motorvision|futbol)\b", "Deportes"),
         (r"\b(retro|clasica|clasico)\b", "Retro"),
         (r"\b(paranormal|misterio|misterios|extraterrestre)\b", "Zona Paranormal"),
         (r"\b(investiga|investigacion|cops|forense)\b", "Investigación"),
-        (r"\b(documental|documentales|cultural|culturales|saber mas|rt doc)\b", "Documentales y Cultura"),
+        (r"\b(documental|documentales|cultural|culturales|saber mas|rt doc)\b", "Documentales"),
         (r"\b(quiz|curiosidad|curioso|vida real)\b", "Curiosidad"),
         (r"\b(estilo de vida|paisajes|encantador de perros|autos|cocinando|viajes)\b", "Estilo De Vida"),
         (r"\b(musica|music|musical)\b", "Música"),
@@ -1558,7 +1558,7 @@ def destino_especial_total_otros(nombre, categoria, categorias):
     # Países explícitos solo si ya existe su carpeta.
     aliases_pais = {
         "bolivia": "Bolivia", "brasil": "Brasil", "brazil": "Brasil",
-        "chile": "CHILE TV", "venezuela": "Venezuela", "el salvador": "El Salvador",
+        "chile": "CHILE", "venezuela": "Venezuela", "el salvador": "El Salvador",
         "guatemala": "Guatemala", "honduras": "Honduras", "costa rica": "Costa Rica",
         "mexico": "México", "colombia": "Colombia", "ecuador": "Ecuador",
         "peru": "Perú", "argentina": "Argentina", "paraguay": "Paraguay",
@@ -1576,7 +1576,7 @@ def blindar_categoria_general(lineas):
     """Reclasifica General por temática o país; falla cerrado si no hay evidencia."""
     categorias = categorias_de_lineas(lineas)
     pais_por_sufijo = {
-        "cl": "CHILE TV", "ar": "Argentina", "pe": "Perú", "bo": "Bolivia",
+        "cl": "CHILE", "ar": "Argentina", "pe": "Perú", "bo": "Bolivia",
         "br": "Brasil", "co": "Colombia", "ec": "Ecuador", "ve": "Venezuela",
         "mx": "México", "py": "Paraguay", "uy": "Uruguay", "cr": "Costa Rica",
         "sv": "El Salvador", "hn": "Honduras", "gt": "Guatemala", "pa": "Panamá",
@@ -1587,12 +1587,12 @@ def blindar_categoria_general(lineas):
         (r"\b(infantil|kids|junior)\b", "Infantiles"),
         (r"\b(novela|novelas|telenovela)\b", "Novelas"),
         (r"\b(series?|drama)\b", "Series"),
-        (r"\b(cine|peliculas?|movies?)\b", "Cine / Películas"),
+        (r"\b(cine|peliculas?|movies?)\b", "Películas"),
         (r"\b(religioso|religiosos|audaz tv)\b", "Religiosos"),
         (r"\b(noticias|noticia|news)\b", "Informativos"),
         (r"\b(deportes?|sports?|futbol)\b", "Deportes"),
         (r"\b(musica|music|radio)\b", "Música"),
-        (r"\b(documentales?|cultura)\b", "Documentales y Cultura"),
+        (r"\b(documentales?|cultura)\b", "Documentales"),
     ]
     salida = list(lineas)
     movidos = 0
@@ -1633,7 +1633,7 @@ def blindar_categoria_general(lineas):
         if not destino:
             paises = (
                 ("venezuela", "Venezuela"), ("peru", "Perú"), ("argentina", "Argentina"),
-                ("ecuador", "Ecuador"), ("chile", "CHILE TV"), ("mexico", "México"),
+                ("ecuador", "Ecuador"), ("chile", "CHILE"), ("mexico", "México"),
                 ("espana", "España"), ("bolivia", "Bolivia"), ("brasil", "Brasil"),
                 ("colombia", "Colombia"), ("paraguay", "Paraguay"), ("uruguay", "Uruguay"),
                 ("honduras", "Honduras"), ("guatemala", "Guatemala"), ("panama", "Panamá"),
@@ -2270,7 +2270,7 @@ def ordenar_y_normalizar_carpetas(lineas):
     Ordena y normaliza las carpetas de la principal sin cambiar URLs.
 
     Reglas:
-      - CHILE TV queda primero.
+      - CHILE queda primero.
       - INFANTIL e INFANTILES se unifican en INFANTILES.
       - TEEN se unifica en INFANTILES.
       - NOTICIAS se unifica en INFORMATIVOS.
@@ -2362,7 +2362,7 @@ def ordenar_y_normalizar_carpetas(lineas):
             cambios["noticias_a_informativos"] += 1
 
         elif cat_norm == "documentales":
-            destino_doc = buscar_categoria_existente("Documentales y Cultura", [x["categoria"] for x in bloques])
+            destino_doc = buscar_categoria_existente("Documentales", [x["categoria"] for x in bloques])
             if destino_doc:
                 destino = destino_doc
 
@@ -2378,7 +2378,7 @@ def ordenar_y_normalizar_carpetas(lineas):
         if clave_canonica != clave:
             nombres_canonicos = {
                 "el salvador": "El Salvador",
-                "documentales y cultura": "Documentales y Cultura",
+                "documentales y cultura": "Documentales",
                 "brasil": "Brasil",
                 "espana": "España",
             }
@@ -2622,7 +2622,7 @@ def restaurar_no_pluto_existente(lineas, iniciales):
         # categoría original al final de la M3U en vez de eliminarlo.
         if not destino:
             aliases = {
-                "chile": "CHILE TV",
+                "chile": "CHILE",
                 "infantil": "INFANTILES",
                 "teen": "INFANTILES",
                 "noticias": "INFORMATIVOS",
@@ -3061,7 +3061,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     # Estas carpetas tienen un orden específico aplicado por otras reglas;
     # el agrupador debe respetarlo en vez de restaurar su orden histórico.
     categorias_orden_intencional = {
-        normalizar("Entretenimiento / Cine / Series"),
+        normalizar("Entretenimiento"),
         normalizar("Anime"),
         normalizar("Informativos"),
     }
@@ -3244,9 +3244,9 @@ def validar_orden_canales(
         new_items = actual.get(categoria, [])
 
         # Única excepción solicitada: History y History 2 pueden adelantarse
-        # al inicio de Documentales y Cultura. Se excluyen de la comparación
+        # al inicio de Documentales. Se excluyen de la comparación
         # posicional, pero el resto de familias sigue protegido.
-        if categoria == normalizar("Documentales y Cultura"):
+        if categoria == normalizar("Documentales"):
             old_items = [
                 item for item in old_items
                 if not (
@@ -3587,7 +3587,7 @@ def integrar_pluto_mx(lineas, session):
             elif not bases_canonicas:
                 categoria = canonico.get("categoria", "")
                 if normalizar(categoria) == "documentales":
-                    categoria = "Documentales y Cultura"
+                    categoria = "Documentales"
                 base = agregar_base(canonico, categoria)
 
         # Si el feed MX no incluye ID, o el catálogo LATAM no lo relaciona,
@@ -4288,7 +4288,7 @@ def ordenar_anime_alfabeticamente(lineas):
     return salida
 
 def mover_paises_al_final(lineas):
-    """Deja CHILE TV primero y todas las carpetas-país al final.
+    """Deja CHILE primero y todas las carpetas-país al final.
 
     Los países se reconocen por el catálogo maestro y por PAIS_POR_FUENTE,
     así una nueva fuente-país queda protegida sin tener que tocar esta función.
@@ -4401,7 +4401,7 @@ def ordenar_informativos(lineas):
 
 def ordenar_bloques_magma_y_originales(lineas, session):
     """
-    Ordena exclusivamente Entretenimiento / Cine / Series en tres bloques:
+    Ordena exclusivamente Entretenimiento en tres bloques:
       1) Los cinco canales fijos solicitados.
       2) Canales de la fuente MAGMA, alfabéticamente.
       3) Canales originales, alfabéticamente.
@@ -4410,7 +4410,7 @@ def ordenar_bloques_magma_y_originales(lineas, session):
     respuesta = session.get(FUENTE_MAGMA, timeout=30)
     respuesta.raise_for_status()
     canales_magma = parsear_m3u(respuesta.text)
-    categoria_objetivo = normalizar("Entretenimiento / Cine / Series")
+    categoria_objetivo = normalizar("Entretenimiento")
     urls_magma = {
         (canal.get("url") or "").strip()
         for canal in canales_magma
@@ -4418,7 +4418,7 @@ def ordenar_bloques_magma_y_originales(lineas, session):
         and (canal.get("url") or "").strip()
     }
     if not urls_magma:
-        raise RuntimeError("La fuente MAGMA no entregó canales de Entretenimiento / Cine / Series.")
+        raise RuntimeError("La fuente MAGMA no entregó canales de Entretenimiento.")
 
     prefijo = []
     bloques = []
@@ -4449,7 +4449,7 @@ def ordenar_bloques_magma_y_originales(lineas, session):
         if normalizar(b["categoria"]) == categoria_objetivo
     ]
     if not objetivo:
-        raise RuntimeError("No existe la categoría Entretenimiento / Cine / Series en la principal.")
+        raise RuntimeError("No existe la categoría Entretenimiento en la principal.")
 
     fijos = [
         "Los Simpson Latino",
@@ -5149,7 +5149,7 @@ def main():
     lineas = restaurar_orden_original_por_categoria(
         lineas,
         lineas_iniciales,
-        categorias_reordenables={"Entretenimiento / Cine / Series"},
+        categorias_reordenables={"Entretenimiento"},
         ids_pluto=ids_pluto_orden_protegidos,
     )
 
@@ -5270,7 +5270,7 @@ def main():
         lineas,
         lineas_iniciales,
         categorias_reordenables={
-            "Entretenimiento / Cine / Series",
+            "Entretenimiento",
             "Infantiles",
         },
         ids_pluto=ids_pluto_orden_protegidos,
@@ -5386,7 +5386,7 @@ def main():
         # Anime puede recibir altas nuevas desde las fuentes. Su orden final
         # se restaura contra la maestra en el orquestador, después de sincronizar.
         categorias_reordenables={
-            "Entretenimiento / Cine / Series",
+            "Entretenimiento",
             "Infantiles",
             "Anime",
             # Informativos se ordena deliberadamente al final: nacionales/prioritarios
@@ -5509,7 +5509,7 @@ def main():
     print("  - Ninguna fuente puede crear categorías nuevas.")
     print("  - Pluto antiguo se elimina antes de cargar Pluto propio.")
     print("  - Pluto propio usa exclusivamente FUENTES_PLUTO.")
-    print("  - CHILE de fuentes normales -> CHILE TV.")
+    print("  - CHILE de fuentes normales -> CHILE.")
     print("  - LATAM.m3u NO crea carpeta LATAM: sus canales se redistribuyen por país/temática; los no clasificables se omiten.")
     print("=" * 72)
 
