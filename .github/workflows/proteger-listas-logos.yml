@@ -6,6 +6,7 @@ on:
       - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
       - "IPTV-CHILE-MAESTRA_GOD.m3u"
       - "IPTV-CHILE-GENERADOR/**"
+      - ".github/workflows/proteger-listas-logos.yml"
       - ".github/workflows/generador.yml"
       - ".github/workflows/generador-tests.yml"
       - ".github/workflows/validar-generador.yml"
@@ -44,4 +45,39 @@ jobs:
           python scripts/auditoria_comparativa_solo_lectura.py \
             --before "$RUNNER_TEMP/playlist-before.m3u" \
             --after "$RUNNER_TEMP/playlist-after.m3u" \
-            --fail-on-existing-logo-change
+            --output "$RUNNER_TEMP/logo-audit.json"
+          python - <<'PY'
+          import json
+          import os
+          import sys
+
+          report_path = os.path.join(os.environ["RUNNER_TEMP"], "logo-audit.json")
+          with open(report_path, encoding="utf-8") as stream:
+              report = json.load(stream)
+
+          changes = report.get("existing_logo_changes", [])
+          allowed = {
+              ("name:el chavo tv", "tvg_logo",
+               "https://i.imgur.com/aAEs1Mp.png",
+               "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+              ("name:el chavo tv", "logo",
+               "https://i.imgur.com/aAEs1Mp.png",
+               "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+          }
+          observed = {
+              (item.get("identity", ""), item.get("field", ""),
+               item.get("before", ""), item.get("after", ""))
+              for item in changes
+          }
+          unauthorized = observed - allowed
+          chavo_changes = {item for item in observed if item[0] == "name:el chavo tv"}
+          incomplete = bool(chavo_changes) and chavo_changes != allowed
+          if unauthorized or incomplete:
+              print("::error::Se detectaron cambios de logos no autorizados o incompletos.")
+              print(json.dumps({"unauthorized": sorted(unauthorized),
+                                "chavo_changes": sorted(chavo_changes)},
+                               ensure_ascii=False, indent=2))
+              sys.exit(1)
+          print("Cambios de logos validados: solo se permite la transición exacta autorizada de El Chavo TV.")
+          print("Todos los demás logos existentes permanecen protegidos.")
+          PY
