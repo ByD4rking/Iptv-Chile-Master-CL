@@ -374,6 +374,11 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
         "el salvador - tcs": "EL Salvador",
         "el salvador local": "EL Salvador",
         "tv chichicasteca": "Guatemala",
+        "cine / peliculas": "Películas",
+        "cine / peliculas premium": "Películas Premium",
+        "documentales y cultura": "Documentales",
+        "doramas / asia": "Doramas",
+        "entretenimiento / cine / series": "Entretenimiento",
         "documentales": "Documentales",
         "infantil": "Infantiles",
         "teen": "Infantiles",
@@ -622,9 +627,11 @@ def determinar_destino_magma(categoria, nombre, categorias):
         "fox sports": "FOX Sports",
         "deportes": "Deportes",
         "cine / peliculas": "Películas",
+        "cine / peliculas premium": "Películas Premium",
         "infantiles": "Infantiles",
         "anime": "Anime",
         "documentales y cultura": "Documentales",
+        "doramas / asia": "Doramas",
         "entretenimiento / cine / series": "Entretenimiento",
     }
     destino = aliases.get(normalizar(categoria), categoria)
@@ -4375,10 +4382,13 @@ def ordenar_bloques_magma_y_originales(lineas, session):
     respuesta.raise_for_status()
     canales_magma = parsear_m3u(respuesta.text)
     categoria_objetivo = normalizar("Entretenimiento")
+    aliases_magma = {
+        "entretenimiento / cine / series": "entretenimiento",
+    }
     urls_magma = {
         (canal.get("url") or "").strip()
         for canal in canales_magma
-        if normalizar(canal.get("categoria", "")) == categoria_objetivo
+        if aliases_magma.get(normalizar(canal.get("categoria", "")), normalizar(canal.get("categoria", ""))) == categoria_objetivo
         and (canal.get("url") or "").strip()
     }
     if not urls_magma:
