@@ -1,9 +1,54 @@
-"""Valida el orden editorial de carpetas y evita que una sincronización lo desordene."""
+"""Valida el orden editorial explícito de carpetas y evita que una sincronización lo desordene."""
 import argparse, re, sys, unicodedata
 from pathlib import Path
 
-PRIORITY_GROUPS = ["CHILE","Anime","Competencia","Infantiles","Entretenimiento","Películas","Entretenimiento Premium","Películas Premium","Documentales","Doramas","Comedia","South Park","Reality","Retro","Series","Informativos"]
-COUNTRY_GROUPS = {"chile","espana","argentina","peru","bolivia","venezuela","ecuador","costa rica","colombia","mexico","brasil","republica dominicana","paraguay","honduras","guatemala","el salvador","panama","uruguay"}
+PRIORITY_GROUPS = [
+    "CHILE",
+    "Anime",
+    "Competencia",
+    "Infantiles",
+    "Entretenimiento",
+    "Películas",
+    "Entretenimiento Premium",
+    "Películas Premium",
+    "Documentales",
+    "Doramas",
+    "Comedia",
+    "South Park",
+    "Noticieros",
+    "Deportes",
+    "Música",
+    "Reality",
+    "Retro",
+    "Series",
+    "Novelas"
+]
+EXTRA_GROUPS = [
+    "Cine",
+    "Cultura",
+    "Curiosidad",
+    "Fashion",
+    "Investigación",
+    "Estilo De Vida",
+    "Zona Paranormal",
+    "LG Channels",
+    "DSports",
+    "ESPN",
+    "FIFA+",
+    "FOX",
+    "FOX Sports",
+    "Movistar Deportes",
+    "Sky Sports",
+    "Sony Channels",
+    "Tigo Sports / Fox",
+    "Win Sports",
+    "Canela TV",
+    "Rakuten TV",
+    "RUN:TIME TV",
+    "FreeTV",
+    "Religiosos"
+]
+COUNTRY_GROUPS = {"espana", "argentina", "peru", "bolivia", "venezuela", "ecuador", "costa rica", "colombia", "mexico", "brasil", "republica dominicana", "paraguay", "honduras", "guatemala", "el salvador", "panama", "uruguay"}
 
 def normalize(value):
     value = unicodedata.normalize("NFD", value)
@@ -22,15 +67,18 @@ def extract_groups(text):
 def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
-    # Las demás carpetas conservan su orden editorial actual; no se alfabetizan.
-    other=[g for g in present if g not in PRIORITY_GROUPS and normalize(g) not in COUNTRY_GROUPS]
-    countries=[g for g in present if g not in PRIORITY_GROUPS and normalize(g) in COUNTRY_GROUPS]
-    return priority+other+countries
+    extras=[g for g in EXTRA_GROUPS if g in present]
+    countries=sorted((g for g in present if normalize(g) in COUNTRY_GROUPS), key=normalize)
+    unknown=[g for g in present if g not in priority and g not in extras and normalize(g) not in COUNTRY_GROUPS]
+    return priority+extras+unknown+countries
 
 def validate_groups(groups):
     errors=[]
     actual=list(dict.fromkeys(groups)); expected=expected_group_order(groups)
     if actual != expected: errors.append(f"Orden incorrecto. Esperado: {expected}; encontrado: {actual}")
+    known={normalize(g) for g in PRIORITY_GROUPS+EXTRA_GROUPS}|COUNTRY_GROUPS
+    unknown=[g for g in actual if normalize(g) not in known]
+    if unknown: errors.append(f"Carpetas no incluidas en el orden autorizado: {unknown}")
     closed=set(); previous=None
     for group in groups:
         if group != previous:
@@ -41,15 +89,11 @@ def validate_groups(groups):
     return errors
 
 def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument("playlist",type=Path)
-    path=parser.parse_args().playlist
+    parser=argparse.ArgumentParser(); parser.add_argument("playlist",type=Path); path=parser.parse_args().playlist
     try: errors=validate_groups(extract_groups(path.read_text(encoding="utf-8-sig")))
-    except (OSError,UnicodeError,ValueError) as exc:
-        print(f"ERROR: {exc}",file=sys.stderr); return 1
+    except (OSError,UnicodeError,ValueError) as exc: print(f"ERROR: {exc}",file=sys.stderr); return 1
     if errors:
         for error in errors: print(f"::error::{error}",file=sys.stderr)
         return 1
-    print("OK: carpetas en el orden editorial autorizado y sin bloques partidos.")
-    return 0
+    print("OK: carpetas en el orden editorial autorizado, países alfabéticos y sin bloques partidos."); return 0
 if __name__=="__main__": raise SystemExit(main())
