@@ -111,6 +111,7 @@ def main():
     safe_alternatives = []
     for item in alternatives:
         safe_item = {key: value for key, value in item.items() if key != "matches"}
+        safe_item["url"] = safe_url(item["url"])
         safe_item["matches"] = [
             {**match, "url": safe_url(match["url"])} for match in item["matches"]
         ]
@@ -147,7 +148,7 @@ def main():
                 "classification": "CANDIDATO_ALTERNATIVA_URL_DISTINTA",
                 "name": entry["name"],
                 "source_group": entry["group"],
-                "source_url": entry["url"],
+                "source_url": safe_url(entry["url"]),
                 "matched_master_names": " || ".join(match["name"] for match in entry["matches"]),
                 "matched_master_groups": " || ".join(match["group"] for match in entry["matches"]),
                 "matched_master_urls": " || ".join(safe_url(match["url"]) for match in entry["matches"]),
@@ -189,7 +190,7 @@ def main():
         print(f"NEW | {entry['name']} | {entry['group']} | {safe_url(entry['url'])}")
     print("BOB_ESPONJA_ESPANA:")
     for entry in spongebob_es:
-        print(f"SPONGE | {entry['name']} | {entry['url']}")
+        print(f"SPONGE | {entry['name']} | {safe_url(entry['url'])}")
 
 
 if __name__ == "__main__":
