@@ -617,7 +617,7 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
         or ("rtve" in url_norm and re.search(r"\b24h\b", url_norm))
     )
     if rtve_24h:
-        destino_informativos = ap.buscar_categoria_existente("Informativos", categories)
+        destino_informativos = ap.buscar_categoria_existente("Noticieros", categories)
         if destino_informativos:
             return destino_informativos
 
