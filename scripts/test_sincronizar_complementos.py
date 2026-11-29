@@ -1426,7 +1426,7 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
         self.assertEqual(actual, [
             "CHILE", "Anime", "Competencia", "Infantiles",
             "Entretenimiento", "Películas",
-            "Noticieros", "Música", "Argentina 🇦🇷", "Perú", "Bolivia",
+            "Noticieros", "Música", "Argentina 🇦🇷", "Bolivia", "Perú",
         ])
         self.assertTrue(blindajes.validar_orden_categorias(output))
 
