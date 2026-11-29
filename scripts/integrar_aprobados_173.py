@@ -9,6 +9,7 @@ import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 APPROVED = {
@@ -73,6 +74,12 @@ def block_category(block):
     line = block[0]
     match = re.search(r'group-title="([^"]*)"', line, re.I) or re.search(r'\bgroup="([^"]*)"', line, re.I)
     return match.group(1) if match else ""
+
+
+def safe_url(value: str) -> str:
+    parsed = urlsplit(value)
+    suffix = "?[query redacted]" if parsed.query else ""
+    return f"{parsed.scheme}://{parsed.netloc}{parsed.path}{suffix}"
 
 
 def block_url(block):
