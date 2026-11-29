@@ -46,10 +46,14 @@ def parse_playlist(path: Path) -> dict[str, dict]:
         tvg_id = attribute(line, "tvg-id")
         channel_id = attribute(line, "channelId")
         group = attribute(line, "group-title")
+        # channelId="-1" es un marcador genérico, no una identidad única.
+        # Usar ese valor agrupaba casi toda la lista y desplazaba los logos al
+        # insertar canales nuevos. El nombre estable permite tolerar cambios de categoría.
         identity = (
             "tvg-id:" + normalize(tvg_id) if tvg_id else
-            "channel-id:" + normalize(channel_id) if channel_id else
-            "name-group:" + normalize(tvg_name) + "|" + normalize(group)
+            "channel-id:" + normalize(channel_id)
+            if channel_id and normalize(channel_id) not in {"-1", "0"} else
+            "name:" + normalize(tvg_name)
         )
         occurrences[identity] += 1
         key = identity if occurrences[identity] == 1 else f"{identity}#{occurrences[identity]}"
@@ -71,12 +75,11 @@ def compare_playlists(before: dict[str, dict], after: dict[str, dict]) -> dict:
     pairs = [(key, before[key], after[key]) for key in sorted(exact)]
     matched_old, matched_new = set(exact), set(exact)
 
-    # Fallback conservador: si cambió tvg-id, empareja solo por nombre+categoría
-    # cuando la clave es única en ambos snapshots. Nunca adivina entre duplicados.
+    # Fallback conservador: si cambió tvg-id, empareja por nombre visible
+    # solo cuando es único en ambos snapshots. La categoría puede cambiar
+    # legítimamente y no forma parte de la identidad del canal.
     def fallback_key(record: dict) -> str:
-        name = normalize(record.get("tvg_name") or record.get("name", ""))
-        group = normalize(record.get("group", ""))
-        return name + "|" + group if name else ""
+        return normalize(record.get("tvg_name") or record.get("name", ""))
 
     old_fallback: defaultdict[str, list[str]] = defaultdict(list)
     new_fallback: defaultdict[str, list[str]] = defaultdict(list)
