@@ -22,10 +22,10 @@ def sample_playlist(zoom_before_west=False):
         ("España", "Bob Esponja [Opción 2]"),
         ("España", "Bob Esponja (720p)"),
     ]
-    return "#EXTM3U\\n" + "\\n".join(
-        f'#EXTINF:-1 group-title="{group}",{name}\\nhttps://example.test/{i}'
+    return "#EXTM3U\n" + "\n".join(
+        f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.test/{i}'
         for i, (group, name) in enumerate(items)
-    ) + "\\n"
+    ) + "\n"
 
 class CategoryOrderTests(unittest.TestCase):
     def test_orden_prioritario_y_extras_autorizado(self):
@@ -51,7 +51,7 @@ class CategoryOrderTests(unittest.TestCase):
         self.assertTrue(any("dividida" in e for e in validate_groups(["Anime", "Comedia", "Anime"])))
 
     def test_extrae_grupos(self):
-        self.assertEqual(extract_groups('#EXTINF:-1 group-title="Anime",A\\nhttps://a.test/live\\n'), ["Anime"])
+        self.assertEqual(extract_groups('#EXTINF:-1 group-title="Anime",A\nhttps://a.test/live\n'), ["Anime"])
 
     def test_valida_ubicaciones_especiales_aprobadas(self):
         self.assertEqual(validate_special_placements(sample_playlist()), [])
