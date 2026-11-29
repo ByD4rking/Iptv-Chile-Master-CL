@@ -75,12 +75,12 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         url_retro = "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=test"
         lines = [
             "#EXTM3U",
-            '#EXTINF:-1 tvg-name="EnerGeek Radio" tvg-logo="https://cdn.example/radio.png" group-title="CHILE TV",EnerGeek Radio',
+            '#EXTINF:-1 tvg-name="EnerGeek Radio" tvg-logo="https://cdn.example/radio.png" group-title="CHILE",EnerGeek Radio',
             "#EXTVLCOPT:http-reconnect=true",
             url_radio,
             '#EXTINF:-1 tvg-name="Radio duplicada" group-title="Musica",Radio duplicada',
             url_radio,
-            '#EXTINF:-1 tvg-name="EnerGeek Retro" tvg-logo="https://cdn.example/retro.png" group-title="CHILE TV",EnerGeek Retro',
+            '#EXTINF:-1 tvg-name="EnerGeek Retro" tvg-logo="https://cdn.example/retro.png" group-title="CHILE",EnerGeek Retro',
             url_retro,
             '#EXTINF:-1 tvg-name="Retro duplicado" group-title="Series",Retro duplicado',
             url_retro,
