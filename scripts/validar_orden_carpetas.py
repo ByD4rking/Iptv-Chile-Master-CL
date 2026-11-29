@@ -101,6 +101,8 @@ def validate_special_placements(text):
         errors.append("Falta Zona Latina en CHILE.")
     if not viax:
         errors.append("Falta Vía X en CHILE.")
+    if not tvplus:
+        errors.append("Falta TV+ en CHILE.")
     if solo and zona and min(zona) <= max(solo):
         errors.append("Zona Latina debe ir después de Solo TV en CHILE.")
     if zona and viax and min(viax) <= max(zona):
