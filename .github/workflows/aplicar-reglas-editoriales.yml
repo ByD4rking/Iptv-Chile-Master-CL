@@ -1,0 +1,53 @@
+name: Aplicar reglas editoriales a la maestra
+
+on:
+  push:
+    branches:
+      - "fix/mover-west-y-zoom-entretenimiento-20261129"
+    paths:
+      - "scripts/aplicar_reglas_editoriales_una_vez.py"
+      - ".github/workflows/aplicar-reglas-editoriales.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aplicar-reglas-editoriales
+  cancel-in-progress: false
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout de la rama de trabajo
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: true
+      - name: Configurar Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencia necesaria
+        run: python -m pip install requests
+      - name: Aplicar categorías fijas y orden de canales
+        run: |
+          python -m py_compile scripts/alimentar_principal.py scripts/aplicar_reglas_editoriales_una_vez.py scripts/validar_orden_carpetas.py
+          python scripts/aplicar_reglas_editoriales_una_vez.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u \
+            --report reportes/reclasificacion_pauta_chocolate_20261129.md
+      - name: Ejecutar pruebas y validador editorial
+        run: |
+          python -m unittest scripts.test_orden_carpetas -v
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+      - name: Registrar corrección validada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/aplicar-reglas-editoriales.yml
+          git add IPTV-CHILE-MAESTRA_CORREGIDO.m3u reportes/reclasificacion_pauta_chocolate_20261129.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Reclasificar Pauta TV y ChocolateFM según reglas fijas"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No hay cambios que registrar."
+          fi
