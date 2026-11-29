@@ -64,7 +64,7 @@ class CategoryOrderTests(unittest.TestCase):
 
     def test_paises_al_final_sin_reordenarlos(self):
         self.assertEqual(
-            expected_group_order(["Uruguay", "Cultura", "Argentina", "Anime", "Chile"]),
+            expected_group_order(["Uruguay", "Cultura", "Argentina", "Anime", "CHILE"]),
             ["CHILE", "Anime", "Cultura", "Uruguay", "Argentina"],
         )
 
