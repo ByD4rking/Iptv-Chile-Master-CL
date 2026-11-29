@@ -8,7 +8,7 @@ on:
       - "scripts/m3u_structure.py"
       - "scripts/auditar_fuentes.py"
       - "scripts/test_m3u_structure.py"
-      - "scripts/test_auditar_fuentes.py"
+      - "scripts/test_auditar_fuentes.py"\n      - "scripts/validar_orden_carpetas.py"\n      - "scripts/test_orden_carpetas.py"\n      - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
       - ".github/workflows/validar-estructura-m3u.yml"
 
 permissions:
@@ -29,5 +29,5 @@ jobs:
         run: python -m py_compile scripts/m3u_structure.py scripts/auditar_fuentes.py scripts/test_m3u_structure.py
       - name: Pruebas de estructura M3U
         run: python -m unittest discover -s scripts -p 'test_m3u_structure.py' -v
-      - name: Regresión de auditoría de fuentes
+      - name: Pruebas de orden editorial de carpetas\n        run: python -m unittest discover -s scripts -p 'test_orden_carpetas.py' -v\n      - name: Validar orden de la lista maestra\n        run: python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u\n      - name: Regresión de auditoría de fuentes
         run: python -m unittest discover -s scripts -p 'test_auditar_fuentes.py' -v
