@@ -118,9 +118,9 @@ class InformativosOrderTests(unittest.TestCase):
     def test_country_categories_are_always_last_and_chile_is_first(self):
         sample = ["#EXTM3U"]
         categories = [
-            "Anime", "Argentina", "CHILE TV", "Perú", "Ecuador",
+            "Anime", "Argentina", "CHILE", "Perú", "Ecuador",
             "Venezuela", "República Dominicana", "Paraguay", "Bolivia",
-            "Haití", "Japón", "Documentales y Cultura",
+            "Haití", "Japón", "Documentales",
         ]
         for index, category in enumerate(categories):
             sample.extend([
@@ -133,13 +133,13 @@ class InformativosOrderTests(unittest.TestCase):
             re.search(r'group-title="([^"]+)"', line).group(1)
             for line in ordered if line.startswith("#EXTINF")
         ]
-        self.assertEqual(found[0], "CHILE TV")
+        self.assertEqual(found[0], "CHILE")
         country_names = {
             "Argentina", "Perú", "Ecuador", "Venezuela",
             "República Dominicana", "Paraguay", "Bolivia", "Haití", "Japón",
         }
         country_positions = [i for i, name in enumerate(found) if name in country_names]
-        noncountry_positions = [i for i, name in enumerate(found) if name not in country_names and name != "CHILE TV"]
+        noncountry_positions = [i for i, name in enumerate(found) if name not in country_names and name != "CHILE"]
         self.assertTrue(country_positions)
         self.assertLess(max(noncountry_positions), min(country_positions))
         self.assertEqual(

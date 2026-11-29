@@ -17,10 +17,10 @@ def channel(name, category, url):
 
 class CalidadMagmaCineTests(unittest.TestCase):
     def test_only_verified_1080p_16_9_cinema_is_allowed(self):
-        good = channel("Cine Acción", "Cine / Películas", "https://a/good.m3u8")
-        low = channel("Cine Romance", "Cine / Películas", "https://a/low.m3u8")
-        anamorphic = channel("Cine Marvel", "Cine / Películas", "https://a/anamorphic.m3u8")
-        series = channel("Breaking Bad", "Entretenimiento / Cine / Series", "https://a/series.m3u8")
+        good = channel("Cine Acción", "Películas", "https://a/good.m3u8")
+        low = channel("Cine Romance", "Películas", "https://a/low.m3u8")
+        anamorphic = channel("Cine Marvel", "Películas", "https://a/anamorphic.m3u8")
+        series = channel("Breaking Bad", "Entretenimiento", "https://a/series.m3u8")
         outcomes = {
             "https://a/good.m3u8": {"status": "accept", "resolution": "1920x1080", "field_order": "progressive"},
             "https://a/low.m3u8": {"status": "reject", "reason": "resolucion-distinta-de-1920x1080"},
@@ -35,7 +35,7 @@ class CalidadMagmaCineTests(unittest.TestCase):
         self.assertEqual(unverified, [])
 
     def test_unverified_stream_is_not_deleted_or_accepted(self):
-        unknown = channel("Cine 2026", "Cine / Películas", "https://a/unknown.m3u8")
+        unknown = channel("Cine 2026", "Películas", "https://a/unknown.m3u8")
         allowed, rejected, unverified = audit_and_filter_channels(
             [unknown],
             probe=lambda url: {"status": "unknown", "reason": "error-de-red"},
@@ -45,7 +45,7 @@ class CalidadMagmaCineTests(unittest.TestCase):
         self.assertEqual(unverified[0]["channel"], unknown)
 
     def test_non_cinema_channels_do_not_need_1080p_probe(self):
-        series = channel("Friends", "Entretenimiento / Cine / Series", "https://a/friends.m3u8")
+        series = channel("Friends", "Entretenimiento", "https://a/friends.m3u8")
         allowed, rejected, unverified = audit_and_filter_channels(
             [series],
             probe=lambda url: self.fail("No debe sondear series"),
@@ -57,12 +57,12 @@ class CalidadMagmaCineTests(unittest.TestCase):
     def test_remove_only_rejected_cinema_urls(self):
         lines = [
             "#EXTM3U",
-            '#EXTINF:-1 group-title="Cine / Películas",Cine SD',
+            '#EXTINF:-1 group-title="Películas",Cine SD',
             "#EXTVLCOPT:http-user-agent=test",
             "https://a/sd.m3u8",
-            '#EXTINF:-1 group-title="Cine / Películas",Cine HD',
+            '#EXTINF:-1 group-title="Películas",Cine HD',
             "https://a/hd.m3u8",
-            '#EXTINF:-1 group-title="Entretenimiento / Cine / Series",Serie',
+            '#EXTINF:-1 group-title="Entretenimiento",Serie',
             "https://a/serie.m3u8",
         ]
         output = remove_rejected_cinema_blocks(lines, {"https://a/sd.m3u8"})
@@ -72,7 +72,7 @@ class CalidadMagmaCineTests(unittest.TestCase):
         self.assertEqual(sum(line.startswith("#EXTINF") for line in output), 2)
 
     def test_no_rejected_urls_keeps_every_line(self):
-        lines = ["#EXTM3U", '#EXTINF:-1 group-title="Cine / Películas",Cine', "https://a/movie.m3u8"]
+        lines = ["#EXTM3U", '#EXTINF:-1 group-title="Películas",Cine', "https://a/movie.m3u8"]
         self.assertEqual(remove_rejected_cinema_blocks(lines, set()), lines)
 
 
