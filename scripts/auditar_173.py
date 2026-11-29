@@ -11,6 +11,7 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def norm(value: str) -> str:
@@ -27,6 +28,12 @@ def canonical_name(value: str) -> str:
     value = re.sub(r"\b(?:latin america|latam|south|north|panregional)\b", " ", value)
     value = re.sub(r"[^a-z0-9]+", " ", value)
     return re.sub(r"\s+", " ", value).strip()
+
+
+def safe_url(value: str) -> str:
+    parsed = urlsplit(value)
+    suffix = "?[query redacted]" if parsed.query else ""
+    return f"{parsed.scheme}://{parsed.netloc}{parsed.path}{suffix}"
 
 
 def parse_m3u(text: str):
@@ -101,6 +108,14 @@ def main():
     ]
 
     args.outdir.mkdir(parents=True, exist_ok=True)
+    safe_alternatives = []
+    for item in alternatives:
+        safe_item = {key: value for key, value in item.items() if key != "matches"}
+        safe_item["matches"] = [
+            {**match, "url": safe_url(match["url"])} for match in item["matches"]
+        ]
+        safe_alternatives.append(safe_item)
+    safe_spongebob = [{**entry, "url": safe_url(entry["url"])} for entry in spongebob_es]
     report = {
         "source_file": args.source_b64.name,
         "source_count": len(source),
@@ -109,9 +124,9 @@ def main():
         "same_name_different_url_candidates": len(alternatives),
         "new_name_candidates": len(new),
         "duplicate_urls_inside_source": repeated_source_urls,
-        "spongebob_spain_in_master": spongebob_es,
+        "spongebob_spain_in_master": safe_spongebob,
         "exact_duplicates": exact,
-        "alternative_candidates": alternatives,
+        "alternative_candidates": safe_alternatives,
         "new_candidates": new,
     }
     (args.outdir / "audit_173.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -129,7 +144,7 @@ def main():
                 "source_url": entry["url"],
                 "matched_master_names": " || ".join(match["name"] for match in entry["matches"]),
                 "matched_master_groups": " || ".join(match["group"] for match in entry["matches"]),
-                "matched_master_urls": " || ".join(match["url"] for match in entry["matches"]),
+                "matched_master_urls": " || ".join(safe_url(match["url"]) for match in entry["matches"]),
             })
         for entry in new:
             writer.writerow({"classification": "CANDIDATO_NUEVO_NO_COINCIDENCIA_NOMBRE", "name": entry["name"], "source_group": entry["group"], "source_url": entry["url"]})
