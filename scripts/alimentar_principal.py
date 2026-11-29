@@ -2081,6 +2081,21 @@ PAISES_ORDEN_FINAL = {
     "uzbekistan", "vanuatu", "vaticano", "venezuela", "vietnam", "yemen",
     "yibuti", "zambia", "zimbabue",
 }
+ORDEN_PAISES_SOLICITADO = [
+    "espana", "argentina", "peru", "bolivia", "venezuela", "ecuador",
+    "costa rica", "colombia", "mexico", "brasil", "republica dominicana",
+    "paraguay", "honduras", "guatemala", "el salvador", "panama", "uruguay",
+]
+ORDEN_PAISES_INDICE = {pais: indice for indice, pais in enumerate(ORDEN_PAISES_SOLICITADO)}
+ALIASES_PAISES_ORDEN = {"spain": "espana", "brazil": "brasil"}
+
+def indice_orden_pais(categoria):
+    clave = normalizar(categoria)
+    if clave.startswith("el salvador"):
+        clave = "el salvador"
+    clave = ALIASES_PAISES_ORDEN.get(clave, clave)
+    return ORDEN_PAISES_INDICE.get(clave, len(ORDEN_PAISES_SOLICITADO))
+
 
 # Alias de países: evita que "Brasil/Brazil" o "España/Spain" terminen
 # en bloques físicos separados. La categoría visible queda en español.
@@ -2471,17 +2486,16 @@ def ordenar_y_normalizar_carpetas(lineas):
     ]
     orden_indice = {cat: i for i, cat in enumerate(ORDEN_MAESTRO_ACTUAL)}
 
-    # Los países NO se ordenan con el orden antiguo: se mandan todos al
-    # final conservando entre ellos el orden de primera aparición ACTUAL.
-    el_salvador_orden = min((g["primera_orden"] for g in grupos.values() if normalizar(g["categoria"]).startswith("el salvador")), default=10**9)
-
+    # Los países van al final en el orden editorial explícito; otros países
+    # reconocidos se mantienen después, conservando su orden de primera aparición.
     def prioridad(cat_key, primera_orden):
         if cat_key in orden_indice:
             return (10, orden_indice[cat_key])
-        if cat_key.startswith("el salvador"):
-            return (100, el_salvador_orden)
+        clave_pais = "el salvador" if cat_key.startswith("el salvador") else ALIASES_PAISES_ORDEN.get(cat_key, cat_key)
+        if clave_pais in ORDEN_PAISES_INDICE:
+            return (100, ORDEN_PAISES_INDICE[clave_pais])
         if cat_key in PAISES_ORDEN_FINAL:
-            return (100, primera_orden)
+            return (101, primera_orden)
         return (50, primera_orden)
 
     grupos_ordenados = sorted(
@@ -4348,6 +4362,7 @@ def mover_paises_al_final(lineas):
     chile = [bloque for bloque in bloques if bloque["chile"]]
     normales = [bloque for bloque in bloques if not bloque["chile"] and not bloque["pais"]]
     paises = [bloque for bloque in bloques if bloque["pais"]]
+    paises.sort(key=lambda bloque: indice_orden_pais(extraer_categoria(bloque["lineas"][0])))
     salida = list(prefijo)
     for bloque in chile + normales + paises:
         salida.extend(bloque["lineas"])
