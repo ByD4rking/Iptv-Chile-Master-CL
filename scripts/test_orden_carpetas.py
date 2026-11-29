@@ -1,92 +1,18 @@
 import unittest
-from scripts.validar_orden_carpetas import (
-    PRIORITY_GROUPS,
-    expected_group_order,
-    extract_groups,
-    validate_groups,
-)
-
+from scripts.validar_orden_carpetas import PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups, validate_groups
 
 class CategoryOrderTests(unittest.TestCase):
-    def test_orden_prioritario_inmutable(self):
-        self.assertEqual(
-            PRIORITY_GROUPS,
-            [
-                "CHILE",
-                "Anime",
-                "Competencia",
-                "Infantiles",
-                "Entretenimiento",
-                "Películas",
-                "Entretenimiento Premium",
-                "Películas Premium",
-                "Documentales",
-                "Doramas",
-                "Comedia",
-                "South Park",
-                "Reality",
-                "Retro",
-                "Series",
-                "Informativos",
-            ],
-        )
+    def test_orden_prioritario_y_extras_autorizado(self):
+        self.assertEqual(PRIORITY_GROUPS, ["CHILE","Anime","Competencia","Infantiles","Entretenimiento","Películas","Entretenimiento Premium","Películas Premium","Documentales","Doramas","Comedia","South Park","Noticieros","Deportes","Música","Reality","Retro","Series","Novelas"])
+        self.assertEqual(EXTRA_GROUPS, ["Cine","Cultura","Curiosidad","Fashion","Investigación","Estilo De Vida","Zona Paranormal","LG Channels","DSports","ESPN","FIFA+","FOX","FOX Sports","Movistar Deportes","Sky Sports","Sony Channels","Tigo Sports / Fox","Win Sports","Canela TV","Rakuten TV","RUN:TIME TV","FreeTV","Religiosos"])
+    def test_paises_alfabeticos_y_separados_al_final(self):
+        groups = ["Uruguay", "Cine", "España", "CHILE", "Argentina", "Anime", "Perú", "Bolivia"]
+        self.assertEqual(expected_group_order(groups), ["CHILE", "Anime", "Cine", "Argentina", "Bolivia", "España", "Perú", "Uruguay"])
+    def test_tecnologia_no_autorizada_y_noticieros_si(self):
+        self.assertTrue(any("no incluidas" in e for e in validate_groups(["Noticieros", "Tecnología", "CHILE", "Anime"])))
+        self.assertEqual(expected_group_order(["Noticieros", "CHILE", "Anime"]), ["CHILE", "Anime", "Noticieros"])
+    def test_detecta_orden_incorrecto(self): self.assertTrue(validate_groups(["Noticieros", "Anime"]))
+    def test_detecta_categoria_partida(self): self.assertTrue(any("dividida" in e for e in validate_groups(["Anime", "Comedia", "Anime"])))
+    def test_extrae_grupos(self): self.assertEqual(extract_groups('#EXTINF:-1 group-title="Anime",A\\nhttps://a.test/live\\n'), ["Anime"])
 
-    def test_prioridades_y_paises(self):
-        groups = [
-            "Informativos",
-            "CHILE",
-            "Cine",
-            "Doramas",
-            "Anime",
-            "Argentina",
-            "España",
-            "Comedia",
-        ]
-        self.assertEqual(
-            expected_group_order(groups),
-            [
-                "CHILE",
-                "Anime",
-                "Doramas",
-                "Comedia",
-                "Informativos",
-                "Cine",
-                "Argentina",
-                "España",
-            ],
-        )
-
-    def test_extras_conservan_orden_actual(self):
-        self.assertEqual(
-            expected_group_order(["Tecnología", "Cultura", "Deportes", "Anime"]),
-            ["Anime", "Tecnología", "Cultura", "Deportes"],
-        )
-
-    def test_paises_al_final_sin_reordenarlos(self):
-        self.assertEqual(
-            expected_group_order(["Uruguay", "Cultura", "Argentina", "Anime", "CHILE"]),
-            ["CHILE", "Anime", "Cultura", "Uruguay", "Argentina"],
-        )
-
-    def test_detecta_orden_incorrecto(self):
-        self.assertTrue(validate_groups(["Informativos", "Anime"]))
-
-    def test_detecta_categoria_partida(self):
-        self.assertTrue(
-            any(
-                "dividida" in error
-                for error in validate_groups(["Anime", "Comedia", "Anime"])
-            )
-        )
-
-    def test_extrae_grupos(self):
-        self.assertEqual(
-            extract_groups(
-                '#EXTINF:-1 group-title="Anime",A\nhttps://a.test/live\n'
-            ),
-            ["Anime"],
-        )
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+if __name__ == "__main__": unittest.main(verbosity=2)
