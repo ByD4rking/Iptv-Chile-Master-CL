@@ -48,15 +48,15 @@ def url(block):
 def logos(block):
     return re.findall(r'\b(?:tvg-logo|logo)="([^"]*)"', block[0], re.I)
 
-def set_spain(block):
+def set_spain(block, display_name):
     result = list(block)
     first = result[0]
-    if re.search(r'\bgroup-title="[^"]*"', first, re.I):
-        first = re.sub(r'\bgroup-title="[^"]*"', 'group-title="España"', first, count=1, flags=re.I)
+    prefix, comma, _old_display = first.partition(",")
+    if re.search(r'\bgroup-title="[^"]*"', prefix, re.I):
+        prefix = re.sub(r'\bgroup-title="[^"]*"', 'group-title="España"', prefix, count=1, flags=re.I)
     else:
-        prefix, comma, display = first.partition(",")
-        first = prefix + ' group-title="España"' + comma + display
-    result[0] = first
+        prefix += ' group-title="España"'
+    result[0] = prefix + comma + display_name
     return result
 
 def main():
