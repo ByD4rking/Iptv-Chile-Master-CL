@@ -4680,6 +4680,19 @@ def reordenar_canales_especiales(lineas):
                 restantes[anclas[-1] + 1:anclas[-1] + 1] = base + alternativas
                 bloques = restantes
 
+    # Reaplicar el orden de CHILE después de agrupar alternativas de Zona Latina.
+    zona = [b for b in bloques if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("zona latina")]
+    viax = [b for b in bloques if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("via x")]
+    tvplus = [b for b in bloques if categoria_bloque(b) == "chile" and re.match(r"^tv\s*\+", clave_bloque(b)) and "pet" not in clave_bloque(b)]
+    if zona and viax:
+        mover = zona + viax + tvplus
+        ids = {id(b) for b in mover}
+        restantes = [b for b in bloques if id(b) not in ids]
+        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("solo tv")]
+        if anclas:
+            restantes[anclas[-1] + 1:anclas[-1] + 1] = mover
+            bloques = restantes
+
     # Los dos WEST deben preceder a todas las señales Zoom Tecnológico.
     west = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
     zoom = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and "zoom tecnologico" in clave_bloque(b)]
