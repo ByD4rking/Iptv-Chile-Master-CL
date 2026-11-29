@@ -1,15 +1,12 @@
 # Aplicación de reglas editoriales fijas
 
 - Entradas antes/después: **4595 / 4595**
-- Canales reclasificados por regla fija: **4**
+- Canales reclasificados por regla fija: **0**
 - URLs conservadas exactamente.
 - Logos conservados exactamente.
 
 ## Reclasificaciones
-- ChocolateFM | CL: CHILE → Música
-- Pauta TV | CL: CHILE → Noticieros
-- Cine Western: Películas → Entretenimiento
-- WEST TV: Películas → Entretenimiento
+- No se requirieron cambios de categoría.
 
 ## Reglas que quedan protegidas en el sincronizador
 - Pauta TV → Noticieros.
