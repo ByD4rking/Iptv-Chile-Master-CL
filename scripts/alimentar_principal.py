@@ -4663,7 +4663,7 @@ def reordenar_canales_especiales(lineas):
             bloques = restantes
 
     # Agrupar base y alternativas en CHILE, Noticieros y Música.
-    for categoria_objetivo, prefijo_familia in (("chile", "zona latina"), ("noticieros", "pauta"), ("musica", "chocolatefm")):
+    for categoria_objetivo, prefijo_familia in (("chile", "zona latina"), ("musica", "chocolatefm")):
         def coincide(b):
             key = clave_bloque(b)
             if categoria_bloque(b) != categoria_objetivo:
@@ -4692,6 +4692,19 @@ def reordenar_canales_especiales(lineas):
         if anclas:
             restantes[anclas[-1] + 1:anclas[-1] + 1] = mover
             bloques = restantes
+
+    # Pauta TV es prioridad nacional: agrupar sus alternativas sin enviarlas
+    # detrás de las señales regionales.
+    pauta = [b for b in bloques if categoria_bloque(b) == "noticieros" and clave_bloque(b).startswith("pauta")]
+    if len(pauta) > 1:
+        ids = {id(b) for b in pauta}
+        indices = [i for i, b in enumerate(bloques) if id(b) in ids]
+        primera = min(indices)
+        base = [b for b in pauta if "opcion" not in normalizar(extraer_nombre(b[0]))]
+        alternativas = [b for b in pauta if "opcion" in normalizar(extraer_nombre(b[0]))]
+        restantes = [b for b in bloques if id(b) not in ids]
+        restantes[primera:primera] = base + alternativas
+        bloques = restantes
 
     # Los dos WEST deben preceder a todas las señales Zoom Tecnológico.
     west = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
