@@ -71,20 +71,15 @@ def main():
     before_logos = {channel_id(block): logos(block) for block in blocks if channel_id(block)}
 
     found = {}
-    bob_all = []
     result = []
     for block in blocks:
         cid = channel_id(block)
         title = name(block)
-        if "bob esponja" in title.casefold() or "spongebob" in title.casefold():
-            bob_all.append((title, category(block), cid))
         if cid in TARGETS:
-            if title != TARGETS[cid]:
-                raise SystemExit(f"ERROR: tvg-id {cid} tiene nombre inesperado: {title}")
             if cid in found:
                 raise SystemExit(f"ERROR: tvg-id duplicado para señal objetivo: {cid}")
             found[cid] = title
-            result.append(set_spain(block))
+            result.append(set_spain(block, TARGETS[cid]))
         else:
             result.append(block)
 
@@ -92,6 +87,11 @@ def main():
     if missing:
         raise SystemExit(f"ERROR: no se encontraron las señales españolas esperadas: {sorted(missing)}")
 
+    bob_all = [
+        (name(block), category(block), channel_id(block))
+        for block in result
+        if "bob esponja" in name(block).casefold() or "spongebob" in name(block).casefold()
+    ]
     after_urls = Counter(url(block) for block in result if url(block))
     after_logos = {channel_id(block): logos(block) for block in result if channel_id(block)}
     if before_urls != after_urls:
