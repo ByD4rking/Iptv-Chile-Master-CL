@@ -126,7 +126,7 @@ jobs:
       - name: Probar protección de auditoría de logos
         run: python -m unittest discover -s scripts -p 'test_auditar_logos.py' -v
 
-      - name: Verificar prioridad de Informativos
+      - name: Verificar prioridad de Noticieros
         run: python -m unittest discover -s scripts -p 'test_informativos_order.py' -v
 
       - name: Publicar informe de logos para revisión
