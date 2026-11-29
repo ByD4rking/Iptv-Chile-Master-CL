@@ -2,7 +2,7 @@
 import argparse, re, sys, unicodedata
 from pathlib import Path
 
-PRIORITY_GROUPS = ["CHILE TV","Anime","Competencia","Infantiles","Entretenimiento / Cine / Series","Cine / Películas","Entretenimiento Premium","Cine / Películas Premium","Documentales y Cultura","Doramas / Asia","Comedia","South Park","Reality","Retro","Series","Informativos"]
+PRIORITY_GROUPS = ["CHILE","Anime","Competencia","Infantiles","Entretenimiento","Películas","Entretenimiento Premium","Películas Premium","Documentales","Doramas","Comedia","South Park","Reality","Retro","Series","Informativos"]
 COUNTRY_GROUPS = {"chile","espana","argentina","peru","bolivia","venezuela","ecuador","costa rica","colombia","mexico","brasil","republica dominicana","paraguay","honduras","guatemala","el salvador","panama","uruguay"}
 
 def normalize(value):
@@ -22,9 +22,9 @@ def extract_groups(text):
 def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
+    # Las demás carpetas conservan su orden editorial actual; no se alfabetizan.
     other=[g for g in present if g not in PRIORITY_GROUPS and normalize(g) not in COUNTRY_GROUPS]
-    other.sort(key=normalize)
-    countries=[g for g in present if normalize(g) in COUNTRY_GROUPS]
+    countries=[g for g in present if g not in PRIORITY_GROUPS and normalize(g) in COUNTRY_GROUPS]
     return priority+other+countries
 
 def validate_groups(groups):
