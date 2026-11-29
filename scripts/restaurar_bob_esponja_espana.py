@@ -8,8 +8,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 TARGETS = {
-    "pluto_es": "Bob Esponja [Opción 2]",
-    "de_es": "Bob Esponja (720p)",
+    "pluto_es": {"name": "Bob Esponja [Opción 2]", "tvg_id": "5f1aca0b4e448e00075e7c5e"},
+    "de_es": {"name": "Bob Esponja (720p)", "tvg_id": "BobEsponja.de@ES"},
 }
 
 def parse_blocks(text):
@@ -49,10 +49,14 @@ def url(block):
 def logos(block):
     return re.findall(r'\b(?:tvg-logo|logo)="([^"]*)"', block[0], re.I)
 
-def set_spain(block, display_name):
+def set_spain(block, display_name, target_id):
     result = list(block)
     first = result[0]
     prefix, comma, _old_display = first.partition(",")
+    if re.search(r'\btvg-id="[^"]*"', prefix, re.I):
+        prefix = re.sub(r'\btvg-id="[^"]*"', f'tvg-id="{target_id}"', prefix, count=1, flags=re.I)
+    else:
+        prefix += f' tvg-id="{target_id}"'
     if re.search(r'\bgroup-title="[^"]*"', prefix, re.I):
         prefix = re.sub(r'\bgroup-title="[^"]*"', 'group-title="España"', prefix, count=1, flags=re.I)
     else:
@@ -87,11 +91,12 @@ def main():
         if target_key:
             if target_key in found:
                 raise SystemExit(f"ERROR: señal española duplicada: {target_key}")
-            display_name = TARGETS[target_key]
+            display_name = TARGETS[target_key]["name"]
+            target_id = TARGETS[target_key]["tvg_id"]
             if category(block) not in ("Infantiles", "España"):
                 raise SystemExit(f"ERROR: {display_name} está en carpeta inesperada: {category(block)}")
-            found[target_key] = {"name": display_name, "tvg_id": cid}
-            result.append(set_spain(block, display_name))
+            found[target_key] = {"name": display_name, "tvg_id": target_id}
+            result.append(set_spain(block, display_name, target_id))
         else:
             result.append(block)
 
@@ -122,7 +127,7 @@ def main():
         "",
         "Se movieron únicamente las dos señales identificadas por los IDs históricos de España:",
         "- Bob Esponja [Opción 2] — Pluto TV España (ID 5f1aca0b4e448e00075e7c5e).",
-        "- Bob Esponja (720p) — señal BobEsponja.de@ES.",
+        "- Bob Esponja (720p) — tvg-id restaurado a BobEsponja.de@ES, como en la corrección histórica.",
         "",
         "Las demás señales Bob Esponja no se movieron: se conservaron en sus carpetas originales.",
         "",
@@ -135,8 +140,8 @@ def main():
     ]
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("MOVIDOS_A_ESPANA=2")
-    for key, title in TARGETS.items():
-        print(f"ESPAÑA | {title} | tvg-id={found[key]['tvg_id']} | selector={key}")
+    for key, target in TARGETS.items():
+        print(f"ESPAÑA | {target['name']} | tvg-id={target['tvg_id']} | selector={key}")
     print(f"OTRAS_SEÑALES_BOB_ESPOJA_CONSERVADAS={len(bob_all)-2}")
 
 if __name__ == "__main__":
