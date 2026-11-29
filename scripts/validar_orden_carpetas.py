@@ -69,6 +69,81 @@ def extract_groups(text):
     if not groups: raise ValueError("La playlist no contiene canales")
     return groups
 
+def extract_entries(text):
+    entries = []
+    for line in text.splitlines():
+        if not line.startswith("#EXTINF"):
+            continue
+        group = re.search(r'group-title="([^"]*)"', line)
+        if not group:
+            raise ValueError(f"Canal sin group-title: {line[:160]}")
+        name = line.split(",", 1)[1].strip() if "," in line else ""
+        entries.append((group.group(1), name))
+    return entries
+
+def channel_key(value):
+    value = normalize(value)
+    value = re.sub(r"\\[[^\\]]*\\]|\\([^)]*\\)", " ", value)
+    value = re.sub(r"[^a-z0-9+]+", " ", value)
+    return " ".join(value.split()).strip()
+
+def validate_special_placements(text):
+    errors = []
+    entries = extract_entries(text)
+    chile = [(i, channel_key(name), name) for i, (group, name) in enumerate(entries) if normalize(group).strip() == "chile"]
+    solo = [i for i, key, _ in chile if key.startswith("solo tv")]
+    zona = [i for i, key, _ in chile if key.startswith("zona latina")]
+    viax = [i for i, key, _ in chile if key.startswith("via x")]
+    tvplus = [i for i, key, _ in chile if key.startswith("tv+") and "pet" not in key]
+    if not solo:
+        errors.append("Falta Solo TV en CHILE.")
+    if not zona:
+        errors.append("Falta Zona Latina en CHILE.")
+    if not viax:
+        errors.append("Falta Vía X en CHILE.")
+    if solo and zona and min(zona) <= max(solo):
+        errors.append("Zona Latina debe ir después de Solo TV en CHILE.")
+    if zona and viax and min(viax) <= max(zona):
+        errors.append("Vía X debe ir después de todas las señales de Zona Latina.")
+    if viax and tvplus and min(tvplus) <= max(viax):
+        errors.append("TV+ debe ir después de Vía X en CHILE.")
+
+    entertainment = [(i, channel_key(name), name) for i, (group, name) in enumerate(entries) if normalize(group).strip() == "entretenimiento"]
+    west = [i for i, key, _ in entertainment if key == "west" or "western" in key]
+    zoom = [i for i, key, _ in entertainment if "zoom tecnologico" in key]
+    zoom_elsewhere = [name for group, name in entries if "zoom tecnologico" in channel_key(name) and normalize(group).strip() != "entretenimiento"]
+    if zoom_elsewhere:
+        errors.append(f"Zoom Tecnológico debe estar en Entretenimiento, no en otra carpeta: {zoom_elsewhere}")
+    if zoom and len(west) < 2:
+        errors.append("Deben existir los dos canales WEST antes de Zoom Tecnológico en Entretenimiento.")
+    if zoom and west and max(west) >= min(zoom):
+        errors.append("Zoom Tecnológico debe ir después de los dos canales WEST en Entretenimiento.")
+
+    pauta = [(group, name) for group, name in entries if channel_key(name).startswith("pauta")]
+    if pauta and any(normalize(group).strip() != "noticieros" for group, _ in pauta):
+        errors.append("Pauta TV debe estar en Noticieros.")
+    if not pauta:
+        errors.append("Falta Pauta TV en Noticieros.")
+    chocolate = [(group, name) for group, name in entries if channel_key(name).replace(" ", "").startswith("chocolatefm")]
+    if chocolate and any(normalize(group).strip() != "musica" for group, _ in chocolate):
+        errors.append("ChocolateFM debe estar en Música.")
+    if not chocolate:
+        errors.append("Falta ChocolateFM en Música.")
+
+    bob_spain = [
+        (group, name) for group, name in entries
+        if normalize(group).strip() == "espana"
+        and (normalize(name).strip() == "bob esponja [opcion 2]" or normalize(name).strip() == "bob esponja (720p)")
+    ]
+    bob_required = {"bob esponja [opcion 2]", "bob esponja (720p)"}
+    bob_found = {normalize(name).strip() for _, name in bob_spain}
+    if not bob_required.issubset(bob_found):
+        errors.append("Las dos señales Bob Esponja España deben permanecer en la carpeta España.")
+    for group, name in entries:
+        if normalize(name).strip() in bob_required and normalize(group).strip() != "espana":
+            errors.append(f"{name} debe estar en la carpeta España.")
+    return errors
+
 def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
@@ -95,7 +170,9 @@ def validate_groups(groups):
 
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument("playlist",type=Path); path=parser.parse_args().playlist
-    try: errors=validate_groups(extract_groups(path.read_text(encoding="utf-8-sig")))
+    try:
+        content = path.read_text(encoding="utf-8-sig")
+        errors = validate_groups(extract_groups(content)) + validate_special_placements(content)
     except (OSError,UnicodeError,ValueError) as exc: print(f"ERROR: {exc}",file=sys.stderr); return 1
     if errors:
         for error in errors: print(f"::error::{error}",file=sys.stderr)
