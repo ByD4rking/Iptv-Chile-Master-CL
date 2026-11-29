@@ -2071,7 +2071,7 @@ PAISES_CANONICOS = {
 # Alias físicos que nunca deben volver a generar carpetas separadas.
 CATEGORIAS_CANONICAS = {
     "el salvador - tcs": "el salvador",
-    "documentales": "documentales y cultura",
+    "documentales y cultura": "documentales",
 }
 
 
@@ -2405,52 +2405,16 @@ def ordenar_y_normalizar_carpetas(lineas):
     # antes de la reorganización accidental. NO usar la lista antigua como
     # plantilla de carpetas: solo sirve para auditar dónde pertenece cada canal.
     ORDEN_MAESTRO_ACTUAL = [
-        "chile tv",
-        "competencia",
-        "infantiles",
-        "anime",
-        "entretenimiento / cine / series",
-        "cine / peliculas",
-        "entretenimiento",
-        "doramas / asia",
-        "comedia",
-        "south park",
-        "entretenimiento premium",
-        "cine / peliculas premium",
-        "cine",
-        "deportes",
-        "musica",
-        "retro",
-        "reality",
-        "series",
-        "fashion",
-        "general",
-        "telemundo noticias",
-        "documentales y cultura",
-        "informativos",
-        "fifa+",
-        "sky sports",
-        "tigo sports / fox",
-        "curiosidad",
-        "dsports",
-        "fox sports",
-        "win sports",
-        "movistar deportes",
-        "espn",
-        "religiosos",
-        "tv chichicasteca",
-        "canela tv",
-        "freetv",
-        "sony channels",
-        "rakuten tv",
-        "lg channels",
-        "run:time tv",
-        "tecnologia",
-        "cultura",
-        "zona paranormal",
-        "investigacion",
-        "novelas",
-        "estilo de vida",
+        "chile", "anime", "competencia", "infantiles",
+        "entretenimiento", "peliculas", "entretenimiento premium",
+        "peliculas premium", "documentales", "doramas", "comedia",
+        "south park", "reality", "retro", "series", "informativos",
+        "canela tv", "cine", "cultura", "curiosidad", "deportes",
+        "dsports", "espn", "estilo de vida", "fashion", "fifa+",
+        "fox", "fox sports", "freetv", "investigacion", "lg channels",
+        "movistar deportes", "musica", "novelas", "rakuten tv",
+        "religiosos", "run:time tv", "sky sports", "sony channels",
+        "tecnologia", "tigo sports / fox", "win sports", "zona paranormal",
     ]
     orden_indice = {cat: i for i, cat in enumerate(ORDEN_MAESTRO_ACTUAL)}
 
@@ -4319,7 +4283,7 @@ def mover_paises_al_final(lineas):
             j += 1
         raw = lineas[inicio:j]
         categoria = normalizar(extraer_categoria(raw[0]))
-        es_chile = categoria == "chile tv"
+        es_chile = categoria == "chile"
         es_pais = categoria in categorias_pais or categoria.startswith("el salvador")
         bloques.append({"lineas": raw, "pais": es_pais, "chile": es_chile})
         i = j
@@ -4642,7 +4606,7 @@ def main():
                     )
                 print(
                     "  -> MAGMA Cine/Películas calidad: "
-                    f"{sum(1 for item in canales if item.get('categoria', '').strip().lower() in {'cine / peliculas', 'cine / películas', 'cine / peliculas premium', 'cine / películas premium'})} aceptados 1080p 16:9; "
+                    f"{sum(1 for item in canales if item.get('categoria', '').strip().lower() in {'peliculas', 'películas', 'peliculas premium', 'películas premium'})} aceptados 1080p 16:9; "
                     f"{len(rechazados_calidad)} rechazados y retirados por calidad; "
                     f"{len(no_verificados_calidad)} sin verificación (no se borran)."
                 )

@@ -33,7 +33,7 @@ def buscar_categoria_principal(
 
         for categoria in categorias_existentes.values():
 
-            if normalizar_texto(categoria) == "chile tv":
+            if normalizar_texto(categoria) == "chile":
                 return categoria
 
         # Si todavía no existe, el llamador creará CHILE.
