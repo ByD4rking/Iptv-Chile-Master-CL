@@ -12,6 +12,11 @@ from calidad_magma_cine import (
     probe_stream as _probe_magma_stream,
     remove_rejected_cinema_blocks as _remove_rejected_magma_cinema,
 )
+try:
+    from scripts.validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
+except ImportError:
+    from validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
+
 
 BASE = Path(__file__).resolve().parent.parent
 PRINCIPAL = BASE / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
@@ -288,6 +293,7 @@ INFORMATIVOS_PRIORITARIOS = [
     r"^rtve canal 24 horas(?:\b|$)",
     r"^cgtn espanol(?:\b|$)",
     r"^telemundo noticias ahora(?:\b|$)",
+    r"^pauta(?: tv)?(?:\b|$)",
 ]
 
 
@@ -560,9 +566,28 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 
     return salida, movidos, conflictos
 
+def categoria_forzada_por_nombre(nombre):
+    """Categorías editoriales fijas para canales que no deben volver a CHILE."""
+    nombre_norm = normalizar(nombre or "")
+    if nombre_norm.startswith("pauta"):
+        return "Noticieros"
+    if re.match(r"^chocolate\s*fm\b", nombre_norm):
+        return "Música"
+    if "zoom tecnologico" in nombre_norm:
+        return "Entretenimiento"
+    if nombre_norm.startswith("cine western") or re.match(r"^west(?:\b|\s|\()", nombre_norm):
+        return "Entretenimiento"
+    return None
+
+
 def determinar_destino(categoria, nombre, pais_fuente, categorias):
     texto = normalizar(f"{categoria or ''} {nombre or ''}")
     categoria_norm = normalizar(categoria or "")
+    categoria_forzada = categoria_forzada_por_nombre(nombre)
+    if categoria_forzada:
+        destino_forzado = buscar_categoria_existente(categoria_forzada, categorias)
+        if destino_forzado:
+            return destino_forzado
     if categoria_norm == "informativos":
         return buscar_categoria_existente("Noticieros", categorias)
     if categoria_norm == "tecnologia":
@@ -2081,6 +2106,21 @@ PAISES_ORDEN_FINAL = {
     "uzbekistan", "vanuatu", "vaticano", "venezuela", "vietnam", "yemen",
     "yibuti", "zambia", "zimbabue",
 }
+ORDEN_PAISES_SOLICITADO = [
+    "espana", "argentina", "peru", "bolivia", "venezuela", "ecuador",
+    "costa rica", "colombia", "mexico", "brasil", "republica dominicana",
+    "paraguay", "honduras", "guatemala", "el salvador", "panama", "uruguay",
+]
+ORDEN_PAISES_INDICE = {pais: indice for indice, pais in enumerate(ORDEN_PAISES_SOLICITADO)}
+ALIASES_PAISES_ORDEN = {"spain": "espana", "brazil": "brasil"}
+
+def indice_orden_pais(categoria):
+    clave = normalizar(categoria)
+    if clave.startswith("el salvador"):
+        clave = "el salvador"
+    clave = ALIASES_PAISES_ORDEN.get(clave, clave)
+    return ORDEN_PAISES_INDICE.get(clave, len(ORDEN_PAISES_SOLICITADO))
+
 
 # Alias de países: evita que "Brasil/Brazil" o "España/Spain" terminen
 # en bloques físicos separados. La categoría visible queda en español.
@@ -2471,17 +2511,16 @@ def ordenar_y_normalizar_carpetas(lineas):
     ]
     orden_indice = {cat: i for i, cat in enumerate(ORDEN_MAESTRO_ACTUAL)}
 
-    # Los países NO se ordenan con el orden antiguo: se mandan todos al
-    # final conservando entre ellos el orden de primera aparición ACTUAL.
-    el_salvador_orden = min((g["primera_orden"] for g in grupos.values() if normalizar(g["categoria"]).startswith("el salvador")), default=10**9)
-
+    # Los países van al final en el orden editorial explícito; otros países
+    # reconocidos se mantienen después, conservando su orden de primera aparición.
     def prioridad(cat_key, primera_orden):
         if cat_key in orden_indice:
             return (10, orden_indice[cat_key])
-        if cat_key.startswith("el salvador"):
-            return (100, el_salvador_orden)
+        clave_pais = "el salvador" if cat_key.startswith("el salvador") else ALIASES_PAISES_ORDEN.get(cat_key, cat_key)
+        if clave_pais in ORDEN_PAISES_INDICE:
+            return (100, ORDEN_PAISES_INDICE[clave_pais])
         if cat_key in PAISES_ORDEN_FINAL:
-            return (100, primera_orden)
+            return (101, primera_orden)
         return (50, primera_orden)
 
     grupos_ordenados = sorted(
@@ -3752,6 +3791,33 @@ def aplicar_ajustes_referencia(lineas, ids_pluto_es_anime=None):
             "country=es", "marketingregion=es", "preferredlanguage=es-es"
         ))
 
+        # Restaurar las dos señales históricas de Bob Esponja España.
+        if "bob esponja" in nombre_completo and url_es and "5f1aca0b4e448e00075e7c5e" in url_bloque.lower():
+            destino_espana = buscar_categoria_existente("España", categorias_existentes)
+            if destino_espana:
+                bloque[0] = reemplazar_categoria(bloque[0], destino_espana)
+                prefijo_extinf, separador, _ = bloque[0].partition(",")
+                bloque[0] = prefijo_extinf + separador + "Bob Esponja [Opción 2]"
+                categoria = normalizar(destino_espana)
+        elif normalizar(nombre) == "bob esponja (720p)":
+            destino_espana = buscar_categoria_existente("España", categorias_existentes)
+            if destino_espana:
+                bloque[0] = reemplazar_categoria(bloque[0], destino_espana)
+                prefijo_extinf, separador, _ = bloque[0].partition(",")
+                if re.search(r'\btvg-id="[^"]*"', prefijo_extinf, re.I):
+                    prefijo_extinf = re.sub(r'\btvg-id="[^"]*"', 'tvg-id="BobEsponja.de@ES"', prefijo_extinf, count=1, flags=re.I)
+                else:
+                    prefijo_extinf += ' tvg-id="BobEsponja.de@ES"'
+                bloque[0] = prefijo_extinf + separador + "Bob Esponja (720p)"
+                categoria = normalizar(destino_espana)
+
+        categoria_forzada = categoria_forzada_por_nombre(nombre)
+        if categoria_forzada:
+            destino_forzado = buscar_categoria_existente(categoria_forzada, categorias_existentes)
+            if destino_forzado:
+                bloque[0] = reemplazar_categoria(bloque[0], destino_forzado)
+                categoria = normalizar(destino_forzado)
+
         es_pitufos = "los pitufos" in nombre_completo
         if es_pitufos and (
             url_es or bool(re.search(r"\b(?:pluto\s*es|espanol|espana)\b", nombre_completo))
@@ -4348,6 +4414,7 @@ def mover_paises_al_final(lineas):
     chile = [bloque for bloque in bloques if bloque["chile"]]
     normales = [bloque for bloque in bloques if not bloque["chile"] and not bloque["pais"]]
     paises = [bloque for bloque in bloques if bloque["pais"]]
+    paises.sort(key=lambda bloque: indice_orden_pais(extraer_categoria(bloque["lineas"][0])))
     salida = list(prefijo)
     for bloque in chile + normales + paises:
         salida.extend(bloque["lineas"])
@@ -4556,6 +4623,104 @@ def ordenar_bloques_magma_y_originales(lineas, session):
         "urls_magma": len(urls_magma),
     }
     return salida, auditoria
+
+
+def reordenar_canales_especiales(lineas):
+    """Fija posiciones de CHILE y de WEST/Zoom después de todas las fusiones."""
+    prefijo, bloques = [], []
+    actual = None
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual is not None:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual is None:
+            prefijo.append(linea)
+        else:
+            actual.append(linea)
+    if actual is not None:
+        bloques.append(actual)
+
+    def categoria_bloque(bloque):
+        return normalizar(extraer_categoria(bloque[0]))
+
+    def clave_bloque(bloque):
+        nombre = normalizar(extraer_nombre(bloque[0]))
+        nombre = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", nombre)
+        return " ".join(nombre.split()).strip()
+
+    # CHILE: Solo TV → Zona Latina → Vía X → TV+.
+    zona = [b for b in bloques if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("zona latina")]
+    viax = [b for b in bloques if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("via x")]
+    tvplus = [b for b in bloques if categoria_bloque(b) == "chile" and re.match(r"^tv\s*\+", clave_bloque(b)) and "pet" not in clave_bloque(b)]
+    if zona and viax:
+        mover = zona + viax + tvplus
+        ids = {id(b) for b in mover}
+        restantes = [b for b in bloques if id(b) not in ids]
+        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("solo tv")]
+        if anclas:
+            restantes[anclas[-1] + 1:anclas[-1] + 1] = mover
+            bloques = restantes
+
+    # Agrupar base y alternativas en CHILE, Noticieros y Música.
+    for categoria_objetivo, prefijo_familia in (("chile", "zona latina"), ("musica", "chocolatefm")):
+        def coincide(b):
+            key = clave_bloque(b)
+            if categoria_bloque(b) != categoria_objetivo:
+                return False
+            return key.startswith(prefijo_familia) if prefijo_familia != "chocolatefm" else key.replace(" ", "").startswith("chocolatefm")
+        familia = [b for b in bloques if coincide(b)]
+        if len(familia) > 1:
+            ids = {id(b) for b in familia}
+            restantes = [b for b in bloques if id(b) not in ids]
+            anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == categoria_objetivo]
+            if anclas:
+                base = [b for b in familia if "opcion" not in normalizar(extraer_nombre(b[0]))]
+                alternativas = [b for b in familia if "opcion" in normalizar(extraer_nombre(b[0]))]
+                restantes[anclas[-1] + 1:anclas[-1] + 1] = base + alternativas
+                bloques = restantes
+
+    # Reaplicar el orden de CHILE después de agrupar alternativas de Zona Latina.
+    zona = [b for b in bloques if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("zona latina")]
+    viax = [b for b in bloques if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("via x")]
+    tvplus = [b for b in bloques if categoria_bloque(b) == "chile" and re.match(r"^tv\s*\+", clave_bloque(b)) and "pet" not in clave_bloque(b)]
+    if zona and viax:
+        mover = zona + viax + tvplus
+        ids = {id(b) for b in mover}
+        restantes = [b for b in bloques if id(b) not in ids]
+        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "chile" and clave_bloque(b).startswith("solo tv")]
+        if anclas:
+            restantes[anclas[-1] + 1:anclas[-1] + 1] = mover
+            bloques = restantes
+
+    # Pauta TV es prioridad nacional: agrupar sus alternativas sin enviarlas
+    # detrás de las señales regionales.
+    pauta = [b for b in bloques if categoria_bloque(b) == "noticieros" and clave_bloque(b).startswith("pauta")]
+    if len(pauta) > 1:
+        ids = {id(b) for b in pauta}
+        indices = [i for i, b in enumerate(bloques) if id(b) in ids]
+        primera = min(indices)
+        base = [b for b in pauta if "opcion" not in normalizar(extraer_nombre(b[0]))]
+        alternativas = [b for b in pauta if "opcion" in normalizar(extraer_nombre(b[0]))]
+        restantes = [b for b in bloques if id(b) not in ids]
+        restantes[primera:primera] = base + alternativas
+        bloques = restantes
+
+    # Los dos WEST deben preceder a todas las señales Zoom Tecnológico.
+    west = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
+    zoom = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and "zoom tecnologico" in clave_bloque(b)]
+    if west and zoom:
+        ids = {id(b) for b in zoom}
+        restantes = [b for b in bloques if id(b) not in ids]
+        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
+        if anclas:
+            restantes[anclas[-1] + 1:anclas[-1] + 1] = zoom
+            bloques = restantes
+
+    salida = list(prefijo)
+    for bloque in bloques:
+        salida.extend(bloque)
+    return salida
 
 
 def main():
@@ -5038,6 +5203,9 @@ def main():
         raise RuntimeError("VALIDACION FALLIDA: la principal quedó sin canales.")
 
     texto_final = "\n".join(lineas)
+    errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
+    if errores_estructura:
+        raise RuntimeError("La lista no supera la validación editorial: " + " | ".join(errores_estructura))
     if not texto_final.endswith("\n"):
         texto_final += "\n"
 
@@ -5403,6 +5571,7 @@ def main():
     )
     # Ordenar Anime por franquicia/saga al final para que ninguna etapa posterior lo desordene.
     lineas = ordenar_anime_alfabeticamente(lineas)
+    lineas = reordenar_canales_especiales(lineas)
     print(f"Restauración de logos desde la lista de entrada: {logos_restaurados}")
     validar_orden_canales(
         lineas_iniciales,
@@ -5420,6 +5589,8 @@ def main():
             # España recibe canales reclasificados desde Anime; la restauración
             # conserva el orden de URLs, pero su validación por nombre es ambigua.
             "España",
+            "CHILE",
+            "Música",
         },
         ids_pluto_omitidos=ids_pluto_orden_protegidos,
     )

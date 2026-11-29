@@ -5,6 +5,7 @@ from pathlib import Path
 import alimentar_principal as ap
 
 PLAYLIST = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u")
+# Pauta TV es prioridad nacional y debe quedar antes de las señales regionales.
 EXPECTED = [
     re.compile(r"^CNN Chile", re.I),
     re.compile(r"^24 Horas TVN", re.I),
@@ -22,6 +23,7 @@ EXPECTED = [
     re.compile(r"^RTVE Canal 24 Horas", re.I),
     re.compile(r"^CGTN Español", re.I),
     re.compile(r"^Telemundo Noticias Ahora", re.I),
+    re.compile(r"^Pauta TV", re.I),
 ]
 
 
@@ -60,6 +62,8 @@ class InformativosOrderTests(unittest.TestCase):
     def test_tn_n_mas_priority_and_regional_detection(self):
         self.assertIsNotNone(ap.indice_prioridad_informativos("TN"))
         self.assertIsNotNone(ap.indice_prioridad_informativos("N+ México"))
+        self.assertIsNotNone(ap.indice_prioridad_informativos("Pauta TV | CL"))
+        self.assertFalse(ap.es_regional_informativos("Pauta TV | CL"))
         self.assertTrue(ap.es_regional_informativos("Telesur | VE"))
         self.assertTrue(ap.es_regional_informativos("Telesur English | VE"))
         self.assertTrue(ap.es_regional_informativos("Telesur Costa Rica"))
@@ -144,8 +148,8 @@ class InformativosOrderTests(unittest.TestCase):
         self.assertLess(max(noncountry_positions), min(country_positions))
         self.assertEqual(
             [found[i] for i in country_positions],
-            ["Argentina", "Perú", "Ecuador", "Venezuela", "República Dominicana",
-             "Paraguay", "Bolivia", "Haití", "Japón"],
+            ["Argentina", "Perú", "Bolivia", "Venezuela", "Ecuador", "República Dominicana",
+             "Paraguay", "Haití", "Japón"],
             "El orden interno de las carpetas-país debe conservarse",
         )
 

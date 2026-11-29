@@ -1,0 +1,103 @@
+# Auditoría de los 173 canales
+
+- Entradas fuente: **173**
+- Entradas en lista maestra: **4591**
+- Duplicados por URL exacta: **87** (no agregar)
+- Candidatos a alternativa por mismo nombre normalizado y URL distinta: **55** (revisión por identidad)
+- Candidatos nuevos sin coincidencia de nombre: **31** (no agregar sin aprobación)
+- URLs repetidas dentro del propio bloque: **0**
+
+## Candidatos a alternativa
+- Comedy Central Latin America (1080p) — Comedy — http://190.93.224.42/COMEDY-CENTRAL/index.m3u8
+- HBO Pop Latin America (1080p) [Geo-blocked] — Comedy — http://15.204.246.24:8080/HBOPOPHD/index.m3u8
+- Distrito Comedia (1080p) — Comedy — http://15.204.142.109:22880/TELEVISA-PROVEEDOR-DISTRITO-COMEDIA/index.m3u8
+- CNN en Espanol (1080p) — News — https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8
+- HBO Family Latin America (1080p) — Family — http://45.171.64.30:6060/play/a00k/index.m3u8
+- FX Latin America South — Entertainment — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/fx-key/chunks.m3u8
+- Discovery Channel Latin America South — Entertainment — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/20.m3u8
+- Discovery Channel Latin America (1080p) — Entertainment — http://45.171.64.30:6060/play/a032/index.m3u8
+- AMC Series Latin America (1080p) — Series — http://45.171.64.30:6060/play/a005/index.m3u8
+- Tlnovelas Latin America (1080p) — Series — http://138.121.15.230:9002/TELENOVELAS/index.m3u8
+- TNT Series Latin America South — Series — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/TNTseries.stream/chunks.m3u8
+- TVE Star HD (1080p) — Series — https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_1080.m3u8
+- TVE Star (576p) — Series — https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_576.m3u8
+- Warner Channel (720p) — Movies — http://181.78.197.59:8000/play/a07s/index.m3u8
+- Warner Channel South — Movies — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8
+- AXN Latin America (1080p) — Movies — http://138.121.15.230:9002/AXN/index.m3u8
+- HBO Mundi Latin America — Movies — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/cinemax.stream/chunks.m3u8
+- Golden (1080p) — Undefined — http://15.204.196.147:22880/RECEPCION-GOLDEN_LAT-FHD/video.m3u8
+- HBO Latin America SD (1080p) — Undefined — https://streaming.onnethn.com/HBO/playlist.m3u8
+- HBO Signature Latin America — Undefined — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/hbosignature.stream/chunks.m3u8
+- HBO+ Latin America (1080p) — Undefined — http://45.134.141.161:2200/ARG/HBO_HD/index.m3u8
+- Space (1080p) — Undefined — http://45.171.64.30:6060/play/a04n/index.m3u8
+- Space South (720p) — Undefined — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/space.stream/playlist.m3u8
+- Studio Universal Latin America South — Undefined — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/53.m3u8
+- TCM Latin America (1080p) — Undefined — http://181.78.14.26:4000/play/a04d/index.m3u8
+- TCM Latin America South (1080p) — Undefined — http://45.171.64.30:6060/play/a014/index.m3u8
+- TNT Latin America (1080p) — Undefined — http://45.171.64.30:6060/play/a03i/index.m3u8
+- TNT Latin America South — Undefined — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/tnt/chunks.m3u8
+- Univision Latin America (1080p) — Undefined — http://138.121.15.230:9002/UNIVISION/index.m3u8
+- Zona Latina (576p) — Undefined — http://45.170.130.224:8000/play/a00x/index.m3u8
+- History Latin America South — Documentary — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/37.m3u8
+- Investigation Discovery Latin America South — Documentary — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/41.m3u8
+- Cartoonito Latin America (1080p) — Animation;Kids — http://45.173.12.70:8000/play/a0hh
+- Disney Channel Latin America South — Animation;Kids — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/disney-channel-key/chunks.m3u8
+- Tooncast (1080p) — Animation;Kids — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/69.m3u8
+- Cartoon Network Latin America — Animation;Kids — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/cartoonnetwork.stream/chunks.m3u8
+- HBO Xtreme Latin America — Movies;Series — http://181.78.61.202:8000/play/a02a
+- Star Channel (Chile) (720p) — Movies;Series — http://138.121.15.230:9002/STAR-CHANNEL/index.m3u8
+- Star Channel Latin America South — Movies;Series — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/51.m3u8
+- The Retro Channel (1080p) [Not 24/7] — Music — https://583ed2f226ac2.streamlock.net/theretrochannel/stream/playlist.m3u8
+- TV Exitos (720p) — Music — https://streaming.grupomediosdelnorte.com:19360/tvexitos/tvexitos.m3u8
+- Video Tour Channel — Music — https://59ef525c24caa.streamlock.net/videotour/videotour/playlist.m3u8
+- Discovery Turbo Latin America (1080p) — Auto — http://38.134.250.110:8000/play/a01y/index.m3u8
+- Claro Sports (1080p) — Sports — http://45.171.64.30:6060/play/a00w/index.m3u8
+- DSports 2 — Sports — http://45.134.141.161:2200/ARG/DTV_SP2/tracks-v1a1/mono.m3u8
+- ESPN 5 Latin America (1080p) — Sports — http://181.78.12.119:16123/play/ch19/index.m3u8
+- ESPN Premium — Sports — http://45.134.141.161:2200/ARG/ESPN_Premium_Argentina_HD/tracks-v1a1/mono.m3u8
+- FOX — Sports — https://lilac19.pontiscloud.com/live/gt/FOX/index.m3u8
+- Fox Sports HD — Sports — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/1552.m3u8
+- FUTV (1080p) — Sports — http://45.228.234.9:8000/play/a06o/index.m3u8
+- Monterrico TV — Sports — https://h.jcp.live.opencaster.com/play_src/index.m3u8
+- TNT Sports (Argentina) — Sports — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8
+- TNT Sports (Chile) (480p) — Sports — http://205.235.6.29:8000/play/a0xa/index.m3u8
+- AXN Latin America South — Movies — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/10.m3u8
+- Cinecanal South — Movies — http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/17.m3u8
+
+## Candidatos nuevos
+- Tom And Jerry (720p) [Not 24/7] — Kids — https://183.giatvcdn.com/giatvplayout7/giatv-208314/playlist.m3u8
+- TV+Pet — Entertainment — https://stmv5.samcast.com.br/tvmaispet6354/tvmaispet6354/playlist.m3u8
+- Canal Cine Dios — Movies — https://canal.mediaserver.com.co/live/cinedios.m3u8
+- Warner Channel Colombia (1080p) — Movies — http://38.134.250.110:8000/play/a029/index.m3u8
+- AXN Latin America Andes (1080p) — Movies — http://181.78.8.199:8000/play/a0cu/index.m3u8
+- Golden Plus (1080p) — Undefined — http://45.5.118.152:8000/play/a03p/index.m3u8
+- Studio Universal Latin America Colombia (1080p) — Undefined — http://45.171.64.30:2000/play/a04o/index.m3u8
+- TCM Latin America Chile (1080p) — Undefined — https://streaming.onnethn.com/TCM_HD/playlist.m3u8
+- TNT Latin America Argentina (1080p) — Undefined — http://45.134.141.161:2200/ARG/TNT/index.m3u8
+- TNT Latin America Colombia (1080p) — Undefined — http://181.78.211.244:8005/play/a09g/index.m3u8
+- Universal TV Latin America Colombia (1080p) — Undefined — http://38.134.250.110:8000/play/a006/index.m3u8
+- Via X (576p) — Undefined — http://45.170.130.224:8000/play/a025/index.m3u8
+- E! Latin America Colombia (1080p) — Entertainment;News — http://38.134.250.110:8000/play/a00x/index.m3u8
+- HBO 2 Latin America HD (1080p) — Movies;Series — http://45.171.64.30:6060/play/a00i/index.m3u8
+- Claro Musica TV (1080p) — Music — http://45.171.64.30:6060/play/a010
+- Pauta (1080p) — Music — https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/pautatv/pautatv.smil/playlist.m3u8
+- TeleHit (1080p) — Music — http://186.148.196.100:8000/play/a01s
+- Top Latino TV — Music — http://38.87.224.20:2220/play/a02b/index.m3u8
+- V Classic TV (1080p) — Music — http://186.148.196.100:8000/play/a02z
+- VM Latino (1080p) — Music — http://45.163.139.42:8000/play/a03d/index.m3u8
+- Chocolate FM (720p) — Music — https://5eaccbab48461.streamlock.net:1936/8180/8180/playlist.m3u8
+- Colimdo TV (720p) — Sports — https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8
+- ESPN 2 Latin America Argentina — Sports — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/espn2-mux/playlist.m3u8
+- ESPN 2 Latin America Colombia (1080p) — Sports — http://38.211.118.56:50002/play/a0fa/index.m3u8
+- ESPN 3 Latin America Argentina — Sports — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/espn3-mux/playlist.m3u8
+- ESPN Latin America Argentina — Sports — https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/espn-mux/chunks.m3u8
+- ESPN Latin America Mexico — Sports — https://lilac19.pontiscloud.com/live/gt/ESPN/index.m3u8
+- FOX Central (1080p) — Sports — http://181.78.106.127:5000/play/a009/index.m3u8
+- Sky Sports 1 (1080p) — Sports — http://45.228.234.9:8000/play/a06b/index.m3u8
+- TNT Sports Premium ArgentinaHD (1080p) — Sports — http://181.78.79.131:8000/play/a0q9
+- TyC Sports USA — Sports — http://45.170.130.224:8000/play/a020/index.m3u8
+
+## Bob Esponja en carpeta España
+- No se encontraron entradas con ese nombre en la carpeta España.
+
+Nota: este informe clasifica candidatos por URL exacta y nombre normalizado; no aprueba incorporaciones por sí solo.
