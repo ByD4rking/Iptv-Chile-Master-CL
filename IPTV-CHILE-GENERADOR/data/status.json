@@ -1,40 +1,30 @@
 {
   "schema_version": 2,
-  "checked_at": "2026-11-28T20:26:01.428755+00:00",
-  "channels_sha256": "294efdcf215578de0dd82b1b4ec9949d87ad5d9123eceb5b41f7ff06cf3736c8",
+  "checked_at": "2026-11-29T02:46:54.349657+00:00",
+  "channels_sha256": "28a2bcdbce0aa2df739b7f03d3ac573173977b281a421801a72be7502aed22b1",
   "total": 322,
-  "online": 224,
-  "offline": 98,
+  "online": 219,
+  "offline": 103,
   "results": [
-    {
-      "channel_id": "d822304b74ef75e17ae7",
-      "channel_name": "Comedy Central Latin America (1080p)",
-      "url": "http://15.204.246.24:8080/ComedyCentralHD/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 7.19,
-      "error": null
-    },
     {
       "channel_id": "a573f988627813aab0b0",
       "channel_name": "Disney Channel Latin America (1080p)",
       "url": "http://15.204.246.24:8080/DisneyHD/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 8.28,
-      "error": null
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 8.56,
+      "error": "HTTP 403"
     },
     {
-      "channel_id": "cc11c1fdb3759d6730ad",
-      "channel_name": "Mega 2 (1080p)",
-      "url": "http://15.204.246.24:8080/Mega2HD/index.m3u8",
+      "channel_id": "d822304b74ef75e17ae7",
+      "channel_name": "Comedy Central Latin America (1080p)",
+      "url": "http://15.204.246.24:8080/ComedyCentralHD/index.m3u8",
       "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 6.41,
-      "error": null
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 9.09,
+      "error": "HTTP 403"
     },
     {
       "channel_id": "cc11c1fdb3759d6730ad",
@@ -43,8 +33,18 @@
       "source": "IPTV-ORG-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 8.7,
+      "response_time_ms": 9.49,
       "error": null
+    },
+    {
+      "channel_id": "cc11c1fdb3759d6730ad",
+      "channel_name": "Mega 2 (1080p)",
+      "url": "http://15.204.246.24:8080/Mega2HD/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 10.43,
+      "error": "HTTP 403"
     },
     {
       "channel_id": "a05dfbf57fd3e92f27f3",
@@ -53,27 +53,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 79.96,
-      "error": null
-    },
-    {
-      "channel_id": "c5dc94a165450bfdab3f",
-      "channel_name": "TVN3 (1080p)",
-      "url": "https://mdstrm.com/live-stream-playlist/5653641561b4eba30a7e4929.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 93.23,
-      "error": null
-    },
-    {
-      "channel_id": "1084d90b4cf5458fcb62",
-      "channel_name": "Tevex (1080p)",
-      "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
-      "source": "DEARBULUT-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 141.25,
+      "response_time_ms": 109.26,
       "error": null
     },
     {
@@ -83,47 +63,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 154.99,
+      "response_time_ms": 202.36,
       "error": null
     },
     {
-      "channel_id": "ac258a5437e358eb0552",
-      "channel_name": "Holvoet TV (720p) [Not 24/7]",
-      "url": "https://unlimited1-us.dps.live/holvoettv/holvoettv.smil/playlist.m3u8",
+      "channel_id": "4e0ace05c5a09adb118f",
+      "channel_name": "Disney Jr. Latin America South (1080p)",
+      "url": "http://45.185.163.75:8000/play/a016/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 151.01,
-      "error": null
-    },
-    {
-      "channel_id": "2fb41a5c47e5d91a1533",
-      "channel_name": "Canal Chilote (720p)",
-      "url": "https://videostream.chileservidores.com:8081/chiloe2/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 69.28,
-      "error": null
-    },
-    {
-      "channel_id": "a9d4c64b9f2b97e0a31c",
-      "channel_name": "13C (1080p)",
-      "url": "https://origin.dpsgo.com/ssai/event/GI-9cp_bT8KcerLpZwkuhw/master.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 228.01,
-      "error": null
-    },
-    {
-      "channel_id": "d822304b74ef75e17ae7",
-      "channel_name": "Comedy Central Latin America (1080p)",
-      "url": "http://190.93.224.42/COMEDY-CENTRAL/index.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 240.71,
+      "response_time_ms": 190.6,
       "error": null
     },
     {
@@ -133,7 +83,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 400,
-      "response_time_ms": 253.12,
+      "response_time_ms": 247.18,
       "error": "HTTP 400"
     },
     {
@@ -143,27 +93,27 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": 400,
-      "response_time_ms": 250.6,
+      "response_time_ms": 247.02,
       "error": "HTTP 400"
     },
     {
-      "channel_id": "4e0ace05c5a09adb118f",
-      "channel_name": "Disney Jr. Latin America South (1080p)",
-      "url": "http://45.185.163.75:8000/play/a016/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 263.57,
-      "error": null
+      "channel_id": "2fb41a5c47e5d91a1533",
+      "channel_name": "Canal Chilote (720p)",
+      "url": "https://videostream.chileservidores.com:8081/chiloe2/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 74.75,
+      "error": "HTTP 404"
     },
     {
-      "channel_id": "eb768c6d767ec6d37343",
-      "channel_name": "MTV Latin America (1080p)",
-      "url": "http://15.204.246.24:8080/MTVHD/index.m3u8",
+      "channel_id": "f78cd4092c7ff4e90c11",
+      "channel_name": "Disney Jr. Latin America South HD (1080p)",
+      "url": "http://45.134.141.161:2200/ARG/Disney_Junior/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 8.02,
+      "response_time_ms": 282.03,
       "error": null
     },
     {
@@ -173,127 +123,47 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 275.23,
+      "response_time_ms": 290.63,
       "error": null
     },
     {
-      "channel_id": "f78cd4092c7ff4e90c11",
-      "channel_name": "Disney Jr. Latin America South HD (1080p)",
-      "url": "http://45.134.141.161:2200/ARG/Disney_Junior/index.m3u8",
+      "channel_id": "d822304b74ef75e17ae7",
+      "channel_name": "Comedy Central Latin America (1080p)",
+      "url": "http://190.93.224.42/COMEDY-CENTRAL/index.m3u8",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 296.08,
+      "error": null
+    },
+    {
+      "channel_id": "eb768c6d767ec6d37343",
+      "channel_name": "MTV Latin America (1080p)",
+      "url": "http://15.204.246.24:8080/MTVHD/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 7.19,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "ac258a5437e358eb0552",
+      "channel_name": "Holvoet TV (720p) [Not 24/7]",
+      "url": "https://unlimited1-us.dps.live/holvoettv/holvoettv.smil/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 283.13,
+      "response_time_ms": 305.55,
       "error": null
     },
     {
-      "channel_id": "aace81180846eeaf7ce1",
-      "channel_name": "Estacion Limache TV (720p)",
-      "url": "https://v4.tustreaming.cl/limachemovil/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 108.06,
-      "error": null
-    },
-    {
-      "channel_id": "82b28cebfb98e38bdbe1",
-      "channel_name": "13 Realities (1080p)",
-      "url": "https://origin.dpsgo.com/ssai/event/g7_JOM0ORki9SR5RKHe-Kw/master.m3u8",
+      "channel_id": "c5dc94a165450bfdab3f",
+      "channel_name": "TVN3 (1080p)",
+      "url": "https://mdstrm.com/live-stream-playlist/5653641561b4eba30a7e4929.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 280.71,
-      "error": null
-    },
-    {
-      "channel_id": "d2715787eaf195c405fd",
-      "channel_name": "13E (720p)",
-      "url": "https://origin.dpsgo.com/ssai/event/BBp0VeP6QtOOlH8nu3bWTg/master.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 291.66,
-      "error": null
-    },
-    {
-      "channel_id": "77bba8c91f8aff6de79e",
-      "channel_name": "ClickTV Chile (720p)",
-      "url": "https://v2.tustreaming.cl/clicktv/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 385.59,
-      "error": null
-    },
-    {
-      "channel_id": "67d6892f14e2159daa35",
-      "channel_name": "EnerGeek FAN (1080p)",
-      "url": "https://cl-2.backend.energeek.cl/bkp/egfanweb/index.m3u8?token=W3bEnerG33k2026",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 410.84,
-      "error": null
-    },
-    {
-      "channel_id": "945df91a0df765e447b6",
-      "channel_name": "Radio Suyai TV (1080p)",
-      "url": "https://cl-2.backend.energeek.cl/RadioSuyai-Neo/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 391.96,
-      "error": null
-    },
-    {
-      "channel_id": "a2048bdccbc2fe4f327e",
-      "channel_name": "EnerGeek (1080p)",
-      "url": "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=IPTVgh26",
-      "source": "DEARBULUT-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 412.04,
-      "error": null
-    },
-    {
-      "channel_id": "67d6892f14e2159daa35",
-      "channel_name": "EnerGeek FAN (1080p)",
-      "url": "https://cl-2.backend.energeek.cl/bkp/egfan/mobile/index.m3u8?token=IPTVgh26",
-      "source": "DEARBULUT-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 411.02,
-      "error": null
-    },
-    {
-      "channel_id": "1084d90b4cf5458fcb62",
-      "channel_name": "Tevex (1080p)",
-      "url": "https://v2.tustreaming.cl/tevex/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 398.85,
-      "error": null
-    },
-    {
-      "channel_id": "100f3506d4735afb1eca",
-      "channel_name": "Chiloe Red 25 (720p)",
-      "url": "https://v2.tustreaming.cl/chiloered/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 396.68,
-      "error": null
-    },
-    {
-      "channel_id": "36e1eae0f6e56917b6cc",
-      "channel_name": "UTalca TV (1080p)",
-      "url": "https://unlimited1-us.dps.live/campustv/campustv.smil/campustv/livestream1/chunks.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 405.22,
+      "response_time_ms": 338.35,
       "error": null
     },
     {
@@ -303,167 +173,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 413.31,
+      "response_time_ms": 436.42,
       "error": null
     },
     {
-      "channel_id": "61ddedfeaac565763257",
-      "channel_name": "Canal 13 (Chile) (1080p)",
-      "url": "http://15.204.246.24:8080/Canal13HD/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 7.88,
-      "error": null
-    },
-    {
-      "channel_id": "3f85f45566e90fcdffb8",
-      "channel_name": "Suyai TV (1080p)",
-      "url": "https://origin.skarnetchile.com:8081/suyai-tv-hd/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 470.32,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "f78cd4092c7ff4e90c11",
-      "channel_name": "Disney Jr. Latin America South HD (1080p)",
-      "url": "http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/disney_jr.stream/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 500.61,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "ba971d6c72130f764672",
-      "channel_name": "E! Latin America (1080p)",
-      "url": "http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/entertainment.stream/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 226.45,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "75bbb65dd3cb119078b8",
-      "channel_name": "El Canal Feliz (720p)",
-      "url": "http://streaming.multicontenidos.cl:8081/live/canalfeliz/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 380.37,
-      "error": null
-    },
-    {
-      "channel_id": "f947c91b6ea09bb68c02",
-      "channel_name": "13 Humor (1080p)",
-      "url": "https://origin.dpsgo.com/ssai/event/cKWySXKgSK-SzlJmESkOWw/master.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 540.14,
-      "error": null
-    },
-    {
-      "channel_id": "55965d97795ef6cc5e10",
-      "channel_name": "Verso TV",
-      "url": "https://verso.coopcom.cl/live/SHf6GLCpn4hDSpWdzaDzgX0ciU82/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 535.76,
-      "error": null
-    },
-    {
-      "channel_id": "a134d9a2d1f883a90d75",
-      "channel_name": "ChileVision (1080p)",
-      "url": "http://15.204.246.24:8080/CHVHD/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 6.37,
-      "error": null
-    },
-    {
-      "channel_id": "5504f7e7f50fde9847b7",
-      "channel_name": "Emocion TV (720p)",
-      "url": "https://v1.tustreaming.cl/emociontv/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 399.94,
-      "error": null
-    },
-    {
-      "channel_id": "4fe75dbdca85bceaa2fb",
-      "channel_name": "UMAGTV",
-      "url": "https://tls-cl.cdnz.cl/umag1/ngrp:live_all/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 559.13,
-      "error": null
-    },
-    {
-      "channel_id": "2c27a46887b840a14370",
-      "channel_name": "Bio Bio TV (1080p)",
-      "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/bbtv/bbtv.smil/playlist.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 173.38,
-      "error": null
-    },
-    {
-      "channel_id": "e16922ef9bdc1a7c1801",
-      "channel_name": "UCV TV (720p)",
-      "url": "https://unlimited2-cl-isp.dps.live/ucvtv2/ucvtv2.smil/playlist.m3u8",
+      "channel_id": "77bba8c91f8aff6de79e",
+      "channel_name": "ClickTV Chile (720p)",
+      "url": "https://v2.tustreaming.cl/clicktv/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 571.61,
-      "error": null
-    },
-    {
-      "channel_id": "39f38831a9c92703931a",
-      "channel_name": "Arica TV",
-      "url": "https://envivo.arica.tv/hls/Live2025AricaTV.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 232.09,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "903a94e486cc98be38ec",
-      "channel_name": "La Melinkana TV (720p)",
-      "url": "https://v1.tustreaming.cl/melinkana/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 397.93,
-      "error": null
-    },
-    {
-      "channel_id": "a134d9a2d1f883a90d75",
-      "channel_name": "ChileVision (1080p)",
-      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/155.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 109.24,
-      "error": null
-    },
-    {
-      "channel_id": "d21df815d109d470c4de",
-      "channel_name": "ETC TV (1080p)",
-      "url": "http://45.4.3.177:9999/play/a0ge",
-      "source": "JMIGUE-IPTVSV",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 651.05,
+      "response_time_ms": 440.28,
       "error": null
     },
     {
@@ -473,17 +193,157 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 410.46,
+      "response_time_ms": 142.48,
       "error": null
     },
     {
-      "channel_id": "83e05b185658111755ed",
-      "channel_name": "Chile Channel (720p)",
-      "url": "https://v2.tustreaming.cl/chilechannel/index.m3u8",
+      "channel_id": "67d6892f14e2159daa35",
+      "channel_name": "EnerGeek FAN (1080p)",
+      "url": "https://cl-2.backend.energeek.cl/bkp/egfan/mobile/index.m3u8?token=IPTVgh26",
+      "source": "DEARBULUT-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 480.58,
+      "error": null
+    },
+    {
+      "channel_id": "a2048bdccbc2fe4f327e",
+      "channel_name": "EnerGeek (1080p)",
+      "url": "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=IPTVgh26",
+      "source": "DEARBULUT-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 482.62,
+      "error": null
+    },
+    {
+      "channel_id": "67d6892f14e2159daa35",
+      "channel_name": "EnerGeek FAN (1080p)",
+      "url": "https://cl-2.backend.energeek.cl/bkp/egfanweb/index.m3u8?token=W3bEnerG33k2026",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 397.16,
+      "response_time_ms": 482.87,
+      "error": null
+    },
+    {
+      "channel_id": "945df91a0df765e447b6",
+      "channel_name": "Radio Suyai TV (1080p)",
+      "url": "https://cl-2.backend.energeek.cl/RadioSuyai-Neo/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 448.4,
+      "error": null
+    },
+    {
+      "channel_id": "1084d90b4cf5458fcb62",
+      "channel_name": "Tevex (1080p)",
+      "url": "https://v2.tustreaming.cl/tevex/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 454.19,
+      "error": null
+    },
+    {
+      "channel_id": "100f3506d4735afb1eca",
+      "channel_name": "Chiloe Red 25 (720p)",
+      "url": "https://v2.tustreaming.cl/chiloered/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 450.62,
+      "error": null
+    },
+    {
+      "channel_id": "aace81180846eeaf7ce1",
+      "channel_name": "Estacion Limache TV (720p)",
+      "url": "https://v4.tustreaming.cl/limachemovil/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 205.91,
+      "error": null
+    },
+    {
+      "channel_id": "1084d90b4cf5458fcb62",
+      "channel_name": "Tevex (1080p)",
+      "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
+      "source": "DEARBULUT-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 463.11,
+      "error": null
+    },
+    {
+      "channel_id": "d2715787eaf195c405fd",
+      "channel_name": "13E (720p)",
+      "url": "https://origin.dpsgo.com/ssai/event/BBp0VeP6QtOOlH8nu3bWTg/master.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 292.74,
+      "error": null
+    },
+    {
+      "channel_id": "f78cd4092c7ff4e90c11",
+      "channel_name": "Disney Jr. Latin America South HD (1080p)",
+      "url": "http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/disney_jr.stream/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 558.95,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "3f85f45566e90fcdffb8",
+      "channel_name": "Suyai TV (1080p)",
+      "url": "https://origin.skarnetchile.com:8081/suyai-tv-hd/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 554.63,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "61ddedfeaac565763257",
+      "channel_name": "Canal 13 (Chile) (1080p)",
+      "url": "http://15.204.246.24:8080/Canal13HD/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 6.99,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "55965d97795ef6cc5e10",
+      "channel_name": "Verso TV",
+      "url": "https://verso.coopcom.cl/live/SHf6GLCpn4hDSpWdzaDzgX0ciU82/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 562.59,
+      "error": null
+    },
+    {
+      "channel_id": "36e1eae0f6e56917b6cc",
+      "channel_name": "UTalca TV (1080p)",
+      "url": "https://unlimited1-us.dps.live/campustv/campustv.smil/campustv/livestream1/chunks.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 560.59,
+      "error": null
+    },
+    {
+      "channel_id": "4fe75dbdca85bceaa2fb",
+      "channel_name": "UMAGTV",
+      "url": "https://tls-cl.cdnz.cl/umag1/ngrp:live_all/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 571.8,
       "error": null
     },
     {
@@ -493,7 +353,7 @@
       "source": "DEARBULUT-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 712.13,
+      "response_time_ms": 660.44,
       "error": null
     },
     {
@@ -503,7 +363,127 @@
       "source": "DEARBULUT-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 716.02,
+      "response_time_ms": 664.75,
+      "error": null
+    },
+    {
+      "channel_id": "a134d9a2d1f883a90d75",
+      "channel_name": "ChileVision (1080p)",
+      "url": "http://15.204.246.24:8080/CHVHD/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 7.0,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "39f38831a9c92703931a",
+      "channel_name": "Arica TV",
+      "url": "https://envivo.arica.tv/hls/Live2025AricaTV.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 225.21,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "a9d4c64b9f2b97e0a31c",
+      "channel_name": "13C (1080p)",
+      "url": "https://origin.dpsgo.com/ssai/event/GI-9cp_bT8KcerLpZwkuhw/master.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 676.41,
+      "error": null
+    },
+    {
+      "channel_id": "5504f7e7f50fde9847b7",
+      "channel_name": "Emocion TV (720p)",
+      "url": "https://v1.tustreaming.cl/emociontv/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 447.9,
+      "error": null
+    },
+    {
+      "channel_id": "903a94e486cc98be38ec",
+      "channel_name": "La Melinkana TV (720p)",
+      "url": "https://v1.tustreaming.cl/melinkana/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 426.33,
+      "error": null
+    },
+    {
+      "channel_id": "e16922ef9bdc1a7c1801",
+      "channel_name": "UCV TV (720p)",
+      "url": "https://unlimited2-cl-isp.dps.live/ucvtv2/ucvtv2.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 764.17,
+      "error": null
+    },
+    {
+      "channel_id": "75bbb65dd3cb119078b8",
+      "channel_name": "El Canal Feliz (720p)",
+      "url": "http://streaming.multicontenidos.cl:8081/live/canalfeliz/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 530.89,
+      "error": null
+    },
+    {
+      "channel_id": "2c27a46887b840a14370",
+      "channel_name": "Bio Bio TV (1080p)",
+      "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/bbtv/bbtv.smil/playlist.m3u8",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 330.36,
+      "error": null
+    },
+    {
+      "channel_id": "a134d9a2d1f883a90d75",
+      "channel_name": "ChileVision (1080p)",
+      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/155.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 134.01,
+      "error": null
+    },
+    {
+      "channel_id": "ba971d6c72130f764672",
+      "channel_name": "E! Latin America (1080p)",
+      "url": "http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/entertainment.stream/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 361.9,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "82b28cebfb98e38bdbe1",
+      "channel_name": "13 Realities (1080p)",
+      "url": "https://origin.dpsgo.com/ssai/event/g7_JOM0ORki9SR5RKHe-Kw/master.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 692.74,
+      "error": null
+    },
+    {
+      "channel_id": "452279b590287f17ab98",
+      "channel_name": "Aysen TV (720p)",
+      "url": "https://v1.tustreaming.cl/aysentv/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 369.83,
       "error": null
     },
     {
@@ -513,7 +493,17 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 501.98,
+      "response_time_ms": 579.48,
+      "error": null
+    },
+    {
+      "channel_id": "f947c91b6ea09bb68c02",
+      "channel_name": "13 Humor (1080p)",
+      "url": "https://origin.dpsgo.com/ssai/event/cKWySXKgSK-SzlJmESkOWw/master.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 859.38,
       "error": null
     },
     {
@@ -523,27 +513,27 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 403,
-      "response_time_ms": 125.94,
+      "response_time_ms": 128.08,
       "error": "HTTP 403"
     },
     {
-      "channel_id": "452279b590287f17ab98",
-      "channel_name": "Aysen TV (720p)",
-      "url": "https://v1.tustreaming.cl/aysentv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "channel_id": "5766c0a22e633fc7a442",
+      "channel_name": "Caldera Vision",
+      "url": "https://tv.arkeo.cl:1936/kymczwbrge/kymczwbrge/playlist.m3u8",
+      "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 381.01,
+      "response_time_ms": 446.73,
       "error": null
     },
     {
-      "channel_id": "5ac38971bdef8c1158ba",
-      "channel_name": "Canal 1 Nuble",
-      "url": "https://tls-cl.cdnz.cl/canal21tv/live/playlist.m3u8",
+      "channel_id": "83e05b185658111755ed",
+      "channel_name": "Chile Channel (720p)",
+      "url": "https://v2.tustreaming.cl/chilechannel/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 382.1,
+      "response_time_ms": 463.26,
       "error": null
     },
     {
@@ -553,47 +543,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 383.11,
-      "error": null
-    },
-    {
-      "channel_id": "a917ab44af5106e59291",
-      "channel_name": "AM Canal",
-      "url": "https://streaming.bitsur.cl:3534/live/vdo1102live.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 498.64,
-      "error": null
-    },
-    {
-      "channel_id": "5766c0a22e633fc7a442",
-      "channel_name": "Caldera Vision",
-      "url": "https://tv.arkeo.cl:1936/kymczwbrge/kymczwbrge/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 433.96,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "f64c7b5b7402f3f255e6",
-      "channel_name": "Canal Local (720p)",
-      "url": "https://v2.tustreaming.cl/canallocalcl/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 404.56,
-      "error": null
-    },
-    {
-      "channel_id": "70e187fb5965347afb84",
-      "channel_name": "Antofagasta TV (1080p)",
-      "url": "https://unlimited6-cl.dps.live/atv/atv.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 518.52,
+      "response_time_ms": 370.21,
       "error": null
     },
     {
@@ -603,7 +553,47 @@
       "source": "DEARBULUT-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 349.19,
+      "response_time_ms": 296.39,
+      "error": null
+    },
+    {
+      "channel_id": "c06b052f1896618f5a7a",
+      "channel_name": "Central TV (Chile) (720p)",
+      "url": "https://freya.mivideo.pro/centraltv/video.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 389.18,
+      "error": null
+    },
+    {
+      "channel_id": "a917ab44af5106e59291",
+      "channel_name": "AM Canal",
+      "url": "https://streaming.bitsur.cl:3534/live/vdo1102live.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 553.1,
+      "error": null
+    },
+    {
+      "channel_id": "f64c7b5b7402f3f255e6",
+      "channel_name": "Canal Local (720p)",
+      "url": "https://v2.tustreaming.cl/canallocalcl/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 449.44,
+      "error": null
+    },
+    {
+      "channel_id": "5ac38971bdef8c1158ba",
+      "channel_name": "Canal 1 Nuble",
+      "url": "https://tls-cl.cdnz.cl/canal21tv/live/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 564.26,
       "error": null
     },
     {
@@ -613,38 +603,8 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 403,
-      "response_time_ms": 120.19,
+      "response_time_ms": 154.2,
       "error": "HTTP 403"
-    },
-    {
-      "channel_id": "c06b052f1896618f5a7a",
-      "channel_name": "Central TV (Chile) (720p)",
-      "url": "https://freya.mivideo.pro/centraltv/video.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 427.81,
-      "error": null
-    },
-    {
-      "channel_id": "b3fae0e020c6f740bf77",
-      "channel_name": "China Channel (720p)",
-      "url": "https://v2.tustreaming.cl/chinachannel/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 406.0,
-      "error": null
-    },
-    {
-      "channel_id": "e4aa1f984913367d1858",
-      "channel_name": "Coyhaique TV (720p)",
-      "url": "https://v2.tustreaming.cl/coyhaiquetv/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 393.66,
-      "error": null
     },
     {
       "channel_id": "e874c7fce18278974a49",
@@ -653,17 +613,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": 403,
-      "response_time_ms": 431.82,
+      "response_time_ms": 444.33,
       "error": "HTTP 403"
     },
     {
-      "channel_id": "380c95571d1f17304e17",
-      "channel_name": "DCH TV (1080p)",
-      "url": "https://v2.tustreaming.cl/dchtv/index.m3u8",
+      "channel_id": "b3fae0e020c6f740bf77",
+      "channel_name": "China Channel (720p)",
+      "url": "https://v2.tustreaming.cl/chinachannel/index.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 382.74,
+      "response_time_ms": 455.55,
       "error": null
     },
     {
@@ -673,47 +633,27 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 459.18,
+      "response_time_ms": 492.56,
       "error": null
     },
     {
-      "channel_id": "590fb47a67525eb68158",
-      "channel_name": "La Chilena TV",
-      "url": "https://vdochile.com:3134/stream/play.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 127.87,
-      "error": null
-    },
-    {
-      "channel_id": "743aa13035c191ffee7b",
-      "channel_name": "Cooperativa (720p)",
-      "url": "https://unlimited1-cl-isp.dps.live/coopetv/coopetv.smil/playlist.m3u8",
+      "channel_id": "380c95571d1f17304e17",
+      "channel_name": "DCH TV (1080p)",
+      "url": "https://v2.tustreaming.cl/dchtv/index.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 525.08,
+      "response_time_ms": 440.94,
       "error": null
     },
     {
-      "channel_id": "d21df815d109d470c4de",
-      "channel_name": "ETC TV (1080p)",
-      "url": "http://190.60.59.67:8000/play/a0k5",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "channel_id": "e4aa1f984913367d1858",
+      "channel_name": "Coyhaique TV (720p)",
+      "url": "https://v2.tustreaming.cl/coyhaiquetv/index.m3u8",
+      "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 1128.73,
-      "error": null
-    },
-    {
-      "channel_id": "6557c0d33f1073e1e6e7",
-      "channel_name": "Decima TV (720p)",
-      "url": "https://unlimited2-cl-isp.dps.live/decimatv/decimatv.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 479.53,
+      "response_time_ms": 454.69,
       "error": null
     },
     {
@@ -723,27 +663,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 398.21,
-      "error": null
-    },
-    {
-      "channel_id": "762ef1db3091263eec52",
-      "channel_name": "Enfoque Digital TV",
-      "url": "https://5eaccbab48461.streamlock.net:1936/8074/8074/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 406.29,
-      "error": null
-    },
-    {
-      "channel_id": "0508fb98d6da724d8efb",
-      "channel_name": "Mega (Chile) (1080p)",
-      "url": "http://15.204.246.24:8080/MEGAHD/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 7.46,
+      "response_time_ms": 365.07,
       "error": null
     },
     {
@@ -753,47 +673,17 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 449.85,
+      "response_time_ms": 438.84,
       "error": null
     },
     {
-      "channel_id": "1ee1d54f6d7f976e6850",
-      "channel_name": "Caracola TV",
-      "url": "https://wifispeed.trapemn.tv:1936/comunales/caracola-tv/chunks.m3u8",
+      "channel_id": "70e187fb5965347afb84",
+      "channel_name": "Antofagasta TV (1080p)",
+      "url": "https://unlimited6-cl.dps.live/atv/atv.smil/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 692.45,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "d420fcd6a9641275fa32",
-      "channel_name": "Frecuencia 7 TV (720p)",
-      "url": "https://v2.tustreaming.cl/frecuencia7/index.m3u8",
-      "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 394.13,
-      "error": null
-    },
-    {
-      "channel_id": "ff11ba7f35bcab2fd6d1",
-      "channel_name": "Autonoma TV",
-      "url": "https://wifispeed.trapemn.tv:1936/comunales/autonoma-tv/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 804.26,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "835a1b9714b398daeec3",
-      "channel_name": "La Metro TV (1080p)",
-      "url": "https://jireh-8-hls-video-us-isp.dps.live/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/metropolitanatv/metropolitanatv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 234.95,
+      "response_time_ms": 857.04,
       "error": null
     },
     {
@@ -803,17 +693,37 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 808.87,
+      "response_time_ms": 768.02,
       "error": null
     },
     {
-      "channel_id": "ca3409e365d49df7ceb2",
-      "channel_name": "Nativa TV",
-      "url": "https://origin-us.streaminghd.cl/nativatv/nativatv/playlist.m3u8",
+      "channel_id": "762ef1db3091263eec52",
+      "channel_name": "Enfoque Digital TV",
+      "url": "https://5eaccbab48461.streamlock.net:1936/8074/8074/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 442.92,
+      "error": null
+    },
+    {
+      "channel_id": "590fb47a67525eb68158",
+      "channel_name": "La Chilena TV",
+      "url": "https://vdochile.com:3134/stream/play.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 168.57,
+      "error": null
+    },
+    {
+      "channel_id": "ff11ba7f35bcab2fd6d1",
+      "channel_name": "Autonoma TV",
+      "url": "https://wifispeed.trapemn.tv:1936/comunales/autonoma-tv/playlist.m3u8",
       "source": "CATALOGO",
       "online": false,
       "status_code": 403,
-      "response_time_ms": 49.23,
+      "response_time_ms": 928.19,
       "error": "HTTP 403"
     },
     {
@@ -823,18 +733,58 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 375.28,
+      "response_time_ms": 363.12,
       "error": null
     },
     {
-      "channel_id": "23b5e659a9a6d9418251",
-      "channel_name": "ITV Patagonia (720p)",
-      "url": "https://unlimited1-us.dps.live/itv/itv.smil/playlist.m3u8",
+      "channel_id": "0508fb98d6da724d8efb",
+      "channel_name": "Mega (Chile) (1080p)",
+      "url": "http://15.204.246.24:8080/MEGAHD/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 7.56,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "1ee1d54f6d7f976e6850",
+      "channel_name": "Caracola TV",
+      "url": "https://wifispeed.trapemn.tv:1936/comunales/caracola-tv/chunks.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 829.89,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "743aa13035c191ffee7b",
+      "channel_name": "Cooperativa (720p)",
+      "url": "https://unlimited1-cl-isp.dps.live/coopetv/coopetv.smil/playlist.m3u8",
+      "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 385.86,
+      "response_time_ms": 724.16,
       "error": null
+    },
+    {
+      "channel_id": "d420fcd6a9641275fa32",
+      "channel_name": "Frecuencia 7 TV (720p)",
+      "url": "https://v2.tustreaming.cl/frecuencia7/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 456.37,
+      "error": null
+    },
+    {
+      "channel_id": "ca3409e365d49df7ceb2",
+      "channel_name": "Nativa TV",
+      "url": "https://origin-us.streaminghd.cl/nativatv/nativatv/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 136.69,
+      "error": "HTTP 403"
     },
     {
       "channel_id": "eb90b200fb82bcfb3908",
@@ -843,37 +793,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 411.7,
-      "error": null
-    },
-    {
-      "channel_id": "dd4336a93389851ed672",
-      "channel_name": "Interactiva TV (720p)",
-      "url": "https://unlimited2-cl-isp.dps.live/radiointeractiva/radiointeractiva.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 477.39,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "830019dd3126e31aabbc",
-      "channel_name": "Osorno TV (720p)",
-      "url": "https://videostream.chileservidores.com:8081/osornotv/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 67.38,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "5580af0518d372a4a0d2",
-      "channel_name": "Oli TV (Chile) (1080p)",
-      "url": "https://v4.tustreaming.cl/retroplaytv/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 100.29,
+      "response_time_ms": 573.08,
       "error": null
     },
     {
@@ -883,47 +803,17 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 382.61,
+      "response_time_ms": 370.09,
       "error": null
     },
     {
-      "channel_id": "e2d4a88d0c03be9ff4b3",
-      "channel_name": "Radio Chiloe (720p)",
-      "url": "https://videostream.chileservidores.com:8081/chiloe1/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 66.87,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "9ea9527157d330a243df",
-      "channel_name": "La Popular TV",
-      "url": "https://tv.arkeo.cl:1936/enlacetv1/enlacetv1/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 389.6,
-      "error": null
-    },
-    {
-      "channel_id": "381a2834dc0c44b0edf3",
+      "channel_id": "23b5e659a9a6d9418251",
       "channel_name": "ITV Patagonia (720p)",
-      "url": "https://redirector.dps.live/hls/itv/playlist.m3u8",
-      "source": "CATALOGO",
+      "url": "https://unlimited1-us.dps.live/itv/itv.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 552.6,
-      "error": null
-    },
-    {
-      "channel_id": "65f03dfbb5a2f94f0e30",
-      "channel_name": "Lila TV Pencahue",
-      "url": "https://tv.arkeo.cl:1936/radiolila/radiolila/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 390.39,
+      "response_time_ms": 539.28,
       "error": null
     },
     {
@@ -933,18 +823,38 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 779.56,
+      "response_time_ms": 793.62,
       "error": null
     },
     {
-      "channel_id": "bf7b9b7e13ceafa66b30",
-      "channel_name": "Marga Marga TV (720p)",
-      "url": "https://v1.tustreaming.cl/margamargatv/index.m3u8",
+      "channel_id": "65f03dfbb5a2f94f0e30",
+      "channel_name": "Lila TV Pencahue",
+      "url": "https://tv.arkeo.cl:1936/radiolila/radiolila/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 396.09,
+      "response_time_ms": 381.42,
       "error": null
+    },
+    {
+      "channel_id": "9ea9527157d330a243df",
+      "channel_name": "La Popular TV",
+      "url": "https://tv.arkeo.cl:1936/enlacetv1/enlacetv1/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 441.64,
+      "error": null
+    },
+    {
+      "channel_id": "830019dd3126e31aabbc",
+      "channel_name": "Osorno TV (720p)",
+      "url": "https://videostream.chileservidores.com:8081/osornotv/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 73.35,
+      "error": "HTTP 404"
     },
     {
       "channel_id": "b2e20bc85fd3355ba303",
@@ -953,7 +863,37 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 419.35,
+      "response_time_ms": 397.93,
+      "error": null
+    },
+    {
+      "channel_id": "5580af0518d372a4a0d2",
+      "channel_name": "Oli TV (Chile) (1080p)",
+      "url": "https://v4.tustreaming.cl/retroplaytv/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 190.71,
+      "error": null
+    },
+    {
+      "channel_id": "dd4336a93389851ed672",
+      "channel_name": "Interactiva TV (720p)",
+      "url": "https://unlimited2-cl-isp.dps.live/radiointeractiva/radiointeractiva.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 804.37,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "6557c0d33f1073e1e6e7",
+      "channel_name": "Decima TV (720p)",
+      "url": "https://unlimited2-cl-isp.dps.live/decimatv/decimatv.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1027.6,
       "error": null
     },
     {
@@ -963,57 +903,27 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 387.74,
+      "response_time_ms": 455.23,
       "error": null
     },
     {
-      "channel_id": "db87023b44953df2f91b",
-      "channel_name": "Nublevision (720p)",
-      "url": "https://tv.arkeo.cl:1936/nublevision/nublevision/playlist.m3u8",
+      "channel_id": "e2d4a88d0c03be9ff4b3",
+      "channel_name": "Radio Chiloe (720p)",
+      "url": "https://videostream.chileservidores.com:8081/chiloe1/index.m3u8",
       "source": "CATALOGO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 376.1,
+      "response_time_ms": 113.44,
       "error": "HTTP 404"
     },
     {
-      "channel_id": "86c947085bf2ac5c0f2b",
-      "channel_name": "EPA! TV (720p)",
-      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/epatv/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 820.28,
-      "error": null
-    },
-    {
-      "channel_id": "8d277ecafd4aad0a45d8",
-      "channel_name": "Radio Universal (720p)",
-      "url": "https://videostream.chileservidores.com:8081/universal/index.m3u8",
+      "channel_id": "835a1b9714b398daeec3",
+      "channel_name": "La Metro TV (1080p)",
+      "url": "https://jireh-8-hls-video-us-isp.dps.live/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/metropolitanatv/metropolitanatv.smil/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 67.39,
-      "error": null
-    },
-    {
-      "channel_id": "46c810103e80490338a7",
-      "channel_name": "Odisea TV (720p)",
-      "url": "https://v2.tustreaming.cl/odiseatv/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 383.83,
-      "error": null
-    },
-    {
-      "channel_id": "89e5df3bcb70ef2ff4dd",
-      "channel_name": "Mega (1080p)",
-      "url": "https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 503.57,
+      "response_time_ms": 736.56,
       "error": null
     },
     {
@@ -1023,7 +933,57 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 497.07,
+      "response_time_ms": 564.96,
+      "error": null
+    },
+    {
+      "channel_id": "bf7b9b7e13ceafa66b30",
+      "channel_name": "Marga Marga TV (720p)",
+      "url": "https://v1.tustreaming.cl/margamargatv/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 642.25,
+      "error": null
+    },
+    {
+      "channel_id": "db87023b44953df2f91b",
+      "channel_name": "Nublevision (720p)",
+      "url": "https://tv.arkeo.cl:1936/nublevision/nublevision/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 460.35,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "b22d1cceb619a5802063",
+      "channel_name": "La Red (1080p)",
+      "url": "https://tv-mgmt.gtd.cl/bpk-tv/LARED/default/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 721.12,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "46c810103e80490338a7",
+      "channel_name": "Odisea TV (720p)",
+      "url": "https://v2.tustreaming.cl/odiseatv/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 450.32,
+      "error": null
+    },
+    {
+      "channel_id": "86c947085bf2ac5c0f2b",
+      "channel_name": "EPA! TV (720p)",
+      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/epatv/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1157.89,
       "error": null
     },
     {
@@ -1033,7 +993,7 @@
       "source": "IPTV-ORG-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 434.57,
+      "response_time_ms": 454.99,
       "error": null
     },
     {
@@ -1043,7 +1003,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 380.0,
+      "response_time_ms": 362.13,
       "error": null
     },
     {
@@ -1053,7 +1013,27 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 419.37,
+      "response_time_ms": 377.57,
+      "error": null
+    },
+    {
+      "channel_id": "8d277ecafd4aad0a45d8",
+      "channel_name": "Radio Universal (720p)",
+      "url": "https://videostream.chileservidores.com:8081/universal/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 76.58,
+      "error": null
+    },
+    {
+      "channel_id": "381a2834dc0c44b0edf3",
+      "channel_name": "ITV Patagonia (720p)",
+      "url": "https://redirector.dps.live/hls/itv/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 987.52,
       "error": null
     },
     {
@@ -1063,27 +1043,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 107.0,
-      "error": null
-    },
-    {
-      "channel_id": "b22d1cceb619a5802063",
-      "channel_name": "La Red (1080p)",
-      "url": "https://tv-mgmt.gtd.cl/bpk-tv/LARED/default/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 649.34,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "4504c20b84dd00208eea",
-      "channel_name": "Radio Fantasia TV (720p)",
-      "url": "https://v2.tustreaming.cl/fantasiatv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 388.8,
+      "response_time_ms": 109.92,
       "error": null
     },
     {
@@ -1093,7 +1053,17 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 299.61,
+      "response_time_ms": 351.19,
+      "error": null
+    },
+    {
+      "channel_id": "d21df815d109d470c4de",
+      "channel_name": "ETC TV (1080p)",
+      "url": "http://45.4.3.177:9999/play/a0ge",
+      "source": "JMIGUE-IPTVSV",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 2242.56,
       "error": null
     },
     {
@@ -1103,7 +1073,7 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 111.5,
+      "response_time_ms": 147.32,
       "error": null
     },
     {
@@ -1113,37 +1083,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 378.54,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "6ec8c53aad28db0c64c7",
-      "channel_name": "SUR TV (1080p)",
-      "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/surtv/surtv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 106.76,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "fbdcc279669084245b2d",
-      "channel_name": "Surena TV",
-      "url": "https://vs20.live.opencaster.com/surenatv_187f915a/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 79.84,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "13e463c187ed304969d2",
-      "channel_name": "Radio Frecuencia Uno (720p)",
-      "url": "https://v1.tustreaming.cl/frecuencia1tv/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 399.93,
+      "response_time_ms": 392.11,
       "error": "HTTP 404"
     },
     {
@@ -1153,27 +1093,37 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 521.36,
+      "response_time_ms": 541.89,
       "error": null
     },
     {
-      "channel_id": "f3ba4cd7045c9f614acb",
-      "channel_name": "TV Chile (720p)",
-      "url": "https://mdstrm.com/live-stream-playlist/533adcc949386ce765657d7c.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 21.81,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "aa4d3572b5cbe3878171",
-      "channel_name": "Telemundo Internacional (1080p)",
-      "url": "http://138.121.15.230:9002/TELEMUNDO/index.m3u8",
+      "channel_id": "4504c20b84dd00208eea",
+      "channel_name": "Radio Fantasia TV (720p)",
+      "url": "https://v2.tustreaming.cl/fantasiatv/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 105.21,
+      "response_time_ms": 451.22,
+      "error": null
+    },
+    {
+      "channel_id": "13e463c187ed304969d2",
+      "channel_name": "Radio Frecuencia Uno (720p)",
+      "url": "https://v1.tustreaming.cl/frecuencia1tv/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 443.35,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "89e5df3bcb70ef2ff4dd",
+      "channel_name": "Mega (1080p)",
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 908.73,
       "error": null
     },
     {
@@ -1183,17 +1133,17 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 531.14,
+      "response_time_ms": 605.64,
       "error": null
     },
     {
-      "channel_id": "b9c0f01e022b43a665e6",
-      "channel_name": "TVN (Chile) (1080p)",
-      "url": "http://15.204.246.24:8080/TVNHD/index.m3u8",
+      "channel_id": "fbdcc279669084245b2d",
+      "channel_name": "Surena TV",
+      "url": "https://vs20.live.opencaster.com/surenatv_187f915a/index.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 6.51,
+      "response_time_ms": 177.11,
       "error": null
     },
     {
@@ -1203,7 +1153,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 375.25,
+      "response_time_ms": 443.84,
       "error": null
     },
     {
@@ -1213,48 +1163,8 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 395.35,
+      "response_time_ms": 458.24,
       "error": null
-    },
-    {
-      "channel_id": "c93c49c3877ec27365b1",
-      "channel_name": "Radio UNIACC (720p)",
-      "url": "https://scl.edge.grupoz.cl/uniaccastream/live/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 376.91,
-      "error": null
-    },
-    {
-      "channel_id": "f3ba4cd7045c9f614acb",
-      "channel_name": "TV Chile (720p)",
-      "url": "http://168.196.127.137:6001/play/a03n/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 104.82,
-      "error": null
-    },
-    {
-      "channel_id": "aa4d3572b5cbe3878171",
-      "channel_name": "Telemundo Internacional (1080p)",
-      "url": "http://179.60.51.134:8888/TELEMUNDO/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 400,
-      "response_time_ms": 174.49,
-      "error": "HTTP 400"
-    },
-    {
-      "channel_id": "78a7e2faeb8579468f4c",
-      "channel_name": "Nickelodeon Latin America (1080p)",
-      "url": "http://15.204.246.24:8080/NickHD/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 5.52,
-      "error": "HTTP 404"
     },
     {
       "channel_id": "aa4d3572b5cbe3878171",
@@ -1263,8 +1173,18 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 195.73,
+      "response_time_ms": 177.36,
       "error": "HTTP 404"
+    },
+    {
+      "channel_id": "aa4d3572b5cbe3878171",
+      "channel_name": "Telemundo Internacional (1080p)",
+      "url": "http://179.60.51.134:8888/TELEMUNDO/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 400,
+      "response_time_ms": 178.61,
+      "error": "HTTP 400"
     },
     {
       "channel_id": "aa4d3572b5cbe3878171",
@@ -1273,87 +1193,27 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 167.26,
+      "response_time_ms": 179.75,
       "error": null
     },
     {
-      "channel_id": "39e038d76deb2329095e",
-      "channel_name": "Radio USACH (720p)",
-      "url": "https://rusach2.janus.cl/playlist/stream.m3u8",
+      "channel_id": "b9c0f01e022b43a665e6",
+      "channel_name": "TVN (Chile) (1080p)",
+      "url": "http://15.204.246.24:8080/TVNHD/index.m3u8",
       "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 387.93,
-      "error": null
-    },
-    {
-      "channel_id": "5d99099aa551a98a5f7f",
-      "channel_name": "Radio Vida Curico (720p)",
-      "url": "https://v2.tustreaming.cl/radiovidacurico/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 387.9,
-      "error": null
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 7.0,
+      "error": "HTTP 403"
     },
     {
       "channel_id": "aa4d3572b5cbe3878171",
       "channel_name": "Telemundo Internacional (1080p)",
-      "url": "http://190.93.224.42/TELEMUNDO/index.m3u8",
+      "url": "http://138.121.15.230:9002/TELEMUNDO/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 238.69,
-      "error": null
-    },
-    {
-      "channel_id": "eb40cf595e567b0a83b2",
-      "channel_name": "SUR TV (720p)",
-      "url": "https://surtv-2.mddsoluciones.cl/play/ZZZ-WEB-001:ULpj2JxXM9/live/surtvweb/playlist.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 381.39,
-      "error": null
-    },
-    {
-      "channel_id": "5917385cafaa0dac2bd3",
-      "channel_name": "Orbita Chile TV (1080p)",
-      "url": "https://orbitachiletv.org/hls/0/stream.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 530,
-      "response_time_ms": 64.71,
-      "error": "HTTP 530"
-    },
-    {
-      "channel_id": "8c90f71d588692ff063f",
-      "channel_name": "Cinecanal Pacific (1080p)",
-      "url": "http://138.121.15.230:9002/CINECANAL/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 111.09,
-      "error": null
-    },
-    {
-      "channel_id": "80c2ab3e9233218413cb",
-      "channel_name": "TV+ (1080p)",
-      "url": "https://jireh-8-hls-video-us-isp.dps.live/hls-video/ey6283je82983je9823je8jowowiekldk9838274/tvmas/tvmas.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 304.64,
-      "error": null
-    },
-    {
-      "channel_id": "d9c62510b1e3fd8173df",
-      "channel_name": "13 Kids (1080p)",
-      "url": "https://origin.dpsgo.com/ssai/event/LhHrVtyeQkKZ-Ye_xEU75g/master.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 266.6,
+      "response_time_ms": 206.0,
       "error": null
     },
     {
@@ -1363,57 +1223,77 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 556.72,
+      "response_time_ms": 392.51,
       "error": "HTTP 404"
     },
     {
-      "channel_id": "bea93a95594a82be43be",
-      "channel_name": "Star Channel (Chile) (720p)",
-      "url": "http://138.121.15.230:9002/STAR-CHANNEL/index.m3u8",
+      "channel_id": "39e038d76deb2329095e",
+      "channel_name": "Radio USACH (720p)",
+      "url": "https://rusach2.janus.cl/playlist/stream.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 111.08,
+      "response_time_ms": 444.73,
       "error": null
     },
     {
-      "channel_id": "2ec3cb32dce147a20ebe",
-      "channel_name": "13P (720p)",
-      "url": "https://origin.dpsgo.com/ssai/event/p4mmBxEzSmKAxY1GusOHrw/master.m3u8",
-      "source": "CATALOGO",
+      "channel_id": "d21df815d109d470c4de",
+      "channel_name": "ETC TV (1080p)",
+      "url": "http://190.60.59.67:8000/play/a0k5",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 245.48,
+      "response_time_ms": 2528.04,
       "error": null
     },
     {
-      "channel_id": "6db2e8cf10a751d2e25d",
-      "channel_name": "Teleangol (720p)",
-      "url": "https://pantera1-100gb-cl-movistar.dps.live/teleangol/teleangol.smil/playlist.m3u8",
+      "channel_id": "78a7e2faeb8579468f4c",
+      "channel_name": "Nickelodeon Latin America (1080p)",
+      "url": "http://15.204.246.24:8080/NickHD/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 8.97,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "5d99099aa551a98a5f7f",
+      "channel_name": "Radio Vida Curico (720p)",
+      "url": "https://v2.tustreaming.cl/radiovidacurico/index.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 480.57,
+      "response_time_ms": 446.23,
       "error": null
     },
     {
-      "channel_id": "9b5bdbcfbfb41b220e9c",
-      "channel_name": "TVN (1080p)",
-      "url": "https://iptv.bitred.cl/tvn/index.m3u8",
-      "source": "CATALOGO",
+      "channel_id": "f3ba4cd7045c9f614acb",
+      "channel_name": "TV Chile (720p)",
+      "url": "https://mdstrm.com/live-stream-playlist/533adcc949386ce765657d7c.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 123.71,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "aa4d3572b5cbe3878171",
+      "channel_name": "Telemundo Internacional (1080p)",
+      "url": "http://190.93.224.42/TELEMUNDO/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 384.64,
+      "response_time_ms": 290.71,
       "error": null
     },
     {
-      "channel_id": "3e56d39bfafe54979e7d",
-      "channel_name": "TV Show Fortaleza (720p)",
-      "url": "https://stmv8.samcast.com.br/raimundoanselmolimamororo1908/raimundoanselmolimamororo1908/playlist.m3u8",
+      "channel_id": "c93c49c3877ec27365b1",
+      "channel_name": "Radio UNIACC (720p)",
+      "url": "https://scl.edge.grupoz.cl/uniaccastream/live/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 519.62,
+      "response_time_ms": 558.25,
       "error": null
     },
     {
@@ -1423,7 +1303,107 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 1126.11,
+      "response_time_ms": 1181.52,
+      "error": null
+    },
+    {
+      "channel_id": "eb40cf595e567b0a83b2",
+      "channel_name": "SUR TV (720p)",
+      "url": "https://surtv-2.mddsoluciones.cl/play/ZZZ-WEB-001:ULpj2JxXM9/live/surtvweb/playlist.m3u8",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 459.58,
+      "error": null
+    },
+    {
+      "channel_id": "6db2e8cf10a751d2e25d",
+      "channel_name": "Teleangol (720p)",
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/teleangol/teleangol.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 491.1,
+      "error": null
+    },
+    {
+      "channel_id": "8c90f71d588692ff063f",
+      "channel_name": "Cinecanal Pacific (1080p)",
+      "url": "http://138.121.15.230:9002/CINECANAL/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 180.27,
+      "error": null
+    },
+    {
+      "channel_id": "80c2ab3e9233218413cb",
+      "channel_name": "TV+ (1080p)",
+      "url": "https://jireh-8-hls-video-us-isp.dps.live/hls-video/ey6283je82983je9823je8jowowiekldk9838274/tvmas/tvmas.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 367.66,
+      "error": null
+    },
+    {
+      "channel_id": "5917385cafaa0dac2bd3",
+      "channel_name": "Orbita Chile TV (1080p)",
+      "url": "https://orbitachiletv.org/hls/0/stream.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 530,
+      "response_time_ms": 213.41,
+      "error": "HTTP 530"
+    },
+    {
+      "channel_id": "d9c62510b1e3fd8173df",
+      "channel_name": "13 Kids (1080p)",
+      "url": "https://origin.dpsgo.com/ssai/event/LhHrVtyeQkKZ-Ye_xEU75g/master.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 359.01,
+      "error": null
+    },
+    {
+      "channel_id": "bea93a95594a82be43be",
+      "channel_name": "Star Channel (Chile) (720p)",
+      "url": "http://138.121.15.230:9002/STAR-CHANNEL/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 175.81,
+      "error": null
+    },
+    {
+      "channel_id": "9b5bdbcfbfb41b220e9c",
+      "channel_name": "TVN (1080p)",
+      "url": "https://iptv.bitred.cl/tvn/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 434.35,
+      "error": null
+    },
+    {
+      "channel_id": "6ec8c53aad28db0c64c7",
+      "channel_name": "SUR TV (1080p)",
+      "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/surtv/surtv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 782.58,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "3e56d39bfafe54979e7d",
+      "channel_name": "TV Show Fortaleza (720p)",
+      "url": "https://stmv8.samcast.com.br/raimundoanselmolimamororo1908/raimundoanselmolimamororo1908/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 503.7,
       "error": null
     },
     {
@@ -1433,167 +1413,7 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 698.33,
-      "error": null
-    },
-    {
-      "channel_id": "28232c1b59f81a1a7cf7",
-      "channel_name": "TVU (1080p)",
-      "url": "https://unlimited1-cl-isp.dps.live/tvu/tvu.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 478.52,
-      "error": null
-    },
-    {
-      "channel_id": "21ded588a519eb852049",
-      "channel_name": "Maqui TV",
-      "url": "https://streamyes.alsolnet.com/maquiradio/live/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 40.9,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "0d71aca3cb786e908a17",
-      "channel_name": "Pauta (1080p)",
-      "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/pautatv/pautatv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 55.76,
-      "error": null
-    },
-    {
-      "channel_id": "b3e6d2d487e7a5d9c5cc",
-      "channel_name": "AE Radio TV (720p) [Not 24/7]",
-      "url": "https://tls-cl.cdnz.cl/aeradio/live/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 387.3,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "89bd966652387867bd85",
-      "channel_name": "Chocolate FM (720p)",
-      "url": "https://5eaccbab48461.streamlock.net:1936/8180/8180/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 391.76,
-      "error": null
-    },
-    {
-      "channel_id": "77e9bba47a9a6a8ec8af",
-      "channel_name": "Radio Duna (720p)",
-      "url": "https://mdstrm.com/live-stream-playlist/67ed8a8d6db4af9a0188555c.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 95.03,
-      "error": null
-    },
-    {
-      "channel_id": "8ba0e1dd0d0865d7f79f",
-      "channel_name": "Wapp (720p)",
-      "url": "https://stream.wapptv.cl/video/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 618.0,
-      "error": null
-    },
-    {
-      "channel_id": "1dcddc288b223b149330",
-      "channel_name": "EnerGeek Radio (1080p)",
-      "url": "https://cl-2.backend.energeek.cl/bkp/egradio/mobile/index.m3u8?token=IPTVgh26",
-      "source": "DEARBULUT-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 379.77,
-      "error": null
-    },
-    {
-      "channel_id": "76a0d7fc696a1440a836",
-      "channel_name": "Radio Edelweiss (720p)",
-      "url": "https://stmv5.voxtvhd.com.br/edelweisstv/edelweisstv/playlist.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 52.43,
-      "error": null
-    },
-    {
-      "channel_id": "909c8ae6d6b99fb7b3b8",
-      "channel_name": "FM Plus TV (720p)",
-      "url": "https://v2.tustreaming.cl/fmplus/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 396.35,
-      "error": null
-    },
-    {
-      "channel_id": "ef777b1197c462484ff4",
-      "channel_name": "Dance FM (720p)",
-      "url": "https://5eaccbab48461.streamlock.net:1936/dancefm_1/dancefm_1/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 428.42,
-      "error": null
-    },
-    {
-      "channel_id": "40d00f1ffa01189efe79",
-      "channel_name": "Genial TV (720p)",
-      "url": "https://v1.tustreaming.cl/genialtv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 394.37,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "55dd37d740b5cf75e9e1",
-      "channel_name": "Interradio TV",
-      "url": "https://tv.arkeo.cl:1936/8002/8002/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 388.47,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "8942b2317852ab801a7d",
-      "channel_name": "Uniregion TV",
-      "url": "https://5ff3d9babae13.streamlock.net/ubyecbxnfd/ubyecbxnfd/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 773.82,
-      "error": null
-    },
-    {
-      "channel_id": "a5ee3579d9d4c23d4aa3",
-      "channel_name": "La Granja TV",
-      "url": "https://oracle.streaminghd.cl/8126/8126/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 372.14,
-      "error": null
-    },
-    {
-      "channel_id": "79363f745f7db9b8af9c",
-      "channel_name": "Retromusica Television (720p)",
-      "url": "https://vdochile.com:3864/stream/play.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 119.44,
+      "response_time_ms": 866.48,
       "error": null
     },
     {
@@ -1603,87 +1423,67 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 672.87,
+      "response_time_ms": 305.29,
       "error": null
     },
     {
-      "channel_id": "56573a628e2246e3a34a",
-      "channel_name": "La Clave (720p)",
-      "url": "https://unlimited1-cl-isp.dps.live/laclavetv/laclavetv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 478.57,
-      "error": null
-    },
-    {
-      "channel_id": "fdb0dea1ca4cb670b20d",
-      "channel_name": "Patagonia Radio TV (720p)",
-      "url": "https://video01.logicahost.com.br/grupomedia/grupomedia/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 510.62,
-      "error": null
-    },
-    {
-      "channel_id": "8e070c5e3e724cdf4031",
-      "channel_name": "Retro Plus 2 (720p)",
-      "url": "https://tls-cl.cdnz.cl/retroplustvuno/live/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 372.53,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "c664ef6f334a7b103df3",
-      "channel_name": "Rewind TV (1080p)",
-      "url": "https://tls-cl.cdnz.cl/rewindtv/live/playlist.m3u8",
+      "channel_id": "b3e6d2d487e7a5d9c5cc",
+      "channel_name": "AE Radio TV (720p) [Not 24/7]",
+      "url": "https://tls-cl.cdnz.cl/aeradio/live/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 373.18,
+      "response_time_ms": 365.11,
       "error": "HTTP 404"
     },
     {
-      "channel_id": "0a7e2fed354a94985cb3",
-      "channel_name": "Radio Zona 90.3 (720p)",
-      "url": "https://live.tvcontrolcp.com:8081/radiozona/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 455.17,
-      "error": null
+      "channel_id": "21ded588a519eb852049",
+      "channel_name": "Maqui TV",
+      "url": "https://streamyes.alsolnet.com/maquiradio/live/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 60.2,
+      "error": "HTTP 404"
     },
     {
-      "channel_id": "3fa9ef435cf7443de2fb",
-      "channel_name": "Ritoque TV (720p)",
-      "url": "https://streaming.purum.cl/ritoquetv/index.m3u8",
+      "channel_id": "89bd966652387867bd85",
+      "channel_name": "Chocolate FM (720p)",
+      "url": "https://5eaccbab48461.streamlock.net:1936/8180/8180/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 417.96,
+      "response_time_ms": 407.78,
       "error": null
     },
     {
-      "channel_id": "13058ada5570f36ec2db",
-      "channel_name": "Radio Pudahuel (720p)",
-      "url": "https://unlimited2-cl-isp.dps.live/pudahueltv/pudahueltv.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 479.99,
-      "error": null
-    },
-    {
-      "channel_id": "489ac8d33231a4311a29",
-      "channel_name": "Ritoque TV (720p)",
-      "url": "https://v2.tustreaming.cl/unetev/index.m3u8",
+      "channel_id": "8942b2317852ab801a7d",
+      "channel_name": "Uniregion TV",
+      "url": "https://5ff3d9babae13.streamlock.net/ubyecbxnfd/ubyecbxnfd/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 396.03,
+      "response_time_ms": 764.89,
+      "error": null
+    },
+    {
+      "channel_id": "ef777b1197c462484ff4",
+      "channel_name": "Dance FM (720p)",
+      "url": "https://5eaccbab48461.streamlock.net:1936/dancefm_1/dancefm_1/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 384.27,
+      "error": null
+    },
+    {
+      "channel_id": "28232c1b59f81a1a7cf7",
+      "channel_name": "TVU (1080p)",
+      "url": "https://unlimited1-cl-isp.dps.live/tvu/tvu.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 776.15,
       "error": null
     },
     {
@@ -1693,47 +1493,27 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 3043.12,
+      "response_time_ms": 3222.87,
       "error": "[Errno 111] Connection refused"
     },
     {
-      "channel_id": "1656fe56e13a2087b69c",
-      "channel_name": "Canal CHV Noticias",
-      "url": "https://xyktmobile00.s.gy/PPV929_CIV_NOTICIAS",
+      "channel_id": "909c8ae6d6b99fb7b3b8",
+      "channel_name": "FM Plus TV (720p)",
+      "url": "https://v2.tustreaming.cl/fmplus/index.m3u8",
       "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 12.67,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "7fdb187ec211f1621619",
-      "channel_name": "Sabor TV (720p)",
-      "url": "https://v1.tustreaming.cl/sabortv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 380.4,
+      "response_time_ms": 364.26,
       "error": null
     },
     {
-      "channel_id": "8772f1ad99b8585c1b2e",
-      "channel_name": "24 Horas (1080p)",
-      "url": "http://187.102.208.209:8000/play/a0a1/index.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 171.85,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "10011e695e06cf01f221",
-      "channel_name": "Sensacion Costa",
-      "url": "https://tvcosta.gleeze.com/memfs/4d48db09-0b1e-4803-8da7-22be388bdd7e.m3u8",
-      "source": "CATALOGO",
+      "channel_id": "40d00f1ffa01189efe79",
+      "channel_name": "Genial TV (720p)",
+      "url": "https://v1.tustreaming.cl/genialtv/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 447.94,
+      "response_time_ms": 445.78,
       "error": null
     },
     {
@@ -1743,57 +1523,47 @@
       "source": "IPTV-ORG-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 1253.78,
+      "response_time_ms": 836.71,
       "error": null
     },
     {
-      "channel_id": "193ec34de3051448c15d",
-      "channel_name": "Meganoticias Ahora (1080p)",
-      "url": "http://15.204.196.147:22880/MEGANOTICIA-MEGAMEDIA-EE.UU-PROVEEDOR/video.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 5.66,
-      "error": null
-    },
-    {
-      "channel_id": "f2a618c8588e4062d247",
-      "channel_name": "ADN TV (720p)",
-      "url": "https://redirector.rudo.video/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/adntv/adntv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 172.91,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "8badcb8029b4bfea33dc",
-      "channel_name": "V Classic TV (720p)",
-      "url": "https://5eaccbab48461.streamlock.net:1936/8112/8112/playlist.m3u8",
+      "channel_id": "55dd37d740b5cf75e9e1",
+      "channel_name": "Interradio TV",
+      "url": "https://tv.arkeo.cl:1936/8002/8002/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 392.69,
+      "response_time_ms": 440.2,
       "error": "HTTP 404"
     },
     {
-      "channel_id": "ca8e79084a48292f17a5",
-      "channel_name": "Diferencia Radio TV",
-      "url": "https://s1.radiumcast.top/memfs/674b2d4f-7d6e-49be-9c6c-3094868259d9.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 2611.75,
-      "error": "[Errno -2] Name or service not known"
+      "channel_id": "a5ee3579d9d4c23d4aa3",
+      "channel_name": "La Granja TV",
+      "url": "https://oracle.streaminghd.cl/8126/8126/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 357.02,
+      "error": null
     },
     {
-      "channel_id": "e35ebe0a732bef0e5ee0",
-      "channel_name": "Teleangol Radio (720p)",
-      "url": "https://pantera1-100gb-cl-movistar.dps.live/teleangolradio/teleangolradio.smil/playlist.m3u8",
+      "channel_id": "8ba0e1dd0d0865d7f79f",
+      "channel_name": "Wapp (720p)",
+      "url": "https://stream.wapptv.cl/video/index.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 480.42,
+      "response_time_ms": 900.34,
+      "error": null
+    },
+    {
+      "channel_id": "77e9bba47a9a6a8ec8af",
+      "channel_name": "Radio Duna (720p)",
+      "url": "https://mdstrm.com/live-stream-playlist/67ed8a8d6db4af9a0188555c.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 213.11,
       "error": null
     },
     {
@@ -1803,18 +1573,38 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2606.82,
+      "response_time_ms": 2654.81,
       "error": "[Errno -2] Name or service not known"
     },
     {
-      "channel_id": "dd7eeb8e59a328ded73f",
-      "channel_name": "Radio La Serena TV (720p)",
-      "url": "https://5ff3d9babae13.streamlock.net/chrgkqgkyb/chrgkqgkyb/playlist.m3u8",
+      "channel_id": "f3ba4cd7045c9f614acb",
+      "channel_name": "TV Chile (720p)",
+      "url": "http://168.196.127.137:6001/play/a03n/index.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 783.76,
+      "response_time_ms": 1124.76,
       "error": null
+    },
+    {
+      "channel_id": "79363f745f7db9b8af9c",
+      "channel_name": "Retromusica Television (720p)",
+      "url": "https://vdochile.com:3864/stream/play.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 167.43,
+      "error": null
+    },
+    {
+      "channel_id": "ca8e79084a48292f17a5",
+      "channel_name": "Diferencia Radio TV",
+      "url": "https://s1.radiumcast.top/memfs/674b2d4f-7d6e-49be-9c6c-3094868259d9.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 2739.6,
+      "error": "[Errno -2] Name or service not known"
     },
     {
       "channel_id": "ff28283b68ed390a5686",
@@ -1823,18 +1613,8 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2696.78,
+      "response_time_ms": 2803.12,
       "error": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)"
-    },
-    {
-      "channel_id": "5b8834004437c378d4c1",
-      "channel_name": "El Pinguino TV (720p)",
-      "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/pinguinotv/pinguinotv.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 253.21,
-      "error": null
     },
     {
       "channel_id": "d469881b4df751c56c2b",
@@ -1843,127 +1623,97 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2602.8,
+      "response_time_ms": 2666.9,
       "error": "[Errno -2] Name or service not known"
     },
     {
-      "channel_id": "80f64ce46f491ddf9737",
-      "channel_name": "T13 En Vivo (1080p)",
-      "url": "https://redirector.dps.live/hls/t13/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 150.56,
-      "error": null
-    },
-    {
-      "channel_id": "4167db40d3b1b8797fd1",
-      "channel_name": "Telecanal Santa Cruz (720p)",
-      "url": "https://origin-us.streaminghd.cl/telecanal/telecanal/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 46.88,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "09d3ecb42296552fb4bc",
-      "channel_name": "Atacama Noticias (720p) [Not 24/7]",
-      "url": "https://v2.tustreaming.cl/atacamanoticias/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 394.08,
-      "error": null
-    },
-    {
-      "channel_id": "80f64ce46f491ddf9737",
-      "channel_name": "T13 En Vivo (1080p)",
-      "url": "https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/t13/t13.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 161.89,
-      "error": null
-    },
-    {
-      "channel_id": "5b8834004437c378d4c1",
-      "channel_name": "El Pinguino TV (720p)",
-      "url": "https://redirector.dps.live/hls/pinguinotv/playlist.m3u8",
+      "channel_id": "0d71aca3cb786e908a17",
+      "channel_name": "Pauta (1080p)",
+      "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/pautatv/pautatv.smil/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 307.41,
+      "response_time_ms": 554.51,
       "error": null
     },
     {
-      "channel_id": "ebe3ab804ca689eb3fa8",
-      "channel_name": "El Centro TV (720p)",
-      "url": "https://v1.tustreaming.cl/diarioelcentrotv/index.m3u8",
+      "channel_id": "fdb0dea1ca4cb670b20d",
+      "channel_name": "Patagonia Radio TV (720p)",
+      "url": "https://video01.logicahost.com.br/grupomedia/grupomedia/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 393.03,
+      "response_time_ms": 582.76,
       "error": null
     },
     {
-      "channel_id": "8badcb8029b4bfea33dc",
-      "channel_name": "V Classic TV (720p)",
-      "url": "http://186.148.196.100:8000/play/a02z",
+      "channel_id": "76a0d7fc696a1440a836",
+      "channel_name": "Radio Edelweiss (720p)",
+      "url": "https://stmv5.voxtvhd.com.br/edelweisstv/edelweisstv/playlist.m3u8",
       "source": "IPTV-ORG-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 520.1,
+      "response_time_ms": 586.14,
       "error": null
     },
     {
-      "channel_id": "c553beedbc2a043fb60c",
-      "channel_name": "Solo Bailalo (480p)",
-      "url": "https://5ff3d9babae13.streamlock.net/8000/8000/playlist.m3u8",
+      "channel_id": "2ec3cb32dce147a20ebe",
+      "channel_name": "13P (720p)",
+      "url": "https://origin.dpsgo.com/ssai/event/p4mmBxEzSmKAxY1GusOHrw/master.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 781.03,
+      "response_time_ms": 1289.38,
       "error": null
     },
     {
-      "channel_id": "e44c1e70a8828bdd29bd",
-      "channel_name": "Agricultura TV (1080p)",
-      "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/playlist.m3u8",
+      "channel_id": "8e070c5e3e724cdf4031",
+      "channel_name": "Retro Plus 2 (720p)",
+      "url": "https://tls-cl.cdnz.cl/retroplustvuno/live/playlist.m3u8",
       "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 117.49,
-      "error": null
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 486.84,
+      "error": "HTTP 404"
     },
     {
-      "channel_id": "92ebe9dd4bc51ccb1961",
-      "channel_name": "Turno (720p)",
-      "url": "https://redirector.dps.live/hls/turno/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 174.61,
-      "error": null
+      "channel_id": "c664ef6f334a7b103df3",
+      "channel_name": "Rewind TV (1080p)",
+      "url": "https://tls-cl.cdnz.cl/rewindtv/live/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 430.43,
+      "error": "HTTP 404"
     },
     {
-      "channel_id": "351ded065366b98e1e96",
-      "channel_name": "Nuevo Tiempo TV (720p)",
-      "url": "https://streamtv.novotempo.com/CDN-TV-ES/smil:tvnuevotiempo.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 46.59,
-      "error": null
+      "channel_id": "0a7e2fed354a94985cb3",
+      "channel_name": "Radio Zona 90.3 (720p)",
+      "url": "https://live.tvcontrolcp.com:8081/radiozona/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 522.83,
+      "error": "HTTP 404"
     },
     {
-      "channel_id": "e5b3ebd0230d3e12953e",
-      "channel_name": "NCTV (1080p)",
-      "url": "https://pantera1-100gb-cl-movistar.dps.live/nctv/nctv.smil/playlist.m3u8",
+      "channel_id": "7fdb187ec211f1621619",
+      "channel_name": "Sabor TV (720p)",
+      "url": "https://v1.tustreaming.cl/sabortv/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 477.1,
+      "response_time_ms": 368.81,
+      "error": null
+    },
+    {
+      "channel_id": "3fa9ef435cf7443de2fb",
+      "channel_name": "Ritoque TV (720p)",
+      "url": "https://streaming.purum.cl/ritoquetv/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 469.31,
       "error": null
     },
     {
@@ -1973,8 +1723,198 @@
       "source": "IPTV-ORG-CHILE",
       "online": false,
       "status_code": null,
-      "response_time_ms": 3389.15,
+      "response_time_ms": 3444.92,
       "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for '5eff35271151c.streamlock.net'. (_ssl.c:1011)"
+    },
+    {
+      "channel_id": "489ac8d33231a4311a29",
+      "channel_name": "Ritoque TV (720p)",
+      "url": "https://v2.tustreaming.cl/unetev/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 468.8,
+      "error": null
+    },
+    {
+      "channel_id": "dd7eeb8e59a328ded73f",
+      "channel_name": "Radio La Serena TV (720p)",
+      "url": "https://5ff3d9babae13.streamlock.net/chrgkqgkyb/chrgkqgkyb/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 735.53,
+      "error": null
+    },
+    {
+      "channel_id": "193ec34de3051448c15d",
+      "channel_name": "Meganoticias Ahora (1080p)",
+      "url": "http://15.204.196.147:22880/MEGANOTICIA-MEGAMEDIA-EE.UU-PROVEEDOR/video.m3u8",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 6.6,
+      "error": null
+    },
+    {
+      "channel_id": "56573a628e2246e3a34a",
+      "channel_name": "La Clave (720p)",
+      "url": "https://unlimited1-cl-isp.dps.live/laclavetv/laclavetv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1044.76,
+      "error": null
+    },
+    {
+      "channel_id": "10011e695e06cf01f221",
+      "channel_name": "Sensacion Costa",
+      "url": "https://tvcosta.gleeze.com/memfs/4d48db09-0b1e-4803-8da7-22be388bdd7e.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 465.66,
+      "error": null
+    },
+    {
+      "channel_id": "8772f1ad99b8585c1b2e",
+      "channel_name": "24 Horas (1080p)",
+      "url": "http://187.102.208.209:8000/play/a0a1/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 291.25,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "13058ada5570f36ec2db",
+      "channel_name": "Radio Pudahuel (720p)",
+      "url": "https://unlimited2-cl-isp.dps.live/pudahueltv/pudahueltv.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 717.03,
+      "error": null
+    },
+    {
+      "channel_id": "1656fe56e13a2087b69c",
+      "channel_name": "Canal CHV Noticias",
+      "url": "https://xyktmobile00.s.gy/PPV929_CIV_NOTICIAS",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 233.29,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "8badcb8029b4bfea33dc",
+      "channel_name": "V Classic TV (720p)",
+      "url": "https://5eaccbab48461.streamlock.net:1936/8112/8112/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 439.15,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "5b8834004437c378d4c1",
+      "channel_name": "El Pinguino TV (720p)",
+      "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/pinguinotv/pinguinotv.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 213.86,
+      "error": null
+    },
+    {
+      "channel_id": "e35ebe0a732bef0e5ee0",
+      "channel_name": "Teleangol Radio (720p)",
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/teleangolradio/teleangolradio.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 498.29,
+      "error": null
+    },
+    {
+      "channel_id": "09d3ecb42296552fb4bc",
+      "channel_name": "Atacama Noticias (720p) [Not 24/7]",
+      "url": "https://v2.tustreaming.cl/atacamanoticias/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 368.6,
+      "error": null
+    },
+    {
+      "channel_id": "4167db40d3b1b8797fd1",
+      "channel_name": "Telecanal Santa Cruz (720p)",
+      "url": "https://origin-us.streaminghd.cl/telecanal/telecanal/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 135.8,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "f2a618c8588e4062d247",
+      "channel_name": "ADN TV (720p)",
+      "url": "https://redirector.rudo.video/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/adntv/adntv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 483.33,
+      "error": null
+    },
+    {
+      "channel_id": "c553beedbc2a043fb60c",
+      "channel_name": "Solo Bailalo (480p)",
+      "url": "https://5ff3d9babae13.streamlock.net/8000/8000/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 768.05,
+      "error": null
+    },
+    {
+      "channel_id": "ebe3ab804ca689eb3fa8",
+      "channel_name": "El Centro TV (720p)",
+      "url": "https://v1.tustreaming.cl/diarioelcentrotv/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 445.1,
+      "error": null
+    },
+    {
+      "channel_id": "8badcb8029b4bfea33dc",
+      "channel_name": "V Classic TV (720p)",
+      "url": "http://186.148.196.100:8000/play/a02z",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 680.72,
+      "error": null
+    },
+    {
+      "channel_id": "80f64ce46f491ddf9737",
+      "channel_name": "T13 En Vivo (1080p)",
+      "url": "https://redirector.dps.live/hls/t13/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 381.9,
+      "error": null
+    },
+    {
+      "channel_id": "e44c1e70a8828bdd29bd",
+      "channel_name": "Agricultura TV (1080p)",
+      "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 196.03,
+      "error": null
     },
     {
       "channel_id": "b9735b1b5a9a07b5dc0f",
@@ -1983,17 +1923,37 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 546.12,
+      "response_time_ms": 497.6,
       "error": null
     },
     {
-      "channel_id": "981cf01e1a9da123c929",
-      "channel_name": "Canal ISB (720p)",
-      "url": "https://unlimited1-us.dps.live/isb/isb.smil/playlist.m3u8",
+      "channel_id": "e5b3ebd0230d3e12953e",
+      "channel_name": "NCTV (1080p)",
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/nctv/nctv.smil/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 352.61,
+      "response_time_ms": 590.75,
+      "error": null
+    },
+    {
+      "channel_id": "80f64ce46f491ddf9737",
+      "channel_name": "T13 En Vivo (1080p)",
+      "url": "https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/t13/t13.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 668.64,
+      "error": null
+    },
+    {
+      "channel_id": "5b8834004437c378d4c1",
+      "channel_name": "El Pinguino TV (720p)",
+      "url": "https://redirector.dps.live/hls/pinguinotv/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 806.13,
       "error": null
     },
     {
@@ -2003,27 +1963,17 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 379.66,
+      "response_time_ms": 488.4,
       "error": null
     },
     {
-      "channel_id": "f3158a288aedc6f67e97",
-      "channel_name": "ISA TV",
-      "url": "https://scl.edge.grupoz.cl/isatv/live/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 377.13,
-      "error": null
-    },
-    {
-      "channel_id": "e0c301dbcfd5a1b5d011",
-      "channel_name": "FunBox",
-      "url": "http://186.148.196.100:8000/play/a00d",
+      "channel_id": "981cf01e1a9da123c929",
+      "channel_name": "Canal ISB (720p)",
+      "url": "https://unlimited1-us.dps.live/isb/isb.smil/playlist.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 1970.25,
+      "response_time_ms": 387.44,
       "error": null
     },
     {
@@ -2033,127 +1983,27 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 471.95,
+      "response_time_ms": 501.21,
       "error": null
     },
     {
-      "channel_id": "1964af303e4dd00de0f4",
-      "channel_name": "Mega Ficcion (1080p)",
-      "url": "http://15.204.196.147:22880/MEGAFICCION-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 6.42,
-      "error": null
-    },
-    {
-      "channel_id": "cdba967604ad8a891417",
-      "channel_name": "Primicia Vida (720p)",
-      "url": "https://mc.servidor.stream:19360/8248/8248.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 255.95,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "e4585e7041482dfcbe27",
-      "channel_name": "MTNA TV",
-      "url": "https://live.mtna.tv/hls/mtna/mtna.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 460.93,
-      "error": null
-    },
-    {
-      "channel_id": "f9036fdbff38d9141603",
-      "channel_name": "CRTV (Chile) (720p)",
-      "url": "https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 32.5,
-      "error": null
-    },
-    {
-      "channel_id": "386d76b2dff3016788b4",
-      "channel_name": "Preludio TV",
-      "url": "https://tv.arkeo.cl:1936/preludio/preludio/playlist.m3u8",
+      "channel_id": "351ded065366b98e1e96",
+      "channel_name": "Nuevo Tiempo TV (720p)",
+      "url": "https://streamtv.novotempo.com/CDN-TV-ES/smil:tvnuevotiempo.smil/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 389.06,
+      "response_time_ms": 188.27,
       "error": null
     },
     {
-      "channel_id": "08af89967f39d963b3d5",
-      "channel_name": "Fortaleza TV (1080p)",
-      "url": "https://multimedia.fortalezatv.cl/video/video.m3u8",
+      "channel_id": "92ebe9dd4bc51ccb1961",
+      "channel_name": "Turno (720p)",
+      "url": "https://redirector.dps.live/hls/turno/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 605.48,
-      "error": null
-    },
-    {
-      "channel_id": "bd38f52dfbb6bc98e5f7",
-      "channel_name": "Vida Nueva TV",
-      "url": "https://mc.servidor.stream:19360/8240/8240.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 253.59,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "47605f06cad18dc3aa2f",
-      "channel_name": "13T (720p)",
-      "url": "https://origin.dpsgo.com/ssai/event/f4TrySe8SoiGF8Lu3EIq1g/master.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 233.12,
-      "error": null
-    },
-    {
-      "channel_id": "4cfe8c7dffe941bb9513",
-      "channel_name": "Radio Armonia TV (720p)",
-      "url": "https://v2.tustreaming.cl/armoniamovil/index.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 381.68,
-      "error": null
-    },
-    {
-      "channel_id": "4460b00da053ad6a3ba6",
-      "channel_name": "Radio El Sembrador (720p)",
-      "url": "https://tv.arkeo.cl:1936/elsembrador/elsembrador/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 380.44,
-      "error": null
-    },
-    {
-      "channel_id": "a36d65dcfc116ded7878",
-      "channel_name": "Televida (Chile) (1080p)",
-      "url": "https://tls-cl.cdnz.cl/televida/live/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 375.61,
-      "error": null
-    },
-    {
-      "channel_id": "cd3a6eb1b42257a82213",
-      "channel_name": "TNE (720p) [Not 24/7]",
-      "url": "https://v2.tustreaming.cl/tnetv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 399.96,
+      "response_time_ms": 694.85,
       "error": null
     },
     {
@@ -2163,117 +2013,67 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2695.31,
+      "response_time_ms": 2919.86,
       "error": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)"
     },
     {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://181.224.255.210:8001/play/a0s8/index.m3u8?hls",
+      "channel_id": "e4585e7041482dfcbe27",
+      "channel_name": "MTNA TV",
+      "url": "https://live.mtna.tv/hls/mtna/mtna.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 193.6,
+      "response_time_ms": 444.15,
       "error": null
     },
     {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/1144.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 89.83,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/312.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 57.44,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/314.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 64.0,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://138.121.113.175:8000/play/a0cj/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 403,
-      "response_time_ms": 344.78,
-      "error": "HTTP 403"
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://201.240.104.137:8000/play/dtvmas/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 198.87,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://45.186.254.75:8000/play/a0en/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 196.01,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://190.117.20.37:8000/play/a08d/index.m3u",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 246.78,
-      "error": null
-    },
-    {
-      "channel_id": "080a33a09838916bb017",
-      "channel_name": "Turismo Travel TV",
-      "url": "https://stmv3.voxtvhd.com.br/turismotraveltv/turismotraveltv/playlist.m3u8",
+      "channel_id": "f3158a288aedc6f67e97",
+      "channel_name": "ISA TV",
+      "url": "https://scl.edge.grupoz.cl/isatv/live/playlist.m3u8",
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 102.79,
+      "response_time_ms": 570.14,
       "error": null
     },
     {
-      "channel_id": "13d4870a2a05f2ef39e7",
-      "channel_name": "Alternativa TV (720p)",
-      "url": "https://183.giatvcdn.com/giatv/giatv-alternativatv/alternativatv/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "channel_id": "1964af303e4dd00de0f4",
+      "channel_name": "Mega Ficcion (1080p)",
+      "url": "http://15.204.196.147:22880/MEGAFICCION-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8",
+      "source": "IPTV-ORG-CHILE",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 111.75,
+      "response_time_ms": 7.04,
       "error": null
     },
     {
-      "channel_id": "13d4870a2a05f2ef39e7",
-      "channel_name": "Alternativa TV (720p)",
-      "url": "https://183.giatvcdn.com/ssh101/ssh101/alternativatvpe/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "channel_id": "386d76b2dff3016788b4",
+      "channel_name": "Preludio TV",
+      "url": "https://tv.arkeo.cl:1936/preludio/preludio/playlist.m3u8",
+      "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 130.75,
+      "response_time_ms": 359.92,
+      "error": null
+    },
+    {
+      "channel_id": "cdba967604ad8a891417",
+      "channel_name": "Primicia Vida (720p)",
+      "url": "https://mc.servidor.stream:19360/8248/8248.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 347.69,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "4cfe8c7dffe941bb9513",
+      "channel_name": "Radio Armonia TV (720p)",
+      "url": "https://v2.tustreaming.cl/armoniamovil/index.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 380.03,
       "error": null
     },
     {
@@ -2283,8 +2083,208 @@
       "source": "IPTV-ORG-CHILE",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2838.03,
+      "response_time_ms": 2910.96,
       "error": "[Errno 111] Connection refused"
+    },
+    {
+      "channel_id": "e0c301dbcfd5a1b5d011",
+      "channel_name": "FunBox",
+      "url": "http://186.148.196.100:8000/play/a00d",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 2739.81,
+      "error": null
+    },
+    {
+      "channel_id": "4460b00da053ad6a3ba6",
+      "channel_name": "Radio El Sembrador (720p)",
+      "url": "https://tv.arkeo.cl:1936/elsembrador/elsembrador/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 464.4,
+      "error": null
+    },
+    {
+      "channel_id": "cd3a6eb1b42257a82213",
+      "channel_name": "TNE (720p) [Not 24/7]",
+      "url": "https://v2.tustreaming.cl/tnetv/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 367.07,
+      "error": null
+    },
+    {
+      "channel_id": "f9036fdbff38d9141603",
+      "channel_name": "CRTV (Chile) (720p)",
+      "url": "https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 163.09,
+      "error": null
+    },
+    {
+      "channel_id": "47605f06cad18dc3aa2f",
+      "channel_name": "13T (720p)",
+      "url": "https://origin.dpsgo.com/ssai/event/f4TrySe8SoiGF8Lu3EIq1g/master.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 352.65,
+      "error": null
+    },
+    {
+      "channel_id": "08af89967f39d963b3d5",
+      "channel_name": "Fortaleza TV (1080p)",
+      "url": "https://multimedia.fortalezatv.cl/video/video.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 913.81,
+      "error": null
+    },
+    {
+      "channel_id": "bd38f52dfbb6bc98e5f7",
+      "channel_name": "Vida Nueva TV",
+      "url": "https://mc.servidor.stream:19360/8240/8240.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 392.89,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/1144.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 87.13,
+      "error": null
+    },
+    {
+      "channel_id": "a36d65dcfc116ded7878",
+      "channel_name": "Televida (Chile) (1080p)",
+      "url": "https://tls-cl.cdnz.cl/televida/live/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 554.34,
+      "error": null
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/312.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 86.87,
+      "error": null
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://138.121.113.175:8000/play/a0cj/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 403,
+      "response_time_ms": 350.35,
+      "error": "HTTP 403"
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://181.224.255.210:8001/play/a0s8/index.m3u8?hls",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 248.8,
+      "error": null
+    },
+    {
+      "channel_id": "b9afcdd32f1315c11124",
+      "channel_name": "Contivision (720p)",
+      "url": "https://unlimited6-cl.dps.live/cm/cm.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1686.18,
+      "error": null
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://m3u.tvcluboficial.com/free/ReachBot/Kip/314.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 85.91,
+      "error": null
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://45.186.254.75:8000/play/a0en/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 234.74,
+      "error": null
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://201.240.104.137:8000/play/dtvmas/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 265.76,
+      "error": null
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://190.117.20.37:8000/play/a08d/index.m3u",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 306.0,
+      "error": null
+    },
+    {
+      "channel_id": "080a33a09838916bb017",
+      "channel_name": "Turismo Travel TV",
+      "url": "https://stmv3.voxtvhd.com.br/turismotraveltv/turismotraveltv/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 155.29,
+      "error": null
+    },
+    {
+      "channel_id": "13d4870a2a05f2ef39e7",
+      "channel_name": "Alternativa TV (720p)",
+      "url": "https://183.giatvcdn.com/ssh101/ssh101/alternativatvpe/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 128.85,
+      "error": null
+    },
+    {
+      "channel_id": "13d4870a2a05f2ef39e7",
+      "channel_name": "Alternativa TV (720p)",
+      "url": "https://183.giatvcdn.com/giatv/giatv-alternativatv/alternativatv/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 204.22,
+      "error": null
     },
     {
       "channel_id": "06edb7e5c7e4950232bc",
@@ -2293,8 +2293,18 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 3804.63,
+      "response_time_ms": 4700.38,
       "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)"
+    },
+    {
+      "channel_id": "76a0d7fc696a1440a836",
+      "channel_name": "Radio Edelweiss (720p)",
+      "url": "https://vmix.dyndns.biz/Edelweiss/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 2726.28,
+      "error": "[Errno 111] Connection refused"
     },
     {
       "channel_id": "2b18a36ac364961219e8",
@@ -2303,27 +2313,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 1393.12,
-      "error": null
-    },
-    {
-      "channel_id": "660479510c63d6a6299e",
-      "channel_name": "Turf Movil (720p)",
-      "url": "https://tvturf4.janus.cl/playlist/stream.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 468.96,
-      "error": null
-    },
-    {
-      "channel_id": "920b5babfdb1aca59982",
-      "channel_name": "Teletrak TV (720p)",
-      "url": "https://unlimited6-cl.dps.live/sportinghd/sportinghd.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 486.01,
+      "response_time_ms": 1928.68,
       "error": null
     },
     {
@@ -2333,7 +2323,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 468.34,
+      "response_time_ms": 451.45,
+      "error": null
+    },
+    {
+      "channel_id": "660479510c63d6a6299e",
+      "channel_name": "Turf Movil (720p)",
+      "url": "https://tvturf4.janus.cl/playlist/stream.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 460.4,
       "error": null
     },
     {
@@ -2343,18 +2343,8 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 403,
-      "response_time_ms": 36.64,
+      "response_time_ms": 45.17,
       "error": "HTTP 403"
-    },
-    {
-      "channel_id": "626d3967e440d0989d2f",
-      "channel_name": "Atacama TV (720p)",
-      "url": "https://v2.tustreaming.cl/atacamatv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 381.2,
-      "error": "HTTP 404"
     },
     {
       "channel_id": "56da641c57de07963949",
@@ -2363,17 +2353,37 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 404,
-      "response_time_ms": 395.65,
+      "response_time_ms": 366.11,
       "error": "HTTP 404"
+    },
+    {
+      "channel_id": "626d3967e440d0989d2f",
+      "channel_name": "Atacama TV (720p)",
+      "url": "https://v2.tustreaming.cl/atacamatv/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 363.99,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "920b5babfdb1aca59982",
+      "channel_name": "Teletrak TV (720p)",
+      "url": "https://unlimited6-cl.dps.live/sportinghd/sportinghd.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 653.8,
+      "error": null
     },
     {
       "channel_id": "b0f5858d8b833d63defb",
       "channel_name": "Canal Claro (720p)",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjYwM2YyNTNhLThlYTUtNDQyMS1hZWJhLTdiNjA5OTY0NmYzZiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiJmNTBjZGFhYS1lYjU2LTExZjEtYmQ1Ny1hYWQwYmY3YTM5MGMiLCJjbGllbnRJUCI6IjIwMC42OC4xMjguODMiLCJjaXR5IjoiTWV4aWNvIENpdHkiLCJwb3N0YWxDb2RlIjoiMDQ1MzAiLCJjb3VudHJ5IjoiTVgiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjoxOS4zMDk5OTk0NjU5NDIzODMsImRldmljZUxvbiI6LTk5LjE5MDAwMjQ0MTQwNjI1LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVzIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiNDM0ZTI2Y2ItZWY4YS00NWJhLWI0YmQtMzM5MGJkN2Q3ZWMxIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTWV4aWNvX0NpdHkiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7Im11bHRpUG9kQWRzIjp7ImNvaG9ydCI6IiIsImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckRhc2hOZyI6eyJqaXRQYWNrIjoicmVwYWNrSml0LGRlY3J5cHQifSwic3RpdGNoZXJIbHNOZyI6eyJkZW11eGVkQXVkaW8iOiJqaXQifX0sImZtc1BhcmFtcyI6eyJmd1ZjSUQyIjoiNDM0ZTI2Y2ItZWY4YS00NWJhLWI0YmQtMzM5MGJkN2Q3ZWMxIiwiZndWY0lEMkNvcHBhIjoiNDM0ZTI2Y2ItZWY4YS00NWJhLWI0YmQtMzM5MGJkN2Q3ZWMxIiwiY3VzdG9tUGFyYW1zIjp7ImZtc19saXZlcmFtcF9pZGwiOiIiLCJmbXNfZW1haWxoYXNoIjoiIiwiZm1zX3N1YnNjcmliZXJpZCI6IiIsImZtc19pZmEiOiIiLCJmbXNfaWRmdiI6IiIsImZtc191c2VyaWQiOiI0MzRlMjZjYi1lZjhhLTQ1YmEtYjRiZC0zMzkwYmQ3ZDdlYzEiLCJmbXNfdmNpZDJ0eXBlIjoidXNlcmlkIiwiZm1zX3JhbXBfaWQiOiIiLCJmbXNfaGhfcmFtcF9pZCI6IiIsImZtc19iaWRpZHR5cGUiOiIxMDQ1IiwiX2Z3XzNQX1VJRCI6IklETDpBb0dyMjl6ZDU1enFfSTNyTFI3UFE3RjBtVlpyd3dKOTllLUV6YVB5Z3U5WmRvU3ZwM2xpaVllTlVqcGhDbFg4MUt4Um9hZFdyYmxBWGxmX1ZIczhKUDNhS2tVdHJuZDRncTNvME82Q3A4eVZac3lCNzd5Wk9rblQ2SzBxUVN2aUFyb2VKTzN6Zlk0ZVAxb2ZfakEzUDhsdGhoWTRfNnREckRCQXlkT0hJRFV2NEF5bElEalNiWHZkYWZEdGhMN2ZEdndZTUQzYmFwNm56SXRYZUlkaHQtb3BiVUNmd0NMNFhlS09wUHJBYjhBOXoxZl82YlpxaXJmTEw4dGhOS2l3QjB2RThLUUZoNDRvbk1QcXZRYV82TjVWTzZEUWpiRUdkOWNSOXRIcG9DRDlhRTJocEVZMVlUVGpfMFM1THNiMlp1cmswY2VDUzRBV1hPNFFrUmNxU3N3b0NwQlVjVHo3U2RHNXFheHZiZyIsImZtc19ydWxlaWQiOiIxMDAxNSwxMDAyMCwxMDAwMCwxMDAwOSwxMDAxNiwxMDAyMSwxMDAyMiwxMDAyMywxMDAxMywxMDAxNCJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NTg4OTQxMzYxNywiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOk5ETTBaVEkyWTJJdFpXWTRZUzAwTldKaExXSTBZbVF0TXpNNU1HSmtOMlEzWldNeCIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTU5NzU4MTMsImlhdCI6MTc5NTg4OTQxMywianRpIjoiNzE4MjMwMDgtMzAyZS00YzhlLWEyYTEtOGYyM2NhZGNhMzQyIn0.0m2Hi4EAmbUn_PMCMQ8ERR2QNn9GAIecP7k_5Dv0v5g&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=434e26cb-ef8a-45ba-b4bd-3390bd7d7ec1&clientModelNumber=1.0.0&country=MX&deviceDNT=false&deviceId=434e26cb-ef8a-45ba-b4bd-3390bd7d7ec1&deviceLat=19.3100&deviceLon=-99.1900&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=f50cdaaa-eb56-11f1-bd57-aad0bf7a390c&sid=f50cdaaa-eb56-11f1-bd57-aad0bf7a390c&userId=&country=MX&marketingRegion=MX&preferredLanguage=es-MX",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjYwM2YyNTNhLThlYTUtNDQyMS1hZWJhLTdiNjA5OTY0NmYzZiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiI4MWUxZmYwZC1lYjhhLTExZjEtOTU4Mi1lZWJjNmQ3ZjM4NWYiLCJjbGllbnRJUCI6IjIwMC42OC4xMjguODMiLCJjaXR5IjoiTWV4aWNvIENpdHkiLCJwb3N0YWxDb2RlIjoiMDQ1MzAiLCJjb3VudHJ5IjoiTVgiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjoxOS4zMDk5OTk0NjU5NDIzODMsImRldmljZUxvbiI6LTk5LjE5MDAwMjQ0MTQwNjI1LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVzIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiY2M2YzQ2MDEtZjQ2NS00MmNlLTk4NjMtYWQ1MmE1ODkwM2JlIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTWV4aWNvX0NpdHkiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7Im11bHRpUG9kQWRzIjp7ImNvaG9ydCI6IiIsImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckFkU2Vzc2lvbkV2ZW50Ijp7ImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckRhc2hOZyI6eyJqaXRQYWNrIjoicmVwYWNrSml0LGRlY3J5cHQifSwic3RpdGNoZXJIbHNOZyI6eyJkZW11eGVkQXVkaW8iOiJqaXQifX0sImZtc1BhcmFtcyI6eyJmd1ZjSUQyIjoiY2M2YzQ2MDEtZjQ2NS00MmNlLTk4NjMtYWQ1MmE1ODkwM2JlIiwiZndWY0lEMkNvcHBhIjoiY2M2YzQ2MDEtZjQ2NS00MmNlLTk4NjMtYWQ1MmE1ODkwM2JlIiwiY3VzdG9tUGFyYW1zIjp7ImZtc19saXZlcmFtcF9pZGwiOiIiLCJmbXNfZW1haWxoYXNoIjoiIiwiZm1zX3N1YnNjcmliZXJpZCI6IiIsImZtc19pZmEiOiIiLCJmbXNfaWRmdiI6IiIsImZtc191c2VyaWQiOiJjYzZjNDYwMS1mNDY1LTQyY2UtOTg2My1hZDUyYTU4OTAzYmUiLCJmbXNfdmNpZDJ0eXBlIjoidXNlcmlkIiwiZm1zX3JhbXBfaWQiOiIiLCJmbXNfaGhfcmFtcF9pZCI6IiIsImZtc19iaWRpZHR5cGUiOiIxMDQ1IiwiX2Z3XzNQX1VJRCI6IklETDpBb0dyMjl6ZDU1enFfSTNyTFI3UFE3RjBtVlpyd3dKOTllLUV6YVB5Z3U5WmRvU3ZwM2xpaVllTlVqcGhDbFg4MUt4Um9hZFdyYmxBWGxmX1ZIczhKUDNhS2tVdHJuZDRncTNvME82Q3A4eVZac3lCNzd5Wk9rblQ2SzBxUVN2aUFyb2VKTzN6Zlk0ZVAxb2ZfakEzUDhsdGhoWTRfNnREckRCQXlkT0hJRFV2NEF5bElEalNiWHZkYWZEdGhMN2ZEdndZTUQzYmFwNm56SXRYZUlkaHQtb3BiVUNmd0NMNFhlS09wUHJBYjhBOXoxZl82YlpxaXJmTEw4dGhOS2l3QjB2RThLUUZoNDRvbk1QcXZRYV82TjVWTzZEUWpiRUdkOWNSOXRIcG9DRDlhRTJocEVZMVlUVGpfMFM1THNiMlp1cmswY2VDUzRBV1hPNFFrUmNxU3N3b0NwQlVjVHo3U2RHNXFheHZiZyIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAxMywxMDAyMCwxMDAyMSwxMDAyMiwxMDAwOSwxMDAxNCwxMDAxNiwxMDAxNSwxMDAyMyJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NTkxMTU1NDIyOCwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOlkyTTJZelEyTURFdFpqUTJOUzAwTW1ObExUazROak10WVdRMU1tRTFPRGt3TTJKbCIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTU5OTc5NTQsImlhdCI6MTc5NTkxMTU1NCwianRpIjoiYThmOTFhM2EtNTE4Zi00OTliLTliNmUtODAyMmU0MWE2M2YxIn0.Hjr6mIRk1urYgUzW2QoF_uF4_DVWgzYKoKwaMWGd0W8&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=cc6c4601-f465-42ce-9863-ad52a58903be&clientModelNumber=1.0.0&country=MX&deviceDNT=false&deviceId=cc6c4601-f465-42ce-9863-ad52a58903be&deviceLat=19.3100&deviceLon=-99.1900&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=81e1ff0d-eb8a-11f1-9582-eebc6d7f385f&sid=81e1ff0d-eb8a-11f1-9582-eebc6d7f385f&userId=&country=MX&marketingRegion=MX&preferredLanguage=es-MX",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 23.43,
+      "response_time_ms": 100.11,
       "error": null
     },
     {
@@ -2383,18 +2393,8 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 394.15,
+      "response_time_ms": 363.09,
       "error": null
-    },
-    {
-      "channel_id": "76a0d7fc696a1440a836",
-      "channel_name": "Radio Edelweiss (720p)",
-      "url": "https://vmix.dyndns.biz/Edelweiss/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 2652.4,
-      "error": "[Errno 111] Connection refused"
     },
     {
       "channel_id": "b0f5858d8b833d63defb",
@@ -2403,28 +2403,38 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 112.93,
+      "response_time_ms": 114.11,
       "error": null
     },
     {
       "channel_id": "b0f5858d8b833d63defb",
       "channel_name": "Canal Claro (720p)",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjYwM2YyNTNhLThlYTUtNDQyMS1hZWJhLTdiNjA5OTY0NmYzZiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiJmM2EyODExNy1lYjU2LTExZjEtYTk0OC01MjhmODNmMjFiZjUiLCJjbGllbnRJUCI6IjEwNC4xMDMuMjM4LjAiLCJjaXR5IjoiQnVlbm9zIEFpcmVzIiwicG9zdGFsQ29kZSI6ImMxMjA2IGFiZSIsImNvdW50cnkiOiJBUiIsImRtYSI6MCwiYWN0aXZlUmVnaW9uIjoiVkUiLCJkZXZpY2VMYXQiOi0zNC42MTAwMDA2MTAzNTE1NiwiZGV2aWNlTG9uIjotNTguNDE5OTk4MTY4OTQ1MzEsInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiJiYTU2Y2ZhOC05ZGU3LTQyZDItYjhjMS05YmQ5YWU0OTkxNzUiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9BcmdlbnRpbmEvQnVlbm9zX0FpcmVzIiwic2VydmVyU2lkZUFkcyI6ZmFsc2UsImUyZUJlYWNvbnMiOmZhbHNlLCJmZWF0dXJlcyI6eyJtdWx0aVBvZEFkcyI6eyJjb2hvcnQiOiIiLCJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6ImJhNTZjZmE4LTlkZTctNDJkMi1iOGMxLTliZDlhZTQ5OTE3NSIsImZ3VmNJRDJDb3BwYSI6ImJhNTZjZmE4LTlkZTctNDJkMi1iOGMxLTliZDlhZTQ5OTE3NSIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiYmE1NmNmYTgtOWRlNy00MmQyLWI4YzEtOWJkOWFlNDk5MTc1IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAxNiwxMDAxNSwxMDAyMCwxMDAyMiwxMDAwOSwxMDAxMywxMDAxNCwxMDAyMSJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NTg4OTQxMTI0MiwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOlltRTFObU5tWVRndE9XUmxOeTAwTW1ReUxXSTRZekV0T1dKa09XRmxORGs1TVRjMSIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTU5NzU4MTEsImlhdCI6MTc5NTg4OTQxMSwianRpIjoiYzJjNGI1Y2UtYTM3ZS00NzdhLTg2OGItNDZmYzhkMzFjYmRhIn0.xoJX70bW2404ZzghgJ7UmyNkab-jV4Wl8uDBRS6ciB4&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=ba56cfa8-9de7-42d2-b8c1-9bd9ae499175&clientModelNumber=1.0.0&country=AR&deviceDNT=false&deviceId=ba56cfa8-9de7-42d2-b8c1-9bd9ae499175&deviceLat=-34.6100&deviceLon=-58.4200&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=f3a28117-eb56-11f1-a948-528f83f21bf5&sid=f3a28117-eb56-11f1-a948-528f83f21bf5&userId=&country=AR&marketingRegion=AR&preferredLanguage=es-AR",
-      "source": "LOCAL-PLUTO-AR",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 23.45,
-      "error": null
-    },
-    {
-      "channel_id": "b0f5858d8b833d63defb",
-      "channel_name": "Canal Claro (720p)",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjYwM2YyNTNhLThlYTUtNDQyMS1hZWJhLTdiNjA5OTY0NmYzZiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiJmNDM5OTg1Ni1lYjU2LTExZjEtODQxYS01YTQ4MzA1YzAyZWUiLCJjbGllbnRJUCI6IjE2MS4yMzguMC4wIiwiY2l0eSI6IlNhbnRpYWdvIiwicG9zdGFsQ29kZSI6IjgzMjAwMDAiLCJjb3VudHJ5IjoiQ0wiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjotMzMuNDUwMDAwNzYyOTM5NDUsImRldmljZUxvbiI6LTcwLjY1MDAwMTUyNTg3ODksInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiI4YWZjMjUyNy05ZDE3LTRmMzgtOTE0ZS04MmNiNDY1NDA2NjYiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9TYW50aWFnbyIsInNlcnZlclNpZGVBZHMiOmZhbHNlLCJlMmVCZWFjb25zIjpmYWxzZSwiZmVhdHVyZXMiOnsibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVyRGFzaE5nIjp7ImppdFBhY2siOiJyZXBhY2tKaXQsZGVjcnlwdCJ9LCJzdGl0Y2hlckhsc05nIjp7ImRlbXV4ZWRBdWRpbyI6ImppdCJ9fSwiZm1zUGFyYW1zIjp7ImZ3VmNJRDIiOiI4YWZjMjUyNy05ZDE3LTRmMzgtOTE0ZS04MmNiNDY1NDA2NjYiLCJmd1ZjSUQyQ29wcGEiOiI4YWZjMjUyNy05ZDE3LTRmMzgtOTE0ZS04MmNiNDY1NDA2NjYiLCJjdXN0b21QYXJhbXMiOnsiZm1zX2xpdmVyYW1wX2lkbCI6IiIsImZtc19lbWFpbGhhc2giOiIiLCJmbXNfc3Vic2NyaWJlcmlkIjoiIiwiZm1zX2lmYSI6IiIsImZtc19pZGZ2IjoiIiwiZm1zX3VzZXJpZCI6IjhhZmMyNTI3LTlkMTctNGYzOC05MTRlLTgyY2I0NjU0MDY2NiIsImZtc192Y2lkMnR5cGUiOiJ1c2VyaWQiLCJmbXNfcmFtcF9pZCI6IiIsImZtc19oaF9yYW1wX2lkIjoiIiwiZm1zX2JpZGlkdHlwZSI6IiIsIl9md18zUF9VSUQiOiIiLCJmbXNfcnVsZWlkIjoiMTAwMDAsMTAwMTUsMTAwMjIsMTAwMDksMTAwMTMsMTAwMTQsMTAwMTYsMTAwMjAsMTAwMjEifX0sImRybSI6eyJuYW1lIjoid2lkZXZpbmUiLCJsZXZlbCI6IkwzIn0sInNlc3Npb25TdGFydFRpbWUiOjE3OTU4ODk0MTIyMzIsImlzcyI6ImJvb3QucGx1dG8udHYiLCJzdWIiOiJwcmk6djE6cGx1dG86ZGV2aWNlczpWRTpPR0ZtWXpJMU1qY3RPV1F4TnkwMFpqTTRMVGt4TkdVdE9ESmpZalEyTlRRd05qWTIiLCJhdWQiOiIqLnBsdXRvLnR2IiwiZXhwIjoxNzk1OTc1ODEyLCJpYXQiOjE3OTU4ODk0MTIsImp0aSI6IjM4MWRlY2ZhLTBjMTQtNDA4Ni04OTNkLWE4ZDg3OTI4OGI0NiJ9.zpXm94pGKxKEznOqfc3liWRKWxJhqWhvBkvEqCQfbrw&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=8afc2527-9d17-4f38-914e-82cb46540666&clientModelNumber=1.0.0&country=CL&deviceDNT=false&deviceId=8afc2527-9d17-4f38-914e-82cb46540666&deviceLat=-33.4500&deviceLon=-70.6500&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=f4399856-eb56-11f1-841a-5a48305c02ee&sid=f4399856-eb56-11f1-841a-5a48305c02ee&userId=&country=CL&marketingRegion=CL&preferredLanguage=es-CL",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjYwM2YyNTNhLThlYTUtNDQyMS1hZWJhLTdiNjA5OTY0NmYzZiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiI4MTZlNjg5Yi1lYjhhLTExZjEtYTExMC03NmRhYzY4ZmI3ZWEiLCJjbGllbnRJUCI6IjE2MS4yMzguMC4wIiwiY2l0eSI6IlNhbnRpYWdvIiwicG9zdGFsQ29kZSI6IjgzMjAwMDAiLCJjb3VudHJ5IjoiQ0wiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjotMzMuNDUwMDAwNzYyOTM5NDUsImRldmljZUxvbiI6LTcwLjY1MDAwMTUyNTg3ODksInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiJhZjUyMTRkZC0yNjIyLTQ3YWEtYWQ3Ni0wOWQ2YTMwYjE4MmUiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9TYW50aWFnbyIsInNlcnZlclNpZGVBZHMiOmZhbHNlLCJlMmVCZWFjb25zIjpmYWxzZSwiZmVhdHVyZXMiOnsibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVyQWRTZXNzaW9uRXZlbnQiOnsiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVyRGFzaE5nIjp7ImppdFBhY2siOiJyZXBhY2tKaXQsZGVjcnlwdCJ9LCJzdGl0Y2hlckhsc05nIjp7ImRlbXV4ZWRBdWRpbyI6ImppdCJ9fSwiZm1zUGFyYW1zIjp7ImZ3VmNJRDIiOiJhZjUyMTRkZC0yNjIyLTQ3YWEtYWQ3Ni0wOWQ2YTMwYjE4MmUiLCJmd1ZjSUQyQ29wcGEiOiJhZjUyMTRkZC0yNjIyLTQ3YWEtYWQ3Ni0wOWQ2YTMwYjE4MmUiLCJjdXN0b21QYXJhbXMiOnsiZm1zX2xpdmVyYW1wX2lkbCI6IiIsImZtc19lbWFpbGhhc2giOiIiLCJmbXNfc3Vic2NyaWJlcmlkIjoiIiwiZm1zX2lmYSI6IiIsImZtc19pZGZ2IjoiIiwiZm1zX3VzZXJpZCI6ImFmNTIxNGRkLTI2MjItNDdhYS1hZDc2LTA5ZDZhMzBiMTgyZSIsImZtc192Y2lkMnR5cGUiOiJ1c2VyaWQiLCJmbXNfcmFtcF9pZCI6IiIsImZtc19oaF9yYW1wX2lkIjoiIiwiZm1zX2JpZGlkdHlwZSI6IiIsIl9md18zUF9VSUQiOiIiLCJmbXNfcnVsZWlkIjoiMTAwMjEsMTAwMDAsMTAwMDksMTAwMjIsMTAwMTMsMTAwMTQsMTAwMTYsMTAwMTUsMTAwMjAifX0sImRybSI6eyJuYW1lIjoid2lkZXZpbmUiLCJsZXZlbCI6IkwzIn0sInNlc3Npb25TdGFydFRpbWUiOjE3OTU5MTE1NTM0NzAsImlzcyI6ImJvb3QucGx1dG8udHYiLCJzdWIiOiJwcmk6djE6cGx1dG86ZGV2aWNlczpWRTpZV1kxTWpFMFpHUXRNall5TWkwME4yRmhMV0ZrTnpZdE1EbGtObUV6TUdJeE9ESmwiLCJhdWQiOiIqLnBsdXRvLnR2IiwiZXhwIjoxNzk1OTk3OTUzLCJpYXQiOjE3OTU5MTE1NTMsImp0aSI6IjQwZTRkNzY2LWNiMmUtNGRhOC04NDQyLWJjZDgxMzE4OTNjNyJ9.ns_VPFSSEkX9DbrnKqELpV0vYDpSmkNNGPpWuNSQiGY&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=af5214dd-2622-47aa-ad76-09d6a30b182e&clientModelNumber=1.0.0&country=CL&deviceDNT=false&deviceId=af5214dd-2622-47aa-ad76-09d6a30b182e&deviceLat=-33.4500&deviceLon=-70.6500&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=816e689b-eb8a-11f1-a110-76dac68fb7ea&sid=816e689b-eb8a-11f1-a110-76dac68fb7ea&userId=&country=CL&marketingRegion=CL&preferredLanguage=es-CL",
       "source": "LOCAL-PLUTO-CL",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 20.14,
+      "response_time_ms": 35.39,
       "error": null
+    },
+    {
+      "channel_id": "b0f5858d8b833d63defb",
+      "channel_name": "Canal Claro (720p)",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjYwM2YyNTNhLThlYTUtNDQyMS1hZWJhLTdiNjA5OTY0NmYzZiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiI4MGJkNzViNC1lYjhhLTExZjEtYTExMC03NmRhYzY4ZmI3ZWEiLCJjbGllbnRJUCI6IjEwNC4xMDMuMjM4LjAiLCJjaXR5IjoiQnVlbm9zIEFpcmVzIiwicG9zdGFsQ29kZSI6ImMxMjA2IGFiZSIsImNvdW50cnkiOiJBUiIsImRtYSI6MCwiYWN0aXZlUmVnaW9uIjoiVkUiLCJkZXZpY2VMYXQiOi0zNC42MTAwMDA2MTAzNTE1NiwiZGV2aWNlTG9uIjotNTguNDE5OTk4MTY4OTQ1MzEsInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiI5OGEzZDFlOC0zYTc1LTQxNjUtODY5OS0wMmE5ODZkYmE3YjQiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9BcmdlbnRpbmEvQnVlbm9zX0FpcmVzIiwic2VydmVyU2lkZUFkcyI6ZmFsc2UsImUyZUJlYWNvbnMiOmZhbHNlLCJmZWF0dXJlcyI6eyJtdWx0aVBvZEFkcyI6eyJjb2hvcnQiOiIiLCJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6Ijk4YTNkMWU4LTNhNzUtNDE2NS04Njk5LTAyYTk4NmRiYTdiNCIsImZ3VmNJRDJDb3BwYSI6Ijk4YTNkMWU4LTNhNzUtNDE2NS04Njk5LTAyYTk4NmRiYTdiNCIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiOThhM2QxZTgtM2E3NS00MTY1LTg2OTktMDJhOTg2ZGJhN2I0IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAxNSwxMDAyMSwxMDAyMiwxMDAwMCwxMDAwOSwxMDAxMywxMDAxNCwxMDAxNiwxMDAyMCJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NTkxMTU1MjMxMSwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOk9UaGhNMlF4WlRndE0yRTNOUzAwTVRZMUxUZzJPVGt0TURKaE9UZzJaR0poTjJJMCIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTU5OTc5NTIsImlhdCI6MTc5NTkxMTU1MiwianRpIjoiZDJjYTNkMDYtZjZiZS00Yjk1LWE3YjctY2Q3ODlhZGU4ZGM1In0.ZpvmBIKQ41b3U7cuhJe2KYDwC2wxmPvJyWJyx7FM6R0&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=98a3d1e8-3a75-4165-8699-02a986dba7b4&clientModelNumber=1.0.0&country=AR&deviceDNT=false&deviceId=98a3d1e8-3a75-4165-8699-02a986dba7b4&deviceLat=-34.6100&deviceLon=-58.4200&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=80bd75b4-eb8a-11f1-a110-76dac68fb7ea&sid=80bd75b4-eb8a-11f1-a110-76dac68fb7ea&userId=&country=AR&marketingRegion=AR&preferredLanguage=es-AR",
+      "source": "LOCAL-PLUTO-AR",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 134.55,
+      "error": null
+    },
+    {
+      "channel_id": "954f81c91fd2030e3291",
+      "channel_name": "Radio Fiessta (720p)",
+      "url": "https://www.cloudscriptdog.cl:19360/fiesta-video-01/fiesta-video-01.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 3160.33,
+      "error": "[Errno 111] Connection refused"
     },
     {
       "channel_id": "331cd87b44ea71dd73d2",
@@ -2433,7 +2443,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 67.03,
+      "response_time_ms": 77.94,
       "error": null
     },
     {
@@ -2443,7 +2453,7 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 69.85,
+      "response_time_ms": 106.94,
       "error": null
     },
     {
@@ -2453,7 +2463,7 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 483.77,
+      "response_time_ms": 586.91,
       "error": null
     },
     {
@@ -2463,17 +2473,7 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 477.6,
-      "error": null
-    },
-    {
-      "channel_id": "07c3b256255cd9cd9c42",
-      "channel_name": "Canal 9 Bio-Bio Television (1080p) [Not 24/7]",
-      "url": "https://unlimited6-cl.dps.live/c9/c9.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 476.74,
+      "response_time_ms": 570.1,
       "error": null
     },
     {
@@ -2483,57 +2483,27 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": 403,
-      "response_time_ms": 370.8,
+      "response_time_ms": 357.03,
       "error": "HTTP 403"
     },
     {
-      "channel_id": "954f81c91fd2030e3291",
-      "channel_name": "Radio Fiessta (720p)",
-      "url": "https://www.cloudscriptdog.cl:19360/fiesta-video-01/fiesta-video-01.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 3040.85,
-      "error": "[Errno 111] Connection refused"
+      "channel_id": "07c3b256255cd9cd9c42",
+      "channel_name": "Canal 9 Bio-Bio Television (1080p) [Not 24/7]",
+      "url": "https://unlimited6-cl.dps.live/c9/c9.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 635.16,
+      "error": null
     },
     {
       "channel_id": "89e8c32b54f31aa63af6",
       "channel_name": "Club TV",
       "url": "https://tv.arkeo.cl:1936/clubtv/clubtv/playlist.m3u8",
       "source": "CATALOGO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 377.9,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "b0f5858d8b833d63defb",
-      "channel_name": "Canal Claro (720p)",
-      "url": "https://jmp2.uk/plu-68224482c5d53e1351aaf2f2.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 667.15,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "b9afcdd32f1315c11124",
-      "channel_name": "Contivision (720p)",
-      "url": "https://unlimited6-cl.dps.live/cm/cm.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 2666.7,
-      "error": null
-    },
-    {
-      "channel_id": "098bd4a70097b101867e",
-      "channel_name": "Pucon TV (1080p)",
-      "url": "https://redirector.dps.live/hls/pucontv/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 467.39,
+      "response_time_ms": 358.77,
       "error": null
     },
     {
@@ -2543,38 +2513,18 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2607.67,
+      "response_time_ms": 2746.67,
       "error": "[Errno -2] Name or service not known"
     },
     {
-      "channel_id": "55a3f16404afea8da664",
-      "channel_name": "Radio America TV (720p)",
-      "url": "https://v2.tustreaming.cl/americamovil/index.m3u8",
+      "channel_id": "b0f5858d8b833d63defb",
+      "channel_name": "Canal Claro (720p)",
+      "url": "https://jmp2.uk/plu-68224482c5d53e1351aaf2f2.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 381.52,
-      "error": null
-    },
-    {
-      "channel_id": "7b5e31985b8d851101b4",
-      "channel_name": "Radio Ritmo FM (1080p) [Not 24/7]",
-      "url": "https://panel.tvstream.cl:1936/8046/8046/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 264.5,
-      "error": null
-    },
-    {
-      "channel_id": "9c69afd537add1b93ba3",
-      "channel_name": "Pucon TV (1080p)",
-      "url": "https://pantera1-100gb-cl-movistar.dps.live/pucontv/pucontv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 483.66,
-      "error": null
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 800.05,
+      "error": "HTTP 404"
     },
     {
       "channel_id": "c6b0616af0f910b0104b",
@@ -2583,297 +2533,27 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2605.18,
+      "response_time_ms": 2789.65,
       "error": "[Errno -2] Name or service not known"
     },
     {
-      "channel_id": "d6ddbc8218678b5675df",
-      "channel_name": "Radio Rancagua FM (720p)",
-      "url": "https://tv.arkeo.cl:1936/radiorancagua/radiorancagua/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 388.84,
-      "error": null
-    },
-    {
-      "channel_id": "c514241f3a5a938b7340",
-      "channel_name": "Pichilemu TV (1080p)",
-      "url": "https://5ff3d9babae13.streamlock.net/8028/8028/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 783.01,
-      "error": null
-    },
-    {
-      "channel_id": "f9423dac5979a816712d",
-      "channel_name": "Radio Popular TV",
-      "url": "https://tv.arkeo.cl:19360/8052/8052.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 545.2,
-      "error": null
-    },
-    {
-      "channel_id": "7fca5ee63389293c6ce2",
-      "channel_name": "Tendencias Prime (720p)",
-      "url": "https://v4.tustreaming.cl/tendenciastv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 101.64,
-      "error": null
-    },
-    {
-      "channel_id": "a97fc3e9198792a5a55f",
-      "channel_name": "RTC Television",
-      "url": "https://scl.edge.grupoz.cl/rtcstreaming/live/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 395.37,
-      "error": null
-    },
-    {
-      "channel_id": "6485f13e355cde5defcd",
-      "channel_name": "RTV Nuble",
-      "url": "https://tv.arkeo.cl:1936/canalrtv/canalrtv/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 376.12,
-      "error": null
-    },
-    {
-      "channel_id": "ecb39a07a253d05a221f",
-      "channel_name": "T-Vinet (480p)",
-      "url": "https://unlimited1-us.dps.live/inet2/inet2.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 389.25,
-      "error": null
-    },
-    {
-      "channel_id": "cd509fe1ce5ed12517a3",
-      "channel_name": "Santa Maria Television (720p) [Not 24/7]",
-      "url": "https://pantera1-100gb-cl-movistar.dps.live/smtv/smtv.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 480.87,
-      "error": null
-    },
-    {
-      "channel_id": "e39f0e536a3e75c9aab7",
-      "channel_name": "Thema Television (720p) [Not 24/7]",
-      "url": "https://unlimited1-us.dps.live/thema/thema.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 371.8,
-      "error": null
-    },
-    {
-      "channel_id": "06d8395608fb18997ce1",
-      "channel_name": "Thema Television (1080p)",
-      "url": "https://unlimited6-cl.dps.live/thema/thema.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 480.7,
-      "error": null
-    },
-    {
-      "channel_id": "bb12f48bc43e822e2426",
-      "channel_name": "Rocco TV",
-      "url": "https://5ff3d9babae13.streamlock.net/wympnqeqts/wympnqeqts/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 782.44,
-      "error": null
-    },
-    {
-      "channel_id": "30ae5f18d34669c92060",
-      "channel_name": "TV UCT (1080p)",
-      "url": "https://unlimited1-us.dps.live/uct/uct.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 353.81,
-      "error": null
-    },
-    {
-      "channel_id": "9e2e84ca3c4963fe5b46",
-      "channel_name": "TV5 Linares (720p)",
-      "url": "https://v1.tustreaming.cl/tv5linares/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 385.88,
-      "error": null
-    },
-    {
-      "channel_id": "abd0444ed6930a911ef5",
-      "channel_name": "Sextavision (1080p)",
-      "url": "https://5ff3d9babae13.streamlock.net/fzkqsdfray/fzkqsdfray/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 807.57,
-      "error": null
-    },
-    {
-      "channel_id": "1d36be87f8ada23c462b",
-      "channel_name": "TVR (1080p)",
-      "url": "https://unlimited1-us.dps.live/tvr/tvr.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 372.55,
-      "error": null
-    },
-    {
-      "channel_id": "0fb8a352ca2a16c58ab3",
-      "channel_name": "TV Senado (720p)",
-      "url": "https://janus-tv-ply.senado.cl/playlist/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 804.25,
-      "error": null
-    },
-    {
-      "channel_id": "5cdea783add4ac839625",
-      "channel_name": "UATV (1080p) [Not 24/7]",
-      "url": "https://unlimited1-us.dps.live/uatv/uatv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 363.02,
-      "error": null
-    },
-    {
-      "channel_id": "6a66ddb9deb275e74526",
-      "channel_name": "U Los Lagos TV (1080p) [Not 24/7]",
-      "url": "http://tv.ulagos.cl/web/live.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 511.45,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://38.187.7.252:8000/play/a03d/index.m3u8",
+      "channel_id": "6e7eca644aba83bf8298",
+      "channel_name": "Telecanal (720p)",
+      "url": "http://45.232.210.1:8029/play/a00s/index.m3u8",
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 2901.76,
+      "response_time_ms": 2947.1,
       "error": "[Errno 111] Connection refused"
     },
     {
-      "channel_id": "13d4870a2a05f2ef39e7",
-      "channel_name": "Alternativa TV (720p)",
-      "url": "https://live20.bozztv.com/giatv/giatv-alternativatv/alternativatv/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 2700.17,
-      "error": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)"
-    },
-    {
-      "channel_id": "2466adeed6aff9893d49",
-      "channel_name": "TVO San Vicente (720p)",
-      "url": "https://5ff3d9babae13.streamlock.net/8014/8014/playlist.m3u8",
+      "channel_id": "55a3f16404afea8da664",
+      "channel_name": "Radio America TV (720p)",
+      "url": "https://v2.tustreaming.cl/americamovil/index.m3u8",
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 779.66,
-      "error": null
-    },
-    {
-      "channel_id": "cb10d5c0ecb57c4aa804",
-      "channel_name": "Buin Somos Todos (720p) [Not 24/7]",
-      "url": "https://bst.buin.cl/0.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 2609.51,
-      "error": "[Errno -5] No address associated with hostname"
-    },
-    {
-      "channel_id": "edf812335af3f37e3cbd",
-      "channel_name": "UTV (Chile) (720p)",
-      "url": "https://v2.tustreaming.cl/utv/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 386.77,
-      "error": null
-    },
-    {
-      "channel_id": "293287bd3a76acb511ad",
-      "channel_name": "Via X (576p)",
-      "url": "http://45.170.130.224:8000/play/a025/index.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 302.51,
-      "error": null
-    },
-    {
-      "channel_id": "5cfb1fce0dcba4d2285c",
-      "channel_name": "Vision TV (Chile)",
-      "url": "https://tv.arkeo.cl:1936/8044/8044/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 404,
-      "response_time_ms": 389.2,
-      "error": "HTTP 404"
-    },
-    {
-      "channel_id": "9ea1965a3592a7fd7590",
-      "channel_name": "Zona Latina (720p)",
-      "url": "http://45.162.193.35/ZONALATINA/index.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": 400,
-      "response_time_ms": 250.47,
-      "error": "HTTP 400"
-    },
-    {
-      "channel_id": "2da8a6fb11c792ce69d7",
-      "channel_name": "Vivo TV",
-      "url": "https://5eaccbab48461.streamlock.net:1936/8264/8264/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 391.69,
-      "error": null
-    },
-    {
-      "channel_id": "d140ce7a720ae8fd8ca3",
-      "channel_name": "Zona Latina (576p)",
-      "url": "http://45.170.130.224:8000/play/a00x/index.m3u8",
-      "source": "IPTV-ORG-CHILE",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 302.78,
-      "error": null
-    },
-    {
-      "channel_id": "807c57a519855c5ed5a5",
-      "channel_name": "VTV Valle de Aconcagua (720p) [Not 24/7]",
-      "url": "https://unlimited1-us.dps.live/vtv/vtv.smil/playlist.m3u8",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 395.12,
+      "response_time_ms": 368.98,
       "error": null
     },
     {
@@ -2883,8 +2563,348 @@
       "source": "CATALOGO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 2673.51,
+      "response_time_ms": 720.08,
       "error": null
+    },
+    {
+      "channel_id": "9c69afd537add1b93ba3",
+      "channel_name": "Pucon TV (1080p)",
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/pucontv/pucontv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 503.17,
+      "error": null
+    },
+    {
+      "channel_id": "d6ddbc8218678b5675df",
+      "channel_name": "Radio Rancagua FM (720p)",
+      "url": "https://tv.arkeo.cl:1936/radiorancagua/radiorancagua/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 433.33,
+      "error": null
+    },
+    {
+      "channel_id": "7b5e31985b8d851101b4",
+      "channel_name": "Radio Ritmo FM (1080p) [Not 24/7]",
+      "url": "https://panel.tvstream.cl:1936/8046/8046/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 347.37,
+      "error": null
+    },
+    {
+      "channel_id": "c514241f3a5a938b7340",
+      "channel_name": "Pichilemu TV (1080p)",
+      "url": "https://5ff3d9babae13.streamlock.net/8028/8028/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 739.48,
+      "error": null
+    },
+    {
+      "channel_id": "f9423dac5979a816712d",
+      "channel_name": "Radio Popular TV",
+      "url": "https://tv.arkeo.cl:19360/8052/8052.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 604.48,
+      "error": null
+    },
+    {
+      "channel_id": "7fca5ee63389293c6ce2",
+      "channel_name": "Tendencias Prime (720p)",
+      "url": "https://v4.tustreaming.cl/tendenciastv/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 104.58,
+      "error": null
+    },
+    {
+      "channel_id": "6485f13e355cde5defcd",
+      "channel_name": "RTV Nuble",
+      "url": "https://tv.arkeo.cl:1936/canalrtv/canalrtv/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 460.29,
+      "error": null
+    },
+    {
+      "channel_id": "ecb39a07a253d05a221f",
+      "channel_name": "T-Vinet (480p)",
+      "url": "https://unlimited1-us.dps.live/inet2/inet2.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 372.94,
+      "error": null
+    },
+    {
+      "channel_id": "cd509fe1ce5ed12517a3",
+      "channel_name": "Santa Maria Television (720p) [Not 24/7]",
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/smtv/smtv.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 503.8,
+      "error": null
+    },
+    {
+      "channel_id": "bb12f48bc43e822e2426",
+      "channel_name": "Rocco TV",
+      "url": "https://5ff3d9babae13.streamlock.net/wympnqeqts/wympnqeqts/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 750.79,
+      "error": null
+    },
+    {
+      "channel_id": "e39f0e536a3e75c9aab7",
+      "channel_name": "Thema Television (720p) [Not 24/7]",
+      "url": "https://unlimited1-us.dps.live/thema/thema.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 414.97,
+      "error": null
+    },
+    {
+      "channel_id": "a97fc3e9198792a5a55f",
+      "channel_name": "RTC Television",
+      "url": "https://scl.edge.grupoz.cl/rtcstreaming/live/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 816.73,
+      "error": null
+    },
+    {
+      "channel_id": "30ae5f18d34669c92060",
+      "channel_name": "TV UCT (1080p)",
+      "url": "https://unlimited1-us.dps.live/uct/uct.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 398.76,
+      "error": null
+    },
+    {
+      "channel_id": "abd0444ed6930a911ef5",
+      "channel_name": "Sextavision (1080p)",
+      "url": "https://5ff3d9babae13.streamlock.net/fzkqsdfray/fzkqsdfray/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 796.47,
+      "error": null
+    },
+    {
+      "channel_id": "9e2e84ca3c4963fe5b46",
+      "channel_name": "TV5 Linares (720p)",
+      "url": "https://v1.tustreaming.cl/tv5linares/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 377.88,
+      "error": null
+    },
+    {
+      "channel_id": "098bd4a70097b101867e",
+      "channel_name": "Pucon TV (1080p)",
+      "url": "https://redirector.dps.live/hls/pucontv/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1515.31,
+      "error": null
+    },
+    {
+      "channel_id": "6a66ddb9deb275e74526",
+      "channel_name": "U Los Lagos TV (1080p) [Not 24/7]",
+      "url": "http://tv.ulagos.cl/web/live.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 349.17,
+      "error": null
+    },
+    {
+      "channel_id": "1d36be87f8ada23c462b",
+      "channel_name": "TVR (1080p)",
+      "url": "https://unlimited1-us.dps.live/tvr/tvr.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 486.91,
+      "error": null
+    },
+    {
+      "channel_id": "0fb8a352ca2a16c58ab3",
+      "channel_name": "TV Senado (720p)",
+      "url": "https://janus-tv-ply.senado.cl/playlist/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1024.56,
+      "error": null
+    },
+    {
+      "channel_id": "13d4870a2a05f2ef39e7",
+      "channel_name": "Alternativa TV (720p)",
+      "url": "https://live20.bozztv.com/giatv/giatv-alternativatv/alternativatv/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 2743.08,
+      "error": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)"
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://38.187.7.252:8000/play/a03d/index.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 2979.04,
+      "error": "[Errno 111] Connection refused"
+    },
+    {
+      "channel_id": "2466adeed6aff9893d49",
+      "channel_name": "TVO San Vicente (720p)",
+      "url": "https://5ff3d9babae13.streamlock.net/8014/8014/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 855.02,
+      "error": null
+    },
+    {
+      "channel_id": "edf812335af3f37e3cbd",
+      "channel_name": "UTV (Chile) (720p)",
+      "url": "https://v2.tustreaming.cl/utv/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 377.75,
+      "error": null
+    },
+    {
+      "channel_id": "5cdea783add4ac839625",
+      "channel_name": "UATV (1080p) [Not 24/7]",
+      "url": "https://unlimited1-us.dps.live/uatv/uatv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 599.43,
+      "error": null
+    },
+    {
+      "channel_id": "cb10d5c0ecb57c4aa804",
+      "channel_name": "Buin Somos Todos (720p) [Not 24/7]",
+      "url": "https://bst.buin.cl/0.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 2895.33,
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    {
+      "channel_id": "293287bd3a76acb511ad",
+      "channel_name": "Via X (576p)",
+      "url": "http://45.170.130.224:8000/play/a025/index.m3u8",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 280.21,
+      "error": null
+    },
+    {
+      "channel_id": "397fdce3c9e59e90fd2c",
+      "channel_name": "UATV (1080p)",
+      "url": "https://unlimited6-cl.dps.live/uatv/uatv.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 739.16,
+      "error": null
+    },
+    {
+      "channel_id": "5cfb1fce0dcba4d2285c",
+      "channel_name": "Vision TV (Chile)",
+      "url": "https://tv.arkeo.cl:1936/8044/8044/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 404,
+      "response_time_ms": 444.26,
+      "error": "HTTP 404"
+    },
+    {
+      "channel_id": "9ea1965a3592a7fd7590",
+      "channel_name": "Zona Latina (720p)",
+      "url": "http://45.162.193.35/ZONALATINA/index.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": 400,
+      "response_time_ms": 244.79,
+      "error": "HTTP 400"
+    },
+    {
+      "channel_id": "2da8a6fb11c792ce69d7",
+      "channel_name": "Vivo TV",
+      "url": "https://5eaccbab48461.streamlock.net:1936/8264/8264/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 366.34,
+      "error": null
+    },
+    {
+      "channel_id": "d140ce7a720ae8fd8ca3",
+      "channel_name": "Zona Latina (576p)",
+      "url": "http://45.170.130.224:8000/play/a00x/index.m3u8",
+      "source": "IPTV-ORG-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 276.03,
+      "error": null
+    },
+    {
+      "channel_id": "06d8395608fb18997ce1",
+      "channel_name": "Thema Television (1080p)",
+      "url": "https://unlimited6-cl.dps.live/thema/thema.smil/playlist.m3u8",
+      "source": "CATALOGO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 1679.09,
+      "error": null
+    },
+    {
+      "channel_id": "807c57a519855c5ed5a5",
+      "channel_name": "VTV Valle de Aconcagua (720p) [Not 24/7]",
+      "url": "https://unlimited1-us.dps.live/vtv/vtv.smil/playlist.m3u8",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 426.79,
+      "error": null
+    },
+    {
+      "channel_id": "627651232f005031d726",
+      "channel_name": "LTV (Chile) (2160p) [Not 24/7]",
+      "url": "https://live.cdnlivecdn.com/live/c9fe062eed2978749aa00df6485940d298449f5e.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 2767.33,
+      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'live.cdnlivecdn.com'. (_ssl.c:1011)"
     },
     {
       "channel_id": "98d541312d50d4ad927e",
@@ -2893,7 +2913,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": true,
       "status_code": 200,
-      "response_time_ms": 777.8,
+      "response_time_ms": 744.62,
+      "error": null
+    },
+    {
+      "channel_id": "1dcddc288b223b149330",
+      "channel_name": "EnerGeek Radio (1080p)",
+      "url": "https://cl-2.backend.energeek.cl/bkp/egradio/mobile/index.m3u8?token=IPTVgh26",
+      "source": "DEARBULUT-CHILE",
+      "online": true,
+      "status_code": 200,
+      "response_time_ms": 9689.04,
       "error": null
     },
     {
@@ -2903,48 +2933,8 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 7999.31,
-      "error": "[Errno 113] No route to host"
-    },
-    {
-      "channel_id": "627651232f005031d726",
-      "channel_name": "LTV (Chile) (2160p) [Not 24/7]",
-      "url": "https://live.cdnlivecdn.com/live/c9fe062eed2978749aa00df6485940d298449f5e.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 2753.51,
-      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'live.cdnlivecdn.com'. (_ssl.c:1011)"
-    },
-    {
-      "channel_id": "397fdce3c9e59e90fd2c",
-      "channel_name": "UATV (1080p)",
-      "url": "https://unlimited6-cl.dps.live/uatv/uatv.smil/playlist.m3u8",
-      "source": "CATALOGO",
-      "online": true,
-      "status_code": 200,
-      "response_time_ms": 2636.81,
-      "error": null
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://157.100.9.51:8000/play/a26d",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 7218.99,
-      "error": "[Errno 113] No route to host"
-    },
-    {
-      "channel_id": "d1febdf0ef75af9e42f5",
-      "channel_name": "DSports (1080p)",
-      "url": "http://157.100.9.51:8000/play/a26e",
-      "source": "NUESTRA-MAESTRA-CORREGIDO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 7181.65,
-      "error": "[Errno 113] No route to host"
+      "response_time_ms": 26642.37,
+      "error": "timed out"
     },
     {
       "channel_id": "8f2456b6d9b23d465513",
@@ -2953,17 +2943,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26616.65,
-      "error": "timed out"
-    },
-    {
-      "channel_id": "67d6892f14e2159daa35",
-      "channel_name": "EnerGeek FAN (1080p)",
-      "url": "https://backend.energeek.cl/webtv/egfanweb/index.m3u8?token=ZZDemoIPTVGH",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 26657.48,
+      "response_time_ms": 26624.45,
       "error": "timed out"
     },
     {
@@ -2973,37 +2953,17 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26658.85,
+      "response_time_ms": 26844.96,
       "error": "timed out"
     },
     {
-      "channel_id": "5a2ad37babeda6a9341e",
-      "channel_name": "TVN3 (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/tvn3/mono.m3u8",
+      "channel_id": "67d6892f14e2159daa35",
+      "channel_name": "EnerGeek FAN (1080p)",
+      "url": "https://backend.energeek.cl/webtv/egfanweb/index.m3u8?token=ZZDemoIPTVGH",
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26650.38,
-      "error": "timed out"
-    },
-    {
-      "channel_id": "bb04bf01b87db31534a3",
-      "channel_name": "UCV TV (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/ucvhd/mono.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 26643.81,
-      "error": "timed out"
-    },
-    {
-      "channel_id": "d21df815d109d470c4de",
-      "channel_name": "ETC TV (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/etc/mono.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 26658.42,
+      "response_time_ms": 26843.2,
       "error": "timed out"
     },
     {
@@ -3013,7 +2973,37 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26647.1,
+      "response_time_ms": 26824.36,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "d21df815d109d470c4de",
+      "channel_name": "ETC TV (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/etc/mono.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26854.21,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "5a2ad37babeda6a9341e",
+      "channel_name": "TVN3 (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/tvn3/mono.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26832.66,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "bb04bf01b87db31534a3",
+      "channel_name": "UCV TV (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/ucvhd/mono.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26827.13,
       "error": "timed out"
     },
     {
@@ -3023,17 +3013,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26627.39,
-      "error": "timed out"
-    },
-    {
-      "channel_id": "86e73dc58e8a7fc33dad",
-      "channel_name": "Bio Bio TV (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/biobiotv/mono.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 26627.05,
+      "response_time_ms": 26810.52,
       "error": "timed out"
     },
     {
@@ -3043,7 +3023,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26970.58,
+      "response_time_ms": 26922.24,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "86e73dc58e8a7fc33dad",
+      "channel_name": "Bio Bio TV (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/biobiotv/mono.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26809.79,
       "error": "timed out"
     },
     {
@@ -3053,7 +3043,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26617.71,
+      "response_time_ms": 26822.97,
       "error": "timed out"
     },
     {
@@ -3063,7 +3053,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26629.0,
+      "response_time_ms": 26732.43,
       "error": "timed out"
     },
     {
@@ -3073,7 +3063,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26626.83,
+      "response_time_ms": 26883.65,
       "error": "timed out"
     },
     {
@@ -3083,27 +3073,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26625.7,
-      "error": "timed out"
-    },
-    {
-      "channel_id": "621e60ed3f83251d7bbd",
-      "channel_name": "24 Horas (Chile) (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/24horashd/mono.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 26627.48,
-      "error": "timed out"
-    },
-    {
-      "channel_id": "69325988808652ba50af",
-      "channel_name": "Canal CHV Noticias (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/chvnoticias/mono.m3u8",
-      "source": "CATALOGO",
-      "online": false,
-      "status_code": null,
-      "response_time_ms": 26626.44,
+      "response_time_ms": 26894.54,
       "error": "timed out"
     },
     {
@@ -3113,17 +3083,27 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26622.54,
+      "response_time_ms": 26793.02,
       "error": "timed out"
     },
     {
-      "channel_id": "6e7eca644aba83bf8298",
-      "channel_name": "Telecanal (720p)",
-      "url": "http://45.232.210.1:8029/play/a00s/index.m3u8",
+      "channel_id": "621e60ed3f83251d7bbd",
+      "channel_name": "24 Horas (Chile) (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/24horashd/mono.m3u8",
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26625.46,
+      "response_time_ms": 26971.69,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "69325988808652ba50af",
+      "channel_name": "Canal CHV Noticias (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/chvnoticias/mono.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26899.98,
       "error": "timed out"
     },
     {
@@ -3133,7 +3113,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26627.18,
+      "response_time_ms": 26621.79,
       "error": "timed out"
     },
     {
@@ -3143,17 +3123,27 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26620.82,
+      "response_time_ms": 26714.63,
       "error": "timed out"
     },
     {
-      "channel_id": "96879cedbe8031532c20",
-      "channel_name": "CDO (1080p)",
-      "url": "http://cdn1tlinkgo.tlink.cl/cdo/mono.m3u8",
-      "source": "CATALOGO",
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://157.100.9.51:8000/play/a26e",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26626.82,
+      "response_time_ms": 26611.5,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "d1febdf0ef75af9e42f5",
+      "channel_name": "DSports (1080p)",
+      "url": "http://157.100.9.51:8000/play/a26d",
+      "source": "NUESTRA-MAESTRA-CORREGIDO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26624.97,
       "error": "timed out"
     },
     {
@@ -3163,7 +3153,17 @@
       "source": "NUESTRA-MAESTRA-CORREGIDO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26620.02,
+      "response_time_ms": 26625.06,
+      "error": "timed out"
+    },
+    {
+      "channel_id": "96879cedbe8031532c20",
+      "channel_name": "CDO (1080p)",
+      "url": "http://cdn1tlinkgo.tlink.cl/cdo/mono.m3u8",
+      "source": "CATALOGO",
+      "online": false,
+      "status_code": null,
+      "response_time_ms": 26834.19,
       "error": "timed out"
     },
     {
@@ -3173,7 +3173,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26627.97,
+      "response_time_ms": 26964.12,
       "error": "timed out"
     },
     {
@@ -3183,7 +3183,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26627.4,
+      "response_time_ms": 26631.5,
       "error": "timed out"
     },
     {
@@ -3193,7 +3193,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26655.72,
+      "response_time_ms": 26726.72,
       "error": "timed out"
     },
     {
@@ -3203,7 +3203,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26621.97,
+      "response_time_ms": 26793.8,
       "error": "timed out"
     },
     {
@@ -3213,7 +3213,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26625.17,
+      "response_time_ms": 26718.84,
       "error": "timed out"
     },
     {
@@ -3223,7 +3223,7 @@
       "source": "CATALOGO",
       "online": false,
       "status_code": null,
-      "response_time_ms": 26622.69,
+      "response_time_ms": 26817.68,
       "error": "timed out"
     }
   ]
