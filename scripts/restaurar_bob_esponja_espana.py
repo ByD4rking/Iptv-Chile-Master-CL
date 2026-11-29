@@ -5,10 +5,11 @@ import argparse
 import re
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
 
 TARGETS = {
-    "5f1aca0b4e448e00075e7c5e": "Bob Esponja [Opción 2]",
-    "BobEsponja.de@ES": "Bob Esponja (720p)",
+    "pluto_es": ("Bob Esponja [Opción 2]", "5f1aca0b4e448e00075e7c5e"),
+    "de_es": ("Bob Esponja (720p)", "BobEsponja.de@ES"),
 }
 
 def parse_blocks(text):
@@ -68,18 +69,31 @@ def main():
     original = args.playlist.read_text(encoding="utf-8-sig", errors="replace")
     preamble, blocks = parse_blocks(original)
     before_urls = Counter(url(block) for block in blocks if url(block))
-    before_logos = {channel_id(block): logos(block) for block in blocks if channel_id(block)}
+    before_logo_signatures = Counter((url(block), tuple(logos(block))) for block in blocks if url(block))
 
     found = {}
     result = []
     for block in blocks:
         cid = channel_id(block)
-        title = name(block)
-        if cid in TARGETS:
-            if cid in found:
-                raise SystemExit(f"ERROR: tvg-id duplicado para señal objetivo: {cid}")
-            found[cid] = title
-            result.append(set_spain(block, TARGETS[cid]))
+        stream_url = url(block)
+        query = parse_qs(urlsplit(stream_url).query)
+        pluto_es = (
+            cid == "5f1aca0b4e448e00075e7c5e"
+            and query.get("country", [""])[-1] == "ES"
+            and query.get("preferredLanguage", [""])[-1] == "es-ES"
+        )
+        de_es = cid == "BobEsponja.de@ES"
+        target_key = "pluto_es" if pluto_es else ("de_es" if de_es else None)
+        if target_key:
+            if target_key in found:
+                raise SystemExit(f"ERROR: señal española duplicada: {target_key}")
+            display_name, expected_id = TARGETS[target_key]
+            if cid != expected_id:
+                raise SystemExit(f"ERROR: identificador inesperado para {target_key}")
+            if category(block) not in ("Infantiles", "España"):
+                raise SystemExit(f"ERROR: {display_name} está en carpeta inesperada: {category(block)}")
+            found[target_key] = display_name
+            result.append(set_spain(block, display_name))
         else:
             result.append(block)
 
@@ -93,10 +107,10 @@ def main():
         if "bob esponja" in name(block).casefold() or "spongebob" in name(block).casefold()
     ]
     after_urls = Counter(url(block) for block in result if url(block))
-    after_logos = {channel_id(block): logos(block) for block in result if channel_id(block)}
+    after_logo_signatures = Counter((url(block), tuple(logos(block))) for block in result if url(block))
     if before_urls != after_urls:
         raise SystemExit("ERROR: cambió el conjunto de URLs")
-    if before_logos != after_logos:
+    if before_logo_signatures != after_logo_signatures:
         raise SystemExit("ERROR: cambió un logo")
 
     output = list(preamble)
@@ -123,8 +137,8 @@ def main():
     ]
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("MOVIDOS_A_ESPANA=2")
-    for cid, title in TARGETS.items():
-        print(f"ESPAÑA | {title} | {cid}")
+    for key, (title, cid) in TARGETS.items():
+        print(f"ESPAÑA | {title} | {cid} | selector={key}")
     print(f"OTRAS_SEÑALES_BOB_ESPOJA_CONSERVADAS={len(bob_all)-2}")
 
 if __name__ == "__main__":
