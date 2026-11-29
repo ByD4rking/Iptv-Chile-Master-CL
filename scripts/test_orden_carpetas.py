@@ -59,5 +59,9 @@ class CategoryOrderTests(unittest.TestCase):
     def test_rechaza_zoom_antes_de_west(self):
         self.assertTrue(any("después de los dos canales WEST" in e for e in validate_special_placements(sample_playlist(zoom_before_west=True))))
 
+    def test_rechaza_si_falta_tvplus(self):
+        sample = sample_playlist().replace('group-title="CHILE",TV+', 'group-title="CHILE",Canal de prueba')
+        self.assertTrue(any("Falta TV+" in e for e in validate_special_placements(sample)))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
