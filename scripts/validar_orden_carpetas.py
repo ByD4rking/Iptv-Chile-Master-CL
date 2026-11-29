@@ -83,7 +83,7 @@ def extract_entries(text):
 
 def channel_key(value):
     value = normalize(value)
-    value = re.sub(r"\\[[^\\]]*\\]|\\([^)]*\\)", " ", value)
+    value = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", value)
     value = re.sub(r"[^a-z0-9+]+", " ", value)
     return " ".join(value.split()).strip()
 
