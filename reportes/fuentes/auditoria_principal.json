@@ -1,663 +1,77 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2026-11-29T00:51:53.818071+00:00",
-  "sources_configured": 64,
-  "sources_unique_urls": 42,
-  "sources_checked": 34,
-  "sources_failed": 30,
-  "changed_sources": 0,
-  "new_sources": 0,
-  "total_added_channels": 0,
+  "checked_at": "2026-11-29T02:52:09.112820+00:00",
+  "sources_configured": 26,
+  "sources_unique_urls": 26,
+  "sources_checked": 26,
+  "sources_failed": 0,
+  "sources_partial": 0,
+  "partial_sources": [],
+  "partial_warnings_total": 13,
+  "unassociated_endpoints_total": 13,
+  "unassociated_endpoints_added": 13,
+  "unassociated_endpoints_removed": 0,
+  "unassociated_endpoints_url_changed": 0,
+  "changed_sources": 16,
+  "new_sources": 1,
+  "total_added_channels": 1,
   "total_removed_channels": 0,
-  "total_changed_stream_urls": 0,
-  "writable_changed_sources": 0,
-  "writable_changed_stream_urls": 0,
+  "total_changed_stream_urls": 591,
+  "writable_changed_sources": 16,
+  "writable_changed_stream_urls": 591,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
   "configured_source_url_changes": [],
-  "removed_sources": [],
-  "errors": [
-    {
-      "source": "PRINCIPAL/M3UCL-PY",
-      "url": "https://m3u.cl/lista/PY.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-VE",
-      "url": "https://m3u.cl/lista/VE.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-CR",
-      "url": "https://m3u.cl/lista/CR.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://srv.panelcast.net/humor247/humor247/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-ES",
-      "url": "https://m3u.cl/lista/ES.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-PE",
-      "url": "https://m3u.cl/lista/PE.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-MX",
-      "url": "https://m3u.cl/lista/MX.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-DO",
-      "url": "https://m3u.cl/lista/DO.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-EC",
-      "url": "https://m3u.cl/lista/EC.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-BR",
-      "url": "https://m3u.cl/lista/BR.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-CL",
-      "url": "https://m3u.cl/lista/CL.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-CO",
-      "url": "https://m3u.cl/lista/CO.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-BO",
-      "url": "https://m3u.cl/lista/BO.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://614013e273786.streamlock.net:443/XtoTv/XtoTv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "PRINCIPAL/M3UCL-AR",
-      "url": "https://m3u.cl/lista/AR.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/IPTV-ORG-TOTAL",
-      "url": "https://iptv-org.github.io/iptv/index.m3u",
-      "error": "ValueError: https://iptv-org.github.io: URI de canal inválida"
-    },
-    {
-      "source": "GOD/FREE-TV",
-      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
-      "error": "ValueError: https://raw.githubusercontent.com: URI de canal inválida"
-    },
-    {
-      "source": "GOD/M3UCL-VE",
-      "url": "https://m3u.cl/lista/VE.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-DO",
-      "url": "https://m3u.cl/lista/DO.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-PE",
-      "url": "https://m3u.cl/lista/PE.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-PY",
-      "url": "https://m3u.cl/lista/PY.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/IPTV-ORG-COUNTRIES",
-      "url": "https://iptv-org.github.io/iptv/index.country.m3u",
-      "error": "ValueError: https://iptv-org.github.io: URI de canal inválida"
-    },
-    {
-      "source": "GOD/M3UCL-MX",
-      "url": "https://m3u.cl/lista/MX.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/IPTV-ORG-CATEGORIES",
-      "url": "https://iptv-org.github.io/iptv/index.category.m3u",
-      "error": "ValueError: https://iptv-org.github.io: URI de canal inválida"
-    },
-    {
-      "source": "GOD/M3UCL-ES",
-      "url": "https://m3u.cl/lista/ES.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-EC",
-      "url": "https://m3u.cl/lista/EC.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-CR",
-      "url": "https://m3u.cl/lista/CR.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://srv.panelcast.net/humor247/humor247/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-CO",
-      "url": "https://m3u.cl/lista/CO.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-CL",
-      "url": "https://m3u.cl/lista/CL.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-BO",
-      "url": "https://m3u.cl/lista/BO.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://614013e273786.streamlock.net:443/XtoTv/XtoTv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-BR",
-      "url": "https://m3u.cl/lista/BR.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GOD/M3UCL-AR",
-      "url": "https://m3u.cl/lista/AR.m3u",
-      "error": "ValueError: https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    }
+  "removed_sources": [
+    "GOD/DEARBULUT-BEST",
+    "GOD/DEARBULUT-ESPANOL",
+    "GOD/DEARBULUT-ONLINE",
+    "GOD/FREE-TV",
+    "GOD/FREECASTHUB-PUBLIC",
+    "GOD/IPTV-ORG-AMER",
+    "GOD/IPTV-ORG-CATEGORIES",
+    "GOD/IPTV-ORG-COUNTRIES",
+    "GOD/IPTV-ORG-SERIES",
+    "GOD/IPTV-ORG-SPA",
+    "GOD/IPTV-ORG-SPORTS",
+    "GOD/IPTV-ORG-TOTAL",
+    "GOD/IPTV-ORG-US",
+    "GOD/JMIGUE-IPTVSV",
+    "GOD/M3UCL-AR",
+    "GOD/M3UCL-BO",
+    "GOD/M3UCL-BR",
+    "GOD/M3UCL-CL",
+    "GOD/M3UCL-CO",
+    "GOD/M3UCL-CR",
+    "GOD/M3UCL-DO",
+    "GOD/M3UCL-EC",
+    "GOD/M3UCL-ES",
+    "GOD/M3UCL-LATAM",
+    "GOD/M3UCL-MUSICA",
+    "GOD/M3UCL-MX",
+    "GOD/M3UCL-PE",
+    "GOD/M3UCL-PY",
+    "GOD/M3UCL-RELIGIOSOS",
+    "GOD/M3UCL-TOP",
+    "GOD/M3UCL-TOTAL",
+    "GOD/M3UCL-VE",
+    "GOD/PLUTO-AR",
+    "GOD/PLUTO-BR",
+    "GOD/PLUTO-CL",
+    "GOD/PLUTO-ES",
+    "GOD/PLUTO-LATAM",
+    "GOD/PLUTO-MX",
+    "GOD/PLUTO-US"
   ],
+  "errors": [],
   "changes": [
-    {
-      "source": "GOD/DEARBULUT-BEST",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://dearbulut.github.io/iptv/playlists/best.m3u",
-      "new_source_url": "https://dearbulut.github.io/iptv/playlists/best.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/DEARBULUT-ESPANOL",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://dearbulut.github.io/iptv/playlists/language/spa.m3u",
-      "new_source_url": "https://dearbulut.github.io/iptv/playlists/language/spa.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/DEARBULUT-ONLINE",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://dearbulut.github.io/iptv/playlists/online.m3u",
-      "new_source_url": "https://dearbulut.github.io/iptv/playlists/online.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/FREECASTHUB-PUBLIC",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/freecasthub/public-iptv/main/playlist.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/freecasthub/public-iptv/main/playlist.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/IPTV-ORG-AMER",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://iptv-org.github.io/iptv/regions/amer.m3u",
-      "new_source_url": "https://iptv-org.github.io/iptv/regions/amer.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/IPTV-ORG-SERIES",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://iptv-org.github.io/iptv/categories/series.m3u",
-      "new_source_url": "https://iptv-org.github.io/iptv/categories/series.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/IPTV-ORG-SPA",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://iptv-org.github.io/iptv/languages/spa.m3u",
-      "new_source_url": "https://iptv-org.github.io/iptv/languages/spa.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/IPTV-ORG-SPORTS",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      "new_source_url": "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/IPTV-ORG-US",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://iptv-org.github.io/iptv/countries/us.m3u",
-      "new_source_url": "https://iptv-org.github.io/iptv/countries/us.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/JMIGUE-IPTVSV",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/M3UCL-LATAM",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://m3u.cl/lista/LATAM.m3u",
-      "new_source_url": "https://m3u.cl/lista/LATAM.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/M3UCL-MUSICA",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://m3u.cl/lista/musica.m3u",
-      "new_source_url": "https://m3u.cl/lista/musica.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/M3UCL-RELIGIOSOS",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://m3u.cl/lista/religiosos.m3u",
-      "new_source_url": "https://m3u.cl/lista/religiosos.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/M3UCL-TOP",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://m3u.cl/lista/top.m3u",
-      "new_source_url": "https://m3u.cl/lista/top.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/M3UCL-TOTAL",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://m3u.cl/lista/total.m3u",
-      "new_source_url": "https://m3u.cl/lista/total.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-AR",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ar.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ar.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-BR",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_br.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_br.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-CL",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_cl.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_cl.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-ES",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_es.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_es.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-LATAM",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_latam.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_latam.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-MX",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_mx.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_mx.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
-    {
-      "source": "GOD/PLUTO-US",
-      "status": "unchanged",
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_us.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_us.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
-      "changed_categories": 0,
-      "content_hash_changed": false,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
-        "categories": []
-      },
-      "readonly": true
-    },
     {
       "source": "PRINCIPAL/JMIGUE-IPTVSV",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
       "new_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
@@ -666,7 +80,357 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-AR",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 296: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/AR.m3u",
+      "new_source_url": "https://m3u.cl/lista/AR.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:stream.pridetvlatam.cl/iptv/channel/2.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-BO",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 14: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/BO.m3u",
+      "new_source_url": "https://m3u.cl/lista/BO.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:614013e273786.streamlock.net/XtoTv/XtoTv/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-BR",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 136: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/BR.m3u",
+      "new_source_url": "https://m3u.cl/lista/BR.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:stream.pridetvlatam.cl/iptv/channel/2.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-CL",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 740: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/CL.m3u",
+      "new_source_url": "https://m3u.cl/lista/CL.m3u",
+      "added_channels": 1,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 1,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:multistream.comunikados.cl/live/horebtv/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": true,
+      "samples": {
+        "added": [
+          "1098"
+        ],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [
+          {
+            "key": "1651",
+            "before_fingerprint": "8290484e89a2e403",
+            "after_fingerprint": "afa8873b600d1a4e"
+          }
+        ],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-CO",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 88: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/CO.m3u",
+      "new_source_url": "https://m3u.cl/lista/CO.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-CR",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 86: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/CR.m3u",
+      "new_source_url": "https://m3u.cl/lista/CR.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:srv.panelcast.net/humor247/humor247/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-DO",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 158: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/DO.m3u",
+      "new_source_url": "https://m3u.cl/lista/DO.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:stream.pridetvlatam.cl/iptv/channel/2.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-EC",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 50: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/EC.m3u",
+      "new_source_url": "https://m3u.cl/lista/EC.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:asomatv.duckdns.org/livestream/stream.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-ES",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 118: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/ES.m3u",
+      "new_source_url": "https://m3u.cl/lista/ES.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:stream.pridetvlatam.cl/iptv/channel/2.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
       "channel_order_changed": false,
       "samples": {
         "added": [],
@@ -680,6 +444,8 @@
     {
       "source": "PRINCIPAL/M3UCL-LATAM",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://m3u.cl/lista/LATAM.m3u",
       "new_source_url": "https://m3u.cl/lista/LATAM.m3u",
@@ -688,6 +454,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -702,6 +477,8 @@
     {
       "source": "PRINCIPAL/M3UCL-MUSICA",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://m3u.cl/lista/musica.m3u",
       "new_source_url": "https://m3u.cl/lista/musica.m3u",
@@ -710,7 +487,127 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-MX",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 118: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/MX.m3u",
+      "new_source_url": "https://m3u.cl/lista/MX.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:stream.pridetvlatam.cl/iptv/channel/2.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-PE",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 106: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/PE.m3u",
+      "new_source_url": "https://m3u.cl/lista/PE.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/M3UCL-PY",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 46: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/PY.m3u",
+      "new_source_url": "https://m3u.cl/lista/PY.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
       "channel_order_changed": false,
       "samples": {
         "added": [],
@@ -724,6 +621,8 @@
     {
       "source": "PRINCIPAL/M3UCL-RELIGIOSOS",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://m3u.cl/lista/religiosos.m3u",
       "new_source_url": "https://m3u.cl/lista/religiosos.m3u",
@@ -732,6 +631,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -746,6 +654,8 @@
     {
       "source": "PRINCIPAL/M3UCL-TOP",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://m3u.cl/lista/top.m3u",
       "new_source_url": "https://m3u.cl/lista/top.m3u",
@@ -754,6 +664,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -768,6 +687,8 @@
     {
       "source": "PRINCIPAL/M3UCL-TOTAL",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://m3u.cl/lista/total.m3u",
       "new_source_url": "https://m3u.cl/lista/total.m3u",
@@ -776,6 +697,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -788,67 +718,599 @@
       "readonly": false
     },
     {
+      "source": "PRINCIPAL/M3UCL-VE",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [
+        "línea 102: URL suelta"
+      ],
+      "source_url_changed": false,
+      "old_source_url": "https://m3u.cl/lista/VE.m3u",
+      "new_source_url": "https://m3u.cl/lista/VE.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 1,
+      "unassociated_endpoints_added": 1,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [
+          "orphan:lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8"
+        ],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "PRINCIPAL/PLUTO-BR-RENOVACION",
+      "status": "baseline",
+      "source_complete": true,
+      "channels": 194,
+      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_br.m3u",
+      "partial_warnings": [],
+      "readonly": false
+    },
+    {
       "source": "PRINCIPAL/PLUTO-ES",
-      "status": "unchanged",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_es.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_es.m3u",
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 0,
+      "changed_stream_urls": 163,
       "changed_categories": 0,
-      "content_hash_changed": false,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [],
+        "stream_urls": [
+          {
+            "key": "5f1aa7aab66c76000790ee7e",
+            "before_fingerprint": "b71d1f4bc71b0202",
+            "after_fingerprint": "065756341aa1dadd"
+          },
+          {
+            "key": "5f1aa9bcd8160700076d45d1",
+            "before_fingerprint": "3bff1c61d9084484",
+            "after_fingerprint": "c460d827454cd61f"
+          },
+          {
+            "key": "5f1aab1d29b39600073e243f",
+            "before_fingerprint": "b5c54ee3076206c3",
+            "after_fingerprint": "eef07374d3f3cee4"
+          },
+          {
+            "key": "5f1aadf373bed3000794d1d7",
+            "before_fingerprint": "cad242a76d4d4901",
+            "after_fingerprint": "5c21759efd4d5920"
+          },
+          {
+            "key": "5f1ab3c7778230000735cf41",
+            "before_fingerprint": "8480a19a6f6ffb65",
+            "after_fingerprint": "7f43abb9f5dfed8e"
+          },
+          {
+            "key": "5f1abce155a03d0007718834",
+            "before_fingerprint": "1de10df9c7cd389f",
+            "after_fingerprint": "c10a51b933b78d83"
+          },
+          {
+            "key": "5f1abf5fafb5ee0007d4d0ca",
+            "before_fingerprint": "a77ac4600182364e",
+            "after_fingerprint": "e6d0bd67ebfe56cb"
+          },
+          {
+            "key": "5f1ac1f1b66c76000790ef27",
+            "before_fingerprint": "a4fcd80cd7dcf25a",
+            "after_fingerprint": "a26e1f49e3ed90b4"
+          },
+          {
+            "key": "5f1ac2591dd8880007bb7d6d",
+            "before_fingerprint": "8dae5ff8d7559b8d",
+            "after_fingerprint": "83458335d4c2039e"
+          },
+          {
+            "key": "5f1ac8099c49f600076579b2",
+            "before_fingerprint": "07d6a4a9a8fbf09e",
+            "after_fingerprint": "5c2e7b51e89c2e18"
+          },
+          {
+            "key": "5f1ac8a87cd38d000745d7cf",
+            "before_fingerprint": "397327e68b702934",
+            "after_fingerprint": "f446a1fc233bc88e"
+          },
+          {
+            "key": "5f1ac947dcd00d0007937c08",
+            "before_fingerprint": "7b90adae88e643fb",
+            "after_fingerprint": "789f8083ede6df21"
+          },
+          {
+            "key": "5f1ac9a2d3611d0007a844bb",
+            "before_fingerprint": "c64c61c55c92a942",
+            "after_fingerprint": "4aef5e8fcf8a9cd4"
+          },
+          {
+            "key": "5f1aca0b4e448e00075e7c5e",
+            "before_fingerprint": "6be25fa5cc5310d8",
+            "after_fingerprint": "216fa6cdf24e2a2a"
+          },
+          {
+            "key": "5f1aca8310a30e00074fab92",
+            "before_fingerprint": "0047873313dc878f",
+            "after_fingerprint": "eb91166c130b5000"
+          },
+          {
+            "key": "5f1acba0d1f6340007db8843",
+            "before_fingerprint": "9ac9181d72c2c846",
+            "after_fingerprint": "b498c97a2b02bd4c"
+          },
+          {
+            "key": "5f1acbed25948a0007ffbe65",
+            "before_fingerprint": "39c94a0cb3a0c9d7",
+            "after_fingerprint": "c6c930dc3a09b0dc"
+          },
+          {
+            "key": "5f1acce7f17797000718f9be",
+            "before_fingerprint": "9d7e858eb5d1956f",
+            "after_fingerprint": "d9d62eaffbeebc0f"
+          },
+          {
+            "key": "5f1acd36779de70007a680d1",
+            "before_fingerprint": "dc930ecebe830cda",
+            "after_fingerprint": "13879c4ade41f0d1"
+          },
+          {
+            "key": "5f1acdaa8ba90f0007d5e760",
+            "before_fingerprint": "3eb947724ddc580c",
+            "after_fingerprint": "e471714df26de71b"
+          },
+          {
+            "key": "5f28009b150b2500077766b8",
+            "before_fingerprint": "09d11256d1faac57",
+            "after_fingerprint": "0da3d65cb8467a70"
+          },
+          {
+            "key": "5f6a38eaa5b68b0007a00e7a",
+            "before_fingerprint": "bfe2ac12ec3b1be6",
+            "after_fingerprint": "99e1fbac3673685d"
+          },
+          {
+            "key": "5f984f4a09e92d0007d74647",
+            "before_fingerprint": "53c9a2c9e6230c57",
+            "after_fingerprint": "6660c96e4cd3262b"
+          },
+          {
+            "key": "5f98537a5a4341000733aefe",
+            "before_fingerprint": "62b8ce98ed082956",
+            "after_fingerprint": "65a7be632889eeab"
+          },
+          {
+            "key": "600169ec77e6f70008fa9cf0",
+            "before_fingerprint": "38045c2d98ac72bc",
+            "after_fingerprint": "ad89afacb58dd3ed"
+          },
+          {
+            "key": "600ae6a78d801e0007117d21",
+            "before_fingerprint": "ffc83ab341062e56",
+            "after_fingerprint": "8a6ee43988d3dd04"
+          },
+          {
+            "key": "60218baa464ef900073168c1",
+            "before_fingerprint": "dae6fe0549c452f2",
+            "after_fingerprint": "d54bd158d7999e43"
+          },
+          {
+            "key": "604f8125c6669b00077f7699",
+            "before_fingerprint": "9c1d2ed691dd4218",
+            "after_fingerprint": "8d4a1aea6791613f"
+          },
+          {
+            "key": "604f81a49ef73300070e554f",
+            "before_fingerprint": "88f344d275434b76",
+            "after_fingerprint": "ce467015d02ab6cf"
+          },
+          {
+            "key": "6080345ebb49b90007ce0baf",
+            "before_fingerprint": "75ea33830a951ed9",
+            "after_fingerprint": "1a076ac584a71e82"
+          }
+        ],
         "categories": []
       },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-LATAM",
-      "status": "unchanged",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_latam.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_latam.m3u",
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 0,
+      "changed_stream_urls": 215,
       "changed_categories": 0,
-      "content_hash_changed": false,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [],
+        "stream_urls": [
+          {
+            "key": "5dcb62e63d4d8f0009f36881",
+            "before_fingerprint": "2852abb84074789a",
+            "after_fingerprint": "fab57118c0a80b45"
+          },
+          {
+            "key": "5dcdde78f080d900098550e4",
+            "before_fingerprint": "7507e274ee6b3171",
+            "after_fingerprint": "6122cb5e5de8fd40"
+          },
+          {
+            "key": "5dcddf1ed95e740009fef7ab",
+            "before_fingerprint": "5e445eaa96a94de8",
+            "after_fingerprint": "6bef75e0ca970958"
+          },
+          {
+            "key": "5dcddfcb229eff00091b6bdf",
+            "before_fingerprint": "761a16a999e42918",
+            "after_fingerprint": "ed5e7bca43d59909"
+          },
+          {
+            "key": "5dcde0657444a40009cd2422",
+            "before_fingerprint": "7acef44353879bd0",
+            "after_fingerprint": "7c99d7743d4aea37"
+          },
+          {
+            "key": "5dcde07af1c85b0009b18651",
+            "before_fingerprint": "513c0059b4941f53",
+            "after_fingerprint": "9bb8af0c90f5009c"
+          },
+          {
+            "key": "5dcde0cc2efd2700090b7ff4",
+            "before_fingerprint": "3646b6dce271c440",
+            "after_fingerprint": "b4ea3a4914c42648"
+          },
+          {
+            "key": "5dcde1317578340009b751d0",
+            "before_fingerprint": "ca442523be0fddaf",
+            "after_fingerprint": "4141ccf79c2f79e7"
+          },
+          {
+            "key": "5dcde17bf6591d0009839e02",
+            "before_fingerprint": "18eee2dcd9a529b9",
+            "after_fingerprint": "f869fc5a4661330e"
+          },
+          {
+            "key": "5dcde197f6591d0009839e04",
+            "before_fingerprint": "b246708409bee70d",
+            "after_fingerprint": "9ef8a4888a48437b"
+          },
+          {
+            "key": "5dcde27ffae9520009c0c75a",
+            "before_fingerprint": "8ab621b350c9da09",
+            "after_fingerprint": "1bcd549e800a241d"
+          },
+          {
+            "key": "5dcde2ac4bc6c500094ab45b",
+            "before_fingerprint": "a9931a6219bf4d58",
+            "after_fingerprint": "27733ed6e07d9f60"
+          },
+          {
+            "key": "5dcde2f53449c50009b2b4dc",
+            "before_fingerprint": "0d4b8fa15309fb13",
+            "after_fingerprint": "62be9134fa2083e5"
+          },
+          {
+            "key": "5dcde437229eff00091b6c30",
+            "before_fingerprint": "0e76b1d50caa2f18",
+            "after_fingerprint": "2968c7d30254e236"
+          },
+          {
+            "key": "5dd6d935d000120009bc1132",
+            "before_fingerprint": "a4bba77868950acf",
+            "after_fingerprint": "a1b0d8d26bcf0106"
+          },
+          {
+            "key": "5dd6dae8ce788b0009eaf77b",
+            "before_fingerprint": "fd8f6d8e602f3e51",
+            "after_fingerprint": "0342f8d8fd5ef515"
+          },
+          {
+            "key": "5dd6dc7480e3550009133d4a",
+            "before_fingerprint": "d256ea75a56c0cdc",
+            "after_fingerprint": "83d55295659fa8a4"
+          },
+          {
+            "key": "5dd6ddb30a1d8a000908ed4c",
+            "before_fingerprint": "5abc32621392e8b8",
+            "after_fingerprint": "2f5b2a020d31da6e"
+          },
+          {
+            "key": "5dd6ed41526c77000941411c",
+            "before_fingerprint": "04cf1444049f35a6",
+            "after_fingerprint": "f64b983486bd31dd"
+          },
+          {
+            "key": "5dd7ea2aeab5230009986735",
+            "before_fingerprint": "40e7eec98753b0ee",
+            "after_fingerprint": "5fd04f8b24a0ea5f"
+          },
+          {
+            "key": "5dd837642c6e9300098ad484",
+            "before_fingerprint": "799fe9db26c905a9",
+            "after_fingerprint": "2e3e406f92c344a4"
+          },
+          {
+            "key": "5dd85eac039bba0009e86d1d",
+            "before_fingerprint": "9d5a5f689d62b881",
+            "after_fingerprint": "7dfdef2616283174"
+          },
+          {
+            "key": "5ddc266f80e3550009136843",
+            "before_fingerprint": "e7d4e9ab52896b4f",
+            "after_fingerprint": "072980c558cc11cf"
+          },
+          {
+            "key": "5ddc4e8bcbb9010009b4e84f",
+            "before_fingerprint": "96100fd989354766",
+            "after_fingerprint": "22177669623dcaa3"
+          },
+          {
+            "key": "5ddc503ac7ef120009b101a2",
+            "before_fingerprint": "bf95d57839c0f766",
+            "after_fingerprint": "d3f2be225e8de63b"
+          },
+          {
+            "key": "5ddd7cb2cbb9010009b4fe32",
+            "before_fingerprint": "d9dc324de6887136",
+            "after_fingerprint": "09de70a28c27b983"
+          },
+          {
+            "key": "5de5758e1a30dc00094fcd6c",
+            "before_fingerprint": "691222e7808b1251",
+            "after_fingerprint": "cad70b17d512acf6"
+          },
+          {
+            "key": "5de802659167b10009e7deba",
+            "before_fingerprint": "59fb6b0c0b5aa94d",
+            "after_fingerprint": "b8c563e45fbb0dbc"
+          },
+          {
+            "key": "5de91b7ea86ee60009d89e75",
+            "before_fingerprint": "9bb2f0fae69bfbb6",
+            "after_fingerprint": "c2e18fac7c0a5ae7"
+          },
+          {
+            "key": "5defde6d6c07b50009cf0757",
+            "before_fingerprint": "9442c7a9cf0097ef",
+            "after_fingerprint": "7e5722fdb0140635"
+          }
+        ],
         "categories": []
       },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-MX",
-      "status": "unchanged",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_mx.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_mx.m3u",
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 0,
+      "changed_stream_urls": 212,
       "changed_categories": 0,
-      "content_hash_changed": false,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [],
+        "stream_urls": [
+          {
+            "key": "5dcb62e63d4d8f0009f36881",
+            "before_fingerprint": "2852abb84074789a",
+            "after_fingerprint": "fab57118c0a80b45"
+          },
+          {
+            "key": "5dcdde78f080d900098550e4",
+            "before_fingerprint": "7507e274ee6b3171",
+            "after_fingerprint": "6122cb5e5de8fd40"
+          },
+          {
+            "key": "5dcddf1ed95e740009fef7ab",
+            "before_fingerprint": "5e445eaa96a94de8",
+            "after_fingerprint": "6bef75e0ca970958"
+          },
+          {
+            "key": "5dcddfcb229eff00091b6bdf",
+            "before_fingerprint": "761a16a999e42918",
+            "after_fingerprint": "ed5e7bca43d59909"
+          },
+          {
+            "key": "5dcde0657444a40009cd2422",
+            "before_fingerprint": "7acef44353879bd0",
+            "after_fingerprint": "7c99d7743d4aea37"
+          },
+          {
+            "key": "5dcde07af1c85b0009b18651",
+            "before_fingerprint": "513c0059b4941f53",
+            "after_fingerprint": "9bb8af0c90f5009c"
+          },
+          {
+            "key": "5dcde0cc2efd2700090b7ff4",
+            "before_fingerprint": "3646b6dce271c440",
+            "after_fingerprint": "b4ea3a4914c42648"
+          },
+          {
+            "key": "5dcde1317578340009b751d0",
+            "before_fingerprint": "ca442523be0fddaf",
+            "after_fingerprint": "4141ccf79c2f79e7"
+          },
+          {
+            "key": "5dcde17bf6591d0009839e02",
+            "before_fingerprint": "18eee2dcd9a529b9",
+            "after_fingerprint": "f869fc5a4661330e"
+          },
+          {
+            "key": "5dcde197f6591d0009839e04",
+            "before_fingerprint": "b246708409bee70d",
+            "after_fingerprint": "9ef8a4888a48437b"
+          },
+          {
+            "key": "5dcde27ffae9520009c0c75a",
+            "before_fingerprint": "8ab621b350c9da09",
+            "after_fingerprint": "1bcd549e800a241d"
+          },
+          {
+            "key": "5dcde2ac4bc6c500094ab45b",
+            "before_fingerprint": "a9931a6219bf4d58",
+            "after_fingerprint": "27733ed6e07d9f60"
+          },
+          {
+            "key": "5dcde2f53449c50009b2b4dc",
+            "before_fingerprint": "0d4b8fa15309fb13",
+            "after_fingerprint": "62be9134fa2083e5"
+          },
+          {
+            "key": "5dcde437229eff00091b6c30",
+            "before_fingerprint": "0e76b1d50caa2f18",
+            "after_fingerprint": "2968c7d30254e236"
+          },
+          {
+            "key": "5dd6d935d000120009bc1132",
+            "before_fingerprint": "a4bba77868950acf",
+            "after_fingerprint": "a1b0d8d26bcf0106"
+          },
+          {
+            "key": "5dd6dae8ce788b0009eaf77b",
+            "before_fingerprint": "fd8f6d8e602f3e51",
+            "after_fingerprint": "0342f8d8fd5ef515"
+          },
+          {
+            "key": "5dd6dc7480e3550009133d4a",
+            "before_fingerprint": "d256ea75a56c0cdc",
+            "after_fingerprint": "83d55295659fa8a4"
+          },
+          {
+            "key": "5dd6ddb30a1d8a000908ed4c",
+            "before_fingerprint": "5abc32621392e8b8",
+            "after_fingerprint": "2f5b2a020d31da6e"
+          },
+          {
+            "key": "5dd6ed41526c77000941411c",
+            "before_fingerprint": "04cf1444049f35a6",
+            "after_fingerprint": "f64b983486bd31dd"
+          },
+          {
+            "key": "5dd7ea2aeab5230009986735",
+            "before_fingerprint": "40e7eec98753b0ee",
+            "after_fingerprint": "5fd04f8b24a0ea5f"
+          },
+          {
+            "key": "5dd837642c6e9300098ad484",
+            "before_fingerprint": "799fe9db26c905a9",
+            "after_fingerprint": "2e3e406f92c344a4"
+          },
+          {
+            "key": "5dd85eac039bba0009e86d1d",
+            "before_fingerprint": "9d5a5f689d62b881",
+            "after_fingerprint": "7dfdef2616283174"
+          },
+          {
+            "key": "5ddc266f80e3550009136843",
+            "before_fingerprint": "e7d4e9ab52896b4f",
+            "after_fingerprint": "072980c558cc11cf"
+          },
+          {
+            "key": "5ddc4e8bcbb9010009b4e84f",
+            "before_fingerprint": "96100fd989354766",
+            "after_fingerprint": "22177669623dcaa3"
+          },
+          {
+            "key": "5ddc503ac7ef120009b101a2",
+            "before_fingerprint": "bf95d57839c0f766",
+            "after_fingerprint": "d3f2be225e8de63b"
+          },
+          {
+            "key": "5ddd7cb2cbb9010009b4fe32",
+            "before_fingerprint": "d9dc324de6887136",
+            "after_fingerprint": "09de70a28c27b983"
+          },
+          {
+            "key": "5de5758e1a30dc00094fcd6c",
+            "before_fingerprint": "691222e7808b1251",
+            "after_fingerprint": "cad70b17d512acf6"
+          },
+          {
+            "key": "5de802659167b10009e7deba",
+            "before_fingerprint": "59fb6b0c0b5aa94d",
+            "after_fingerprint": "b8c563e45fbb0dbc"
+          },
+          {
+            "key": "5de91b7ea86ee60009d89e75",
+            "before_fingerprint": "9bb2f0fae69bfbb6",
+            "after_fingerprint": "c2e18fac7c0a5ae7"
+          },
+          {
+            "key": "5defde6d6c07b50009cf0757",
+            "before_fingerprint": "9442c7a9cf0097ef",
+            "after_fingerprint": "7e5722fdb0140635"
+          }
+        ],
         "categories": []
       },
       "readonly": false
@@ -856,6 +1318,8 @@
     {
       "source": "PRINCIPAL/RAYDER-MAGMA",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/Rayder378/IPTV-SV/refs/heads/main/Magma%20TV%20-Titan2022_XD.m3u",
       "new_source_url": "https://raw.githubusercontent.com/Rayder378/IPTV-SV/refs/heads/main/Magma%20TV%20-Titan2022_XD.m3u",
@@ -864,6 +1328,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -878,6 +1351,8 @@
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
@@ -886,6 +1361,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -900,6 +1384,8 @@
     {
       "source": "PRINCIPAL/SPECIAL-PLUTO_MX_ALTERNATIVES",
       "status": "unchanged",
+      "source_complete": true,
+      "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/PlutoTV.MX.m3u",
       "new_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/PlutoTV.MX.m3u",
@@ -908,6 +1394,15 @@
       "renamed_channels": 0,
       "changed_stream_urls": 0,
       "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
       "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
@@ -920,5 +1415,6 @@
       "readonly": false
     }
   ],
-  "god_read_only": true
+  "god_included": false,
+  "scope_description": "solo lista principal; excluye GOD y Generador"
 }
