@@ -644,7 +644,7 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
             "colombia": "Colombia",
             "ecuador": "Ecuador",
             "peru": "Perú",
-            "chile": "CHILE TV",
+            "chile": "CHILE",
             "argentina": "Argentina",
             "paraguay": "Paraguay",
             "republica dominicana": "República Dominicana",
