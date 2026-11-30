@@ -35,6 +35,11 @@ def stable_stream_identity(url: str) -> str:
         parts = urlsplit((url or "").strip())
         if not parts.scheme or not parts.netloc:
             return ""
+        # Pluto rota JWT y parámetros de sesión en cada ejecución; el ID del
+        # canal ya está en la ruta y es la identidad estable del stream.
+        if "pluto.tv" in parts.netloc.casefold():
+            return urlunsplit((parts.scheme.casefold(), parts.netloc.casefold(),
+                               parts.path, "", ""))
         query = [
             (key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
             if key.casefold() not in SENSITIVE_QUERY_KEYS
