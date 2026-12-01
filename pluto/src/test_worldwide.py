@@ -29,7 +29,8 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "us": [self.sample("us-only", "Canal USA")],
             }
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
-                output = generator.build_all(regions)
+                with patch.object(generator, "REGION_ORDER", ("cl", "mx", "ar", "es", "br", "us")):
+                    output = generator.build_all(regions)
                 text = output.read_text(encoding="utf-8")
 
             self.assertEqual(output.name, "pluto_all.m3u")
@@ -121,14 +122,31 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "us": [self.sample("us-only", "Canal USA")],
             }
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
-                latam = generator.build_latam(regions).read_text(encoding="utf-8")
-                worldwide = generator.build_all(regions).read_text(encoding="utf-8")
+                with patch.object(generator, "REGION_ORDER", ("cl", "mx", "ar", "es", "br", "us")):
+                    latam = generator.build_latam(regions).read_text(encoding="utf-8")
+                    worldwide = generator.build_all(regions).read_text(encoding="utf-8")
 
             self.assertNotIn('tvg-id="6ae9d1faa0c7adad77acf7e4"', latam)
             self.assertNotIn('tvg-id="64df7a9a44fe100009b6ac5a"', latam)
             self.assertIn('tvg-id="5ddd7c348520b40009c347e2"', latam)
             self.assertIn('tvg-id="6ae9d1faa0c7adad77acf7e4"', worldwide)
             self.assertIn('tvg-id="64df7a9a44fe100009b6ac5a"', worldwide)
+
+    def test_worldwide_requires_all_30_configured_pluto_markets(self):
+        self.assertEqual(len(generator.REGIONS), 30)
+        with tempfile.TemporaryDirectory() as directory:
+            regions = {
+                code: [self.sample(f"id-{code}", f"Canal {code.upper()}")]
+                for code in generator.REGIONS
+            }
+            with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
+                output = generator.build_all(regions)
+                text = output.read_text(encoding="utf-8")
+
+            self.assertEqual(text.count("#EXTINF:"), 30)
+            for code, region in generator.REGIONS.items():
+                self.assertIn(f'tvg-country="{region.country}" tvg-region="{code.upper()}"', text)
+                self.assertIn(f'tvg-id="id-{code}"', text)
 
     def test_incomplete_regions_do_not_create_a_partial_worldwide_list(self):
         with tempfile.TemporaryDirectory() as directory:
