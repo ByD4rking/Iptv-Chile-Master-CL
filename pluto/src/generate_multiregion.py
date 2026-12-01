@@ -33,6 +33,17 @@ PRESERVE_RETRY_COUNT = 2
 
 # Extra Pluto IDs discovered outside the regional API response. They are added
 # only after a fresh regional JWT and a full HLS master/variant/segment probe.
+# English-only additions stay in their country list and Mundial, not in LATAM.
+LATAM_EXCLUDED_IDS = {
+    "6ae9d1faa0c7adad77acf7e4",  # Nikita
+    "6ae9d256d2ae5a36b3d3103d",  # Nip/Tuck
+    "6ae9d288aae217e85689f5e1",  # Third Watch
+    "6ad9003ec7dcaeb9825ded70",  # The First 48
+    "6ad9015156079f3c4aa1df01",  # Crime 360
+    "62ea4dadce395f0007086df2",  # TNA Wrestling (Chile)
+    "64df7a9a44fe100009b6ac5a",  # DAZN Combat (English audio)
+}
+
 VERIFIED_CANDIDATES = {
     "cl": (
         ("Nikita", "6ae9d1faa0c7adad77acf7e4", "Series"),
@@ -886,7 +897,17 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         if not channels:
             errores.append(f"{code.upper()}: sin catálogo fresco válido")
         else:
-            regionales.append((code, channels))
+            latam_channels = [
+                channel for channel in channels
+                if str(channel.get("id") or "").strip() not in LATAM_EXCLUDED_IDS
+            ]
+            excluded = len(channels) - len(latam_channels)
+            if excluded:
+                print(
+                    f"[LATAM] {code.upper()}: excluidos {excluded} canales "
+                    "sin audio/subtítulos en español verificados."
+                )
+            regionales.append((code, latam_channels))
 
     if errores:
         if output.exists() and output.stat().st_size:
