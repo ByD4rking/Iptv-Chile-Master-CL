@@ -68,18 +68,122 @@ def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
     }
 
 
-def _probe_once(url: str) -> tuple[bool, str, float]:
+def _parse_hls_attributes(raw: str) -> dict[str, str]:
+    """Parse HLS attribute lists, including quoted values containing commas."""
+    import csv
+
+    try:
+        fields = next(csv.reader([raw], skipinitialspace=True))
+    except (csv.Error, StopIteration):
+        return {}
+    attributes = {}
+    for field in fields:
+        if "=" not in field:
+            continue
+        key, value = field.split("=", 1)
+        attributes[key.strip().upper()] = value.strip().strip('"')
+    return attributes
+
+
+def _language_class(language: str, name: str = "") -> str:
+    value = str(language or "").strip().replace("_", "-").lower()
+    label = str(name or "").strip().lower()
+    if value == "es-es":
+        return "español de España"
+    if value == "es-419" or (
+        value.startswith("es-")
+        and value.split("-", 1)[1] in {
+            "mx", "ar", "cl", "co", "pe", "ec", "ve", "bo", "uy",
+            "py", "cr", "pa", "gt", "hn", "sv", "ni", "do", "pr",
+        }
+    ):
+        return "español latino"
+    if value == "es" or "spanish" in label or "español" in label:
+        return "español sin región especificada"
+    if value.startswith("en"):
+        return "inglés"
+    if value.startswith("pt"):
+        return "portugués"
+    return "idioma no identificado"
+
+
+def parse_master_tracks(body: str) -> dict:
+    """Extract alternate audio, subtitle and in-band caption declarations from HLS."""
+    tracks = {
+        "audio_tracks": [],
+        "subtitle_tracks": [],
+        "closed_caption_tracks": [],
+    }
+    seen = set()
+    for line in str(body or "").splitlines():
+        line = line.strip()
+        if not line.startswith("#EXT-X-MEDIA:"):
+            continue
+        attrs = _parse_hls_attributes(line.split(":", 1)[1])
+        kind = attrs.get("TYPE", "").upper()
+        if kind not in {"AUDIO", "SUBTITLES", "CLOSED-CAPTIONS"}:
+            continue
+        item = {
+            "group_id": attrs.get("GROUP-ID", ""),
+            "name": attrs.get("NAME", ""),
+            "language": attrs.get("LANGUAGE", ""),
+            "language_class": _language_class(
+                attrs.get("LANGUAGE", ""),
+                attrs.get("NAME", ""),
+            ),
+            "default": attrs.get("DEFAULT", "NO").upper() == "YES",
+            "autoselect": attrs.get("AUTOSELECT", "NO").upper() == "YES",
+            "forced": attrs.get("FORCED", "NO").upper() == "YES",
+            "uri_declared": bool(attrs.get("URI")),
+            "instream_id": attrs.get("INSTREAM-ID", ""),
+        }
+        key = (kind, item["group_id"], item["name"], item["language"], item["instream_id"])
+        if key in seen:
+            continue
+        seen.add(key)
+        target = {
+            "AUDIO": "audio_tracks",
+            "SUBTITLES": "subtitle_tracks",
+            "CLOSED-CAPTIONS": "closed_caption_tracks",
+        }[kind]
+        tracks[target].append(item)
+    return tracks
+
+
+def _merge_track_metadata(target: dict, source: dict) -> None:
+    for key in ("audio_tracks", "subtitle_tracks", "closed_caption_tracks"):
+        known = {
+            (item.get("group_id"), item.get("name"), item.get("language"), item.get("instream_id"))
+            for item in target[key]
+        }
+        for item in source.get(key, []):
+            identity = (
+                item.get("group_id"), item.get("name"),
+                item.get("language"), item.get("instream_id"),
+            )
+            if identity not in known:
+                target[key].append(item)
+                known.add(identity)
+
+
+def _probe_once(url: str) -> tuple[bool, str, float, dict]:
     started = time.monotonic()
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    tracks = {
+        "audio_tracks": [],
+        "subtitle_tracks": [],
+        "closed_caption_tracks": [],
+    }
     with requests.Session() as session:
         response = session.get(url, headers=headers, timeout=TIMEOUT)
         response.raise_for_status()
         body = response.text[:2_000_000]
         if "#EXTM3U" not in body:
-            return False, "respuesta no es M3U8", time.monotonic() - started
+            return False, "respuesta no es M3U8", time.monotonic() - started, tracks
         if "#EXT-X-" not in body:
-            return False, "M3U8 sin etiquetas HLS", time.monotonic() - started
+            return False, "M3U8 sin etiquetas HLS", time.monotonic() - started, tracks
 
+        _merge_track_metadata(tracks, parse_master_tracks(body))
         variant = response.url
         vbody = body
         for _ in range(3):
@@ -96,10 +200,11 @@ def _probe_once(url: str) -> tuple[bool, str, float]:
             vr = session.get(variant, headers=headers, timeout=TIMEOUT)
             vr.raise_for_status()
             vbody = vr.text[:2_000_000]
+            _merge_track_metadata(tracks, parse_master_tracks(vbody))
 
         candidates = _playlist_uri_candidates(vbody, variant)
         if not candidates:
-            return False, "playlist sin segmento", time.monotonic() - started
+            return False, "playlist sin segmento", time.monotonic() - started, tracks
 
         samples = []
         seen = set()
@@ -108,7 +213,7 @@ def _probe_once(url: str) -> tuple[bool, str, float]:
                 continue
             seen.add(segment)
             if not segment.lower().startswith(("http://", "https://")):
-                return False, "segmento con esquema no permitido", time.monotonic() - started
+                return False, "segmento con esquema no permitido", time.monotonic() - started, tracks
 
             sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
             sr.raise_for_status()
@@ -116,21 +221,54 @@ def _probe_once(url: str) -> tuple[bool, str, float]:
             content_type = sr.headers.get("Content-Type", "")
             sr.close()
             if not sample:
-                return False, "segmento vacío", time.monotonic() - started
+                return False, "segmento vacío", time.monotonic() - started, tracks
             if not _segment_signature_ok(sample, content_type):
                 return (
                     False,
                     f"segmento no reconocible (Content-Type={content_type or 'desconocido'})",
                     time.monotonic() - started,
+                    tracks,
                 )
             samples.append((segment, content_type))
             if len(samples) >= CONTINUITY_SAMPLES:
                 break
 
         if len(samples) < min(CONTINUITY_SAMPLES, len(candidates)):
-            return False, "playlist sin suficientes muestras de continuidad", time.monotonic() - started
-        return True, f"master+variant+{len(samples)} muestras HLS+media OK", time.monotonic() - started
+            return False, "playlist sin suficientes muestras de continuidad", time.monotonic() - started, tracks
+        return True, f"master+variant+{len(samples)} muestras HLS+media OK", time.monotonic() - started, tracks
 
+
+def probe(url: str) -> dict:
+    last = "sin intento"
+    last_tracks = {
+        "audio_tracks": [],
+        "subtitle_tracks": [],
+        "closed_caption_tracks": [],
+    }
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            ok, message, latency, tracks = _probe_once(url)
+            last_tracks = tracks
+            if ok:
+                return {
+                    "ok": True,
+                    "message": message,
+                    "latency_ms": round(latency * 1000),
+                    "attempts": attempt,
+                    **tracks,
+                }
+            last = message
+        except Exception as exc:
+            last = _safe_error(exc)
+        if attempt < ATTEMPTS:
+            time.sleep(min(8.0, BACKOFF_BASE * (2 ** (attempt - 1))))
+    return {
+        "ok": False,
+        "message": last,
+        "latency_ms": None,
+        "attempts": ATTEMPTS,
+        **last_tracks,
+    }
 
 def _safe_error(exc: Exception) -> str:
     response = getattr(exc, "response", None)
