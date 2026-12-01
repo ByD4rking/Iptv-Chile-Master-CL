@@ -95,6 +95,8 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             }
             original = [
                 "#EXTM3U",
+                '#EXTINF:-1 tvg-id="existing-competition" group-title="Competencia",Canal Competencia',
+                "https://example.test/competition.m3u8",
                 f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Comedia",Wipeout',
                 f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{channel_id}/master.m3u8",
             ]
