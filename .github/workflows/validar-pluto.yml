@@ -139,6 +139,90 @@ jobs:
                   print(f"CANDIDATO {region.upper()}: {name} [{channel_id}] -> {status}")
           PY
 
+      - name: Verificar candidatos de canales con tokens Pluto frescos
+        timeout-minutes: 8
+        env:
+          PYTHONPATH: pluto/src
+        run: |
+          python - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from client import PlutoClient
+          from health import probe
+          from regions import get_region
+
+          candidates = {
+              "cl": [
+                  ("Nikita", "6ae9d1faa0c7adad77acf7e4"),
+                  ("Nip/Tuck", "6ae9d256d2ae5a36b3d3103d"),
+                  ("The FBI", "6ae9d26e426c6f08411649d3"),
+                  ("Third Watch", "6ae9d288aae217e85689f5e1"),
+                  ("The First 48", "6ad9003ec7dcaeb9825ded70"),
+                  ("Crime 360", "6ad9015156079f3c4aa1df01"),
+                  ("TNA Wrestling", "62ea4dadce395f0007086df2"),
+              ],
+              "us": [
+                  ("CW Presents WWE NXT", "6a30478d0be0264f4a4e227c"),
+                  ("TNA Wrestling", "59b722526996084038c01e1b"),
+              ],
+              "es": [
+                  ("Doctor Who", "60d3574e97f10800078455de"),
+              ],
+              "latam": [
+                  ("Lucha Libre AAA", "5f99a772c54853000797bf18"),
+                  ("DAZN Combat", "64df7a9a44fe100009b6ac5a"),
+                  ("Cazador de Homicidas", "6109a9f5531b840007a4a187"),
+                  ("Pluto TV Mi Obsesión Favorita", "6109ab25b84d6a0007504886"),
+                  ("Claro Sports", "6320d80a66666000086712d7"),
+                  ("Nickelodeon Clásico alternativo", "5ddd7c348520b40009c347e2"),
+                  ("Pluto TV Cine Acción alternativo", "670edb8149c4060008e3aec8"),
+                  ("Pluto TV Cine Estelar alternativo", "670ed8dfc7626f000884c3a8"),
+              ],
+          }
+          regional_targets = {
+              "cl": ("cl",),
+              "us": ("us",),
+              "es": ("es",),
+              "latam": ("mx", "cl", "ar"),
+          }
+          clients = {}
+          for code in ("cl", "mx", "ar", "es", "us"):
+              try:
+                  client = PlutoClient(get_region(code))
+                  client.ensure_session(force=True)
+                  clients[code] = client
+                  print(f"TOKEN CANDIDATOS {code.upper()}: sesión fresca OK")
+              except Exception as exc:
+                  print(f"TOKEN CANDIDATOS {code.upper()}: ERROR {type(exc).__name__}")
+
+          futures = {}
+          with ThreadPoolExecutor(max_workers=6) as pool:
+              for source_region, items in candidates.items():
+                  for name, channel_id in items:
+                      for target_region in regional_targets[source_region]:
+                          client = clients.get(target_region)
+                          if client is None:
+                              print(f"CANDIDATO {name} [{channel_id}] {target_region.upper()}: SIN SESIÓN")
+                              continue
+                          try:
+                              stream = client.build_stream_url(channel_id)
+                              future = pool.submit(probe, stream)
+                              futures[future] = (source_region, target_region, name, channel_id)
+                          except Exception as exc:
+                              print(f"CANDIDATO {name} [{channel_id}] {target_region.upper()}: ERROR {type(exc).__name__}")
+
+              for future in as_completed(futures):
+                  source_region, target_region, name, channel_id = futures[future]
+                  try:
+                      result = future.result()
+                  except Exception as exc:
+                      result = {"ok": False, "message": type(exc).__name__}
+                  status = "HLS FUNCIONAL" if result.get("ok") else "NO REPRODUCIBLE"
+                  print(
+                      f"CANDIDATO HLS {source_region.upper()} -> {target_region.upper()}: "
+                      f"{name} [{channel_id}] -> {status}; {result.get('message', '')}"
+                  )
+          PY
+
       - name: Sondeo HLS real de muestras por región (sin guardar resultados)
         timeout-minutes: 10
         env:
