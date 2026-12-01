@@ -848,10 +848,12 @@ def reclasificar_pluto_existente(lineas, session):
                 )
                 categoria = (canal.get("categoria") or "").strip()
                 if identidad and categoria:
-                    # La primera fuente que clasifica el ID gana; como
-                    # pluto_latam se procesa primero, sus categorías quedan
-                    # protegidas frente a clasificaciones regionales distintas.
-                    categorias_fuente.setdefault(identidad, categoria)
+                    # LATAM conserva prioridad general; la fuente curada puede
+                    # imponer la carpeta explícita de sus canales seleccionados.
+                    if fuente == FUENTE_PLUTO_COMPETENCIA:
+                        categorias_fuente[identidad] = categoria
+                    else:
+                        categorias_fuente.setdefault(identidad, categoria)
         except Exception as e:
             errores += 1
             print(f"  -> No se pudo consultar Pluto para sincronizar carpetas: {fuente} :: {e}")
