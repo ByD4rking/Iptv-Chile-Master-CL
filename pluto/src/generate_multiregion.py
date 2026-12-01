@@ -26,7 +26,7 @@ REQUIRE_NONEMPTY_PREVIOUS = True
 # Pluto market. LATAM remains a separate derived playlist.
 CORE_REGION_ORDER = ("cl", "mx", "ar", "es", "br", "us")
 REGION_ORDER = CORE_REGION_ORDER + tuple(sorted(set(REGIONS) - set(CORE_REGION_ORDER)))
-HEALTH_REGIONS = REGION_ORDER + ("latam",)
+HEALTH_REGIONS = REGION_ORDER
 # A channel is removed only after repeated omissions from complete API catalogs.
 # This avoids permanent retention while protecting against one-off API omissions.
 ABSENCE_CONFIRMATION_RUNS = 3
@@ -1136,7 +1136,7 @@ def main() -> None:
             for entry in previous_entries(path):
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
-        health = audit_hls(all_channels)
+        health = audit_hls(all_channels, workers=24)
         print(f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / {health['checked']} comprobados")
     else:
         print("HLS HEALTH omitido por PLUTO_SKIP_HEALTH=1 (integración sin publicación).")
