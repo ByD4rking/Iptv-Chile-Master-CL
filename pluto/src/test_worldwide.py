@@ -18,9 +18,11 @@ class WorldwidePlaylistTests(unittest.TestCase):
 
     def test_build_all_combines_regions_and_deduplicates_ids(self):
         with tempfile.TemporaryDirectory() as directory:
+            duplicate_stream = self.sample("different-id", "URL repetida")
+            duplicate_stream["stream"] = "https://example.test/cl-only/master.m3u8"
             regions = {
                 "cl": [self.sample("shared", "Canal compartido"), self.sample("cl-only", "Canal Chile")],
-                "mx": [self.sample("shared", "Canal compartido MX"), self.sample("mx-only", "Canal México")],
+                "mx": [self.sample("shared", "Canal compartido MX"), self.sample("mx-only", "Canal México"), duplicate_stream],
                 "ar": [self.sample("ar-only", "Canal Argentina")],
                 "es": [self.sample("es-only", "Canal España")],
                 "br": [self.sample("br-only", "Canal Brasil")],
@@ -33,6 +35,7 @@ class WorldwidePlaylistTests(unittest.TestCase):
             self.assertEqual(output.name, "pluto_all.m3u")
             self.assertTrue(text.startswith("#EXTM3U\n"))
             self.assertEqual(text.count('tvg-id="shared"'), 1)
+            self.assertNotIn('tvg-id="different-id"', text)
             self.assertIn('tvg-country="CL" tvg-language="es-CL" tvg-region="CL"', text)
             self.assertIn('tvg-country="ES" tvg-language="es-ES" tvg-region="ES"', text)
             self.assertIn('tvg-country="BR" tvg-language="pt-BR" tvg-region="BR"', text)
