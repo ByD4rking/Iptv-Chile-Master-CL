@@ -39,7 +39,10 @@ PLUTO_ES_ANIME_IDS_HISTORICOS = {"608035b8d8705f0007260287"}
 FUENTES = _SOURCE_SETTINGS["sources"]
 FUENTES_PLUTO = _SOURCE_SETTINGS["pluto_sources"]
 FUENTE_PLUTO_CANONICA = FUENTES_PLUTO[0]
-PLUTO_CATEGORIAS_CANONICAS = {"retro", "zona paranormal", "competencia"}
+FUENTE_PLUTO_COMPETENCIA = next((fuente for fuente in FUENTES_PLUTO if fuente.lower().endswith("/00_competencia.m3u")), "")
+FUENTES_PLUTO_REGIONALES = [fuente for fuente in FUENTES_PLUTO if fuente != FUENTE_PLUTO_COMPETENCIA]
+# Retro/Paranormal mantienen referencia LATAM; Competencia admite señales curadas globales.
+PLUTO_CATEGORIAS_CANONICAS = {"retro", "zona paranormal"}
 
 CATEGORIAS_PAIS_NO_AUTORIZADAS = {
     "qatar", "palestina", "corea del norte", "corea del sur", "israel",
@@ -53,7 +56,7 @@ FUENTES_PLUTO_CATALOGO_EXTRA = _SOURCE_SETTINGS.get("pluto_catalog_sources", [])
 FUENTES_PLUTO_CATALOGO = [
     *FUENTES_PLUTO[:2],
     FUENTE_PLUTO_ALTERNATIVAS,
-    *FUENTES_PLUTO[2:],
+    *FUENTES_PLUTO_REGIONALES[2:],
     *FUENTES_PLUTO_CATALOGO_EXTRA,
 ]
 # Umbrales conservadores: una descarga truncada no debe provocar bajas masivas.
@@ -61,7 +64,7 @@ PLUTO_CATALOGO_MINIMOS = {
     FUENTES_PLUTO[0]: 100,
     FUENTES_PLUTO[1]: 50,
     FUENTE_PLUTO_ALTERNATIVAS: 50,
-    **{fuente: 100 for fuente in [*FUENTES_PLUTO[2:], *FUENTES_PLUTO_CATALOGO_EXTRA]},
+    **{fuente: 100 for fuente in [*FUENTES_PLUTO_REGIONALES[2:], *FUENTES_PLUTO_CATALOGO_EXTRA]},
 }
 FUENTES_PLUTO_ANTIGUAS = _SOURCE_SETTINGS["legacy_pluto_sources"]
 
@@ -1251,7 +1254,7 @@ def obtener_ids_pluto_existentes(lineas):
 
 
 def cargar_catalogo_pluto_propio(session):
-    """Carga LATAM, ES y MX; LATAM/ES tienen prioridad y MX es fallback sin JWT."""
+    """Carga LATAM/ES/MX y catálogos regionales extra solo para renovar tokens."""
     por_id = {}
     por_nombre = {}
     por_region = defaultdict(dict)
@@ -2137,7 +2140,7 @@ CATEGORIAS_CANONICAS = {
 
 
 def limpiar_pluto_categorias_canonicas(lineas, session):
-    """Alinea Retro/Paranormal/Competencia con Pluto LATAM por channel ID."""
+    """Alinea Retro/Paranormal con Pluto LATAM por channel ID."""
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
         r.raise_for_status()
@@ -2201,7 +2204,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
 
 
 def obtener_ids_pluto_canonicos(session):
-    """Obtiene los IDs canónicos de Retro/Paranormal/Competencia desde LATAM."""
+    """Obtiene los IDs canónicos de Retro/Paranormal desde LATAM."""
     ids = set()
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
@@ -4770,7 +4773,7 @@ def main():
         pluto_reubicados_por_categoria,
     ) = reclasificar_pluto_existente(lineas, session)
 
-    # 3) Pluto: las fuentes permitidas son LATAM, ES y MX.
+    # 3) Pluto: las fuentes permitidas son LATAM, ES, MX y Competencia curada.
     # No se consulta ninguna playlist regional Pluto eliminada.
     pluto_brasil_movidos = 0
     pluto_brasil_errores = 0
@@ -4780,7 +4783,7 @@ def main():
     # canal, aunque tengan URLs Pluto distintas.
     lineas, pluto_duplicados_existentes = deduplicar_pluto_existente(lineas)
 
-    # 5) Pluto: Retro/Paranormal/Competencia usan la referencia LATAM.
+    # 5) Pluto: Retro/Paranormal usan referencia LATAM; Competencia admite fuentes curadas globales.
     (
         lineas,
         pluto_canonicos_eliminados,
