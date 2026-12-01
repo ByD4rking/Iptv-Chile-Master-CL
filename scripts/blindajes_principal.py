@@ -188,24 +188,30 @@ def blindar_logos(lineas, referencia):
             # ambigua no autoriza a sustituir el valor actual de ese atributo.
             values = []
             for index, name in enumerate(_ATTRS):
-                selected = None
-                for key in keys:
-                    candidates_for_key = candidates.get(key)
-                    if not candidates_for_key:
-                        continue
-                    options = candidates_for_key[index]
-                    # Para tvg-logo, una URL exacta con un único logo válido
-                    # prevalece sobre duplicados del mismo URL cuyo atributo
-                    # quedó vacío. Así un registro vacío no vuelve ambigua una
-                    # referencia visual verificable.
-                    if index == 0:
-                        non_empty = {value for value in options if value}
-                        if len(non_empty) == 1:
-                            selected = next(iter(non_empty))
-                            break
-                    if len(options) == 1:
-                        selected = next(iter(options))
-                        break
+                # Evaluar todas las identidades antes de elegir: channelId puede
+                # colisionar con otra entrada vacía mientras tvg-id identifica
+                # inequívocamente el canal histórico que sí tiene logo.
+                matched_options = [
+                    candidates[key][index]
+                    for key in keys
+                    if key in candidates
+                ]
+                non_empty = {
+                    value
+                    for options in matched_options
+                    for value in options
+                    if value
+                }
+                if len(non_empty) == 1:
+                    selected = next(iter(non_empty))
+                elif not non_empty and matched_options and all(
+                    options == {""} for options in matched_options
+                ):
+                    selected = ""
+                else:
+                    # Varias referencias visuales distintas son ambiguas:
+                    # no inventar ni sustituir el logo actual.
+                    selected = None
                 values.append(_attr(extinf, name) if selected is None else selected)
         for name, value in zip(_ATTRS, values):
             before = _attr(extinf, name)

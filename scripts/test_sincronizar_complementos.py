@@ -1407,6 +1407,22 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
         self.assertIn(f'tvg-logo="{logo}"', extinf)
 
 
+    def test_tvg_id_logo_wins_over_empty_colliding_channel_id(self):
+        logo = "https://logos.example/universal-premiere.png"
+        original = ["#EXTM3U",
+            f'#EXTINF:-1 channelId="cid.old" tvg-id="universal.epg" group-title="Premium" tvg-logo="{logo}",Universal Premiere HD [Opción 3]',
+            "https://old.example/universal.m3u8",
+            '#EXTINF:-1 channelId="cid.current" tvg-id="other.epg" group-title="Premium",Otro canal',
+            "https://other.example/live.m3u8",
+        ]
+        current = ["#EXTM3U",
+            '#EXTINF:-1 channelId="cid.current" tvg-id="universal.epg" group-title="Premium" tvg-logo="https://source.example/wrong.png",Universal Premiere HD [Opción 3]',
+            "https://new.example/universal.m3u8",
+        ]
+        output, _ = blindajes.blindar_logos(current, original)
+        extinf = next(line for line in output if line.startswith("#EXTINF"))
+        self.assertIn(f'tvg-logo="{logo}"', extinf)
+
     def test_new_channel_with_same_display_name_in_another_category_gets_no_logo(self):
         original = ["#EXTM3U"] + self._entry(
             "Deportes", "Canal Compartido", "https://old.example/sports.m3u8",
