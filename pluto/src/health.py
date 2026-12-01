@@ -274,21 +274,6 @@ def _safe_error(exc: Exception) -> str:
     return type(exc).__name__
 
 
-def probe(url: str) -> dict:
-    last = "sin intento"
-    for attempt in range(1, ATTEMPTS + 1):
-        try:
-            ok, message, latency = _probe_once(url)
-            if ok:
-                return {"ok": True, "message": message, "latency_ms": round(latency * 1000), "attempts": attempt}
-            last = message
-        except Exception as exc:
-            last = _safe_error(exc)
-        if attempt < ATTEMPTS:
-            time.sleep(min(8.0, BACKOFF_BASE * (2 ** (attempt - 1))))
-    return {"ok": False, "message": last, "latency_ms": None, "attempts": ATTEMPTS}
-
-
 def _health_score(record: dict, previous: dict) -> int:
     """Bounded 0-100 score; diagnostic only, never removes a channel."""
     stability = 100.0 if record.get("ok") else max(0.0, 100.0 - min(100.0, record.get("consecutive_failures", 0) * 20.0))
