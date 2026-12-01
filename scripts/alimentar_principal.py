@@ -5133,6 +5133,17 @@ def main():
     # Regla estricta: las fuentes nunca crean categorías nuevas.
     lineas = insertar_bloques(lineas, bloques_nuevos)
 
+    # Reaplicar categorías después de insertar las fuentes propias: así la
+    # fuente curada puede mover a Competencia canales que ya existían en ES.
+    (
+        lineas,
+        pluto_reubicados_post_import,
+        pluto_reubicados_post_import_errores,
+        pluto_reubicados_post_import_por_categoria,
+    ) = reclasificar_pluto_existente(lineas, session)
+    pluto_reubicados += pluto_reubicados_post_import
+    pluto_reubicados_errores += pluto_reubicados_post_import_errores
+
     # 7) Consolidar Pluto sin perder alternativas; la renovación anterior
     # ya aplicó prioridad LATAM > ES > MX.
     lineas, pluto_prioridad_eliminados = deduplicar_pluto_por_prioridad(
