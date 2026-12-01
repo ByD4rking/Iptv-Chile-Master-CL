@@ -137,7 +137,7 @@ def main() -> None:
         "if count <= 0 or not updated",
         "no se confirmó catálogo y JWT nuevos",
         "if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):",
-        'HEALTH_REGIONS = REGION_ORDER + ("latam",)',
+        'HEALTH_REGIONS = REGION_ORDER',
         "for code in HEALTH_REGIONS:",
         "def preserve_previous_order(",
         "channels = preserve_previous_order(playlist_path, channels)",
