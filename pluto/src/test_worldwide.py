@@ -36,10 +36,10 @@ class WorldwidePlaylistTests(unittest.TestCase):
             self.assertTrue(text.startswith("#EXTM3U\n"))
             self.assertEqual(text.count('tvg-id="shared"'), 1)
             self.assertNotIn('tvg-id="different-id"', text)
-            self.assertIn('tvg-country="CL" tvg-language="es-CL" tvg-region="CL"', text)
-            self.assertIn('tvg-country="ES" tvg-language="es-ES" tvg-region="ES"', text)
-            self.assertIn('tvg-country="BR" tvg-language="pt-BR" tvg-region="BR"', text)
-            self.assertIn('tvg-country="US" tvg-language="en-US" tvg-region="US"', text)
+            self.assertIn('tvg-country="CL" tvg-region="CL"', text)
+            self.assertIn('tvg-country="ES" tvg-region="ES"', text)
+            self.assertIn('tvg-country="BR" tvg-region="BR"', text)
+            self.assertIn('tvg-country="US" tvg-region="US"', text)
             self.assertEqual(text.count("#EXTINF:"), 7)
 
     def test_only_hls_verified_external_candidates_are_added(self):
