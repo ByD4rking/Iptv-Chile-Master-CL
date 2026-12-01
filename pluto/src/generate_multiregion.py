@@ -22,8 +22,11 @@ MIN_PREVIOUS_RATIO = 0.50
 # Never publish an empty/zero-channel regional playlist when a previous
 # published catalog exists. A transient upstream failure must fail closed.
 REQUIRE_NONEMPTY_PREVIOUS = True
-# Probe every published region, including the separately generated LATAM list.
-HEALTH_REGIONS = ("ar", "br", "cl", "es", "mx", "us", "latam")
+# Preserve the established regional order first, then include every additional
+# Pluto market. LATAM remains a separate derived playlist.
+CORE_REGION_ORDER = ("cl", "mx", "ar", "es", "br", "us")
+REGION_ORDER = CORE_REGION_ORDER + tuple(sorted(set(REGIONS) - set(CORE_REGION_ORDER)))
+HEALTH_REGIONS = REGION_ORDER + ("latam",)
 # A channel is removed only after repeated omissions from complete API catalogs.
 # This avoids permanent retention while protecting against one-off API omissions.
 ABSENCE_CONFIRMATION_RUNS = 3
@@ -1007,14 +1010,14 @@ def channel_to_all_m3u(channel: dict, region: Region) -> str:
 
 
 def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
-    """Build a deduplicated worldwide playlist from all six fresh regional catalogs.
+    """Build a deduplicated worldwide playlist from every supported country catalog.
 
     Regional playlists are read-only inputs here: this function creates only
     pluto_all.m3u and never rewrites any regional output.
     """
     PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
     output = PLAYLIST_DIR / "pluto_all.m3u"
-    region_order = ("cl", "mx", "ar", "es", "br", "us")
+    region_order = REGION_ORDER
     missing = [code.upper() for code in region_order if not fresh_regions.get(code)]
     if missing:
         raise RuntimeError(
@@ -1084,7 +1087,7 @@ def main() -> None:
     results = {}
     fresh_regions: dict[str, list[dict]] = {}
 
-    for code in ("ar", "br", "cl", "es", "mx", "us"):
+    for code in REGION_ORDER:
         region = REGIONS[code]
         try:
             channels = fetch_region(region)
