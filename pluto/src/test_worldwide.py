@@ -75,11 +75,11 @@ class WorldwidePlaylistTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             previous = Path(directory) / "previous.m3u"
             previous.write_text(
-                '#EXTM3U\\n'
-                '#EXTINF:-1 tvg-id="original" tvg-name="Pluto TV Cine Acción" tvg-logo="" group-title="Cine",Pluto TV Cine Acción\\n'
-                'https://example.test/original/master.m3u8\\n'
-                '#EXTINF:-1 tvg-id="other" tvg-name="Otro canal" tvg-logo="" group-title="Series",Otro canal\\n'
-                'https://example.test/other/master.m3u8\\n',
+                '#EXTM3U\n'
+                '#EXTINF:-1 tvg-id="original" tvg-name="Pluto TV Cine Acción" tvg-logo="" group-title="Cine",Pluto TV Cine Acción\n'
+                'https://example.test/original/master.m3u8\n'
+                '#EXTINF:-1 tvg-id="other" tvg-name="Otro canal" tvg-logo="" group-title="Series",Otro canal\n'
+                'https://example.test/other/master.m3u8\n',
                 encoding="utf-8",
             )
             channels = [
