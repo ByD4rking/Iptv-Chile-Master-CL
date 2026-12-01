@@ -20,10 +20,24 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(len(god), 30)
         self.assertEqual(len(god), len(set(god)))
 
-    def test_main_pluto_sources_are_the_requested_three_regions(self):
+    def test_main_pluto_sources_include_regional_and_curated_competition(self):
         principal = load_principal_settings()
         paths = [url.rsplit("/", 1)[-1] for url in principal["pluto_sources"]]
-        self.assertEqual(paths, ["pluto_latam.m3u", "pluto_es.m3u", "pluto_mx.m3u"])
+        self.assertEqual(paths, ["pluto_latam.m3u", "pluto_es.m3u", "pluto_mx.m3u", "00_competencia.m3u"])
+
+    def test_curated_competition_source_is_imported_but_not_used_as_refresh_catalog(self):
+        principal = load_principal_settings()
+        source = next(url for url in principal["pluto_sources"] if url.endswith("/00_competencia.m3u"))
+        self.assertEqual(source, "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/6950026a72b9909eb3f2bd7066e0f7ff2464a946/pluto/00_competencia.m3u")
+        self.assertNotIn(source, principal["pluto_catalog_sources"])
+        content = (ROOT / "pluto" / "00_competencia.m3u").read_text(encoding="utf-8")
+        channels = ap.parsear_m3u(content)
+        self.assertEqual(len(channels), 12)
+        ids = {ap.identidad_pluto(item.get("extinf", ""), item.get("url", "")) for item in channels}
+        self.assertEqual(len(ids), 12)
+        categories = [item.get("categoria") for item in channels]
+        self.assertEqual(categories.count("Competencia"), 10)
+        self.assertEqual(categories.count("Deportes"), 2)
 
     def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
         principal = load_principal_settings()
@@ -108,7 +122,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
     def test_stable_pluto_mx_is_used_as_fallback_catalog(self):
         self.assertEqual(
             ap.FUENTES_PLUTO_CATALOGO,
-            [*ap.FUENTES_PLUTO[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
+            [*ap.FUENTES_PLUTO_REGIONALES[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO_REGIONALES[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
         )
 
     def test_pluto_refresh_prefers_stable_mx_and_removes_only_expired_orphans(self):

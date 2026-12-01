@@ -83,10 +83,11 @@ class AuditSourceTests(unittest.TestCase):
         sources = MODULE.configured_sources("principal")
         principal_sources = [item for item in sources if item["name"].startswith("PRINCIPAL/")]
         urls = {item["url"] for item in principal_sources}
-        self.assertEqual(len(urls), 32)
+        self.assertEqual(len(urls), 33)
         self.assertIn("PRINCIPAL/SPECIAL-PLUTO_MX_ALTERNATIVES", {item["name"] for item in principal_sources})
         self.assertIn("PRINCIPAL/SPECIAL-FEAR_FACTOR", {item["name"] for item in principal_sources})
         self.assertIn("PRINCIPAL/PLUTO-BR-RENOVACION", {item["name"] for item in principal_sources})
+        self.assertIn("PRINCIPAL/PLUTO-COMPETENCIA", {item["name"] for item in principal_sources})
         for region in ("US", "GB", "DK", "NO", "SE", "CA"):
             self.assertIn(f"PRINCIPAL/PLUTO-{region}-RENOVACION", {item["name"] for item in principal_sources})
         self.assertFalse(any(item["name"].startswith("GOD/") for item in sources))
