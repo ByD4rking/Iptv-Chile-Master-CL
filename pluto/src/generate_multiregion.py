@@ -1000,7 +1000,7 @@ def channel_to_all_m3u(channel: dict, region: Region) -> str:
     return (
         f'#EXTINF:-1 tvg-id="{channel_id}" tvg-name="{name}" '
         f'tvg-logo="{logo}" tvg-country="{region.country}" '
-        f'tvg-language="{region.language}" tvg-region="{region.code.upper()}" '
+        f'tvg-region="{region.code.upper()}" '
         f'group-title="{group}",{name}\n'
         f'{stream}\n'
     )
