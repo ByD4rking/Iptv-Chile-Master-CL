@@ -65,7 +65,7 @@ def main() -> None:
 
     health_path = ROOT / "health.py"
     health = health_path.read_text(encoding="utf-8-sig")
-    if "def _probe_once(" not in health or "CONTINUITY_SAMPLES = 3" not in health or "muestras HLS+media OK" not in health:
+    if "def _probe_once(" not in health or "def parse_master_tracks(" not in health or "SUBTITLES" not in health or "CONTINUITY_SAMPLES = 3" not in health or "muestras HLS+media OK" not in health:
         fail("health.py: falta verificación HLS master -> variant -> múltiples muestras de continuidad")
     if "consecutive_failures" not in health:
         fail("health.py: falta persistencia de fallos consecutivos")
@@ -127,10 +127,17 @@ def main() -> None:
         "def preserve_previous_channels(",
         "def refresh_preserved_streams(",
         "def build_latam(",
+        "def add_verified_candidates(",
+        "VERIFIED_CANDIDATES",
+        "LATAM_EXCLUDED_IDS",
+        "probe_hls",
+        "REGION_ORDER = CORE_REGION_ORDER + tuple(sorted(set(REGIONS) - set(CORE_REGION_ORDER)))",
+        "def build_all(",
+        'output = PLAYLIST_DIR / "pluto_all.m3u"',
         "if count <= 0 or not updated",
         "no se confirmó catálogo y JWT nuevos",
         "if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):",
-        'HEALTH_REGIONS = ("ar", "br", "cl", "es", "mx", "us", "latam")',
+        'HEALTH_REGIONS = REGION_ORDER',
         "for code in HEALTH_REGIONS:",
         "def preserve_previous_order(",
         "channels = preserve_previous_order(playlist_path, channels)",

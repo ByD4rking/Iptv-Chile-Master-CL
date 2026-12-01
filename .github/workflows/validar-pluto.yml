@@ -1,9 +1,11 @@
 name: Validar generador Pluto sin publicar
+# La validación mundial exige consultar todos los países definidos en regions.py.
 
 on:
   push:
     branches:
       - "codex/**"
+      - "feat/**"
     paths:
       - "pluto/src/**"
       - "pluto/requirements.txt"
@@ -26,7 +28,7 @@ concurrency:
 jobs:
   validar-pluto:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -47,7 +49,7 @@ jobs:
         run: python -m unittest discover -v -p 'test_*.py'
 
       - name: Generación real contra la API Pluto (sin publicar)
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           PLUTO_OUTPUT_DIR: ${{ runner.temp }}/pluto-live-output
           PLUTO_SKIP_HEALTH: "1"
@@ -55,14 +57,16 @@ jobs:
           set -euo pipefail
           python pluto/src/generate_multiregion.py
           python - <<'PY'
-          import re
+          import re, sys
           from pathlib import Path
           from urllib.parse import urlsplit
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
 
           root = Path(__import__("os").environ["PLUTO_OUTPUT_DIR"]) / "playlists"
           total = 0
           pokemon_matches = []
-          for region in ("ar", "br", "cl", "es", "latam", "mx", "us"):
+          for region in ("all", *REGIONS.keys(), "latam"):
               path = root / f"pluto_{region}.m3u"
               if not path.is_file():
                   raise SystemExit(f"LIVE API FAIL: falta {path.name}")
@@ -91,7 +95,118 @@ jobs:
           if pokemon_matches:
               print("POKEMON EN CATALOGO: " + " | ".join(pokemon_matches))
           else:
-              print("POKEMON EN CATALOGO: no aparece en ninguna de las siete respuestas actuales de Pluto; no existe una entrada de origen que se pueda reconectar.")
+              print("POKEMON EN CATALOGO: no aparece en ninguno de los 30 catálogos nacionales consultados; no existe una entrada de origen que se pueda reconectar.")
+
+          candidates = {
+              "cl": [
+                  ("Nikita", "6ae9d1faa0c7adad77acf7e4"),
+                  ("Nip/Tuck", "6ae9d256d2ae5a36b3d3103d"),
+                  ("The FBI", "6ae9d26e426c6f08411649d3"),
+                  ("Third Watch", "6ae9d288aae217e85689f5e1"),
+                  ("The First 48", "6ad9003ec7dcaeb9825ded70"),
+                  ("Crime 360", "6ad9015156079f3c4aa1df01"),
+                  ("TNA Wrestling", "62ea4dadce395f0007086df2"),
+              ],
+              "us": [
+                  ("CW Presents WWE NXT", "6a30478d0be0264f4a4e227c"),
+                  ("TNA Wrestling", "59b722526996084038c01e1b"),
+              ],
+              "latam": [
+                  ("Lucha Libre AAA", "5f99a772c54853000797bf18"),
+                  ("DAZN Combat", "64df7a9a44fe100009b6ac5a"),
+                  ("Cazador de Homicidas", "6109a9f5531b840007a4a187"),
+                  ("Pluto TV Mi Obsesión Favorita", "6109ab25b84d6a0007504886"),
+                  ("Claro Sports", "6320d80a66666000086712d7"),
+                  ("Nickelodeon Clásico (ID alternativo)", "5ddd7c348520b40009c347e2"),
+                  ("Pluto TV Cine Acción (ID alternativo)", "670edb8149c4060008e3aec8"),
+                  ("Pluto TV Cine Estelar (ID alternativo)", "670ed8dfc7626f000884c3a8"),
+              ],
+              "es": [
+                  ("Doctor Who", "60d3574e97f10800078455de"),
+              ],
+          }
+          for region, items in candidates.items():
+              text = (root / f"pluto_{region}.m3u").read_text(encoding="utf-8-sig")
+              ids = set(re.findall(r'tvg-id="([^"]+)"', text))
+              names = {
+                  re.sub(r"\s+", " ", value.strip().lower())
+                  for value in re.findall(r'tvg-name="([^"]+)"', text)
+              }
+              for name, channel_id in items:
+                  normalized = re.sub(r"\s+", " ", name.replace(" (ID alternativo)", "").strip().lower())
+                  if channel_id in ids:
+                      status = "PRESENTE (ID exacto)"
+                  elif normalized in names:
+                      status = "MISMO NOMBRE, ID DIFERENTE"
+                  else:
+                      status = "AUSENTE DEL CATÁLOGO ACTUAL"
+                  print(f"CANDIDATO {region.upper()}: {name} [{channel_id}] -> {status}")
+          PY
+
+      - name: Verificar canales deportivos y Doctor Who con tokens Pluto frescos
+        timeout-minutes: 3
+        env:
+          PYTHONPATH: pluto/src
+        run: |
+          python - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from client import PlutoClient
+          from health import probe
+          from regions import get_region
+
+          candidates = {
+              "us": [
+                  ("CW Presents WWE NXT", "6a30478d0be0264f4a4e227c"),
+                  ("TNA Wrestling", "59b722526996084038c01e1b"),
+              ],
+              "es": [
+                  ("Doctor Who", "60d3574e97f10800078455de"),
+              ],
+          }
+          clients = {}
+          for code in ("es", "us"):
+              try:
+                  client = PlutoClient(get_region(code))
+                  client.ensure_session(force=True)
+                  clients[code] = client
+                  print(f"TOKEN CANDIDATOS {code.upper()}: sesión fresca OK")
+              except Exception as exc:
+                  print(f"TOKEN CANDIDATOS {code.upper()}: ERROR {type(exc).__name__}")
+
+          futures = {}
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              for region, items in candidates.items():
+                  client = clients.get(region)
+                  if client is None:
+                      continue
+                  for name, channel_id in items:
+                      try:
+                          stream = client.build_stream_url(channel_id)
+                          futures[pool.submit(probe, stream)] = (region, name, channel_id)
+                      except Exception as exc:
+                          print(f"CANDIDATO {name} [{channel_id}] {region.upper()}: ERROR {type(exc).__name__}")
+
+              for future in as_completed(futures):
+                  region, name, channel_id = futures[future]
+                  try:
+                      result = future.result()
+                  except Exception as exc:
+                      result = {"ok": False, "message": type(exc).__name__}
+                  status = "HLS FUNCIONAL" if result.get("ok") else "NO REPRODUCIBLE"
+                  audio = ", ".join(
+                      track.get("language_class") or track.get("name") or "idioma desconocido"
+                      for track in result.get("audio_tracks", [])
+                  ) or "sin pistas alternativas declaradas"
+                  subtitles = ", ".join(
+                      track.get("language_class") or track.get("name") or "idioma desconocido"
+                      for track in result.get("subtitle_tracks", [])
+                  ) or "sin subtítulos declarados"
+                  captions = len(result.get("closed_caption_tracks", []))
+                  print(
+                      f"CANDIDATO HLS {region.upper()}: {name} [{channel_id}] -> {status}; "
+                      f"audio={audio}; subtítulos={subtitles}; closed-captions={captions}; "
+                      f"{result.get('message', '')}"
+                  )
           PY
 
       - name: Sondeo HLS real de muestras por región (sin guardar resultados)
@@ -102,13 +217,15 @@ jobs:
         run: |
           python - <<'PY'
           from concurrent.futures import ThreadPoolExecutor, as_completed
-          import os
+          import os, sys
           from pathlib import Path
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
           from health import probe
 
           root = Path(os.environ["PLUTO_OUTPUT_DIR"]) / "playlists"
           samples = {}
-          for region in ("ar", "br", "cl", "es", "latam", "mx", "us"):
+          for region in ("all", *REGIONS.keys(), "latam"):
               path = root / f"pluto_{region}.m3u"
               streams = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()
                          if line.strip().startswith(("http://", "https://"))]
@@ -136,7 +253,7 @@ jobs:
                   )
 
           failed_regions = []
-          for region in ("ar", "br", "cl", "es", "latam", "mx", "us"):
+          for region in (*REGIONS.keys(), "latam"):
               results = outcomes.get(region, [])
               successes = sum(bool(item.get("ok")) for item in results)
               print(f"HLS RESUMEN {region.upper()}: {successes}/{len(results)} muestras reproducibles por HTTP")

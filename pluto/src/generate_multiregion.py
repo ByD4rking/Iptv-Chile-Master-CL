@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from channels import GROUPS, normalize_channel
 from client import PlutoClient
-from health import audit as audit_hls
+from health import audit as audit_hls, probe as probe_hls
 from regions import REGIONS, Region
 
 
@@ -22,14 +22,57 @@ MIN_PREVIOUS_RATIO = 0.50
 # Never publish an empty/zero-channel regional playlist when a previous
 # published catalog exists. A transient upstream failure must fail closed.
 REQUIRE_NONEMPTY_PREVIOUS = True
-# Probe every published region, including the separately generated LATAM list.
-HEALTH_REGIONS = ("ar", "br", "cl", "es", "mx", "us", "latam")
+# Preserve the established regional order first, then include every additional
+# Pluto market. LATAM remains a separate derived playlist.
+CORE_REGION_ORDER = ("cl", "mx", "ar", "es", "br", "us")
+REGION_ORDER = CORE_REGION_ORDER + tuple(sorted(set(REGIONS) - set(CORE_REGION_ORDER)))
+HEALTH_REGIONS = REGION_ORDER
 # A channel is removed only after repeated omissions from complete API catalogs.
 # This avoids permanent retention while protecting against one-off API omissions.
 ABSENCE_CONFIRMATION_RUNS = 3
 ABSENCE_MIN_COVERAGE_RATIO = 0.80
 # Preserved entries get a freshly signed Pluto HLS URL before publication.
 PRESERVE_RETRY_COUNT = 2
+
+# Extra Pluto IDs discovered outside the regional API response. They are added
+# only after a fresh regional JWT and a full HLS master/variant/segment probe.
+# English-only additions stay in their country list and Mundial, not in LATAM.
+LATAM_EXCLUDED_IDS = {
+    "6ae9d1faa0c7adad77acf7e4",  # Nikita
+    "6ae9d256d2ae5a36b3d3103d",  # Nip/Tuck
+    "6ae9d288aae217e85689f5e1",  # Third Watch
+    "6ad9003ec7dcaeb9825ded70",  # The First 48
+    "6ad9015156079f3c4aa1df01",  # Crime 360
+    "62ea4dadce395f0007086df2",  # TNA Wrestling (Chile)
+    "64df7a9a44fe100009b6ac5a",  # DAZN Combat (English audio)
+}
+
+VERIFIED_CANDIDATES = {
+    "cl": (
+        ("Nikita", "6ae9d1faa0c7adad77acf7e4", "Series"),
+        ("Nip/Tuck", "6ae9d256d2ae5a36b3d3103d", "Series"),
+        ("Third Watch", "6ae9d288aae217e85689f5e1", "Series"),
+        ("The First 48", "6ad9003ec7dcaeb9825ded70", "Investigación"),
+        ("Crime 360", "6ad9015156079f3c4aa1df01", "Investigación"),
+        ("TNA Wrestling", "62ea4dadce395f0007086df2", "Deportes"),
+        ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+        ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+        ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+        ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+    ),
+    "mx": (
+        ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+        ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+        ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+        ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+    ),
+    "ar": (
+        ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+        ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+        ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+        ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+    ),
+}
 
 # No maximum channel count: every valid channel returned by Pluto is eligible.
 
@@ -217,6 +260,70 @@ def apply_reference_metadata(
     return channels, matched, logos
 
 
+
+def add_verified_candidates(region: Region, client: PlutoClient, channels: list[dict]) -> list[dict]:
+    """Add only manually discovered Pluto IDs whose fresh regional HLS stream works."""
+    candidates = VERIFIED_CANDIDATES.get(region.code, ())
+    if not candidates:
+        return channels
+
+    seen_ids = {str(channel.get("id") or "").strip() for channel in channels}
+    seen_streams = {str(channel.get("stream") or "").strip() for channel in channels}
+    added = 0
+
+    for name, channel_id, category in candidates:
+        if channel_id in seen_ids:
+            continue
+        try:
+            stream = client.build_stream_url(channel_id)
+            result = probe_hls(stream)
+            if not result.get("ok"):
+                print(
+                    f"[{region.code.upper()}] CANDIDATO OMITIDO: {name} "
+                    f"[{channel_id}] -> {result.get('message', 'HLS no válido')}"
+                )
+                continue
+            if stream in seen_streams:
+                continue
+            channels.append({
+                "id": channel_id,
+                "name": name,
+                "stream": stream,
+                "logo": f"https://images.pluto.tv/channels/{channel_id}/colorLogoPNG.png",
+                "category": category,
+                "number": None,
+                "candidate_source": "external_catalog_hls_verified",
+            })
+            seen_ids.add(channel_id)
+            seen_streams.add(stream)
+            added += 1
+            audio = result.get("audio_tracks", [])
+            subtitles = result.get("subtitle_tracks", [])
+            captions = result.get("closed_caption_tracks", [])
+            audio_labels = ", ".join(
+                track.get("language_class") or track.get("name") or "idioma desconocido"
+                for track in audio
+            ) or "sin pistas alternativas declaradas"
+            subtitle_labels = ", ".join(
+                track.get("language_class") or track.get("name") or "idioma desconocido"
+                for track in subtitles
+            ) or "sin subtítulos declarados"
+            print(
+                f"[{region.code.upper()}] CANDIDATO INCORPORADO: {name} [{channel_id}] "
+                f"(HLS OK; audio={audio_labels}; subtítulos={subtitle_labels}; "
+                f"closed-captions={len(captions)})"
+            )
+        except Exception as exc:
+            print(
+                f"[{region.code.upper()}] CANDIDATO OMITIDO: {name} "
+                f"[{channel_id}] -> {type(exc).__name__}"
+            )
+
+    if added:
+        print(f"[{region.code.upper()}] Candidatos externos verificados e incorporados: {added}")
+    return channels
+
+
 def fetch_region(region: Region) -> list[dict]:
     client = PlutoClient(region)
     # Un JWT nuevo por región y por ejecución de Actions; nunca se hereda
@@ -244,6 +351,7 @@ def fetch_region(region: Region) -> list[dict]:
             print(f"[{region.code.upper()}] No se pudo procesar {channel_id}: {exc}")
 
     normalized, _, _ = apply_reference_metadata(normalized, region)
+    normalized = add_verified_candidates(region, client, normalized)
 
     print(
         f"[{region.code.upper()}] Canales válidos incorporables: "
@@ -553,9 +661,27 @@ def preserve_previous_order(
     remaining = [
         channel for index, channel in enumerate(channels) if index not in used
     ]
+    unmatched = []
+    for channel in remaining:
+        name = normalize_channel_name(channel.get("name"))
+        same_name = [
+            index for index, existing in enumerate(ordered)
+            if name and normalize_channel_name(existing.get("name")) == name
+        ]
+        if same_name:
+            insert_at = same_name[-1] + 1
+            while (
+                insert_at < len(ordered)
+                and normalize_channel_name(ordered[insert_at].get("name")) == name
+            ):
+                insert_at += 1
+            ordered.insert(insert_at, channel)
+        else:
+            unmatched.append(channel)
+
     if sort_new:
-        remaining.sort(key=sort_key)
-    ordered.extend(remaining)
+        unmatched.sort(key=sort_key)
+    ordered.extend(unmatched)
     return ordered
 
 
@@ -774,7 +900,17 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         if not channels:
             errores.append(f"{code.upper()}: sin catálogo fresco válido")
         else:
-            regionales.append((code, channels))
+            latam_channels = [
+                channel for channel in channels
+                if str(channel.get("id") or "").strip() not in LATAM_EXCLUDED_IDS
+            ]
+            excluded = len(channels) - len(latam_channels)
+            if excluded:
+                print(
+                    f"[LATAM] {code.upper()}: excluidos {excluded} canales "
+                    "sin audio/subtítulos en español verificados."
+                )
+            regionales.append((code, latam_channels))
 
     if errores:
         if output.exists() and output.stat().st_size:
@@ -855,6 +991,94 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
     )
     return output
 
+def channel_to_all_m3u(channel: dict, region: Region) -> str:
+    """Render a worldwide entry while preserving its original region metadata."""
+    channel_id = esc(channel.get("id"))
+    name = esc(channel.get("name"))
+    stream = esc(channel.get("stream"))
+    logo = esc(channel.get("logo")) or f"https://images.pluto.tv/channels/{channel_id}/colorLogoPNG.png"
+    group = esc(channel.get("category")) or "Entretenimiento"
+    if not channel_id or not name or not valid_stream(stream):
+        return ""
+    return (
+        f'#EXTINF:-1 tvg-id="{channel_id}" tvg-name="{name}" '
+        f'tvg-logo="{logo}" tvg-country="{region.country}" '
+        f'tvg-region="{region.code.upper()}" '
+        f'group-title="{group}",{name}\n'
+        f'{stream}\n'
+    )
+
+
+def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
+    """Build a deduplicated worldwide playlist from every supported country catalog.
+
+    Regional playlists are read-only inputs here: this function creates only
+    pluto_all.m3u and never rewrites any regional output.
+    """
+    PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
+    output = PLAYLIST_DIR / "pluto_all.m3u"
+    region_order = REGION_ORDER
+    missing = [code.upper() for code in region_order if not fresh_regions.get(code)]
+    if missing:
+        raise RuntimeError(
+            "ALL: no se publica una lista Mundial con catálogos incompletos; "
+            "la versión anterior queda intacta. Faltan: " + ", ".join(missing)
+        )
+
+    merged: list[dict] = []
+    seen: set[str] = set()
+    seen_streams: set[str] = set()
+    source_counts: dict[str, int] = {}
+    for code in region_order:
+        added = 0
+        for original in fresh_regions[code]:
+            channel_id = str(original.get("id") or "").strip()
+            stream = str(original.get("stream") or "").strip()
+            key = channel_id or stream
+            if not key or key in seen or not stream or stream in seen_streams:
+                continue
+            channel = dict(original)
+            channel["_pluto_source_region"] = code
+            region = REGIONS[code]
+            if not channel_to_all_m3u(channel, region):
+                continue
+            merged.append(channel)
+            seen.add(key)
+            seen_streams.add(stream)
+            added += 1
+        source_counts[code] = added
+
+    if not merged:
+        raise RuntimeError("ALL: no hay canales válidos para la lista Mundial.")
+
+    old_count = previous_count(output)
+    new_count = len(merged)
+    if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):
+        raise RuntimeError(
+            f"ALL: BLOQUEADO: {new_count} canales frente a {old_count} anteriores; "
+            "se conserva el archivo anterior y se cancela la publicación."
+        )
+
+    ordered = preserve_previous_order(output, merged, sort_new=False)
+    lines = ["#EXTM3U"]
+    for channel in ordered:
+        code = str(channel.get("_pluto_source_region") or "").lower()
+        region = REGIONS.get(code)
+        if region is None:
+            continue
+        entry = channel_to_all_m3u(channel, region)
+        if entry:
+            lines.append(entry.rstrip())
+
+    content = "\n".join(lines) + "\n"
+    validate_playlist_content(content, minimum_channels=new_count)
+    tmp = output.with_suffix(".m3u.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    validate_playlist_content(tmp.read_text(encoding="utf-8"), minimum_channels=new_count)
+    tmp.replace(output)
+    print("[ALL] " + str(new_count) + " canales únicos -> " + str(output) + " (" + ", ".join(f"{code.upper()}: {count}" for code, count in source_counts.items()) + ")")
+    return output
+
 def main() -> None:
     print("================================")
     print("PLUTO TV MULTIRREGIONAL")
@@ -863,7 +1087,7 @@ def main() -> None:
     results = {}
     fresh_regions: dict[str, list[dict]] = {}
 
-    for code in ("ar", "br", "cl", "es", "mx", "us"):
+    for code in REGION_ORDER:
         region = REGIONS[code]
         try:
             channels = fetch_region(region)
@@ -900,6 +1124,7 @@ def main() -> None:
         )
 
     build_latam(fresh_regions)
+    build_all(fresh_regions)
 
     # Optional live-integration mode writes only to a temporary output directory
     # and skips the expensive stream-by-stream health sweep. The publisher workflow
@@ -911,7 +1136,7 @@ def main() -> None:
             for entry in previous_entries(path):
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
-        health = audit_hls(all_channels)
+        health = audit_hls(all_channels, workers=24)
         print(f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / {health['checked']} comprobados")
     else:
         print("HLS HEALTH omitido por PLUTO_SKIP_HEALTH=1 (integración sin publicación).")

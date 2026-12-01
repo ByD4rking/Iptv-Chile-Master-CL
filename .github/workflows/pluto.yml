@@ -43,7 +43,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Auditar inventario y URLs de las siete listas Pluto
+      - name: Auditar inventario y URLs de todos los mercados Pluto
         run: python scripts/auditar_fuentes.py --scope pluto
 
       - name: Instalar dependencias
@@ -55,7 +55,7 @@ jobs:
       - name: Recuperar playlists Pluto vacías desde el último estado válido
         run: |
           set -e
-          for file in ar br cl es latam mx us; do
+          for file in all latam $(PYTHONPATH=pluto/src python -c 'from regions import REGIONS; print(" ".join(REGIONS))'); do
             path="pluto/output/playlists/pluto_$file.m3u"
             if [ -s "$path" ]; then
               continue
@@ -165,7 +165,7 @@ jobs:
         run: |
           python src/generate_multiregion.py
 
-      - name: Comparar los siete resultados Pluto con el inventario anterior
+      - name: Comparar las 32 listas Pluto con el inventario anterior
         run: python scripts/auditar_fuentes.py --scope pluto
 
 
@@ -209,7 +209,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          for code in ("ar", "br", "cl", "es", "latam", "mx", "us"):
+          import sys
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
+          for code in ("all", *REGIONS.keys(), "latam"):
               path = Path(f"pluto/output/playlists/pluto_{code}.m3u")
               text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
               count = len(re.findall(r"^#EXTINF:", text, re.MULTILINE))
@@ -221,7 +224,7 @@ jobs:
       - name: Verificar listas
         run: |
           set -e
-          for file in ar br cl es latam mx us; do
+          for file in all $(PYTHONPATH=pluto/src python -c 'from regions import REGIONS; print(" ".join(REGIONS))') latam; do
             test -s "pluto/output/playlists/pluto_$file.m3u"
             grep -q '^#EXTM3U' "pluto/output/playlists/pluto_$file.m3u"
             echo "pluto_$file.m3u:"
@@ -231,11 +234,11 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import json, re
-          allowed = {
-              "pluto_ar.m3u", "pluto_br.m3u", "pluto_cl.m3u",
-              "pluto_es.m3u", "pluto_latam.m3u", "pluto_mx.m3u",
-              "pluto_us.m3u",
-          }
+          import sys
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
+          allowed = {f"pluto_{code}.m3u" for code in REGIONS}
+          allowed.update({"pluto_all.m3u", "pluto_latam.m3u"})
           directory = Path("pluto/output/playlists")
           actual = {p.name for p in directory.glob("pluto_*.m3u")}
           extra = sorted(actual - allowed)
@@ -289,7 +292,7 @@ jobs:
                   )
               print(f"{name}: OK, conserva {len(old_entries)} canales anteriores (ID o nombre)")
 
-          print("OK: las 7 listas Pluto están presentes y no se permite perder canales existentes.")
+          print(f"OK: las {len(allowed)} listas Pluto están presentes y no se permite perder canales existentes.")
           PY
 
       - name: Generar reporte de Pluto
@@ -299,34 +302,58 @@ jobs:
           import json
           out = ['# 📡 Reporte de estado — Pluto TV', '', '## Playlists regionales', '']
           total = 0
-          for code in ('ar','br','cl','es','latam','mx','us'):
+          import sys
+          sys.path.insert(0, 'pluto/src')
+          from regions import REGIONS
+          for code in ('all', *REGIONS.keys(), 'latam'):
               p = Path(f'pluto/output/playlists/pluto_{code}.m3u')
               text = p.read_text(encoding='utf-8-sig', errors='replace') if p.exists() else ''
               count = sum(1 for x in text.splitlines() if x.startswith('#EXTINF:'))
               streams = sum(1 for x in text.splitlines() if x.startswith(('http://','https://')))
-              total += count
+              if code not in ('all', 'latam'):
+                  total += count
               out.append(f'- **{code.upper()}**: {count} canales, {streams} streams')
           health = Path('pluto/output/health/streams.json')
           if health.exists():
               try:
                   data = json.loads(health.read_text(encoding='utf-8'))
-                  out += ['', '## Salud de streams', f'- Archivo: `{health.as_posix()}`', f'- Registros: **{len(data) if isinstance(data, dict) else 0}**']
+                  records = data if isinstance(data, dict) else {}
+                  out += ['', '## Salud de streams', f'- Archivo: `{health.as_posix()}`', f'- Registros: **{len(records)}**']
+                  audio = [(key, value.get('channel_name', ''), value.get('audio_tracks', [])) for key, value in records.items() if value.get('audio_tracks')]
+                  subtitles = [(key, value.get('channel_name', ''), value.get('subtitle_tracks', [])) for key, value in records.items() if value.get('subtitle_tracks')]
+                  captions = [(key, value.get('channel_name', ''), value.get('closed_caption_tracks', [])) for key, value in records.items() if value.get('closed_caption_tracks')]
+                  out += ['', '## Audio y subtítulos detectados en manifiestos HLS',
+                          f'- Canales con pistas de audio alternativas declaradas: **{len(audio)}**',
+                          f'- Canales con pistas de subtítulos declaradas: **{len(subtitles)}**',
+                          f'- Canales con closed captions declarados: **{len(captions)}**']
+                  language_counts = {}
+                  for _, _, tracks in audio + subtitles:
+                      for track in tracks:
+                          label = track.get('language_class') or 'idioma no identificado'
+                          language_counts[label] = language_counts.get(label, 0) + 1
+                  if language_counts:
+                      out += ['- Idiomas/pistas por clasificación: ' + ', '.join(f'{name}: {count}' for name, count in sorted(language_counts.items()))]
+                  if audio:
+                      out += ['', '### Ejemplos de audio']
+                      for key, channel_name, tracks in audio[:30]:
+                          labels = ', '.join((track.get('name') or track.get('language') or 'pista sin nombre') for track in tracks)
+                          out.append(f'- `{key}` **{channel_name}**: {labels}')
+                  if subtitles:
+                      out += ['', '### Ejemplos de subtítulos']
+                      for key, channel_name, tracks in subtitles[:30]:
+                          labels = ', '.join((track.get('name') or track.get('language') or 'pista sin nombre') for track in tracks)
+                          out.append(f'- `{key}` **{channel_name}**: {labels}')
+                  out += ['', 'Nota: el manifiesto declara las pistas disponibles; esto no garantiza que cada programa tenga todas las pistas ni fuerza la selección del reproductor.']
               except Exception:
                   out += ['', '- ⚠️ streams.json no pudo resumirse como JSON.']
-          out += ['', f'**Total de canales publicados: {total}**', '', 'Este reporte pertenece exclusivamente al pipeline Pluto y no modifica Principal, GOD ni Generador.']
+          out += ['', f'**Total de canales publicados en todos los mercados (sin duplicar el conteo de ALL): {total}**', '', 'Este reporte pertenece exclusivamente al pipeline Pluto y no modifica Principal, GOD ni Generador.']
           Path('reportes/pluto').mkdir(parents=True, exist_ok=True)
           Path('reportes/pluto/REPORTE.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
           PY
       - name: Verificar exactamente lo que se va a publicar
         run: |
           set -e
-          git add pluto/output/playlists/pluto_ar.m3u
-          git add pluto/output/playlists/pluto_br.m3u
-          git add pluto/output/playlists/pluto_cl.m3u
-          git add pluto/output/playlists/pluto_es.m3u
-          git add pluto/output/playlists/pluto_latam.m3u
-          git add pluto/output/playlists/pluto_mx.m3u
-          git add pluto/output/playlists/pluto_us.m3u
+          git add pluto/output/playlists/pluto_*.m3u
           git add pluto/output/health/streams.json
           git add reportes/pluto/REPORTE.md
           git add reportes/fuentes/auditoria_pluto.json
@@ -335,11 +362,11 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re, subprocess
-          allowed = [
-              "pluto_ar.m3u", "pluto_br.m3u", "pluto_cl.m3u",
-              "pluto_es.m3u", "pluto_latam.m3u", "pluto_mx.m3u",
-              "pluto_us.m3u",
-          ]
+          import sys
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
+          allowed = [f"pluto_{code}.m3u" for code in REGIONS]
+          allowed.extend(["pluto_all.m3u", "pluto_latam.m3u"])
           for name in allowed:
               path = Path("pluto/output/playlists") / name
               text = subprocess.check_output(["git", "show", f":{path}"], text=True, encoding="utf-8")
@@ -362,13 +389,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add pluto/output/playlists/pluto_ar.m3u
-          git add pluto/output/playlists/pluto_br.m3u
-          git add pluto/output/playlists/pluto_cl.m3u
-          git add pluto/output/playlists/pluto_es.m3u
-          git add pluto/output/playlists/pluto_latam.m3u
-          git add pluto/output/playlists/pluto_mx.m3u
-          git add pluto/output/playlists/pluto_us.m3u
+          git add pluto/output/playlists/pluto_*.m3u
           git add pluto/output/health/streams.json
           git add reportes/pluto/REPORTE.md
 
