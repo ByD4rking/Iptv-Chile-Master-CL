@@ -129,6 +129,7 @@ def main() -> None:
         "def build_latam(",
         "def add_verified_candidates(",
         "VERIFIED_CANDIDATES",
+        "LATAM_EXCLUDED_IDS",
         "probe_hls",
         "def build_all(",
         'output = PLAYLIST_DIR / "pluto_all.m3u"',
