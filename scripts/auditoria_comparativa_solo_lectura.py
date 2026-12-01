@@ -29,6 +29,27 @@ def attribute(line: str, name: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+def stable_stream_identity(url: str) -> str:
+    """Identidad de stream estable: ignora tokens/JWT rotativos, conserva host/ruta."""
+    try:
+        parts = urlsplit((url or "").strip())
+        if not parts.scheme or not parts.netloc:
+            return ""
+        # Pluto rota JWT y parámetros de sesión en cada ejecución; el ID del
+        # canal ya está en la ruta y es la identidad estable del stream.
+        if "pluto.tv" in parts.netloc.casefold():
+            return urlunsplit((parts.scheme.casefold(), parts.netloc.casefold(),
+                               parts.path, "", ""))
+        query = [
+            (key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
+            if key.casefold() not in SENSITIVE_QUERY_KEYS
+        ]
+        return urlunsplit((parts.scheme.casefold(), parts.netloc.casefold(),
+                           parts.path, urlencode(query), ""))
+    except ValueError:
+        return ""
+
+
 def parse_playlist(path: Path) -> dict[str, dict]:
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -37,10 +58,15 @@ def parse_playlist(path: Path) -> dict[str, dict]:
         raise ValueError(f"{path}: no contiene cabecera #EXTM3U")
 
     parsed = []
-    for line_no, raw in enumerate(lines, 1):
+    for index, raw in enumerate(lines):
         line = raw.strip()
         if not line.startswith("#EXTINF:"):
             continue
+        stream_url = next(
+            (candidate.strip() for candidate in lines[index + 1:]
+             if candidate.strip() and not candidate.strip().startswith("#")),
+            "",
+        )
         name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
         tvg_name = attribute(line, "tvg-name") or name
         tvg_id = attribute(line, "tvg-id")
@@ -50,8 +76,6 @@ def parse_playlist(path: Path) -> dict[str, dict]:
         if group_key == "informativos":
             group_key = "noticieros"
 
-        # channelId puede repetirse en países distintos: el nombre estable
-        # evita que al ordenar países se intercambien sus logos.
         base_identity = (
             "tvg-id:" + normalize(tvg_id) if tvg_id else
             "channel-id:" + normalize(channel_id) + "|name:" + normalize(tvg_name)
@@ -59,15 +83,14 @@ def parse_playlist(path: Path) -> dict[str, dict]:
             "name:" + normalize(tvg_name)
         )
         parsed.append({
-            "line": line_no, "name": name, "tvg_name": tvg_name,
+            "line": index + 1, "name": name, "tvg_name": tvg_name,
             "group": group, "group_key": group_key,
             "base_identity": base_identity,
+            "stream_identity": stable_stream_identity(stream_url),
             "tvg_logo": attribute(line, "tvg-logo"),
             "logo": attribute(line, "logo"),
         })
 
-    # Los nombres únicos conservan identidad al cambiar de carpeta. Solo los
-    # homónimos usan la categoría como desempate, evitando cruces entre países.
     base_counts = Counter(row["base_identity"] for row in parsed)
     occurrences: defaultdict[str, int] = defaultdict(int)
     records: dict[str, dict] = {}
@@ -75,10 +98,15 @@ def parse_playlist(path: Path) -> dict[str, dict]:
         identity = row["base_identity"]
         if base_counts[identity] > 1:
             identity += "|group:" + row["group_key"]
+        # El orden puede cambiar. Emparejar por stream evita confundir logos
+        # de señales homónimas o alternativas de proveedores distintos.
+        if row["stream_identity"]:
+            identity += "|stream:" + row["stream_identity"]
         occurrences[identity] += 1
         key = identity if occurrences[identity] == 1 else f"{identity}#{occurrences[identity]}"
         records[key] = {
-            "identity": key, "name": row["name"], "tvg_name": row["tvg_name"],
+            "identity": key, "base_identity": row["base_identity"],
+            "name": row["name"], "tvg_name": row["tvg_name"],
             "group": row["group"], "tvg_logo": row["tvg_logo"],
             "logo": row["logo"], "line": row["line"],
         }
@@ -110,6 +138,22 @@ def compare_playlists(before: dict[str, dict], after: dict[str, dict]) -> dict:
     for fallback in sorted(set(old_fallback) & set(new_fallback)):
         old_matches, new_matches = old_fallback[fallback], new_fallback[fallback]
         if len(old_matches) == 1 and len(new_matches) == 1:
+            old_key, new_key = old_matches[0], new_matches[0]
+            pairs.append((old_key, before[old_key], after[new_key]))
+            matched_old.add(old_key)
+            matched_new.add(new_key)
+
+    # Si cambió la URL del stream pero la identidad base es única, comparar
+    # igualmente los logos. En homónimos/variantes múltiples no adivinar.
+    old_base: defaultdict[str, list[str]] = defaultdict(list)
+    new_base: defaultdict[str, list[str]] = defaultdict(list)
+    for key in old_keys - matched_old:
+        old_base[before[key].get("base_identity", "")].append(key)
+    for key in new_keys - matched_new:
+        new_base[after[key].get("base_identity", "")].append(key)
+    for base in sorted(set(old_base) & set(new_base)):
+        old_matches, new_matches = old_base[base], new_base[base]
+        if base and len(old_matches) == 1 and len(new_matches) == 1:
             old_key, new_key = old_matches[0], new_matches[0]
             pairs.append((old_key, before[old_key], after[new_key]))
             matched_old.add(old_key)
