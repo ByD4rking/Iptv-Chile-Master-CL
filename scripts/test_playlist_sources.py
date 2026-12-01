@@ -25,12 +25,21 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         paths = [url.rsplit("/", 1)[-1] for url in principal["pluto_sources"]]
         self.assertEqual(paths, ["pluto_latam.m3u", "pluto_es.m3u", "pluto_mx.m3u"])
 
-    def test_brazil_catalog_is_refresh_only_and_not_an_import_source(self):
+    def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
         principal = load_principal_settings()
         catalog_paths = [url.rsplit("/", 1)[-1] for url in principal["pluto_catalog_sources"]]
-        self.assertEqual(catalog_paths, ["pluto_br.m3u"])
-        self.assertNotIn(principal["pluto_catalog_sources"][0], principal["pluto_sources"])
-        self.assertEqual(ap.FUENTES_PLUTO_CATALOGO[-1], principal["pluto_catalog_sources"][0])
+        self.assertEqual(
+            catalog_paths,
+            [
+                "pluto_br.m3u", "pluto_us.m3u", "pluto_gb.m3u",
+                "pluto_dk.m3u", "pluto_no.m3u", "pluto_se.m3u", "pluto_ca.m3u",
+            ],
+        )
+        self.assertTrue(all(url not in principal["pluto_sources"] for url in principal["pluto_catalog_sources"]))
+        self.assertEqual(
+            ap.FUENTES_PLUTO_CATALOGO[-len(principal["pluto_catalog_sources"]):],
+            principal["pluto_catalog_sources"],
+        )
 
     def test_pluto_priority_dedup_preserves_distinct_urls_as_options(self):
         channel_id = "68a3a97fd8f7693ae3f8575f"
@@ -145,7 +154,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         br_id = "999999999999999999999999"
 
         sources = list(ap.FUENTES_PLUTO_CATALOGO)
-        self.assertEqual(len(sources), 5)
+        self.assertEqual(len(sources), 11)
         contents = {
             sources[0]: "#EXTM3U\n" + m3u(latam_id, "Canal LATAM", f"https://jmp2.uk/plu-{latam_id}.m3u8"),
             sources[1]: "#EXTM3U\n" + m3u(es_id, "Canal ES", f"https://jmp2.uk/plu-{es_id}.m3u8"),
@@ -160,6 +169,14 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             # Brasil se consulta solo para renovar IDs ya presentes; no alimenta altas.
             sources[4]: "#EXTM3U\n" + m3u(br_id, "Canal Brasil", f"https://jmp2.uk/plu-{br_id}.m3u8"),
         }
+        # Los catálogos regionales adicionales son solo de renovación; cada uno
+        # aporta una identidad independiente para probar la lectura completa.
+        for index, source in enumerate(sources[5:], start=1):
+            regional_id = f"{index:024x}"
+            contents[source] = (
+                "#EXTM3U\n"
+                + m3u(regional_id, f"Canal regional {index}", f"https://jmp2.uk/plu-{regional_id}.m3u8")
+            )
 
         lineas = ["#EXTM3U"]
         lineas += [
