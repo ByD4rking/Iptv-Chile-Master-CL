@@ -868,8 +868,8 @@ def channel_to_all_m3u(channel: dict, region: Region) -> str:
         f'#EXTINF:-1 tvg-id="{channel_id}" tvg-name="{name}" '
         f'tvg-logo="{logo}" tvg-country="{region.country}" '
         f'tvg-language="{region.language}" tvg-region="{region.code.upper()}" '
-        f'group-title="{group}",{name}\\n'
-        f'{stream}\\n'
+        f'group-title="{group}",{name}\n'
+        f'{stream}\n'
     )
 
 
@@ -930,7 +930,7 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
         if entry:
             lines.append(entry.rstrip())
 
-    content = "\\n".join(lines) + "\\n"
+    content = "\n".join(lines) + "\n"
     validate_playlist_content(content, minimum_channels=new_count)
     tmp = output.with_suffix(".m3u.tmp")
     tmp.write_text(content, encoding="utf-8")
