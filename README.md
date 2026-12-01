@@ -97,9 +97,9 @@ https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/IPTV-CHILE
 
 # 🪐 3. Pluto TV
 
-El proyecto mantiene siete playlists independientes de Pluto TV, cada una correspondiente a una región y publicada como su propio archivo M3U:
+El proyecto mantiene playlists nacionales independientes para los 30 mercados Pluto configurados, además de LATAM y una lista Mundial (`pluto_all.m3u`) que reúne los catálogos de todos los países. Cada canal conserva su país/región de origen.
 
-### 🌎 Regiones disponibles — las siete listas son independientes
+### 🌎 Listas regionales principales — se mantienen independientes
 
 - 🌎 **Pluto TV Latinoamérica** — `pluto_latam.m3u`
 - 🇪🇸 **Pluto TV España** — `pluto_es.m3u`
@@ -109,7 +109,7 @@ El proyecto mantiene siete playlists independientes de Pluto TV, cada una corres
 - 🇨🇱 **Pluto TV Chile** — `pluto_cl.m3u`
 - 🇺🇸 **Pluto TV Estados Unidos** — `pluto_us.m3u`
 
-Puedes utilizar **una sola, varias o las siete** según lo que necesites. No es obligatorio cargarlas juntas.
+Puedes utilizar **una sola o varias** según lo que necesites. No es obligatorio cargarlas juntas.
 
 La organización conjunta que utiliza el proyecto es únicamente una **regla interna de integración y mantenimiento** para evitar duplicados y aprovechar primero el contenido de LATAM cuando está disponible.
 
@@ -121,7 +121,7 @@ Esto significa que, cuando un mismo canal aparece en varias regiones, el proyect
 
 > **Importante:** esta prioridad no limita al usuario. Cada playlist Pluto puede utilizarse por separado y directamente mediante su URL RAW.
 
-### 📋 Playlists oficiales
+### 📋 Playlists regionales principales
 
 | Región                         | Archivo           | Uso                                    |
 | ------------------------------ | ----------------- | -------------------------------------- |
@@ -132,6 +132,20 @@ Esto significa que, cuando un mismo canal aparece en varias regiones, el proyect
 | 🇧🇷 **Pluto TV Brasil**         | `pluto_br.m3u`    | Contenido específico de Brasil         |
 | 🇨🇱 **Pluto TV Chile**          | `pluto_cl.m3u`    | Contenido específico de Chile          |
 | 🇺🇸 **Pluto TV Estados Unidos** | `pluto_us.m3u`    | Contenido específico de Estados Unidos |
+
+### 🌍 Pluto TV Mundial — todos los países
+
+**`pluto_all.m3u`** reúne los canales de los 30 mercados nacionales configurados, no solamente los países que ya tenían una playlist regional en el proyecto. Se deduplica por ID de Pluto y conserva el país y código de región de origen de cada canal.
+
+**🔗 RAW — copiar URL**
+
+```
+https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_all.m3u
+```
+
+**Mercados consultados:** Argentina, Bolivia, Brasil, Canadá, Chile, Colombia, Costa Rica, Estados Unidos, México, República Dominicana, Ecuador, El Salvador, Guatemala, Honduras, Nicaragua, Panamá, Paraguay, Perú, Uruguay, Venezuela, Alemania, Austria, Dinamarca, España, Francia, Italia, Noruega, Reino Unido, Suecia y Suiza.
+
+Un mercado solo entra en Mundial si Pluto entrega un catálogo válido y sus canales superan las validaciones del generador. Si falta un país, la generación Mundial se bloquea para evitar publicar una lista incompleta.
 
 ### 📥 Acceso a la lista — Pluto TV LATAM
 
