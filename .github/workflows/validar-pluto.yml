@@ -26,7 +26,7 @@ concurrency:
 jobs:
   validar-pluto:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -47,7 +47,7 @@ jobs:
         run: python -m unittest discover -v -p 'test_*.py'
 
       - name: Generación real contra la API Pluto (sin publicar)
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           PLUTO_OUTPUT_DIR: ${{ runner.temp }}/pluto-live-output
           PLUTO_SKIP_HEALTH: "1"
@@ -55,14 +55,16 @@ jobs:
           set -euo pipefail
           python pluto/src/generate_multiregion.py
           python - <<'PY'
-          import re
+          import re, sys
           from pathlib import Path
           from urllib.parse import urlsplit
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
 
           root = Path(__import__("os").environ["PLUTO_OUTPUT_DIR"]) / "playlists"
           total = 0
           pokemon_matches = []
-          for region in ("all", "ar", "br", "cl", "es", "latam", "mx", "us"):
+          for region in ("all", *REGIONS.keys(), "latam"):
               path = root / f"pluto_{region}.m3u"
               if not path.is_file():
                   raise SystemExit(f"LIVE API FAIL: falta {path.name}")
@@ -91,7 +93,7 @@ jobs:
           if pokemon_matches:
               print("POKEMON EN CATALOGO: " + " | ".join(pokemon_matches))
           else:
-              print("POKEMON EN CATALOGO: no aparece en ninguna de las seis respuestas regionales actuales de Pluto; no existe una entrada de origen que se pueda reconectar.")
+              print("POKEMON EN CATALOGO: no aparece en ninguno de los 30 catálogos nacionales consultados; no existe una entrada de origen que se pueda reconectar.")
 
           candidates = {
               "cl": [
