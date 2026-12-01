@@ -42,6 +42,34 @@ class WorldwidePlaylistTests(unittest.TestCase):
             self.assertIn('tvg-country="US" tvg-language="en-US" tvg-region="US"', text)
             self.assertEqual(text.count("#EXTINF:"), 7)
 
+    def test_alternative_ids_stay_next_to_the_original_channel(self):
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path(directory) / "previous.m3u"
+            previous.write_text(
+                '#EXTM3U\\n'
+                '#EXTINF:-1 tvg-id="original" tvg-name="Pluto TV Cine Acción" tvg-logo="" group-title="Cine",Pluto TV Cine Acción\\n'
+                'https://example.test/original/master.m3u8\\n'
+                '#EXTINF:-1 tvg-id="other" tvg-name="Otro canal" tvg-logo="" group-title="Series",Otro canal\\n'
+                'https://example.test/other/master.m3u8\\n',
+                encoding="utf-8",
+            )
+            channels = [
+                self.sample("original", "Pluto TV Cine Acción"),
+                self.sample("other", "Otro canal"),
+                self.sample("alternative", "Pluto TV Cine Acción"),
+                self.sample("new", "DAZN Combat"),
+            ]
+            channels[0]["category"] = "Cine"
+            channels[1]["category"] = "Series"
+            channels[2]["category"] = "Cine"
+            channels[3]["category"] = "Deportes"
+
+            ordered = generator.preserve_previous_order(previous, channels)
+            self.assertEqual(
+                [channel["name"] for channel in ordered],
+                ["Pluto TV Cine Acción", "Pluto TV Cine Acción", "Otro canal", "DAZN Combat"],
+            )
+
     def test_incomplete_regions_do_not_create_a_partial_worldwide_list(self):
         with tempfile.TemporaryDirectory() as directory:
             regions = {
