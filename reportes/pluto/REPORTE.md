@@ -8,12 +8,12 @@
 - **ES**: 165 canales, 165 streams
 - **LATAM**: 216 canales, 216 streams
 - **MX**: 213 canales, 213 streams
-- **US**: 469 canales, 469 streams
+- **US**: 470 canales, 470 streams
 
 ## Salud de streams
 - Archivo: `pluto/output/health/streams.json`
-- Registros: **1674**
+- Registros: **1675**
 
-**Total de canales publicados: 1674**
+**Total de canales publicados: 1675**
 
 Este reporte pertenece exclusivamente al pipeline Pluto y no modifica Principal, GOD ni Generador.
