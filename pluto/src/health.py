@@ -325,12 +325,16 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         futures = {
-            pool.submit(probe, str(ch.get("stream") or "")): str(ch.get("health_key") or ch.get("id") or ch.get("name") or "")
+            pool.submit(probe, str(ch.get("stream") or "")): (
+                str(ch.get("health_key") or ch.get("id") or ch.get("name") or ""),
+                str(ch.get("name") or ""),
+                str(ch.get("category") or ""),
+            )
             for ch in channels
             if ch.get("stream")
         }
         for future in as_completed(futures):
-            key = futures[future]
+            key, channel_name, category = futures[future]
             result = future.result()
             previous = old.get(key, {})
             failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
@@ -342,6 +346,8 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
             scored = {**result, "consecutive_failures": failures}
             results[key] = {
                 **result,
+                "channel_name": channel_name,
+                "category": category,
                 "consecutive_failures": failures,
                 "health_score": _health_score(scored, previous),
                 "cooldown_seconds": cooldown,
