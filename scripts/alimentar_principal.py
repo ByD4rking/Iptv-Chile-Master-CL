@@ -2982,6 +2982,12 @@ def clave_familia_canal(nombre):
     if not texto:
         return ""
 
+    # Fox Sports 2 y sus señales regionales son una sola familia editorial.
+    # Evita que la señal genérica se trate como una familia nueva y desplace
+    # las variantes históricas USA/Chile/México/Sur al validar o reagrupar.
+    if re.fullmatch(r"fox sports 2(?:\\s*\\((?:usa|chile|mexico|sur)\\))?", texto):
+        return "familia:fox sports 2"
+
     # Franquicias y marcas cuya relación es explícita. No usar "TV", "Canal",
     # "Radio" o "Cine" como clave común: son términos genéricos.
     if texto.startswith("el chavo"):
