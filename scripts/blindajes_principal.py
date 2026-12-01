@@ -387,7 +387,10 @@ def validar_logos_tvn_autorizados(lineas):
 
 def ordenar_categorias_definitivo(lineas):
     """Aplica el orden global acordado sin reordenar canales dentro de cada carpeta."""
-    from alimentar_principal import PAISES_ORDEN_FINAL, CATEGORIAS_PAIS, PAIS_POR_FUENTE
+    from alimentar_principal import (
+        PAISES_ORDEN_FINAL, CATEGORIAS_PAIS, PAIS_POR_FUENTE,
+        ORDEN_PAISES_SOLICITADO, ALIASES_PAISES_ORDEN,
+    )
 
     priority = [
         "CHILE",
@@ -454,13 +457,23 @@ def ordenar_categorias_definitivo(lineas):
             order.append(key)
         grouped[key].append(record)
 
+    country_order_index = {
+        _norm(name): index
+        for index, name in enumerate(ORDEN_PAISES_SOLICITADO)
+    }
+
     def sort_key(key):
         if key in priority_index:
             return (0, priority_index[key], key)
         if key in extra_index:
             return (1, extra_index[key], key)
         if key in countries or key.startswith("el salvador"):
-            return (3, key)
+            canonical = ALIASES_PAISES_ORDEN.get(key, key)
+            if canonical in country_order_index:
+                return (3, country_order_index[canonical], key)
+            # Países adicionales no incluidos en el orden editorial explícito
+            # conservan su orden de primera aparición; nunca se alfabetizan.
+            return (4, order.index(key), key)
         return (2, order.index(key), key)
 
     sorted_keys = sorted(order, key=sort_key)
