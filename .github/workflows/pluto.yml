@@ -313,15 +313,15 @@ jobs:
                   data = json.loads(health.read_text(encoding='utf-8'))
                   records = data if isinstance(data, dict) else {}
                   out += ['', '## Salud de streams', f'- Archivo: `{health.as_posix()}`', f'- Registros: **{len(records)}**']
-                  audio = [(key, value.get('audio_tracks', [])) for key, value in records.items() if value.get('audio_tracks')]
-                  subtitles = [(key, value.get('subtitle_tracks', [])) for key, value in records.items() if value.get('subtitle_tracks')]
-                  captions = [(key, value.get('closed_caption_tracks', [])) for key, value in records.items() if value.get('closed_caption_tracks')]
+                  audio = [(key, value.get('channel_name', ''), value.get('audio_tracks', [])) for key, value in records.items() if value.get('audio_tracks')]
+                  subtitles = [(key, value.get('channel_name', ''), value.get('subtitle_tracks', [])) for key, value in records.items() if value.get('subtitle_tracks')]
+                  captions = [(key, value.get('channel_name', ''), value.get('closed_caption_tracks', [])) for key, value in records.items() if value.get('closed_caption_tracks')]
                   out += ['', '## Audio y subtítulos detectados en manifiestos HLS',
                           f'- Canales con pistas de audio alternativas declaradas: **{len(audio)}**',
                           f'- Canales con pistas de subtítulos declaradas: **{len(subtitles)}**',
                           f'- Canales con closed captions declarados: **{len(captions)}**']
                   language_counts = {}
-                  for _, tracks in audio + subtitles:
+                  for _, _, tracks in audio + subtitles:
                       for track in tracks:
                           label = track.get('language_class') or 'idioma no identificado'
                           language_counts[label] = language_counts.get(label, 0) + 1
@@ -329,14 +329,14 @@ jobs:
                       out += ['- Idiomas/pistas por clasificación: ' + ', '.join(f'{name}: {count}' for name, count in sorted(language_counts.items()))]
                   if audio:
                       out += ['', '### Ejemplos de audio']
-                      for key, tracks in audio[:30]:
+                      for key, channel_name, tracks in audio[:30]:
                           labels = ', '.join((track.get('name') or track.get('language') or 'pista sin nombre') for track in tracks)
-                          out.append(f'- `{key}`: {labels}')
+                          out.append(f'- `{key}` **{channel_name}**: {labels}')
                   if subtitles:
                       out += ['', '### Ejemplos de subtítulos']
-                      for key, tracks in subtitles[:30]:
+                      for key, channel_name, tracks in subtitles[:30]:
                           labels = ', '.join((track.get('name') or track.get('language') or 'pista sin nombre') for track in tracks)
-                          out.append(f'- `{key}`: {labels}')
+                          out.append(f'- `{key}` **{channel_name}**: {labels}')
                   out += ['', 'Nota: el manifiesto declara las pistas disponibles; esto no garantiza que cada programa tenga todas las pistas ni fuerza la selección del reproductor.']
               except Exception:
                   out += ['', '- ⚠️ streams.json no pudo resumirse como JSON.']
