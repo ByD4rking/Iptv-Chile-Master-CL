@@ -884,10 +884,10 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
     region_order = ("cl", "mx", "ar", "es", "br", "us")
     missing = [code.upper() for code in region_order if not fresh_regions.get(code)]
     if missing:
-        if output.exists() and output.stat().st_size:
-            print("[ALL] Catálogos incompletos; se conserva la lista Mundial anterior: " + ", ".join(missing))
-            return output
-        raise RuntimeError("ALL: no se puede crear una lista mundial incompleta; faltan: " + ", ".join(missing))
+        raise RuntimeError(
+            "ALL: no se publica una lista Mundial con catálogos incompletos; "
+            "la versión anterior queda intacta. Faltan: " + ", ".join(missing)
+        )
 
     merged: list[dict] = []
     seen: set[str] = set()
@@ -918,8 +918,10 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
     old_count = previous_count(output)
     new_count = len(merged)
     if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):
-        print(f"[ALL] BLOQUEADO: {new_count} canales frente a {old_count} anteriores. Se conserva la lista Mundial anterior.")
-        return output
+        raise RuntimeError(
+            f"ALL: BLOQUEADO: {new_count} canales frente a {old_count} anteriores; "
+            "se conserva el archivo anterior y se cancela la publicación."
+        )
 
     ordered = preserve_previous_order(output, merged, sort_new=False)
     lines = ["#EXTM3U"]
