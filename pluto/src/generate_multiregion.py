@@ -283,7 +283,22 @@ def add_verified_candidates(region: Region, client: PlutoClient, channels: list[
             seen_ids.add(channel_id)
             seen_streams.add(stream)
             added += 1
-            print(f"[{region.code.upper()}] CANDIDATO INCORPORADO: {name} [{channel_id}] (HLS OK)")
+            audio = result.get("audio_tracks", [])
+            subtitles = result.get("subtitle_tracks", [])
+            captions = result.get("closed_caption_tracks", [])
+            audio_labels = ", ".join(
+                track.get("language_class") or track.get("name") or "idioma desconocido"
+                for track in audio
+            ) or "sin pistas alternativas declaradas"
+            subtitle_labels = ", ".join(
+                track.get("language_class") or track.get("name") or "idioma desconocido"
+                for track in subtitles
+            ) or "sin subtítulos declarados"
+            print(
+                f"[{region.code.upper()}] CANDIDATO INCORPORADO: {name} [{channel_id}] "
+                f"(HLS OK; audio={audio_labels}; subtítulos={subtitle_labels}; "
+                f"closed-captions={len(captions)})"
+            )
         except Exception as exc:
             print(
                 f"[{region.code.upper()}] CANDIDATO OMITIDO: {name} "
