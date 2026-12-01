@@ -42,6 +42,35 @@ class WorldwidePlaylistTests(unittest.TestCase):
             self.assertIn('tvg-country="US" tvg-language="en-US" tvg-region="US"', text)
             self.assertEqual(text.count("#EXTINF:"), 7)
 
+    def test_only_hls_verified_external_candidates_are_added(self):
+        class FakeClient:
+            def build_stream_url(self, channel_id):
+                return f"https://example.test/{channel_id}/master.m3u8"
+
+        candidates = {
+            "cl": (
+                ("Canal válido", "valid-id", "Series"),
+                ("Canal inválido", "invalid-id", "Series"),
+            )
+        }
+        with patch.object(generator, "VERIFIED_CANDIDATES", candidates):
+            with patch.object(
+                generator,
+                "probe_hls",
+                side_effect=[
+                    {"ok": True, "message": "HLS OK"},
+                    {"ok": False, "message": "HTTP 404"},
+                ],
+            ):
+                result = generator.add_verified_candidates(
+                    generator.REGIONS["cl"],
+                    FakeClient(),
+                    [],
+                )
+
+        self.assertEqual([channel["id"] for channel in result], ["valid-id"])
+        self.assertEqual(result[0]["candidate_source"], "external_catalog_hls_verified")
+
     def test_alternative_ids_stay_next_to_the_original_channel(self):
         with tempfile.TemporaryDirectory() as directory:
             previous = Path(directory) / "previous.m3u"
