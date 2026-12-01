@@ -799,6 +799,7 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
                 continue
             merged_channels.append(channel)
             seen.add(key)
+            seen_streams.add(stream)
             added += 1
         source_counts[code] = added
 
@@ -891,6 +892,7 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
 
     merged: list[dict] = []
     seen: set[str] = set()
+    seen_streams: set[str] = set()
     source_counts: dict[str, int] = {}
     for code in region_order:
         added = 0
@@ -898,7 +900,7 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
             channel_id = str(original.get("id") or "").strip()
             stream = str(original.get("stream") or "").strip()
             key = channel_id or stream
-            if not key or key in seen:
+            if not key or key in seen or not stream or stream in seen_streams:
                 continue
             channel = dict(original)
             channel["_pluto_source_region"] = code
