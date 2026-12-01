@@ -799,7 +799,6 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
                 continue
             merged_channels.append(channel)
             seen.add(key)
-            seen_streams.add(stream)
             added += 1
         source_counts[code] = added
 
@@ -909,6 +908,7 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
                 continue
             merged.append(channel)
             seen.add(key)
+            seen_streams.add(stream)
             added += 1
         source_counts[code] = added
 
