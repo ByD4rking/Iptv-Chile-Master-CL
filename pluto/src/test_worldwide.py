@@ -99,6 +99,37 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 ["Pluto TV Cine Acción", "Pluto TV Cine Acción", "Otro canal", "DAZN Combat"],
             )
 
+    def test_english_only_candidates_stay_out_of_latam_but_remain_in_worldwide(self):
+        with tempfile.TemporaryDirectory() as directory:
+            regions = {
+                "cl": [
+                    self.sample("6ae9d1faa0c7adad77acf7e4", "Nikita"),
+                    self.sample("64df7a9a44fe100009b6ac5a", "DAZN Combat"),
+                    self.sample("5ddd7c348520b40009c347e2", "Nickelodeon Clásico"),
+                ],
+                "mx": [
+                    self.sample("64df7a9a44fe100009b6ac5a", "DAZN Combat"),
+                    self.sample("5ddd7c348520b40009c347e2", "Nickelodeon Clásico"),
+                    self.sample("mx-only", "Canal México"),
+                ],
+                "ar": [
+                    self.sample("64df7a9a44fe100009b6ac5a", "DAZN Combat"),
+                    self.sample("ar-only", "Canal Argentina"),
+                ],
+                "es": [self.sample("es-only", "Canal España")],
+                "br": [self.sample("br-only", "Canal Brasil")],
+                "us": [self.sample("us-only", "Canal USA")],
+            }
+            with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
+                latam = generator.build_latam(regions).read_text(encoding="utf-8")
+                worldwide = generator.build_all(regions).read_text(encoding="utf-8")
+
+            self.assertNotIn('tvg-id="6ae9d1faa0c7adad77acf7e4"', latam)
+            self.assertNotIn('tvg-id="64df7a9a44fe100009b6ac5a"', latam)
+            self.assertIn('tvg-id="5ddd7c348520b40009c347e2"', latam)
+            self.assertIn('tvg-id="6ae9d1faa0c7adad77acf7e4"', worldwide)
+            self.assertIn('tvg-id="64df7a9a44fe100009b6ac5a"', worldwide)
+
     def test_incomplete_regions_do_not_create_a_partial_worldwide_list(self):
         with tempfile.TemporaryDirectory() as directory:
             regions = {
