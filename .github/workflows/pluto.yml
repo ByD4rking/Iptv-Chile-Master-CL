@@ -165,7 +165,7 @@ jobs:
         run: |
           python src/generate_multiregion.py
 
-      - name: Comparar los siete resultados Pluto con el inventario anterior
+      - name: Comparar las ocho listas Pluto con el inventario anterior
         run: python scripts/auditar_fuentes.py --scope pluto
 
 
@@ -209,7 +209,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          for code in ("ar", "br", "cl", "es", "latam", "mx", "us"):
+          for code in ("all", "ar", "br", "cl", "es", "latam", "mx", "us"):
               path = Path(f"pluto/output/playlists/pluto_{code}.m3u")
               text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
               count = len(re.findall(r"^#EXTINF:", text, re.MULTILINE))
@@ -221,7 +221,7 @@ jobs:
       - name: Verificar listas
         run: |
           set -e
-          for file in ar br cl es latam mx us; do
+          for file in all ar br cl es latam mx us; do
             test -s "pluto/output/playlists/pluto_$file.m3u"
             grep -q '^#EXTM3U' "pluto/output/playlists/pluto_$file.m3u"
             echo "pluto_$file.m3u:"
@@ -232,9 +232,9 @@ jobs:
           from pathlib import Path
           import json, re
           allowed = {
-              "pluto_ar.m3u", "pluto_br.m3u", "pluto_cl.m3u",
-              "pluto_es.m3u", "pluto_latam.m3u", "pluto_mx.m3u",
-              "pluto_us.m3u",
+              "pluto_all.m3u", "pluto_ar.m3u", "pluto_br.m3u",
+              "pluto_cl.m3u", "pluto_es.m3u", "pluto_latam.m3u",
+              "pluto_mx.m3u", "pluto_us.m3u",
           }
           directory = Path("pluto/output/playlists")
           actual = {p.name for p in directory.glob("pluto_*.m3u")}
