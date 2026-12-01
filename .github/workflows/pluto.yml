@@ -304,7 +304,8 @@ jobs:
               text = p.read_text(encoding='utf-8-sig', errors='replace') if p.exists() else ''
               count = sum(1 for x in text.splitlines() if x.startswith('#EXTINF:'))
               streams = sum(1 for x in text.splitlines() if x.startswith(('http://','https://')))
-              total += count
+              if code != 'all':
+                  total += count
               out.append(f'- **{code.upper()}**: {count} canales, {streams} streams')
           health = Path('pluto/output/health/streams.json')
           if health.exists():
@@ -339,14 +340,13 @@ jobs:
                   out += ['', 'Nota: el manifiesto declara las pistas disponibles; esto no garantiza que cada programa tenga todas las pistas ni fuerza la selección del reproductor.']
               except Exception:
                   out += ['', '- ⚠️ streams.json no pudo resumirse como JSON.']
-          out += ['', f'**Total de canales publicados: {total}**', '', 'Este reporte pertenece exclusivamente al pipeline Pluto y no modifica Principal, GOD ni Generador.']
+          out += ['', f'**Total de canales regionales publicados (sin duplicar el conteo de ALL): {total}**', '', 'Este reporte pertenece exclusivamente al pipeline Pluto y no modifica Principal, GOD ni Generador.']
           Path('reportes/pluto').mkdir(parents=True, exist_ok=True)
           Path('reportes/pluto/REPORTE.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
           PY
       - name: Verificar exactamente lo que se va a publicar
         run: |
           set -e
-          git add pluto/output/playlists/pluto_all.m3u
           git add pluto/output/playlists/pluto_all.m3u
           git add pluto/output/playlists/pluto_ar.m3u
           git add pluto/output/playlists/pluto_br.m3u
@@ -390,6 +390,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          git add pluto/output/playlists/pluto_all.m3u
           git add pluto/output/playlists/pluto_ar.m3u
           git add pluto/output/playlists/pluto_br.m3u
           git add pluto/output/playlists/pluto_cl.m3u
