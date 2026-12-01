@@ -55,6 +55,113 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             principal["pluto_catalog_sources"],
         )
 
+    def test_curated_competition_category_wins_over_pluto_es(self):
+        channel_id = "604f8125c6669b00077f7699"
+        latam = "https://example.test/pluto_latam.m3u"
+        es = "https://example.test/pluto_es.m3u"
+        mx = "https://example.test/pluto_mx.m3u"
+        curated = "https://example.test/00_competencia.m3u"
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def __init__(self, contents):
+                self.contents = contents
+
+            def get(self, url, timeout=30):
+                return Response(self.contents[url])
+
+        def entry(group):
+            return (
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="{group}",Wipeout\n'
+                f"https://jmp2.uk/plu-{channel_id}.m3u8\n"
+            )
+
+        old_sources = ap.FUENTES_PLUTO
+        old_curated = ap.FUENTE_PLUTO_COMPETENCIA
+        try:
+            ap.FUENTES_PLUTO = [latam, es, mx, curated]
+            ap.FUENTE_PLUTO_COMPETENCIA = curated
+            contents = {
+                latam: "#EXTM3U\n",
+                es: "#EXTM3U\n" + entry("Comedia"),
+                mx: "#EXTM3U\n",
+                curated: "#EXTM3U\n" + entry("Competencia"),
+            }
+            original = [
+                "#EXTM3U",
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Comedia",Wipeout',
+                f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{channel_id}/master.m3u8",
+            ]
+            result, moved, errors, by_category = ap.reclasificar_pluto_existente(
+                original, Session(contents)
+            )
+            wipeout = next(
+                line for line in result
+                if line.startswith("#EXTINF") and f'tvg-id="{channel_id}"' in line
+            )
+            self.assertIn('group-title="Competencia"', wipeout)
+            self.assertEqual(moved, 1)
+            self.assertEqual(errors, 0)
+        finally:
+            ap.FUENTES_PLUTO = old_sources
+            ap.FUENTE_PLUTO_COMPETENCIA = old_curated
+
+    def test_curated_competition_ids_survive_latam_canonical_cleanup(self):
+        channel_id = "6a30478d0be0264f4a4e227c"
+        latam = "https://example.test/pluto_latam.m3u"
+        curated = "https://example.test/00_competencia.m3u"
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def get(self, url, timeout=30):
+                if url == latam:
+                    return Response("#EXTM3U\n")
+                if url == curated:
+                    return Response(
+                        "#EXTM3U\n"
+                        + f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Competencia",WWE NXT\n'
+                        + f"https://jmp2.uk/plu-{channel_id}.m3u8\n"
+                    )
+                raise AssertionError(url)
+
+        old_canonical = ap.FUENTE_PLUTO_CANONICA
+        old_curated = ap.FUENTE_PLUTO_COMPETENCIA
+        try:
+            ap.FUENTE_PLUTO_CANONICA = latam
+            ap.FUENTE_PLUTO_COMPETENCIA = curated
+            ids = ap.obtener_ids_pluto_canonicos(Session())
+            self.assertIn("id:" + channel_id, ids)
+
+            lines = [
+                "#EXTM3U",
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Competencia",WWE NXT',
+                f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{channel_id}/master.m3u8",
+                '#EXTINF:-1 tvg-id="ffffffffffffffffffffffff" group-title="Competencia",Canal no autorizado',
+                "https://jmp2.uk/plu-ffffffffffffffffffffffff.m3u8",
+            ]
+            cleaned, removed, moved = ap.limpiar_pluto_categorias_canonicas(
+                lines, Session()
+            )
+            joined = "\n".join(cleaned)
+            self.assertIn("WWE NXT", joined)
+            self.assertNotIn("Canal no autorizado", joined)
+            self.assertEqual(removed, 1)
+        finally:
+            ap.FUENTE_PLUTO_CANONICA = old_canonical
+            ap.FUENTE_PLUTO_COMPETENCIA = old_curated
+
     def test_pluto_priority_dedup_preserves_distinct_urls_as_options(self):
         channel_id = "68a3a97fd8f7693ae3f8575f"
         base_url = (
