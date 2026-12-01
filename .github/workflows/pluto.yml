@@ -310,7 +310,7 @@ jobs:
               text = p.read_text(encoding='utf-8-sig', errors='replace') if p.exists() else ''
               count = sum(1 for x in text.splitlines() if x.startswith('#EXTINF:'))
               streams = sum(1 for x in text.splitlines() if x.startswith(('http://','https://')))
-              if code != 'all':
+              if code not in ('all', 'latam'):
                   total += count
               out.append(f'- **{code.upper()}**: {count} canales, {streams} streams')
           health = Path('pluto/output/health/streams.json')
