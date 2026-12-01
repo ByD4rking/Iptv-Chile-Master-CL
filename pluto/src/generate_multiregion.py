@@ -855,6 +855,90 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
     )
     return output
 
+def channel_to_all_m3u(channel: dict, region: Region) -> str:
+    """Render a worldwide entry while preserving its original region metadata."""
+    channel_id = esc(channel.get("id"))
+    name = esc(channel.get("name"))
+    stream = esc(channel.get("stream"))
+    logo = esc(channel.get("logo")) or f"https://images.pluto.tv/channels/{channel_id}/colorLogoPNG.png"
+    group = esc(channel.get("category")) or "Entretenimiento"
+    if not channel_id or not name or not valid_stream(stream):
+        return ""
+    return (
+        f'#EXTINF:-1 tvg-id="{channel_id}" tvg-name="{name}" '
+        f'tvg-logo="{logo}" tvg-country="{region.country}" '
+        f'tvg-language="{region.language}" tvg-region="{region.code.upper()}" '
+        f'group-title="{group}",{name}\\n'
+        f'{stream}\\n'
+    )
+
+
+def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
+    """Build a deduplicated worldwide playlist from all six fresh regional catalogs.
+
+    Regional playlists are read-only inputs here: this function creates only
+    pluto_all.m3u and never rewrites any regional output.
+    """
+    PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
+    output = PLAYLIST_DIR / "pluto_all.m3u"
+    region_order = ("cl", "mx", "ar", "es", "br", "us")
+    missing = [code.upper() for code in region_order if not fresh_regions.get(code)]
+    if missing:
+        if output.exists() and output.stat().st_size:
+            print("[ALL] Catálogos incompletos; se conserva la lista Mundial anterior: " + ", ".join(missing))
+            return output
+        raise RuntimeError("ALL: no se puede crear una lista mundial incompleta; faltan: " + ", ".join(missing))
+
+    merged: list[dict] = []
+    seen: set[str] = set()
+    source_counts: dict[str, int] = {}
+    for code in region_order:
+        added = 0
+        for original in fresh_regions[code]:
+            channel_id = str(original.get("id") or "").strip()
+            stream = str(original.get("stream") or "").strip()
+            key = channel_id or stream
+            if not key or key in seen:
+                continue
+            channel = dict(original)
+            channel["_pluto_source_region"] = code
+            region = REGIONS[code]
+            if not channel_to_all_m3u(channel, region):
+                continue
+            merged.append(channel)
+            seen.add(key)
+            added += 1
+        source_counts[code] = added
+
+    if not merged:
+        raise RuntimeError("ALL: no hay canales válidos para la lista Mundial.")
+
+    old_count = previous_count(output)
+    new_count = len(merged)
+    if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):
+        print(f"[ALL] BLOQUEADO: {new_count} canales frente a {old_count} anteriores. Se conserva la lista Mundial anterior.")
+        return output
+
+    ordered = preserve_previous_order(output, merged, sort_new=False)
+    lines = ["#EXTM3U"]
+    for channel in ordered:
+        code = str(channel.get("_pluto_source_region") or "").lower()
+        region = REGIONS.get(code)
+        if region is None:
+            continue
+        entry = channel_to_all_m3u(channel, region)
+        if entry:
+            lines.append(entry.rstrip())
+
+    content = "\\n".join(lines) + "\\n"
+    validate_playlist_content(content, minimum_channels=new_count)
+    tmp = output.with_suffix(".m3u.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    validate_playlist_content(tmp.read_text(encoding="utf-8"), minimum_channels=new_count)
+    tmp.replace(output)
+    print("[ALL] " + str(new_count) + " canales únicos -> " + str(output) + " (" + ", ".join(f"{code.upper()}: {count}" for code, count in source_counts.items()) + ")")
+    return output
+
 def main() -> None:
     print("================================")
     print("PLUTO TV MULTIRREGIONAL")
@@ -900,6 +984,7 @@ def main() -> None:
         )
 
     build_latam(fresh_regions)
+    build_all(fresh_regions)
 
     # Optional live-integration mode writes only to a temporary output directory
     # and skips the expensive stream-by-stream health sweep. The publisher workflow
