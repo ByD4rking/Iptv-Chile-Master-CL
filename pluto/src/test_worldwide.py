@@ -49,7 +49,7 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "mx": [self.sample("mx-only", "Canal México")],
             }
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
-                with self.assertRaisesRegex(RuntimeError, "incompleta"):
+                with self.assertRaisesRegex(RuntimeError, "incomplet"):
                     generator.build_all(regions)
             self.assertFalse((Path(directory) / "pluto_all.m3u").exists())
 
