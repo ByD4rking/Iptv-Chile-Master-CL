@@ -289,7 +289,7 @@ jobs:
                   )
               print(f"{name}: OK, conserva {len(old_entries)} canales anteriores (ID o nombre)")
 
-          print("OK: las 7 listas Pluto están presentes y no se permite perder canales existentes.")
+          print("OK: las 8 listas Pluto están presentes y no se permite perder canales existentes.")
           PY
 
       - name: Generar reporte de Pluto
@@ -299,7 +299,7 @@ jobs:
           import json
           out = ['# 📡 Reporte de estado — Pluto TV', '', '## Playlists regionales', '']
           total = 0
-          for code in ('ar','br','cl','es','latam','mx','us'):
+          for code in ('all','ar','br','cl','es','latam','mx','us'):
               p = Path(f'pluto/output/playlists/pluto_{code}.m3u')
               text = p.read_text(encoding='utf-8-sig', errors='replace') if p.exists() else ''
               count = sum(1 for x in text.splitlines() if x.startswith('#EXTINF:'))
@@ -320,6 +320,7 @@ jobs:
       - name: Verificar exactamente lo que se va a publicar
         run: |
           set -e
+          git add pluto/output/playlists/pluto_all.m3u
           git add pluto/output/playlists/pluto_ar.m3u
           git add pluto/output/playlists/pluto_br.m3u
           git add pluto/output/playlists/pluto_cl.m3u
@@ -336,9 +337,9 @@ jobs:
           from pathlib import Path
           import re, subprocess
           allowed = [
-              "pluto_ar.m3u", "pluto_br.m3u", "pluto_cl.m3u",
-              "pluto_es.m3u", "pluto_latam.m3u", "pluto_mx.m3u",
-              "pluto_us.m3u",
+              "pluto_all.m3u", "pluto_ar.m3u", "pluto_br.m3u",
+              "pluto_cl.m3u", "pluto_es.m3u", "pluto_latam.m3u",
+              "pluto_mx.m3u", "pluto_us.m3u",
           ]
           for name in allowed:
               path = Path("pluto/output/playlists") / name
