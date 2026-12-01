@@ -55,6 +55,13 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             principal["pluto_catalog_sources"],
         )
 
+    def test_curated_competition_source_precedes_pluto_es(self):
+        curated = ap.FUENTE_PLUTO_COMPETENCIA
+        es = next(url for url in ap.FUENTES_PLUTO if url.endswith("pluto_es.m3u"))
+        ordered = ap.ordenar_fuentes_pluto()
+        self.assertTrue(curated.endswith("/00_competencia.m3u"))
+        self.assertLess(ordered.index(curated), ordered.index(es))
+
     def test_curated_competition_category_wins_over_pluto_es(self):
         channel_id = "604f8125c6669b00077f7699"
         latam = "https://example.test/pluto_latam.m3u"
