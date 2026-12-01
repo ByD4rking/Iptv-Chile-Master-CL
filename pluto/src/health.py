@@ -69,19 +69,15 @@ def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
 
 
 def _parse_hls_attributes(raw: str) -> dict[str, str]:
-    """Parse HLS attribute lists, including quoted values containing commas."""
-    import csv
-
-    try:
-        fields = next(csv.reader([raw], skipinitialspace=True))
-    except (csv.Error, StopIteration):
-        return {}
+    """Parse HLS attributes without splitting commas inside quoted strings."""
     attributes = {}
-    for field in fields:
-        if "=" not in field:
-            continue
-        key, value = field.split("=", 1)
-        attributes[key.strip().upper()] = value.strip().strip('"')
+    pattern = re.compile(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)')
+    for match in pattern.finditer(str(raw or "")):
+        key = match.group(1).strip().upper()
+        value = match.group(2).strip()
+        if value.startswith('"') and value.endswith('"'):
+            value = value[1:-1]
+        attributes[key] = value
     return attributes
 
 
