@@ -41,8 +41,8 @@ FUENTES_PLUTO = _SOURCE_SETTINGS["pluto_sources"]
 FUENTE_PLUTO_CANONICA = FUENTES_PLUTO[0]
 FUENTE_PLUTO_COMPETENCIA = next((fuente for fuente in FUENTES_PLUTO if fuente.lower().endswith("/00_competencia.m3u")), "")
 FUENTES_PLUTO_REGIONALES = [fuente for fuente in FUENTES_PLUTO if fuente != FUENTE_PLUTO_COMPETENCIA]
-# Retro/Paranormal mantienen referencia LATAM; Competencia admite señales curadas globales.
-PLUTO_CATEGORIAS_CANONICAS = {"retro", "zona paranormal"}
+# Retro/Paranormal usan LATAM; Competencia usa LATAM más la fuente global curada.
+PLUTO_CATEGORIAS_CANONICAS = {"retro", "zona paranormal", "competencia"}
 
 CATEGORIAS_PAIS_NO_AUTORIZADAS = {
     "qatar", "palestina", "corea del norte", "corea del sur", "israel",
@@ -831,6 +831,7 @@ def reclasificar_pluto_existente(lineas, session):
         FUENTES_PLUTO,
         key=lambda f: (
             0 if f.lower().endswith("pluto_latam.m3u") else 1,
+            0 if f == FUENTE_PLUTO_COMPETENCIA else 1,
             0 if f.lower().endswith("pluto.m3u") else 1,
             f,
         ),
@@ -2140,7 +2141,7 @@ CATEGORIAS_CANONICAS = {
 
 
 def limpiar_pluto_categorias_canonicas(lineas, session):
-    """Alinea Retro/Paranormal con Pluto LATAM por channel ID."""
+    """Alinea Retro/Paranormal con LATAM y Competencia con la fuente curada."""
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
         r.raise_for_status()
@@ -2157,6 +2158,23 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
         identidad = identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
         if identidad:
             canonicos.setdefault(identidad, canal.get("categoria", ""))
+
+    # La fuente curada amplía Competencia sin importar catálogos completos de otros mercados.
+    # Si falla, se conserva la maestra sin borrar canales.
+    if FUENTE_PLUTO_COMPETENCIA:
+        try:
+            r_curada = session.get(FUENTE_PLUTO_COMPETENCIA, timeout=30)
+            r_curada.raise_for_status()
+            for canal in parsear_m3u(r_curada.text):
+                cat = normalizar(canal.get("categoria", ""))
+                if cat not in PLUTO_CATEGORIAS_CANONICAS:
+                    continue
+                identidad = identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
+                if identidad:
+                    canonicos.setdefault(identidad, canal.get("categoria", ""))
+        except Exception as e:
+            print(f"  -> AVISO: no se pudo cargar Competencia curada; no se eliminan canales: {e}")
+            return lineas, 0, 0
 
     if not canonicos:
         return lineas, 0, 0
@@ -2204,7 +2222,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
 
 
 def obtener_ids_pluto_canonicos(session):
-    """Obtiene los IDs canónicos de Retro/Paranormal desde LATAM."""
+    """Obtiene IDs canónicos de Retro/Paranormal desde LATAM y Competencia curada."""
     ids = set()
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
@@ -2217,6 +2235,18 @@ def obtener_ids_pluto_canonicos(session):
                 ids.add(identidad)
     except Exception as e:
         print(f"  -> AVISO: no se pudo cargar el catálogo canónico Pluto LATAM: {e}")
+    if FUENTE_PLUTO_COMPETENCIA:
+        try:
+            r_curada = session.get(FUENTE_PLUTO_COMPETENCIA, timeout=30)
+            r_curada.raise_for_status()
+            for canal in parsear_m3u(r_curada.text):
+                if normalizar(canal.get("categoria", "")) not in PLUTO_CATEGORIAS_CANONICAS:
+                    continue
+                identidad = identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
+                if identidad:
+                    ids.add(identidad)
+        except Exception as e:
+            print(f"  -> AVISO: no se pudo cargar el catálogo curado de Competencia: {e}")
     return ids
 
 
@@ -4783,7 +4813,7 @@ def main():
     # canal, aunque tengan URLs Pluto distintas.
     lineas, pluto_duplicados_existentes = deduplicar_pluto_existente(lineas)
 
-    # 5) Pluto: Retro/Paranormal usan referencia LATAM; Competencia admite fuentes curadas globales.
+    # 5) Pluto: Retro/Paranormal usan LATAM; Competencia usa LATAM + fuente curada global.
     (
         lineas,
         pluto_canonicos_eliminados,
