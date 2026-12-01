@@ -632,9 +632,27 @@ def preserve_previous_order(
     remaining = [
         channel for index, channel in enumerate(channels) if index not in used
     ]
+    unmatched = []
+    for channel in remaining:
+        name = normalize_channel_name(channel.get("name"))
+        same_name = [
+            index for index, existing in enumerate(ordered)
+            if name and normalize_channel_name(existing.get("name")) == name
+        ]
+        if same_name:
+            insert_at = same_name[-1] + 1
+            while (
+                insert_at < len(ordered)
+                and normalize_channel_name(ordered[insert_at].get("name")) == name
+            ):
+                insert_at += 1
+            ordered.insert(insert_at, channel)
+        else:
+            unmatched.append(channel)
+
     if sort_new:
-        remaining.sort(key=sort_key)
-    ordered.extend(remaining)
+        unmatched.sort(key=sort_key)
+    ordered.extend(unmatched)
     return ordered
 
 
