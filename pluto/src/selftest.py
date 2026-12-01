@@ -131,6 +131,7 @@ def main() -> None:
         "VERIFIED_CANDIDATES",
         "LATAM_EXCLUDED_IDS",
         "probe_hls",
+        "REGION_ORDER = CORE_REGION_ORDER + tuple(sorted(set(REGIONS) - set(CORE_REGION_ORDER)))",
         "def build_all(",
         'output = PLAYLIST_DIR / "pluto_all.m3u"',
         "if count <= 0 or not updated",
