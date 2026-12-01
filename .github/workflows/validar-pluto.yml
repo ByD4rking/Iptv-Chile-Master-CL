@@ -189,7 +189,20 @@ jobs:
                   except Exception as exc:
                       result = {"ok": False, "message": type(exc).__name__}
                   status = "HLS FUNCIONAL" if result.get("ok") else "NO REPRODUCIBLE"
-                  print(f"CANDIDATO HLS {region.upper()}: {name} [{channel_id}] -> {status}; {result.get('message', '')}")
+                  audio = ", ".join(
+                      track.get("language_class") or track.get("name") or "idioma desconocido"
+                      for track in result.get("audio_tracks", [])
+                  ) or "sin pistas alternativas declaradas"
+                  subtitles = ", ".join(
+                      track.get("language_class") or track.get("name") or "idioma desconocido"
+                      for track in result.get("subtitle_tracks", [])
+                  ) or "sin subtítulos declarados"
+                  captions = len(result.get("closed_caption_tracks", []))
+                  print(
+                      f"CANDIDATO HLS {region.upper()}: {name} [{channel_id}] -> {status}; "
+                      f"audio={audio}; subtítulos={subtitles}; closed-captions={captions}; "
+                      f"{result.get('message', '')}"
+                  )
           PY
 
       - name: Sondeo HLS real de muestras por región (sin guardar resultados)
