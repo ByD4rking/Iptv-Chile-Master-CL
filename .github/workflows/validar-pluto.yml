@@ -125,11 +125,11 @@ jobs:
               text = (root / f"pluto_{region}.m3u").read_text(encoding="utf-8-sig")
               ids = set(re.findall(r'tvg-id="([^"]+)"', text))
               names = {
-                  re.sub(r"\\s+", " ", value.strip().lower())
+                  re.sub(r"\s+", " ", value.strip().lower())
                   for value in re.findall(r'tvg-name="([^"]+)"', text)
               }
               for name, channel_id in items:
-                  normalized = re.sub(r"\\s+", " ", name.replace(" (ID alternativo)", "").strip().lower())
+                  normalized = re.sub(r"\s+", " ", name.replace(" (ID alternativo)", "").strip().lower())
                   if channel_id in ids:
                       status = "PRESENTE (ID exacto)"
                   elif normalized in names:
