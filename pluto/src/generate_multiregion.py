@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from channels import GROUPS, normalize_channel
 from client import PlutoClient
-from health import audit as audit_hls
+from health import audit as audit_hls, probe as probe_hls
 from regions import REGIONS, Region
 
 
@@ -30,6 +30,35 @@ ABSENCE_CONFIRMATION_RUNS = 3
 ABSENCE_MIN_COVERAGE_RATIO = 0.80
 # Preserved entries get a freshly signed Pluto HLS URL before publication.
 PRESERVE_RETRY_COUNT = 2
+
+# Extra Pluto IDs discovered outside the regional API response. They are added
+# only after a fresh regional JWT and a full HLS master/variant/segment probe.
+VERIFIED_CANDIDATES = {
+    "cl": (
+        ("Nikita", "6ae9d1faa0c7adad77acf7e4", "Series"),
+        ("Nip/Tuck", "6ae9d256d2ae5a36b3d3103d", "Series"),
+        ("Third Watch", "6ae9d288aae217e85689f5e1", "Series"),
+        ("The First 48", "6ad9003ec7dcaeb9825ded70", "Investigación"),
+        ("Crime 360", "6ad9015156079f3c4aa1df01", "Investigación"),
+        ("TNA Wrestling", "62ea4dadce395f0007086df2", "Deportes"),
+        ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+        ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+        ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+        ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+    ),
+    "mx": (
+        ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+        ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+        ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+        ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+    ),
+    "ar": (
+        ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+        ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+        ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+        ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+    ),
+}
 
 # No maximum channel count: every valid channel returned by Pluto is eligible.
 
@@ -217,6 +246,55 @@ def apply_reference_metadata(
     return channels, matched, logos
 
 
+
+def add_verified_candidates(region: Region, client: PlutoClient, channels: list[dict]) -> list[dict]:
+    """Add only manually discovered Pluto IDs whose fresh regional HLS stream works."""
+    candidates = VERIFIED_CANDIDATES.get(region.code, ())
+    if not candidates:
+        return channels
+
+    seen_ids = {str(channel.get("id") or "").strip() for channel in channels}
+    seen_streams = {str(channel.get("stream") or "").strip() for channel in channels}
+    added = 0
+
+    for name, channel_id, category in candidates:
+        if channel_id in seen_ids:
+            continue
+        try:
+            stream = client.build_stream_url(channel_id)
+            result = probe_hls(stream)
+            if not result.get("ok"):
+                print(
+                    f"[{region.code.upper()}] CANDIDATO OMITIDO: {name} "
+                    f"[{channel_id}] -> {result.get('message', 'HLS no válido')}"
+                )
+                continue
+            if stream in seen_streams:
+                continue
+            channels.append({
+                "id": channel_id,
+                "name": name,
+                "stream": stream,
+                "logo": f"https://images.pluto.tv/channels/{channel_id}/colorLogoPNG.png",
+                "category": category,
+                "number": None,
+                "candidate_source": "external_catalog_hls_verified",
+            })
+            seen_ids.add(channel_id)
+            seen_streams.add(stream)
+            added += 1
+            print(f"[{region.code.upper()}] CANDIDATO INCORPORADO: {name} [{channel_id}] (HLS OK)")
+        except Exception as exc:
+            print(
+                f"[{region.code.upper()}] CANDIDATO OMITIDO: {name} "
+                f"[{channel_id}] -> {type(exc).__name__}"
+            )
+
+    if added:
+        print(f"[{region.code.upper()}] Candidatos externos verificados e incorporados: {added}")
+    return channels
+
+
 def fetch_region(region: Region) -> list[dict]:
     client = PlutoClient(region)
     # Un JWT nuevo por región y por ejecución de Actions; nunca se hereda
@@ -244,6 +322,7 @@ def fetch_region(region: Region) -> list[dict]:
             print(f"[{region.code.upper()}] No se pudo procesar {channel_id}: {exc}")
 
     normalized, _, _ = apply_reference_metadata(normalized, region)
+    normalized = add_verified_candidates(region, client, normalized)
 
     print(
         f"[{region.code.upper()}] Canales válidos incorporables: "
