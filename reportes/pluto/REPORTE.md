@@ -2,18 +2,18 @@
 
 ## Playlists regionales
 
-- **AR**: 207 canales, 207 streams
-- **BR**: 194 canales, 194 streams
-- **CL**: 207 canales, 207 streams
+- **AR**: 208 canales, 208 streams
+- **BR**: 195 canales, 195 streams
+- **CL**: 208 canales, 208 streams
 - **ES**: 165 canales, 165 streams
-- **LATAM**: 215 canales, 215 streams
-- **MX**: 212 canales, 212 streams
+- **LATAM**: 216 canales, 216 streams
+- **MX**: 213 canales, 213 streams
 - **US**: 469 canales, 469 streams
 
 ## Salud de streams
 - Archivo: `pluto/output/health/streams.json`
-- Registros: **1669**
+- Registros: **1674**
 
-**Total de canales publicados: 1669**
+**Total de canales publicados: 1674**
 
 Este reporte pertenece exclusivamente al pipeline Pluto y no modifica Principal, GOD ni Generador.
