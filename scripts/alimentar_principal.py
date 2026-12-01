@@ -41,6 +41,19 @@ FUENTES_PLUTO = _SOURCE_SETTINGS["pluto_sources"]
 FUENTE_PLUTO_CANONICA = FUENTES_PLUTO[0]
 FUENTE_PLUTO_COMPETENCIA = next((fuente for fuente in FUENTES_PLUTO if fuente.lower().endswith("/00_competencia.m3u")), "")
 FUENTES_PLUTO_REGIONALES = [fuente for fuente in FUENTES_PLUTO if fuente != FUENTE_PLUTO_COMPETENCIA]
+
+
+def ordenar_fuentes_pluto():
+    """Prioriza LATAM y luego la fuente curada antes de los mercados regionales."""
+    return sorted(
+        FUENTES_PLUTO,
+        key=lambda fuente: (
+            0 if fuente.lower().endswith("pluto_latam.m3u") else 1,
+            0 if fuente == FUENTE_PLUTO_COMPETENCIA else 1,
+            0 if fuente.lower().endswith("pluto.m3u") else 1,
+            fuente,
+        ),
+    )
 # Retro/Paranormal usan LATAM; Competencia usa LATAM más la fuente global curada.
 PLUTO_CATEGORIAS_CANONICAS = {"retro", "zona paranormal", "competencia"}
 
@@ -827,15 +840,7 @@ def reclasificar_pluto_existente(lineas, session):
     # Pluto LATAM es la referencia temática principal. Las listas regionales
     # complementan, pero nunca deben sobrescribir una categoría ya declarada
     # por LATAM. Brasil se corrige después con su regla específica.
-    fuentes_pluto_ordenadas = sorted(
-        FUENTES_PLUTO,
-        key=lambda f: (
-            0 if f.lower().endswith("pluto_latam.m3u") else 1,
-            0 if f == FUENTE_PLUTO_COMPETENCIA else 1,
-            0 if f.lower().endswith("pluto.m3u") else 1,
-            f,
-        ),
-    )
+    fuentes_pluto_ordenadas = ordenar_fuentes_pluto()
 
     for fuente in fuentes_pluto_ordenadas:
         try:
@@ -5057,8 +5062,9 @@ def main():
     print("PLUTO — SOLO FUENTES PROPIAS")
     print("=" * 72)
 
-    for i, fuente in enumerate(FUENTES_PLUTO, 1):
-        print(f"\n[PLUTO {i}/{len(FUENTES_PLUTO)}] {fuente}")
+    fuentes_pluto_importacion = ordenar_fuentes_pluto()
+    for i, fuente in enumerate(fuentes_pluto_importacion, 1):
+        print(f"\n[PLUTO {i}/{len(fuentes_pluto_importacion)}] {fuente}")
         try:
             r = session.get(fuente, timeout=30)
             r.raise_for_status()
