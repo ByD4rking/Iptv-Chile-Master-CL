@@ -209,7 +209,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          import sys\nsys.path.insert(0, "pluto/src")\nfrom regions import REGIONS\nfor code in ("all", *REGIONS.keys(), "latam"):
+          import sys
+          sys.path.insert(0, "pluto/src")
+          from regions import REGIONS
+          for code in ("all", *REGIONS.keys(), "latam"):
               path = Path(f"pluto/output/playlists/pluto_{code}.m3u")
               text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
               count = len(re.findall(r"^#EXTINF:", text, re.MULTILINE))
@@ -299,7 +302,10 @@ jobs:
           import json
           out = ['# 📡 Reporte de estado — Pluto TV', '', '## Playlists regionales', '']
           total = 0
-          import sys\nsys.path.insert(0, 'pluto/src')\nfrom regions import REGIONS\nfor code in ('all', *REGIONS.keys(), 'latam'):
+          import sys
+          sys.path.insert(0, 'pluto/src')
+          from regions import REGIONS
+          for code in ('all', *REGIONS.keys(), 'latam'):
               p = Path(f'pluto/output/playlists/pluto_{code}.m3u')
               text = p.read_text(encoding='utf-8-sig', errors='replace') if p.exists() else ''
               count = sum(1 for x in text.splitlines() if x.startswith('#EXTINF:'))
@@ -383,14 +389,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add pluto/output/playlists/pluto_all.m3u
-          git add pluto/output/playlists/pluto_ar.m3u
-          git add pluto/output/playlists/pluto_br.m3u
-          git add pluto/output/playlists/pluto_cl.m3u
-          git add pluto/output/playlists/pluto_es.m3u
-          git add pluto/output/playlists/pluto_latam.m3u
-          git add pluto/output/playlists/pluto_mx.m3u
-          git add pluto/output/playlists/pluto_us.m3u
+          git add pluto/output/playlists/pluto_*.m3u
           git add pluto/output/health/streams.json
           git add reportes/pluto/REPORTE.md
 
