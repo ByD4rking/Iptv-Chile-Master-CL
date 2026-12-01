@@ -92,6 +92,51 @@ jobs:
               print("POKEMON EN CATALOGO: " + " | ".join(pokemon_matches))
           else:
               print("POKEMON EN CATALOGO: no aparece en ninguna de las seis respuestas regionales actuales de Pluto; no existe una entrada de origen que se pueda reconectar.")
+
+          candidates = {
+              "cl": [
+                  ("Nikita", "6ae9d1faa0c7adad77acf7e4"),
+                  ("Nip/Tuck", "6ae9d256d2ae5a36b3d3103d"),
+                  ("The FBI", "6ae9d26e426c6f08411649d3"),
+                  ("Third Watch", "6ae9d288aae217e85689f5e1"),
+                  ("The First 48", "6ad9003ec7dcaeb9825ded70"),
+                  ("Crime 360", "6ad9015156079f3c4aa1df01"),
+                  ("TNA Wrestling", "62ea4dadce395f0007086df2"),
+              ],
+              "us": [
+                  ("CW Presents WWE NXT", "6a30478d0be0264f4a4e227c"),
+                  ("TNA Wrestling", "59b722526996084038c01e1b"),
+              ],
+              "latam": [
+                  ("Lucha Libre AAA", "5f99a772c54853000797bf18"),
+                  ("DAZN Combat", "64df7a9a44fe100009b6ac5a"),
+                  ("Cazador de Homicidas", "6109a9f5531b840007a4a187"),
+                  ("Pluto TV Mi Obsesión Favorita", "6109ab25b84d6a0007504886"),
+                  ("Claro Sports", "6320d80a66666000086712d7"),
+                  ("Nickelodeon Clásico (ID alternativo)", "5ddd7c348520b40009c347e2"),
+                  ("Pluto TV Cine Acción (ID alternativo)", "670edb8149c4060008e3aec8"),
+                  ("Pluto TV Cine Estelar (ID alternativo)", "670ed8dfc7626f000884c3a8"),
+              ],
+              "es": [
+                  ("Doctor Who", "60d3574e97f10800078455de"),
+              ],
+          }
+          for region, items in candidates.items():
+              text = (root / f"pluto_{region}.m3u").read_text(encoding="utf-8-sig")
+              ids = set(re.findall(r'tvg-id="([^"]+)"', text))
+              names = {
+                  re.sub(r"\\s+", " ", value.strip().lower())
+                  for value in re.findall(r'tvg-name="([^"]+)"', text)
+              }
+              for name, channel_id in items:
+                  normalized = re.sub(r"\\s+", " ", name.replace(" (ID alternativo)", "").strip().lower())
+                  if channel_id in ids:
+                      status = "PRESENTE (ID exacto)"
+                  elif normalized in names:
+                      status = "MISMO NOMBRE, ID DIFERENTE"
+                  else:
+                      status = "AUSENTE DEL CATÁLOGO ACTUAL"
+                  print(f"CANDIDATO {region.upper()}: {name} [{channel_id}] -> {status}")
           PY
 
       - name: Sondeo HLS real de muestras por región (sin guardar resultados)
