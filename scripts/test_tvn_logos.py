@@ -78,6 +78,71 @@ class TvnLogoTests(unittest.TestCase):
         self.assertIn(f'tvg-logo="{logo}"', entry)
         self.assertNotRegex(entry, r'(?<!tvg-)logo="')
 
+    def test_rotated_url_restores_unique_historical_logo_for_same_tvg_id(self):
+        logo = "https://i.ibb.co/vhyghNC/unpre.png"
+        reference = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" tvg-logo="{logo}" logo="{logo}" group-title="Películas Premium",Universal Premiere HD',
+            "https://old.example/universal-premiere-1.m3u8",
+            f'#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" tvg-logo="{logo}" logo="{logo}" group-title="Películas Premium",Universal Premiere HD [Opción 2]',
+            "https://old.example/universal-premiere-2.m3u8",
+            '#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" group-title="Películas Premium",Universal Premiere HD [Opción 3]',
+            "https://old.example/universal-premiere-3.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" group-title="Películas Premium",Universal Premiere HD [Opción 3]',
+            "https://new.example/universal-premiere-3.m3u8",
+        ]
+
+        result, _ = blindar_logos(current, reference)
+        entry = next(line for line in result if line.startswith("#EXTINF"))
+        self.assertIn(f'tvg-logo="{logo}"', entry)
+        self.assertIn(f'logo="{logo}"', entry)
+
+    def test_exact_historical_url_without_logo_stays_without_logo(self):
+        logo = "https://i.ibb.co/vhyghNC/unpre.png"
+        url = "https://streams.example/universal-premiere-option-3.m3u8"
+        reference = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" tvg-logo="{logo}" logo="{logo}" group-title="Películas Premium",Universal Premiere HD',
+            "https://streams.example/universal-premiere-main.m3u8",
+            f'#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" tvg-logo="{logo}" logo="{logo}" group-title="Películas Premium",Universal Premiere HD [Opción 2]',
+            "https://streams.example/universal-premiere-option-2.m3u8",
+            '#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" group-title="Películas Premium",Universal Premiere HD [Opción 3]',
+            url,
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-name="Universal Premiere HD" group-title="Películas Premium",Universal Premiere HD [Opción 3]',
+            url,
+        ]
+
+        result, _ = blindar_logos(current, reference)
+        entry = next(line for line in result if line.startswith("#EXTINF"))
+        self.assertNotRegex(entry, r'(?<!tvg-)logo="')
+        self.assertNotIn('tvg-logo="', entry)
+
+    def test_ambiguous_nonempty_historical_logos_are_not_guessed(self):
+        first = "https://logos.example/first.png"
+        second = "https://logos.example/second.png"
+        reference = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="ambiguous" tvg-name="Canal ambiguo" tvg-logo="{first}" group-title="Series",Canal ambiguo',
+            "https://old.example/one.m3u8",
+            f'#EXTINF:-1 tvg-id="ambiguous" tvg-name="Canal ambiguo" tvg-logo="{second}" group-title="Series",Canal ambiguo [Opción 2]',
+            "https://old.example/two.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="ambiguous" tvg-name="Canal ambiguo" tvg-logo="https://logos.example/current.png" group-title="Series",Canal ambiguo [Opción 3]',
+            "https://new.example/three.m3u8",
+        ]
+
+        result, _ = blindar_logos(current, reference)
+        entry = next(line for line in result if line.startswith("#EXTINF"))
+        self.assertIn('tvg-logo="https://logos.example/current.png"', entry)
+
     def test_other_existing_logo_is_preserved(self):
         other_logo = "https://example.com/other.png"
         reference = ["#EXTM3U"] + channel("Canal de prueba", other_logo)

@@ -623,7 +623,10 @@ def main(args: argparse.Namespace) -> None:
     # Todo logo existente en la versión anterior debe sobrevivir a la actualización.
     old_logo_by_url = defaultdict(set)
     old_logo_by_id = defaultdict(set)
+    old_urls_by_id = defaultdict(set)
     for item in before:
+        if item.get("id") and item.get("url"):
+            old_urls_by_id[item["id"]].add(item["url"])
         if item.get("logo"):
             if item.get("url"):
                 old_logo_by_url[item["url"]].add(item["logo"])
@@ -648,7 +651,21 @@ def main(args: argparse.Namespace) -> None:
             continue
         previous_id = old_logo_by_id.get(item.get("id", ""), set()) if item.get("id") else set()
         if len(previous_id) == 1 and item.get("logo") != next(iter(previous_id)):
-            raise AssertionError(f"Logo histórico perdido al actualizar URL de {item['display_raw']}")
+            # Si la URL exacta ya existía sin logo, no es una pérdida causada
+            # por la sincronización: esa alternativa estaba históricamente
+            # sin logo. La identidad por ID solo exige restauración cuando
+            # la URL rota o es realmente nueva para ese registro.
+            same_url_was_intentionally_unlogoed = (
+                item.get("url") in old_urls_by_id.get(item.get("id", ""), set())
+                and item.get("url") not in old_logo_by_url
+            )
+            if same_url_was_intentionally_unlogoed:
+                continue
+            raise AssertionError(
+                f"Logo histórico perdido al actualizar URL de {item['display_raw']}; "
+                f"id={item.get('id')!r}; esperado={sorted(previous_id)!r}; "
+                f"actual={item.get('logo')!r}; tvg_name={item.get('tvg_name')!r}"
+            )
     # Anime tiene orden alfabético solicitado; las alternativas se ordenan
     # junto a su canal base y no cuentan como nombres independientes.
     anime_order = [
