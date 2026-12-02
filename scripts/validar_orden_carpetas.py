@@ -111,7 +111,7 @@ def validate_special_placements(text):
         errors.append("TV+ debe ir después de Vía X en CHILE.")
 
     entertainment = [(i, channel_key(name), name) for i, (group, name) in enumerate(entries) if normalize(group).strip() == "entretenimiento"]
-    west = [i for i, key, _ in entertainment if key == "west" or "western" in key]
+    west = [i for i, key, _ in entertainment if key == "west" or key.startswith("west ") or "western" in key]
     zoom = [i for i, key, _ in entertainment if "zoom tecnologico" in key]
     zoom_elsewhere = [name for group, name in entries if "zoom tecnologico" in channel_key(name) and normalize(group).strip() != "entretenimiento"]
     if zoom_elsewhere:
