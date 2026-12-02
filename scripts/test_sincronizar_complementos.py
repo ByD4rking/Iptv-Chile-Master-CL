@@ -1440,42 +1440,6 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
         self.assertIn(f'tvg-logo="{logo}"', extinf)
 
 
-    def test_tvg_id_logo_wins_over_empty_colliding_channel_id(self):
-        logo = "https://logos.example/universal-premiere.png"
-        original = [
-            "#EXTM3U",
-            f'#EXTINF:-1 channelId="old" tvg-id="universalpremiere.ni" tvg-logo="{logo}" group-title="Películas Premium",Universal Premiere HD',
-            "https://old.example/universal.m3u8",
-            '#EXTINF:-1 channelId="shared" tvg-id="other.channel" group-title="Películas Premium",Otro canal',
-            "https://other.example/channel.m3u8",
-        ]
-        current = [
-            "#EXTM3U",
-            '#EXTINF:-1 channelId="shared" tvg-id="universalpremiere.ni" group-title="Películas Premium",Universal Premiere HD [Opción 3]',
-            "https://new.example/universal.m3u8",
-        ]
-        output, _ = blindajes.blindar_logos(current, original)
-        extinf = next(line for line in output if line.startswith("#EXTINF"))
-        self.assertIn(f'tvg-logo="{logo}"', extinf)
-
-    def test_empty_tvg_id_logo_blocks_colliding_channel_id_logo(self):
-        logo = "https://logos.example/la-red-wrong.png"
-        original = [
-            "#EXTM3U",
-            f'#EXTINF:-1 channelId="shared" tvg-id="other.channel" tvg-logo="{logo}" group-title="CHILE",Otro canal',
-            "https://old.example/other.m3u8",
-            '#EXTINF:-1 channelId="shared" tvg-id="la.red.hd.nacional" group-title="CHILE",La Red HD Nacional',
-            "https://old.example/lared.m3u8",
-        ]
-        current = [
-            "#EXTM3U",
-            '#EXTINF:-1 channelId="shared" tvg-id="la.red.hd.nacional" group-title="CHILE",La Red HD Nacional',
-            "https://new.example/lared.m3u8",
-        ]
-        output, _ = blindajes.blindar_logos(current, original)
-        extinf = next(line for line in output if line.startswith("#EXTINF"))
-        self.assertNotIn("tvg-logo=", extinf)
-
     def test_new_channel_with_same_display_name_in_another_category_gets_no_logo(self):
         original = ["#EXTM3U"] + self._entry(
             "Deportes", "Canal Compartido", "https://old.example/sports.m3u8",

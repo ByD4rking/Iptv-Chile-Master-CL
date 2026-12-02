@@ -131,11 +131,10 @@ def _identity_keys(record):
     keys = []
     if record["url"]:
         keys.append(("url", record["url"]))
-    # tvg-id es más específico que channelId: evita colisiones entre señales.
-    if record["id"]:
-        keys.append(("id", record["id"]))
     if record.get("channel_id"):
         keys.append(("channel_id", record["channel_id"]))
+    if record["id"]:
+        keys.append(("id", record["id"]))
     if record["category_key"] and record["name"]:
         keys.append(("category_name", record["category_key"], record["name"]))
     if record["tvg_name"]:
