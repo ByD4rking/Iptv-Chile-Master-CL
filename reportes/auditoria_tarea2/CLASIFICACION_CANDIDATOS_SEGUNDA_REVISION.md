@@ -325,3 +325,57 @@ Fuentes de respaldo:
 **Siguiente filtro obligatorio:** cotejo de cada candidato contra la entrada exacta del archivo de favoritos, y luego prueba real del enlace seleccionado. La búsqueda semántica de Library tampoco devolvió contenido del archivo `ss_favorites_20261202.m3u`; no se declara completado el cruce de los 252 favoritos.
 
 No se modificó la playlist maestra, los logos, los archivos protegidos ni `main`.
+
+
+## K. Depuración de identidades y catálogo fuente (02-12-2026)
+
+Se volvió a descargar el catálogo actual de IPTV-org y a comparar las identidades visibles con la playlist maestra de la rama. Esta sección precisa qué casos son altas potenciales, cuáles son alternativas y cuáles ya existen. No reemplaza el cotejo pendiente de los 252 favoritos: el archivo `ss_favorites_20261202.m3u` sigue sin contenido legible mediante Files, por lo que no se puede afirmar que estos casos estén seleccionados por el usuario.
+
+### Fuentes y versiones cotejadas
+
+- IPTV-org `streams/mx.m3u`, blob `3bdd0bdbd52e8c9c51e8c9bc4d9b7e4088490a77`.
+- IPTV-org `streams/us.m3u`, blob `a252c3700588a98d1487a49541ec69cb5b8d2144`.
+- Maestra de esta rama, blob `f795b6ef646b33ae712dc86cdc4d67c4e9fa4651`, 4.676 entradas.
+
+### Candidatos de alta potencial, sujetos a confirmar contra favoritos y reproducción
+
+| Identidad | Registro fuente / endpoint publicado | Evaluación frente a la maestra | Decisión provisional |
+|---|---|---|---|
+| HBO 2 Latin America HD | `HBO2LatinAmerica.us@HD`; `http://45.171.64.30:6060/play/a00i/index.m3u8`; también se publica `https://bantel-cdn1.iptvperu.tv:1936/Bantel_new/hbo2/chunks.m3u8`. | No se encontró entrada con ese nombre en la maestra. | Candidato de alta si figura en favoritos y reproduce. |
+| HBO Latin America | `HBOLatinAmerica.us@SD`; `https://streaming.onnethn.com/HBO/playlist.m3u8`; también `https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/HBO/chunks.m3u8`. | No se encontró entrada con ese nombre en la maestra. | Candidato de alta independiente de HBO 2; sujeto a favoritos y prueba. |
+| Golden Plus | `GoldenPlus.mx@SD`; `http://45.5.118.152:8000/play/a03p/index.m3u8` (catálogo lo etiqueta 1080p). | No se encontró entrada con ese nombre. No fusionar con Golden Edge ni Golden Premier. | Candidato de alta si figura en favoritos y reproduce. |
+| Sky Sports 1 | `SkySports1.mx@SD`; `http://45.228.234.9:8000/play/a06b/index.m3u8` (catálogo lo etiqueta 1080p). | No se encontró entrada con ese nombre. No confundir con Sky Sports 2 u otras señales deportivas. | Candidato de alta si figura en favoritos y reproduce. |
+| TeleHit | `TeleHit.mx@SD`; endpoints publicados: `http://186.148.196.100:8000/play/a01s` y `http://190.61.47.54:8000/play/a029/index.m3u8` (etiquetados 1080p); tercer endpoint `http://200.115.120.1:8000/play/ca048/index.m3u8` (576p). | La maestra contiene **Telehit Musica**, no el canal separado **TeleHit**. IPTV-org también distingue `TeleHit.mx@SD` de `TelehitMusica.mx@SD`. | Candidato de alta separado, no duplicado de Telehit Música. Priorizar los endpoints etiquetados 1080p solo después de probarlos. |
+| Colimdo TV | `https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8`; el sitio del Comité Olímpico Dominicano publica un reproductor “Transmisión en vivo - Colimdo TV”. | No se encontró entrada con ese nombre. Identidad deportiva dominicana respaldada por el sitio oficial y el índice público. | Candidato de alta, pero el endpoint de directorio no está validado: Public IPTV informa 0 reproducibles / 0 de 1 comprobados. Preferir extraer y probar el stream del reproductor oficial. |
+
+Los sufijos de resolución son metadatos del catálogo, no una medición independiente de calidad ni una garantía de reproducción. Los endpoints listados no se declaran operativos hasta prueba real.
+
+### Alternativa de una señal ya integrada
+
+| Identidad | Evidencia | Decisión |
+|---|---|---|
+| The Retro Channel | La maestra ya contiene la señal. Una lista pública actual vuelve a publicar `https://5fd5567570c0e.streamlock.net/theretrochannel/stream/playlist.m3u8`, y otras listas repiten la misma ruta con hostnames distintos. | No crear otra entrada. Tratarlo como posible URL alternativa/mirror de The Retro Channel, pendiente de cotejo literal con el favorito y prueba de reproducción. |
+
+La aparición del mismo endpoint en más de una lista demuestra circulación pública, no disponibilidad en vivo ni estabilidad.
+
+### Confirmados como ya existentes: no proponer como altas
+
+- **VClassic TV (Chile):** existe en la maestra. No confundir con Pluto Classic TV.
+- **TOP Latino TV | PE:** existe en la maestra.
+- **Monterrico TV (Perú):** existe en la maestra.
+- **Tom y Jerry:** existe en la maestra. Solo se evaluaría una URL alternativa si el favorito demuestra que es una señal distinta.
+
+### Exclusiones técnicas
+
+- No usar como candidatos los endpoints de HBO que el catálogo marca explícitamente como `[Geo-blocked]` para una lista general.
+- No dar por operativa ninguna URL solo porque esté publicada en IPTV-org.
+- No agregar TeleHit Música otra vez: ya existe; el candidato distinto es TeleHit.
+- No duplicar The Retro Channel por cada hostname mirror.
+- No importar canales de `spa.m3u`, `eng.m3u` ni de IPTV-org que no estén seleccionados en el archivo de favoritos.
+
+### Estado después de esta revisión
+
+- Maestra: sin modificaciones; 4.676 entradas.
+- Logos, archivos protegidos y `main`: sin modificaciones.
+- Informe: esta sección K agrega una clasificación más precisa y evita confundir TeleHit con Telehit Música.
+- Pendientes obligatorios: lectura/cotejo individual de los 252 favoritos y prueba real de los endpoints candidatos. Hasta resolver ambos, esta lista es una preselección técnica, no una lista autorizada para integrar.
