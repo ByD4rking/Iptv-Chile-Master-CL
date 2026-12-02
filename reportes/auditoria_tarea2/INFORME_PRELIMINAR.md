@@ -145,7 +145,16 @@ Fuente: `https://cdn.jsdelivr.net/gh/streamline-iptv/iptv-playlists@dist/languag
 
 Coincidencias con identidades de favoritos: Monster Jam, Naruto, American Ninja Warrior, Bellator MMA, PFL MMA, Strongman, Strongman Champions League, Swerve Combat, Swerve Sports, FailArmy, FailArmy International, TNA Wrestling, TNA Wrestling Channel, Fear Factor, Investiga y World Billiards TV.
 
-## 4. Decisión de integración
+## 4. Alternativas de spa/eng para canales favoritos ya existentes
+
+Al cruzar las listas por idioma con los nombres seleccionados en favoritos y con las identidades de la lista maestra, se encontraron 48 registros candidatos con URL distinta de las ya publicadas:
+
+- Español: 21 registros. Se concentran en Claro Sports, Euronews Español, France 24 Español, Naruto, Naruto Shippuden, Pluto TV E-Sports, RCN Más, RCN Noticias, TV Éxitos, TVE Star y Video Tour Channel.
+- Inglés: 27 registros. Se concentran en American Ninja Warrior, Bellator MMA, FailArmy, Fear Factor, Monster Jam, Naruto y PFL MMA.
+
+Estos 48 registros no representan 48 canales distintos: hay varias resoluciones, regiones y señales Pluto del mismo canal. La selección final debe evitar repetir una misma señal por variaciones de nombre, conservar el orden OPCIÓN 2/3/4 junto al canal, y priorizar una alternativa útil por encima de acumular variantes redundantes.
+
+## 5. Decisión de integración
 
 - No incorporar las 596 entradas españolas ni las 2.540 inglesas en bloque.
 - Usar ambas fuentes únicamente para localizar señales alternativas de identidades ya seleccionadas en favoritos o expresamente aprobadas.
@@ -153,6 +162,6 @@ Coincidencias con identidades de favoritos: Monster Jam, Naruto, American Ninja 
 - Para cada identidad, conservar la señal principal existente y numerar las señales externas como OPCIÓN 2, OPCIÓN 3, etc.
 - No publicar cambios de playlist hasta completar la revisión de identidad, categoría, URL y disponibilidad.
 
-## 5. Estado de esta entrega
+## 6. Estado de esta entrega
 
 Esta rama contiene el informe de auditoría; todavía no modifica la playlist principal. La integración de canales y alternativas queda pendiente de cerrar la selección y validar las señales, sin tocar `main`.
