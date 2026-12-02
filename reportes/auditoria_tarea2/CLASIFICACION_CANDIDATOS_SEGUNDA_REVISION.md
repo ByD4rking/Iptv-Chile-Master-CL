@@ -249,3 +249,44 @@ La fuente spa y eng repite exactamente la misma URL entre sí; por tanto, es una
 - No se cambió ningún canal, URL, logo, categoría ni orden de la playlist maestra. No se modificó `main`.
 
 **Límite:** la lectura del archivo de 252 favoritos sigue bloqueada en esta sesión. Por eso esta revisión refina identidades y fuentes, pero no asigna estas URLs a entradas favoritas concretas ni declara terminada la comparación individual.
+
+
+## I. Nuevas fuentes externas localizadas para los casos pendientes (02-12-2026)
+
+Esta pasada amplía la búsqueda más allá de `spa.m3u` y `eng.m3u`, usando el catálogo público `iptv-org/iptv` y fichas públicas de canales. Los enlaces siguientes son **pistas de fuente**, no una aprobación de integración ni una prueba de reproducción. Se deben comparar contra el registro exacto del favorito y comprobar funcionamiento antes de incorporarlos.
+
+### Candidatos con URL publicada
+
+| Candidato | Fuente y URL publicada | Estado frente a la maestra de esta rama |
+|---|---|---|
+| HBO 2 Latin America HD | `iptv-org/iptv`, `streams/us.m3u`: `http://45.171.64.30:6060/play/a00i/index.m3u8`; otra variante publicada: `https://bantel-cdn1.iptvperu.tv:1936/Bantel_new/hbo2/chunks.m3u8`; tercera variante marcada geo-blocked: `http://15.204.246.24:8080/HBO2HD/index.m3u8` | No aparece como entrada nominal en la maestra. Tres endpoints distintos; no asumir que son intercambiables ni que funcionan desde Chile. |
+| HBO Latin America | `iptv-org/iptv`, `streams/us.m3u`: `https://streaming.onnethn.com/HBO/playlist.m3u8`; alternativa publicada: `https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/HBO/chunks.m3u8`; tercera variante marcada geo-blocked: `http://15.204.246.24:8080/HBOHD/index.m3u8` | No aparece como entrada nominal en la maestra. Es distinto de HBO 2; conservar separado. |
+| Golden Plus | `iptv-org/iptv`, `streams/mx.m3u`: `http://45.5.118.152:8000/play/a03p/index.m3u8` | No aparece como entrada nominal en la maestra. La fuente lo identifica con ID `GoldenPlus.mx@SD`; no confundir con Golden Edge ni Golden Premier. |
+| Sky Sports 1 | `iptv-org/iptv`, `streams/mx.m3u`: `http://45.228.234.9:8000/play/a06b/index.m3u8` | No aparece como entrada nominal en la maestra. El catálogo lo identifica como `SkySports1.mx@SD`; mantener separado de Sky Sports 2, F1 y otras señales. |
+| TeleHit | `iptv-org/iptv`, `streams/mx.m3u`: `http://186.148.196.100:8000/play/a01s`; `http://190.61.47.54:8000/play/a029/index.m3u8`; `http://200.115.120.1:8000/play/ca048/index.m3u8` | La maestra contiene Telehit Musica, no TeleHit. El catálogo asigna IDs diferentes (`TeleHit.mx@SD` y `TelehitMusica.mx@SD`): no fusionar. Tres endpoints candidatos, sin prueba de reproducción. |
+| Colimdo TV | Ficha pública Public IPTV: `https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8`; ficha identifica país República Dominicana, español y categoría deportes | No aparece como entrada nominal en la maestra. Fuente pública reporta 720p, pero el chequeo de reproducción del sitio no confirmó una fuente reproducible al momento de la consulta. Tratar como candidato no validado. |
+
+### Corrección de las conclusiones anteriores
+
+Las secciones F y H indicaban que HBO 2, HBO Latin America, Golden Plus, Colimdo TV y Sky Sports 1 no tenían fuente localizada. Esa conclusión queda **reemplazada** por esta sección: ahora hay al menos una URL pública publicada para cada uno en fuentes externas. La ausencia en `spa.m3u`/`eng.m3u` no equivale a ausencia global.
+
+### The Retro Channel: más de un endpoint público
+
+Además del endpoint registrado en la maestra y del hostname alternativo ya detectado, se localizaron otras listas públicas que repiten la ruta `/theretrochannel/stream/playlist.m3u8` bajo hostnames distintos, por ejemplo:
+- `https://5fd5567570c0e.streamlock.net/theretrochannel/stream/playlist.m3u8`
+- `https://5df3045a6b70e.streamlock.net/theretrochannel/stream/playlist.m3u8`
+
+Esto refuerza que circulan varios endpoints/mirrors con la misma ruta de canal, pero no certifica que todos estén activos ni que tengan estabilidad equivalente. No crear un canal nuevo por cada hostname; evaluar como posibles alternativas de la entrada existente, una vez cotejado el favorito.
+
+### Reglas para la siguiente etapa
+
+1. Ninguna de estas URLs se añade todavía a la maestra: falta comparar con la URL literal del favorito y validar reproducción.
+2. Las variantes de HBO 2 y HBO Latin America se mantienen como señales distintas.
+3. Golden Plus no se fusiona con Golden Edge ni Golden Premier.
+4. Sky Sports 1 no se fusiona con Sky Sports 2 ni con señales temáticas.
+5. TeleHit se mantiene separado de Telehit Musica.
+6. Colimdo TV se clasifica como canal deportivo de República Dominicana, no como canal chileno ni de entretenimiento.
+7. The Retro Channel se trata como una sola identidad con posibles mirrors, no como varias altas.
+8. No se importa ningún canal externo que no corresponda a un registro seleccionado en favoritos.
+
+**Estado técnico:** esta actualización solo modifica este informe en la rama `feat/tarea-2-favoritos-spa-eng`. La playlist maestra, los logos, los archivos protegidos y `main` permanecen intactos. La comparación individual de las 252 URLs favoritas continúa pendiente porque el archivo de favoritos no ha sido legible en esta sesión.
