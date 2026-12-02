@@ -15,9 +15,9 @@ Conteo actual de las fuentes consultadas en esta pasada:
 
 Los conteos de spa/eng difieren de la primera pasada del informe preliminar (596 y 2.540). Se debe considerar que las referencias `dist` cambiaron entre consultas; esta segunda pasada usa el contenido devuelto actualmente.
 
-## A. Candidatos que parecen ser señales nuevas y tienen coincidencia en las listas por idioma
+## A. Candidatos con posible identidad nueva (NO confirmados)
 
-Estos nombres no aparecen como canal equivalente en la maestra y sí se localizaron en la fuente indicada. Son candidatos para incorporar, siempre que se confirme la URL exacta contra el registro correspondiente del archivo de favoritos y se valide la señal:
+Estos nombres no muestran una coincidencia nominal clara en la maestra y sí se localizaron en la fuente indicada. Esto NO demuestra que sean canales nuevos ni que deban agregarse. Se mantienen como hipótesis hasta comparar la URL exacta del registro de favoritos, comprobar la identidad de la señal y descartar aliases o equivalencias:
 
 | Candidato | Fuente | Categoría propuesta para revisión |
 |---|---|---|
@@ -31,7 +31,7 @@ Estos nombres no aparecen como canal equivalente en la maestra y sí se localiza
 
 No se deben fusionar Strongman con Strongman Champions League ni TNA Wrestling con TNA Wrestling Channel sin comprobar que sean la misma señal. Son nombres distintos y deben conservarse separados si sus URLs/identidades son distintas.
 
-## B. Candidatos que ya tienen identidad equivalente en la maestra: no crear canal principal duplicado
+## B. Candidatos con posible equivalencia nominal en la maestra (no declarar duplicado todavía)
 
 - Comedy Central Latin America → Comedy Central / Comedy Central HD.
 - HBO Pop Latin America → HBO POP HD.
@@ -78,9 +78,9 @@ No se deben fusionar Strongman con Strongman Champions League ni TNA Wrestling c
 - Top Latino TV → TOP Latino TV | PE (revisar región).
 - TeleHit → existe Telehit Musica; confirmar si es la misma señal antes de tratarlo como alternativa.
 
-En estos casos, una URL distinta puede justificar una alternativa junto a la señal existente, pero no un nuevo canal principal.
+En estos casos solo se ha detectado parecido o equivalencia nominal. No declarar duplicado, alternativa ni canal nuevo hasta comparar la URL del favorito con la URL de la maestra y confirmar que ambas señales son la misma. Una región distinta puede ser una señal diferente; una resolución distinta tampoco basta para clasificar.
 
-## C. Candidatos que requieren revisión de identidad o disponibilidad antes de decidir
+## C. Candidatos sin equivalencia nominal clara o con identidad ambigua
 
 - HBO Signature Latin America → HBO Signature SD (ya existe; evaluar solo URL alternativa).
 - HBO 2 Latin America HD: no se encontró una entrada de nombre equivalente; requiere validar identidad y URL.
@@ -93,7 +93,7 @@ En estos casos, una URL distinta puede justificar una alternativa junto a la se�
 - Sky Sports 1: no se encontró ese canal específico; la presencia de Sky Sports F1/LaLiga no lo reemplaza.
 - Golden Plus, TeleHit y Top Latino TV: conservar como revisión regional/identidad, no duplicar automáticamente.
 
-## D. Criterio de integración
+## D. Corrección importante y criterio obligatorio de integración
 
 1. El archivo de favoritos sigue siendo el selector único: no se importa ningún canal de spa/eng que no esté seleccionado allí.
 2. Para cada candidato se debe comparar la URL completa del favorito con la maestra y con la fuente de idioma.
@@ -105,4 +105,4 @@ En estos casos, una URL distinta puede justificar una alternativa junto a la se�
 
 ## Estado
 
-Esta segunda revisión clasifica candidatos y detecta alias evidentes. No modifica la playlist maestra ni archivos protegidos. La incorporación queda pendiente de verificar las URLs exactas del archivo de favoritos, para evitar agregar señales que no correspondan al canal seleccionado.
+Esta segunda revisión es únicamente nominal y orientativa. No constituye una clasificación final de duplicados, alternativas o canales nuevos. La herramienta Files sigue sin exponer el contenido del archivo de favoritos en esta sesión, por lo que no se ha podido cruzar cada una de sus 252 URLs completas. Por tanto, los siete nombres del apartado A NO están aprobados como nuevos; los nombres del apartado B NO están confirmados como duplicados. No se modifica la playlist maestra ni archivos protegidos. La decisión final requiere el cotejo exacto de URL favorito ↔ URL maestra ↔ URL spa/eng, además de validar identidad.
