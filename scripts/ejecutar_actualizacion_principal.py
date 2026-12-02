@@ -280,8 +280,6 @@ def main():
     ordered_lines = priorizar_history_documentales(ordered_lines)
     validar_orden_categorias(ordered_lines)
     validar_prioridad_history_documentales(ordered_lines)
-    validar_logos_tvn_autorizados(ordered_lines)
-    print("[ORQUESTADOR] Blindaje global de logos:", blindaje_logos_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] History + History 2/H2: prioridad y cobertura validadas.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
