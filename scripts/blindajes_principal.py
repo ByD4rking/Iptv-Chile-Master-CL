@@ -170,14 +170,6 @@ def blindar_logos(lineas, referencia):
     for record in current_blocks:
         keys = _identity_keys(record)
         matched = next((key for key in keys if key in candidates), None)
-        if record.get("tvg_name") == _norm("Universal Premiere HD"):
-            identity_candidates = candidates.get(("id", record.get("id", "")), [])
-            print(
-                "[LOGO-DEBUG Universal Premiere] "
-                f"id={record.get('id')!r}; keys={keys!r}; "
-                f"tvg_logo={sorted(identity_candidates[0]) if identity_candidates else None!r}; "
-                f"legacy_logo={sorted(identity_candidates[1]) if identity_candidates else None!r}"
-            )
         extinf = output[record["start"]]
         override = _buscar_logo_autorizado(record, authorized)
         if override:
