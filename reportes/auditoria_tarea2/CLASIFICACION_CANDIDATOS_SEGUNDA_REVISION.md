@@ -82,7 +82,7 @@ En estos casos, una URL distinta puede justificar una alternativa junto a la se�
 
 ## C. Candidatos que requieren revisión de identidad o disponibilidad antes de decidir
 
-- HBO Signature Latin America: no se encontró una entrada de nombre equivalente en la maestra; no confundir con HBO HD genérico.
+- HBO Signature Latin America → HBO Signature SD (ya existe; evaluar solo URL alternativa).
 - HBO 2 Latin America HD: no se encontró una entrada de nombre equivalente; requiere validar identidad y URL.
 - HBO Latin America SD: revisar si es una variante de resolución de HBO o una señal distinta.
 - Golden Plus: no asumir que es Golden HD; confirmar si es un canal independiente.
