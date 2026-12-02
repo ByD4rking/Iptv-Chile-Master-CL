@@ -132,3 +132,40 @@ Importante: estos conteos corresponden a las fuentes completas, no a las 252 ent
 ### Límite que sigue pendiente
 
 El archivo `ss_favorites_20261202.m3u` está localizado en la Library, pero el lector de archivos sigue devolviendo cero líneas legibles. Por eso todavía no se pueden asociar estos hallazgos a cada una de las 252 URLs favoritas ni emitir una clasificación final por favorito. No se ha modificado la playlist maestra, los logos, los archivos protegidos ni `main`.
+
+
+## F. Revisión ampliada del apartado C: identidad y alternativas (02-12-2026)
+
+Se cotejaron los nombres dudosos contra la maestra (4.676 entradas) y las versiones actuales de spa (593) y eng (2.545). Se revisaron coincidencias de nombre, URL literal y, cuando corresponde, el identificador de canal Pluto extraído de la ruta. Esta revisión no sustituye el cruce de las URLs individuales de favoritos, que sigue bloqueado por la falta de lectura del archivo de selección.
+
+| Candidato | Evidencia encontrada | Clasificación provisional |
+|---|---|---|
+| HBO 2 Latin America HD | No aparece con ese nombre en spa/eng ni hay coincidencia nominal fiable en maestra | Sin fuente verificable; no agregar |
+| HBO Latin America SD | No aparece con ese nombre en spa/eng; no se puede deducir que sea una variante de HBO solo por el nombre | Identidad sin confirmar; no agregar |
+| Golden Plus | Sin coincidencia en las fuentes actuales ni en maestra | Sin fuente verificable; no agregar |
+| Claro Musica TV | Sin coincidencia en las fuentes actuales ni en maestra | Sin fuente verificable; no agregar |
+| V Classic TV | No aparece V Classic TV. Eng contiene Pluto TV Classic TV, Classic TV Families, Classic TV Variety y Classic TV Crime Drama, con IDs Pluto distintos. No hay evidencia de que alguno sea V Classic TV | No equivalentes; no sustituir |
+| Colimdo TV | Sin coincidencia en maestra, spa o eng | Sin fuente verificable; no agregar |
+| Sky Sports 1 | No aparece Sky Sports 1 en spa/eng. La señal RTS de la maestra no tiene relación demostrada | Sin fuente verificable; no agregar |
+| TeleHit | No aparece TeleHit en spa/eng. La maestra tiene Telehit Musica, pero el nombre no basta para afirmar que sea la misma señal | Posible relación de marca; identidad pendiente |
+| TV+Pet | No se encontró TV+Pet. La búsqueda amplia devolvió Pluto TV PetrolHeads, pero es una coincidencia textual accidental y no evidencia de un canal de mascotas | Descartar esa asociación; sin fuente verificable |
+| Tom And Jerry | No se encontró coincidencia en las fuentes actuales; la posible relación con “Tom y Jerry” requiere confirmar el registro favorito y la URL | Identidad pendiente |
+| The Retro Channel | spa y eng ofrecen la misma URL entre sí: `https://583ed2f226ac2.streamlock.net/theretrochannel/stream/playlist.m3u8`. La maestra contiene dos entradas The Retro Channel con otro hostname y parámetros, pero la ruta del stream coincide en `/theretrochannel/stream/playlist.m3u8` | Misma señal muy probable; URL alternativa, no canal nuevo. No es duplicado literal |
+| Top Latino TV | La maestra ya tiene TOP Latino TV | Canal ya representado; no agregar como nuevo. Falta comparar la URL favorita para determinar duplicado/alternativa |
+| Monterrico TV | La maestra ya tiene Monterrico TV (Perú) | Canal ya representado; no agregar como nuevo. Falta cotejo de URL favorita |
+| Euronews Spanish | spa ofrece una URL directa Euronews ES y una URL Pluto con ID `60d3583ef310610007fb02b1`. La maestra “Euronews” Pluto usa ese mismo ID | La señal Pluto es la misma señal por ID, aunque URL/token/host difieran: alternativa de URL, no canal nuevo. La URL directa ES es otra ruta de distribución y debe validarse por el favorito antes de integrarla |
+| Red Bull TV ES | spa ofrece Pluto con ID `67813f893886aa863497733d`; la maestra “Red Bull TV” Pluto usa el mismo ID. spa también ofrece una señal directa 1080p distinta | Pluto: misma señal por ID, no canal nuevo; URL alternativa/token. Directa 1080p: posible alternativa regional/calidad, pendiente de URL favorita |
+| Fail Army | eng ofrece Fail Army 720p por Wurl; la maestra contiene FailArmy Pluto con IDs distintos de esa URL Wurl | Misma marca/canal probable, distribución diferente; alternativa candidata, no duplicado literal ni alta aprobada |
+| FailArmy International | eng ofrece variantes Wurl por países (AU, DK, FI, IN, MX, NL, NO, SE, entre otras) y también señales Pluto FailArmy con IDs diferentes a los de la maestra | No importar el lote completo. Son feeds regionales/variantes de distribución; solo considerar el registro exacto elegido en favoritos y su región |
+
+### Decisiones de esta pasada
+
+1. No hay base para agregar HBO 2 Latin America HD, HBO Latin America SD, Golden Plus, Claro Musica TV, V Classic TV, Colimdo TV o Sky Sports 1 desde las fuentes spa/eng actuales.
+2. No confundir TV+Pet con Pluto TV PetrolHeads.
+3. The Retro Channel es una alternativa de URL muy probable para la señal que ya existe; no crear otro canal.
+4. Top Latino TV y Monterrico TV ya están representados en la maestra; no crear entradas nuevas por nombre.
+5. Euronews y Red Bull TV tienen coincidencia de ID Pluto entre fuente y maestra. Son la misma señal Pluto con distinta URL de sesión/token, no canales nuevos.
+6. Fail Army / FailArmy International requieren selección individual de favorito y región; no importar todas las variantes.
+7. TeleHit y Tom And Jerry quedan pendientes de identidad; no asumir que Telehit Musica o Tom y Jerry son equivalentes sin comparar el registro favorito.
+
+**Límite de auditoría:** estas conclusiones se basan en los nombres/URLs localizados en maestra y fuentes actuales. No se declara la clasificación final de cada favorito porque el archivo `ss_favorites_20261202.m3u` sigue sin poder leerse desde Files en esta sesión. No se modificó la playlist maestra, los logos, los archivos protegidos ni `main`.
