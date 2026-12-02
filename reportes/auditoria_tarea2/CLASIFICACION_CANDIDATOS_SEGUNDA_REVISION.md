@@ -203,3 +203,49 @@ Se amplió la búsqueda por nombres parciales y se extrajeron los IDs de canal P
 | TV+Pet | Sin señal identificada; no confundir con PetrolHeads |
 
 **Límite sin resolver:** no se pudo recuperar el contenido de las 252 entradas de `ss_favorites_20261202.m3u` en esta sesión. Por tanto, no se atribuye a ningún favorito una URL que no se ha podido leer. No se modifica la playlist maestra ni `main`.
+
+
+## H. Segunda pasada de fuentes y regiones (02-12-2026)
+
+Se descargaron nuevamente las listas publicadas en `dist`: spa = 593 entradas y eng = 2.545 entradas. Los nombres consultados que no aparecen en ninguna de las dos listas son HBO 2, HBO Latin America, Golden Plus, Claro Música, Colimdo, Sky Sports 1, TV+Pet, TeleHit, Tom y Jerry, TOP Latino y Monterrico. Esto no prueba que no existan en otras fuentes; solo confirma que no hay coincidencia nominal en estas dos listas actuales.
+
+### TeleHit: identidad confirmada por fuente primaria
+
+TelevisaUnivision mantiene páginas de marca separadas para **TeleHit** y **TeleHit Música**. Su comunicado corporativo de 2020 también explica que son señales distintas, con programación diferenciada. Fuentes:
+- https://corporate.televisaunivision.com/es/brand/telehit/
+- https://corporate.televisaunivision.com/brand/telehit-musica/
+- https://prensa.televisa.com/historicos/televisa-networks-nueva-oferta-musical/
+
+La maestra contiene Telehit Musica, pero no una entrada llamada TeleHit. Las listas spa/eng actuales tampoco entregan una URL para TeleHit. Decisión: **no confundir ni descartar TeleHit como duplicado de Telehit Musica**; mantenerlo como candidato independiente, sin inventar URL ni incorporarlo hasta localizar un enlace verificable del favorito.
+
+### FailArmy: separar señales regionales
+
+La lectura de los JWT de las URLs Pluto (sin conservar ni publicar tokens) muestra que varios registros eng apuntan a regiones distintas. Entre los IDs observados hay claims de país/mercado US, SE, CA, MX, ES, FR, IT, DK y NO. La maestra ya tiene los IDs Pluto `5ebaccf1734aaf0007142c86` y `5f1abf5fafb5ee0007d4d0ca`; los otros IDs de la fuente no deben tratarse como simples URLs nuevas de esos mismos canales. Decisión: clasificar los restantes como feeds regionales/variantes pendientes de selección, no importar en bloque y no reemplazar la señal principal.
+
+### Red Bull TV ES: feed latinoamericano directo identificado
+
+La fuente spa ofrece un feed MediaTailor cuyo identificador de canal incluye `WORBLATAMES`, indicio explícito de distribución latinoamericana en español, además de la variante Pluto cuyo ID ya está en la maestra. La maestra también tiene una señal Wurl española/internacional y la señal Pluto. Decisión: el feed MediaTailor es un **candidato de alternativa directa LATAM/ES**, distinto de la URL actual; no agregarlo hasta confirmar que el registro de favoritos apunta a esa variante y validar reproducción.
+
+### Euronews Español: feeds separados por distribución
+
+La fuente spa contiene:
+- Pluto ID `619d59b7cbef25000728221c`, ya representado en la maestra.
+- Pluto ID `60d3583ef310610007fb02b1`, también representado en la maestra.
+- Feed directo Akamai `euronews-es`, que es una ruta distinta de distribución y no una URL idéntica a las señales Pluto.
+
+Decisión: no crear entradas duplicadas para los IDs Pluto. El feed Akamai queda como alternativa directa potencial, pendiente de confirmar contra el enlace exacto del favorito.
+
+### The Retro Channel
+
+La fuente spa y eng repite exactamente la misma URL entre sí; por tanto, es una sola candidata de fuente, no dos alternativas. La maestra tiene la misma ruta de stream bajo otro hostname y parámetros. No es duplicado literal, y la diferencia de hostname impide declararlo idéntico solo por la ruta. Decisión: conservar como posible mirror/endpoint alternativo para prueba posterior, no crear un canal nuevo.
+
+### Resultado de esta pasada
+
+- Confirmado: TeleHit es una señal distinta de Telehit Música, pero no se localizó URL candidata en spa/eng.
+- Identificado: Red Bull TV ES dispone de feed directo marcado para LATAM/ES; queda pendiente cotejo con favorito y prueba.
+- Afinado: FailArmy tiene varias variantes regionales, no intercambiables automáticamente.
+- Confirmado: los feeds Pluto de Euronews y Red Bull con IDs coincidentes ya están representados en la maestra.
+- Sin coincidencia en spa/eng actuales: HBO 2, HBO Latin America, Golden Plus, Claro Música, Colimdo, Sky Sports 1 y TV+Pet.
+- No se cambió ningún canal, URL, logo, categoría ni orden de la playlist maestra. No se modificó `main`.
+
+**Límite:** la lectura del archivo de 252 favoritos sigue bloqueada en esta sesión. Por eso esta revisión refina identidades y fuentes, pero no asigna estas URLs a entradas favoritas concretas ni declara terminada la comparación individual.
