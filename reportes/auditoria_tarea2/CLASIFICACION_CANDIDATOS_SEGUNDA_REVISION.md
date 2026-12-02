@@ -290,3 +290,38 @@ Esto refuerza que circulan varios endpoints/mirrors con la misma ruta de canal, 
 8. No se importa ningún canal externo que no corresponda a un registro seleccionado en favoritos.
 
 **Estado técnico:** esta actualización solo modifica este informe en la rama `feat/tarea-2-favoritos-spa-eng`. La playlist maestra, los logos, los archivos protegidos y `main` permanecen intactos. La comparación individual de las 252 URLs favoritas continúa pendiente porque el archivo de favoritos no ha sido legible en esta sesión.
+
+
+## J. Revisión de respaldo y estado de validación (02-12-2026)
+
+Se contrastó el nuevo hallazgo de Colimdo TV con el sitio del Comité Olímpico Dominicano y con dos índices públicos de listas M3U. El sitio del Comité Olímpico Dominicano presenta una sección “Transmisión en vivo - Colimdo TV”; Public IPTV identifica el canal como dominicano, en español y de categoría deportes, y publica el endpoint `https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8`. Otro directorio independiente repite el mismo endpoint. Esto confirma la identidad/categoría y que el enlace circula públicamente, pero **no confirma que reproduzca en este momento**: Public IPTV informa “0 playable · 0/1 checked”. No se debe marcar como URL validada ni operativa todavía.
+
+Fuentes de respaldo:
+- Sitio del Comité Olímpico Dominicano: https://colimdo.org/ (incluye “Transmisión en vivo - Colimdo TV”).
+- Public IPTV, ficha de Colimdo TV: https://publiciptv.com/channels/colimdotvdo
+- Public IPTV, M3U de República Dominicana: https://publiciptv.com/countries/do/m3u
+- IPTV-org, catálogo de streams México: https://github.com/iptv-org/iptv/blob/master/streams/mx.m3u
+- IPTV-org, catálogo de streams Estados Unidos: https://github.com/iptv-org/iptv/blob/master/streams/us.m3u
+
+### Matriz de validación actualizada
+
+| Candidato | Identidad / fuente | URL pública localizada | Reproducción confirmada | Frente a maestra |
+|---|---|---|---|---|
+| HBO 2 Latin America HD | Nombre/ID en catálogo IPTV-org | Sí, 3 endpoints listados | No | No aparece con ese nombre; pendiente cotejo de favorito |
+| HBO Latin America | Nombre/ID en catálogo IPTV-org | Sí, 3 endpoints listados | No | No aparece con ese nombre; pendiente cotejo de favorito |
+| Golden Plus | ID `GoldenPlus.mx@SD` en catálogo IPTV-org | Sí, 1 endpoint | No | No aparece con ese nombre; pendiente cotejo de favorito |
+| Sky Sports 1 | ID `SkySports1.mx@SD` en catálogo IPTV-org | Sí, 1 endpoint | No | No aparece con ese nombre; pendiente cotejo de favorito |
+| TeleHit | ID `TeleHit.mx@SD`, distinto de `TelehitMusica.mx@SD` | Sí, 3 endpoints | No | Maestra solo contiene Telehit Musica; candidato separado |
+| Colimdo TV | Comité Olímpico Dominicano; deportes, República Dominicana | Sí, 1 endpoint repetido en directorios | No; índice informa 0 fuentes reproducibles comprobadas | No aparece con ese nombre; candidato separado |
+| The Retro Channel | Nombre repetido en listas públicas y misma ruta de stream | Sí, endpoints/mirrors múltiples | No | La maestra ya tiene la señal; evaluar mirror, no crear otro canal |
+
+### Interpretación técnica
+
+- “URL publicada” no significa “URL viva”. Los endpoints HTTP y los servidores de terceros pueden estar caídos, bloqueados por geografía, requerir cabeceras o haber sido retirados.
+- La herramienta de consulta web no pudo abrir directamente varios endpoints M3U8. Ese resultado no demuestra que estén muertos, pero tampoco permite aprobarlos como funcionales.
+- Por esta razón, todos los candidatos nuevos quedan en estado **pendiente de prueba real en reproductor**. No subirlos a la maestra como señales funcionales hasta verificar reproducción y estabilidad.
+- Para Colimdo TV, priorizar el reproductor o enlace que publique el propio Comité Olímpico Dominicano; usar el endpoint de directorio solo como pista y comprobar que corresponda al mismo feed oficial.
+
+**Siguiente filtro obligatorio:** cotejo de cada candidato contra la entrada exacta del archivo de favoritos, y luego prueba real del enlace seleccionado. La búsqueda semántica de Library tampoco devolvió contenido del archivo `ss_favorites_20261202.m3u`; no se declara completado el cruce de los 252 favoritos.
+
+No se modificó la playlist maestra, los logos, los archivos protegidos ni `main`.
