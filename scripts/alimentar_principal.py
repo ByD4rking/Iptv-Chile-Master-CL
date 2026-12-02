@@ -4713,12 +4713,12 @@ def reordenar_canales_especiales(lineas):
         bloques = restantes
 
     # Los dos WEST deben preceder a todas las señales Zoom Tecnológico.
-    west = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
+    west = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or clave_bloque(b).startswith("west ") or "cine western" in clave_bloque(b))]
     zoom = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and "zoom tecnologico" in clave_bloque(b)]
     if west and zoom:
         ids = {id(b) for b in zoom}
         restantes = [b for b in bloques if id(b) not in ids]
-        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
+        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or clave_bloque(b).startswith("west ") or "cine western" in clave_bloque(b))]
         if anclas:
             restantes[anclas[-1] + 1:anclas[-1] + 1] = zoom
             bloques = restantes
