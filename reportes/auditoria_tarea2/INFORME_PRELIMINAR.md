@@ -24,7 +24,7 @@ Archivo revisado: `ss_favorites_20261202.m3u`.
 | URLs ya presentes en la lista maestra | 103 |
 | URLs distintas que no están en la maestra | 149 |
 | Identidades con nombre coincidente en la maestra entre las URLs nuevas | 30 |
-| Identidades nuevas detectadas entre las URLs nuevas | 76 |
+| Nombres sin coincidencia exacta normalizada entre las URLs nuevas | 76 |
 
 Las 149 URLs no presentes no equivalen a 149 canales nuevos: varias pertenecen a un mismo canal y deben tratarse como señales alternativas, no como canales independientes.
 
@@ -34,13 +34,12 @@ Entre las coincidencias de nombre se identificaron, entre otras: Distrito Comedi
 
 Las URLs distintas de estas identidades deben evaluarse como alternativas y colocarse junto a su señal correspondiente. No se debe crear otra entrada principal solo por una variación del nombre.
 
-### Identidades nuevas detectadas en favoritos
+### Nombres candidatos sin coincidencia exacta normalizada
 
 La comparación por nombre exacto normalizado detectó estas candidatas nuevas:
 
 - Comedy Central Latin America
 - HBO Pop Latin America
-- Distrito Comedia
 - CNN en Español
 - HBO Family Latin America
 - Tom And Jerry
@@ -116,7 +115,7 @@ La comparación por nombre exacto normalizado detectó estas candidatas nuevas:
 - Investiga
 - World Billiards TV
 
-Nota: esta lista es un inventario de identidades candidatas; antes de integrarlas se debe resolver cualquier coincidencia por alias, franquicia o nombre regional, comprobar la URL y asignar la categoría de la lista maestra.
+Nota: la comparación de nombres es exacta tras normalizar acentos y etiquetas de resolución. Estos 76 nombres no tienen coincidencia exacta normalizada, pero todavía deben revisarse por alias, franquicia o nombre regional antes de declararlos canales realmente nuevos. También se debe comprobar la URL y asignar la categoría de la lista maestra.
 
 ## 2. Lista en español — `spa.m3u`
 
