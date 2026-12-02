@@ -28,7 +28,8 @@ permissions:
 
 concurrency:
   group: validar-estabilidad-${{ github.ref }}
-  cancel-in-progress: false
+  # Una ejecución antigua bloqueada no debe dejar pendiente la validación del último commit.
+  cancel-in-progress: true
 
 jobs:
   validar:
