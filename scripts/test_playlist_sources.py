@@ -28,15 +28,15 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
     def test_curated_competition_source_is_imported_but_not_used_as_refresh_catalog(self):
         principal = load_principal_settings()
         source = next(url for url in principal["pluto_sources"] if url.endswith("/00_competencia.m3u"))
-        self.assertEqual(source, "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/6950026a72b9909eb3f2bd7066e0f7ff2464a946/pluto/00_competencia.m3u")
+        self.assertEqual(source, "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/7ba8959ea5592b9a3c1514b18da9dd25503ceb0f/pluto/00_competencia.m3u")
         self.assertNotIn(source, principal["pluto_catalog_sources"])
         content = (ROOT / "pluto" / "00_competencia.m3u").read_text(encoding="utf-8")
         channels = ap.parsear_m3u(content)
-        self.assertEqual(len(channels), 12)
+        self.assertEqual(len(channels), 8)
         ids = {ap.identidad_pluto(item.get("extinf", ""), item.get("url", "")) for item in channels}
-        self.assertEqual(len(ids), 12)
+        self.assertEqual(len(ids), 8)
         categories = [item.get("categoria") for item in channels]
-        self.assertEqual(categories.count("Competencia"), 10)
+        self.assertEqual(categories.count("Competencia"), 6)
         self.assertEqual(categories.count("Deportes"), 2)
 
     def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
