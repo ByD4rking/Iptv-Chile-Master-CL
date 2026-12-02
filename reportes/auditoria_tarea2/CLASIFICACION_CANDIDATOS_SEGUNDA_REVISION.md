@@ -106,3 +106,29 @@ En estos casos solo se ha detectado parecido o equivalencia nominal. No declarar
 ## Estado
 
 Esta segunda revisión es únicamente nominal y orientativa. No constituye una clasificación final de duplicados, alternativas o canales nuevos. La herramienta Files sigue sin exponer el contenido del archivo de favoritos en esta sesión, por lo que no se ha podido cruzar cada una de sus 252 URLs completas. Por tanto, los siete nombres del apartado A NO están aprobados como nuevos; los nombres del apartado B NO están confirmados como duplicados. No se modifica la playlist maestra ni archivos protegidos. La decisión final requiere el cotejo exacto de URL favorito ↔ URL maestra ↔ URL spa/eng, además de validar identidad.
+
+
+## E. Cotejo técnico adicional de URLs de las fuentes completas (02-12-2026)
+
+Se volvió a descargar la maestra de esta rama y las referencias actuales `dist` de `spa.m3u` y `eng.m3u`, y se compararon URLs completas, carácter por carácter:
+
+| Archivo | Entradas | URL exactas encontradas en la maestra | URLs no idénticas a la maestra |
+|---|---:|---:|---:|
+| Maestra | 4.676 | — | — |
+| spa.m3u | 593 | 127 | 466 |
+| eng.m3u | 2.545 | 15 | 2.530 |
+
+Importante: estos conteos corresponden a las fuentes completas, no a las 252 entradas del archivo de favoritos. Que una URL de spa/eng no aparezca idéntica en la maestra no demuestra que sea una alternativa válida ni un canal nuevo. Puede ser otra URL de la misma señal, otra región, otra resolución o un canal diferente. Tampoco se deben importar entradas fuera de favoritos.
+
+### Hallazgos puntuales que sí permite afirmar el cotejo
+
+- **VM Latino:** la URL de la fuente coincide exactamente con una URL presente en la maestra. Es un duplicado exacto de esa señal/fuente; no agregar esa misma URL otra vez. La maestra también tiene variantes con parámetros adicionales, por lo que no se deben confundir con URLs literalmente idénticas.
+- **Canal Cine Dios:** la URL encontrada en spa no coincide exactamente con ninguna URL de la maestra y no apareció una coincidencia nominal clara. Sigue siendo candidato por verificar, no alta aprobada.
+- **Strongman:** spa/eng contiene una señal llamada Strongman y varias entradas llamadas Strongman Champions League. Sus URLs son distintas entre sí y no coinciden exactamente con las de la maestra. No fusionar ambos nombres ni declarar canal nuevo sin cotejar la URL del favorito y validar la identidad.
+- **Swerve Combat:** aparecen tres URLs distintas en eng para el mismo nombre. Ninguna coincide exactamente con la maestra. Son candidatas a alternativas entre sí o a selección de una fuente, pero no se puede elegir ni agregar sin comprobar la URL del favorito y la señal.
+- **Swerve Sports:** aparece una URL Pluto en eng que no coincide literalmente con una URL de la maestra. La diferencia de token/sesión puede cambiar la URL completa aunque el identificador de canal sea el mismo; comprobar el ID de canal y el favorito antes de clasificar.
+- **TNA Wrestling / TNA Wrestling Channel:** eng contiene dos señales con URLs distintas. No son duplicados exactos entre sí. La entrada de la maestra llamada “TN 🇦🇷” no constituye evidencia suficiente de que sea la misma señal; no fusionar por semejanza textual.
+
+### Límite que sigue pendiente
+
+El archivo `ss_favorites_20261202.m3u` está localizado en la Library, pero el lector de archivos sigue devolviendo cero líneas legibles. Por eso todavía no se pueden asociar estos hallazgos a cada una de las 252 URLs favoritas ni emitir una clasificación final por favorito. No se ha modificado la playlist maestra, los logos, los archivos protegidos ni `main`.
