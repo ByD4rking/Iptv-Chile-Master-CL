@@ -10,6 +10,7 @@ import requests
 import alimentar_principal as alimentador
 from blindajes_principal import (
     blindar_logos,
+    fijar_zoom_tras_le_temes,
     ordenar_categorias_definitivo,
     priorizar_history_documentales,
     restaurar_categoria_bloqueada,
@@ -352,6 +353,10 @@ def main():
     validar_logos_chile_tv(ordered_lines, original_lines)
     validar_logos_tvn_autorizados(ordered_lines)
     print("[ORQUESTADOR] Blindaje global de logos:", blindaje_logos_stats)
+
+    # Paso terminal determinista: la regla de Zoom Tecnológico no puede quedar
+    # rota por canales nuevos o reordenamientos previos (bloqueaba la publicación).
+    ordered_lines = fijar_zoom_tras_le_temes(ordered_lines)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")

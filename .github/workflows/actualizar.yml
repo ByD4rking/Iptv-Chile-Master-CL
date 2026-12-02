@@ -100,7 +100,11 @@ jobs:
             scripts/test_m3ucl_resilience.py \
             scripts/test_history_documentales.py \
             scripts/validar_orden_carpetas.py \
-            scripts/test_orden_carpetas.py
+            scripts/test_orden_carpetas.py \
+            scripts/test_fijar_zoom.py
+
+      - name: Probar fijación terminal de Zoom Tecnológico
+        run: python -m unittest scripts.test_fijar_zoom -v
 
       - name: Probar detector de cambios de fuentes
         run: python -m unittest scripts.test_auditar_fuentes

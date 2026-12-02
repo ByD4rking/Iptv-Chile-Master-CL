@@ -490,3 +490,53 @@ def validar_orden_categorias(lineas):
     if expected != list(lineas):
         raise AssertionError("El orden global de categorías no respeta el blindaje definitivo.")
     return True
+
+
+def fijar_zoom_tras_le_temes(lineas):
+    """Fija Zoom Tecnológico justo después de ¿Le temes a la oscuridad? en Entretenimiento.
+
+    Es la misma regla que exige validar_orden_carpetas.py. Se aplica como paso
+    terminal determinista: ningún canal nuevo, alternativa o reordenamiento
+    previo puede quedar entre ambos y bloquear la publicación. Solo mueve
+    bloques completos (EXTINF + sus líneas de opciones/URL); no borra, no
+    renombra y no toca logos ni URLs. Si falta alguno de los dos, no hace nada.
+    """
+    from validar_orden_carpetas import channel_key, normalize
+
+    lineas = list(lineas)
+    inicios = [i for i, l in enumerate(lineas) if l.startswith("#EXTINF")]
+    if not inicios:
+        return lineas
+    prefijo = lineas[:inicios[0]]
+    bloques = [
+        lineas[inicio:(inicios[n + 1] if n + 1 < len(inicios) else len(lineas))]
+        for n, inicio in enumerate(inicios)
+    ]
+
+    def _datos(bloque):
+        cabecera = bloque[0]
+        grupo = re.search(r'group-title="([^"]*)"', cabecera)
+        nombre = cabecera.split(",", 1)[1].strip() if "," in cabecera else ""
+        return normalize(grupo.group(1)).strip() if grupo else "", channel_key(nombre)
+
+    entretenimiento = [(b, *_datos(b)) for b in bloques]
+    le_temes = [i for i, (_, g, k) in enumerate(entretenimiento)
+                if g == "entretenimiento" and k.startswith("le temes a la oscuridad")]
+    zoom = [i for i, (_, g, k) in enumerate(entretenimiento)
+            if g == "entretenimiento" and "zoom tecnologico" in k]
+    if not le_temes or not zoom:
+        return lineas
+
+    ids_zoom = set(zoom)
+    restantes = [b for i, b in enumerate(bloques) if i not in ids_zoom]
+    mover = [bloques[i] for i in zoom]
+    # Ancla: último bloque «Le temes» entre los que no son Zoom.
+    ancla = max(
+        i for i, b in enumerate(restantes)
+        if _datos(b)[0] == "entretenimiento" and _datos(b)[1].startswith("le temes a la oscuridad")
+    )
+    restantes[ancla + 1:ancla + 1] = mover
+    salida = list(prefijo)
+    for bloque in restantes:
+        salida.extend(bloque)
+    return salida
