@@ -111,15 +111,15 @@ def validate_special_placements(text):
         errors.append("TV+ debe ir después de Vía X en CHILE.")
 
     entertainment = [(i, channel_key(name), name) for i, (group, name) in enumerate(entries) if normalize(group).strip() == "entretenimiento"]
-    le_temes = [i for i, key, _ in entertainment if key.startswith("le temes a la oscuridad")]
+    west = [i for i, key, _ in entertainment if key == "west" or key.startswith("west ") or "western" in key]
     zoom = [i for i, key, _ in entertainment if "zoom tecnologico" in key]
     zoom_elsewhere = [name for group, name in entries if "zoom tecnologico" in channel_key(name) and normalize(group).strip() != "entretenimiento"]
     if zoom_elsewhere:
         errors.append(f"Zoom Tecnológico debe estar en Entretenimiento, no en otra carpeta: {zoom_elsewhere}")
-    if zoom and not le_temes:
-        errors.append("Falta ¿Le temes a la oscuridad? antes de Tecnología en Entretenimiento.")
-    if zoom and le_temes and min(zoom) != max(le_temes) + 1:
-        errors.append("Tecnología debe ir inmediatamente después de ¿Le temes a la oscuridad? en Entretenimiento.")
+    if zoom and len(west) < 2:
+        errors.append("Deben existir los dos canales WEST antes de Zoom Tecnológico en Entretenimiento.")
+    if zoom and west and max(west) >= min(zoom):
+        errors.append("Zoom Tecnológico debe ir después de los dos canales WEST en Entretenimiento.")
 
     pauta = [(group, name) for group, name in entries if channel_key(name).startswith("pauta")]
     if pauta and any(normalize(group).strip() != "noticieros" for group, _ in pauta):
