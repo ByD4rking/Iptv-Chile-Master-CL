@@ -169,3 +169,37 @@ Se cotejaron los nombres dudosos contra la maestra (4.676 entradas) y las versio
 7. TeleHit y Tom And Jerry quedan pendientes de identidad; no asumir que Telehit Musica o Tom y Jerry son equivalentes sin comparar el registro favorito.
 
 **Límite de auditoría:** estas conclusiones se basan en los nombres/URLs localizados en maestra y fuentes actuales. No se declara la clasificación final de cada favorito porque el archivo `ss_favorites_20261202.m3u` sigue sin poder leerse desde Files en esta sesión. No se modificó la playlist maestra, los logos, los archivos protegidos ni `main`.
+
+
+## G. Correcciones y verificación adicional de identidades (02-12-2026)
+
+Se amplió la búsqueda por nombres parciales y se extrajeron los IDs de canal Pluto de las URLs, evitando comparar tokens JWT completos como si identificaran canales distintos.
+
+### Correcciones importantes
+
+- **V Classic TV:** corrección de la revisión anterior. Sí existe en la maestra como **VClassic TV (Chile)**. La fuente eng no ofrece una señal con ese nombre; ofrece varios canales Pluto “Classic TV” (Comedy, Crime Drama, Drama, Families y Pluto TV Classic TV) con IDs distintos. No son equivalentes demostrados a VClassic TV. Resultado: el favorito V Classic TV ya está representado en la maestra; no agregar Pluto Classic TV como sustituto.
+- **Tom And Jerry:** la maestra contiene **Tom y Jerry**. No aparece una entrada correspondiente en spa/eng actuales. Resultado: ya está representado nominalmente; no crear un canal nuevo. La comparación URL favorita sigue pendiente.
+- **TeleHit:** corrección importante. La maestra solo tiene **Telehit Musica**, pero TeleHit y Telehit Musica son canales separados de Televisa. La guía de canales consultada enumera ambos por separado; el catálogo IPTV-org también asigna IDs distintos: `TeleHit.mx@SD` y `TelehitMusica.mx@SD`. Referencias: [IPTV-org, streams de México](https://github.com/iptv-org/iptv/blob/master/streams/mx.m3u), [guía de canales con Telehit y Telehit Música](https://assets.tigocloud.net/j1bxozgharz5/1jf3ARNDrKciQUBDpLRzYq/aea34748cd6bbe5241974500b9259e8c/GUIA_CANALES_25102024.pdf#page=15). Resultado: TeleHit no debe descartarse como duplicado de Telehit Musica; es una señal distinta si ese es el favorito seleccionado. Aún falta URL favorita/fuente de origen para elegir enlace.
+- **Euronews:** las URLs Pluto de la fuente contienen IDs `619d59b7cbef25000728221c` (Euronews Español) y `60d3583ef310610007fb02b1` (Euronews Spanish). Ambos IDs ya aparecen en la maestra como Euronews Español y Euronews, respectivamente. Resultado: las variantes Pluto ya están representadas; no agregar como canales nuevos. La URL directa de Akamai en español no es URL literal idéntica y queda como posible alternativa de distribución, solo si corresponde al favorito.
+- **Red Bull TV:** el ID Pluto `67813f893886aa863497733d` coincide con la señal Red Bull TV de la maestra. Resultado: la variante Pluto ya está representada; no agregar otra entrada como canal nuevo. Las URLs directas Wurl/MediaTailor/Akamai de otras regiones son feeds alternativos potenciales, pero no se debe importar ninguno sin comprobar el favorito y la región.
+- **FailArmy:** la fuente eng contiene IDs Pluto `5ebaccf1734aaf0007142c86` y `5f1abf5fafb5ee0007d4d0ca`, que ya están en la maestra. Esas URLs son sesiones/tokens de la misma señal por ID, no nuevos canales ni nuevas alternativas editoriales. Otros IDs Pluto de la fuente (`554158e864526b29254ff105`, `6178037c35922000072a2ff5`, `62bdb5500c21270007218ce1`, entre otros) no están en la maestra y requieren verificar región/identidad del feed favorito. Las URLs Wurl/Samsung de FailArmy International son feeds regionales separados; no importar el conjunto.
+- **The Retro Channel:** la fuente spa/eng usa el mismo URL entre sí. Su ruta `/theretrochannel/stream/playlist.m3u8` coincide con la ruta de las dos entradas de la maestra, pero el hostname es distinto. Esto prueba que no es URL idéntica y sugiere un endpoint alternativo/mirror, pero no basta para certificar mismo origen. Resultado: posible alternativa, no canal nuevo confirmado ni duplicado literal.
+
+### Estado consolidado de los casos restantes
+
+| Candidato | Estado tras esta revisión |
+|---|---|
+| TeleHit | Canal distinto de Telehit Musica; candidato a señal separada si está seleccionado en favoritos |
+| V Classic TV | Ya existe como VClassic TV (Chile); no sustituir por Pluto Classic TV |
+| Tom And Jerry | Ya existe como Tom y Jerry; no agregar como nuevo |
+| Euronews Spanish | Los IDs Pluto encontrados ya están en maestra; posible feed directo alternativo pendiente |
+| Red Bull TV ES | El ID Pluto ya está en maestra; feeds directos regionales pendientes |
+| Fail Army | Dos IDs Pluto ya están en maestra; otros IDs y feeds Wurl/Samsung requieren selección regional |
+| The Retro Channel | Endpoint de fuente con ruta igual y host distinto; posible alternativa, falta comprobar favorito |
+| Top Latino TV | Ya existe como TOP Latino TV | PE |
+| Monterrico TV | Ya existe como Monterrico TV (Perú) |
+| HBO 2 Latin America HD / HBO Latin America SD | Sin fuente correspondiente en spa/eng actuales; no agregar por ahora |
+| Golden Plus / Claro Musica TV / Colimdo TV / Sky Sports 1 | Sin fuente correspondiente en spa/eng actuales; no agregar por ahora |
+| TV+Pet | Sin señal identificada; no confundir con PetrolHeads |
+
+**Límite sin resolver:** no se pudo recuperar el contenido de las 252 entradas de `ss_favorites_20261202.m3u` en esta sesión. Por tanto, no se atribuye a ningún favorito una URL que no se ha podido leer. No se modifica la playlist maestra ni `main`.
