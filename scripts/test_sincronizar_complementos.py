@@ -1372,6 +1372,39 @@ class IPTVSVConflictQuarantineTests(unittest.TestCase):
         self.assertEqual(result["urls_cuarentena"], 2)
 
 
+
+
+class SourceTaggedAlternativeTests(unittest.TestCase):
+    def test_byd4rking_primary_precedes_buddychewchew_options_and_keeps_region_ids(self):
+        from sincronizar_complementos import _group_and_label_alternatives
+        base_id = "aaaaaaaaaaaaaaaaaaaaaaaa"
+        dk_id = "bbbbbbbbbbbbbbbbbbbbbbbb"
+        base_url = f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{base_id}/master.m3u8?jwt=base"
+        us_url = f"https://jmp2.uk/plu-{base_id}.m3u8"
+        dk_url = f"https://jmp2.uk/plu-{dk_id}.m3u8"
+        other_url = "https://other.example/live.m3u8"
+        lines = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="{base_id}" tvg-name="Monster Jam" tvg-source="ByD4rking" group-title="Competencia",Monster Jam',
+            "#SOURCE: ByD4rking - lista propia", base_url,
+            '#EXTINF:-1 tvg-id="other.id" group-title="Competencia",Otro canal', other_url,
+            f'#EXTINF:-1 tvg-id="{base_id}" tvg-name="Monster Jam OPCION 2" tvg-source="BuddyChewChew" tvg-source-list="plutotv_us.m3u" group-title="Competencia",Monster Jam OPCIÓN 2',
+            "#SOURCE: BuddyChewChew | plutotv_us.m3u | Pluto US", us_url,
+            f'#EXTINF:-1 tvg-id="{dk_id}" tvg-name="Monster Jam OPCION 3" tvg-source="BuddyChewChew" tvg-source-list="plutotv_dk.m3u" group-title="Competencia",Monster Jam OPCIÓN 3',
+            "#SOURCE: BuddyChewChew | plutotv_dk.m3u | Pluto DK", dk_url,
+        ]
+        result = _group_and_label_alternatives(lines, {base_url: 10, us_url: 0, dk_url: 0})
+        entries = [line for line in result if line.startswith("#EXTINF")]
+        monster = [line for line in entries if "Monster Jam" in line]
+        self.assertEqual([line.split(",", 1)[1] for line in monster], ["Monster Jam", "Monster Jam OPCIÓN 2", "Monster Jam OPCIÓN 3"])
+        self.assertIn(f'tvg-id="{base_id}"', monster[0])
+        self.assertIn(f'tvg-id="{base_id}"', monster[1])
+        self.assertIn(f'tvg-id="{dk_id}"', monster[2])
+        self.assertIn('tvg-source="ByD4rking"', monster[0])
+        self.assertIn('tvg-source="BuddyChewChew"', monster[1])
+        self.assertIn('tvg-source="BuddyChewChew"', monster[2])
+        self.assertLess(result.index(monster[2]), result.index(next(line for line in entries if line.endswith(",Otro canal"))))
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -1406,6 +1439,42 @@ class GlobalPlaylistSafeguardTests(unittest.TestCase):
         extinf = next(line for line in output if line.startswith("#EXTINF"))
         self.assertIn(f'tvg-logo="{logo}"', extinf)
 
+
+    def test_tvg_id_logo_wins_over_empty_colliding_channel_id(self):
+        logo = "https://logos.example/universal-premiere.png"
+        original = [
+            "#EXTM3U",
+            f'#EXTINF:-1 channelId="old" tvg-id="universalpremiere.ni" tvg-logo="{logo}" group-title="Películas Premium",Universal Premiere HD',
+            "https://old.example/universal.m3u8",
+            '#EXTINF:-1 channelId="shared" tvg-id="other.channel" group-title="Películas Premium",Otro canal',
+            "https://other.example/channel.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 channelId="shared" tvg-id="universalpremiere.ni" group-title="Películas Premium",Universal Premiere HD [Opción 3]',
+            "https://new.example/universal.m3u8",
+        ]
+        output, _ = blindajes.blindar_logos(current, original)
+        extinf = next(line for line in output if line.startswith("#EXTINF"))
+        self.assertIn(f'tvg-logo="{logo}"', extinf)
+
+    def test_empty_tvg_id_logo_blocks_colliding_channel_id_logo(self):
+        logo = "https://logos.example/la-red-wrong.png"
+        original = [
+            "#EXTM3U",
+            f'#EXTINF:-1 channelId="shared" tvg-id="other.channel" tvg-logo="{logo}" group-title="CHILE",Otro canal',
+            "https://old.example/other.m3u8",
+            '#EXTINF:-1 channelId="shared" tvg-id="la.red.hd.nacional" group-title="CHILE",La Red HD Nacional',
+            "https://old.example/lared.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 channelId="shared" tvg-id="la.red.hd.nacional" group-title="CHILE",La Red HD Nacional',
+            "https://new.example/lared.m3u8",
+        ]
+        output, _ = blindajes.blindar_logos(current, original)
+        extinf = next(line for line in output if line.startswith("#EXTINF"))
+        self.assertNotIn("tvg-logo=", extinf)
 
     def test_new_channel_with_same_display_name_in_another_category_gets_no_logo(self):
         original = ["#EXTM3U"] + self._entry(

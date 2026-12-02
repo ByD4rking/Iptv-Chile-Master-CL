@@ -152,7 +152,8 @@ def _without_option_suffix(value: str) -> str:
         return value
     suffix = re.compile(
         r"\s*(?:\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|"
-        r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))$",
+        r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|"
+        r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)$",
         re.I,
     )
     # Algunas fuentes anidan marcas: "Canal (Opc.1) [Opción 2]".
@@ -163,6 +164,26 @@ def _without_option_suffix(value: str) -> str:
         previous = value
         value = suffix.sub("", value).strip()
     return value
+
+
+def _has_option_suffix(value: str) -> bool:
+    return bool(re.search(
+        r"(?:\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|"
+        r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|"
+        r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)\s*$",
+        value or "",
+        re.I,
+    ))
+
+
+def _source_tag(block: dict) -> str:
+    source = _attr(block.get("extinf", ""), "tvg-source").strip().lower()
+    if source:
+        return source
+    for extra in block.get("extras", []):
+        if extra.upper().startswith("#SOURCE:"):
+            return extra.split(":", 1)[1].split("|", 1)[0].strip().lower()
+    return ""
 
 
 def _canonical_channel_name(channel: dict) -> str:
@@ -249,7 +270,7 @@ def _clean_channel_display(value: str) -> str:
 
 def _clean_channel_display_preserving_option(value: str) -> str:
     option = re.search(
-        r"\s*(\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))\s*$",
+        r"\s*(\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)\s*$",
         value or "",
         flags=re.I,
     )
@@ -317,7 +338,14 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
             for item in group
             if _valid_tvg_id(_attr(item["extinf"], "tvg-id"))
         }
-        if not canonical_name or len(group_ids) > 1:
+        has_byd4rking_primary = any(_source_tag(item) == "byd4rking" for item in group)
+        has_explicit_source_options = any(
+            _source_tag(item) not in {"", "byd4rking"}
+            and _has_option_suffix(ap.extraer_nombre(item["extinf"]) or _attr(item["extinf"], "tvg-name"))
+            for item in group
+        )
+        source_group = has_byd4rking_primary and has_explicit_source_options
+        if not canonical_name or (len(group_ids) > 1 and not source_group):
             extinf = block["extinf"]
             clean_display = _clean_channel_display_preserving_option(ap.extraer_nombre(extinf))
             extinf = _set_display_name(extinf, clean_display)
@@ -334,7 +362,7 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
             display = ap.extraer_nombre(extinf)
             base_key = re.sub(r"(?:FHD|UHD|HD|SD)$", "", canonical_name, flags=re.I)
             has_resolution_sibling = base_key in resolution_bases
-            has_option_suffix = bool(re.search(r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\]|\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\))$", display, re.I))
+            has_option_suffix = _has_option_suffix(display)
             clean_display = _clean_channel_display(display) if has_resolution_sibling and has_option_suffix else _clean_channel_display_preserving_option(display)
             extinf = _set_display_name(extinf, clean_display)
             clean_tvg_name = _clean_channel_display_preserving_option(_attr(extinf, "tvg-name"))
@@ -356,7 +384,12 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
         # URLs históricas cuya fuente ya no está disponible.
         unique: list[dict] = []
         seen_urls: set[str] = set()
-        for item in sorted(group, key=lambda value: url_priority.get(value["url"], 10)):
+        def group_priority(item):
+            if _source_tag(item) == "byd4rking":
+                return (-100, url_priority.get(item["url"], 10))
+            return (0, url_priority.get(item["url"], 10))
+
+        for item in sorted(group, key=group_priority):
             if item["url"] not in seen_urls:
                 seen_urls.add(item["url"])
                 unique.append(item)
@@ -366,11 +399,7 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
         primary = unique[0]
         base_item = next((
             item for item in group
-            if not re.search(
-                r"(?:\[\s*(?:opc(?:ion)?\.?|option)\s*\d+\s*\]|\(\s*(?:opc(?:ion)?\.?|option)\s*\d+\s*\))$",
-                ap.extraer_nombre(item["extinf"]),
-                re.I,
-            )
+            if not _has_option_suffix(ap.extraer_nombre(item["extinf"]))
         ), group[0])
         base_display = _clean_channel_display(ap.extraer_nombre(base_item["extinf"]))
         if not base_display:
@@ -406,17 +435,30 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
         )
         for option_index, item in enumerate(unique, start=1):
             extinf = item["extinf"]
-            if channel_id:
+            if channel_id and len(group_ids) <= 1:
                 extinf = _set_attr(extinf, "tvg-id", channel_id)
-            if base_tvg_name:
-                extinf = _set_attr(extinf, "tvg-name", base_tvg_name)
+            source_tag = _source_tag(item)
+            current_display = ap.extraer_nombre(extinf)
+            current_tvg_name = _attr(extinf, "tvg-name")
             if category:
                 extinf = _set_attr(extinf, "group-title", category)
+            if source_tag == "byd4rking":
+                if base_tvg_name:
+                    extinf = _set_attr(extinf, "tvg-name", base_tvg_name)
+                extinf = _set_display_name(extinf, base_display)
+            elif source_tag:
+                if not _has_option_suffix(current_display):
+                    extinf = _set_display_name(extinf, f"{base_display} OPCIÓN {option_index}")
+                if not _has_option_suffix(current_tvg_name):
+                    extinf = _set_attr(extinf, "tvg-name", f"{base_tvg_name} OPCION {option_index}")
+            else:
+                if base_tvg_name:
+                    extinf = _set_attr(extinf, "tvg-name", base_tvg_name)
+                label = base_display if option_index == 1 else f"{base_display} [Opción {option_index}]"
+                extinf = _set_display_name(extinf, label)
             # Cada alternativa conserva sus propios logos; solo migrar logo= a tvg-logo si falta.
             if not _attr(extinf, "tvg-logo") and _attr(extinf, "logo"):
                 extinf = _set_attr(extinf, "tvg-logo", _attr(extinf, "logo"))
-            label = base_display if option_index == 1 else f"{base_display} [Opción {option_index}]"
-            extinf = _set_display_name(extinf, label)
             item["extinf"] = extinf
             item["raw"] = [extinf] + item["extras"] + [item["url"]]
             ordered.append(item)
@@ -501,7 +543,8 @@ def _merge_extinf(current: str, source: str, destination: str, allow_resolution_
         # conservarla: algunas fuentes reutilizan el nombre de otra variante.
         option_pattern = re.compile(
             r"\s*(\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|"
-            r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))$",
+            r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|"
+            r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)$",
             re.I,
         )
         existing_option = option_pattern.search(existing_display)

@@ -32,12 +32,16 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertNotIn(source, principal["pluto_catalog_sources"])
         content = (ROOT / "pluto" / "00_competencia.m3u").read_text(encoding="utf-8")
         channels = ap.parsear_m3u(content)
-        self.assertEqual(len(channels), 8)
+        self.assertEqual(len(channels), 10)
         ids = {ap.identidad_pluto(item.get("extinf", ""), item.get("url", "")) for item in channels}
-        self.assertEqual(len(ids), 8)
+        self.assertEqual(len(ids), 10)
         categories = [item.get("categoria") for item in channels]
-        self.assertEqual(categories.count("Competencia"), 6)
-        self.assertEqual(categories.count("Deportes"), 2)
+        self.assertEqual(categories.count("Competencia"), 9)
+        self.assertEqual(categories.count("Deportes"), 1)
+        self.assertTrue(all('tvg-source="BuddyChewChew"' in item.get("extinf", "") for item in channels))
+        self.assertTrue(all("tvg-source-list=" in item.get("extinf", "") for item in channels))
+        self.assertFalse(any(any(term.lower() in item.get("nombre", "").lower() for term in ("Wipeout", "Rugby Pass TV", "Desafío Super Humanos", "Hell's Kitchen")) for item in channels))
+        self.assertEqual(ap.normalizar_nombre_canal("Monster Jam OPCION 2"), ap.normalizar_nombre_canal("Monster Jam"))
 
     def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
         principal = load_principal_settings()
