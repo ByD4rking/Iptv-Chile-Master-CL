@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: validar-estabilidad-${{ github.ref }}
+  group: validar-estabilidad-${{ github.ref }}-${{ github.sha }}
   # Una ejecución antigua bloqueada no debe dejar pendiente la validación del último commit.
   cancel-in-progress: true
 
