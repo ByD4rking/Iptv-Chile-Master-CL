@@ -264,13 +264,9 @@ def main():
     )
     pluto_inventario_posterior = alimentador.auditar_urls_pluto(ordered_lines)
     print("[ORQUESTADOR] Inventario Pluto después de renovar:", pluto_inventario_posterior)
-    # Blindajes terminales: todos los logos existentes se congelan por identidad;
-    # el orden global de carpetas se aplica al final para que ninguna
-    # sincronización lo deshaga.
-    ordered_lines, blindaje_logos_stats = blindar_logos(
-        ordered_lines, original_lines
-    )
-    validar_logos_chile_tv(ordered_lines, original_lines)
+    # El orden global y las reglas editoriales se aplican antes del blindaje
+    # final. Ninguna transformación posterior puede reescribir los metadatos
+    # históricos de logo.
     ordered_lines = ordenar_categorias_definitivo(ordered_lines)
     # Reaplicar el orden de familias al final de todas las reconciliaciones.
     # Las inserciones tardías (por ejemplo, canales deportivos regionales) no
@@ -348,6 +344,16 @@ def main():
             f"{inventario_pluto_final['urls_exactas_duplicadas']} URLs exactas duplicadas tras la limpieza."
         )
     print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
+
+    # Blindaje realmente terminal: se ejecuta después de agrupar alternativas,
+    # ordenar Anime y deduplicar. Así los logos históricos quedan congelados
+    # en el archivo exacto que se va a escribir.
+    ordered_lines, blindaje_logos_stats = blindar_logos(
+        ordered_lines, original_lines
+    )
+    validar_logos_chile_tv(ordered_lines, original_lines)
+    validar_logos_tvn_autorizados(ordered_lines)
+    print("[ORQUESTADOR] Blindaje global de logos:", blindaje_logos_stats)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
