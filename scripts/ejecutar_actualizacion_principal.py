@@ -267,7 +267,7 @@ def main():
     # Blindajes terminales: todos los logos existentes se congelan por identidad;
     # el orden global de carpetas se aplica al final para que ninguna
     # sincronización lo deshaga.
-    ordered_lines, blindaje_logos_stats = blindar_logos(
+    ordered_lines, blindaje_logos_previo_stats = blindar_logos(
         ordered_lines, original_lines
     )
     validar_logos_chile_tv(ordered_lines, original_lines)
@@ -284,11 +284,8 @@ def main():
     ordered_lines = priorizar_history_documentales(ordered_lines)
     validar_orden_categorias(ordered_lines)
     validar_prioridad_history_documentales(ordered_lines)
-    validar_logos_tvn_autorizados(ordered_lines)
-    print("[ORQUESTADOR] Blindaje global de logos:", blindaje_logos_stats)
-    print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
+    print("[ORQUESTADOR] Blindaje de logos previo a orden final:", blindaje_logos_previo_stats)
     print("[ORQUESTADOR] History + History 2/H2: prioridad y cobertura validadas.")
-    print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
     print("[ORQUESTADOR] Orden global definitivo de categorías: validado.")
     jwt_pendientes = []
     for linea in ordered_lines:
@@ -348,6 +345,18 @@ def main():
             f"{inventario_pluto_final['urls_exactas_duplicadas']} URLs exactas duplicadas tras la limpieza."
         )
     print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
+
+    # La agrupación final y la deduplicación pueden reconstruir EXTINF después
+    # del primer blindaje. Congelar logos una última vez, ya con el orden final,
+    # para que ninguna transformación posterior los quite o los sustituya.
+    ordered_lines, blindaje_logos_final_stats = blindar_logos(
+        ordered_lines, original_lines
+    )
+    validar_logos_chile_tv(ordered_lines, original_lines)
+    validar_logos_tvn_autorizados(ordered_lines)
+    print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
+    print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
+    print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
