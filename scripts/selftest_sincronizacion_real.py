@@ -39,8 +39,7 @@ def base_name(value: str) -> str:
     if not re.match(r"^\s*cartoonito\s+hd\s*\(\s*opc\.?\s*\d+\s*\)\s*$", value, re.I):
         option_suffix = re.compile(
             r"\s*(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\]|"
-            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\)|"
-            r"\s+(?:opci[oó]n|opc\.?|option)\s*\d+)$",
+            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\))$",
             re.I,
         )
         previous = None
@@ -110,7 +109,7 @@ def parse_entries(path: Path) -> list[dict]:
             is_pluto_es_stream or explicit_pluto_es
         )
         option_match = re.search(
-            r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\]|\(\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\)|\s+(?:opci[oó]n|opc\.?|option)\s*(\d+))$",
+            r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\]|\(\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\))$",
             display_raw,
             re.I,
         )
@@ -123,7 +122,7 @@ def parse_entries(path: Path) -> list[dict]:
             "tvg_name": tvg_name,
             "display_raw": display_raw,
             "is_option": bool(option_match),
-            "option_number": int(option_match.group(1) or option_match.group(2) or option_match.group(3)) if option_match else 1,
+            "option_number": int(option_match.group(1) or option_match.group(2)) if option_match else 1,
             "logo": logo_match.group(1).strip() if logo_match else "",
             "is_pitufos": is_pitufos,
             "is_pitufos_es": is_pitufos_es,

@@ -152,8 +152,7 @@ def _without_option_suffix(value: str) -> str:
         return value
     suffix = re.compile(
         r"\s*(?:\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|"
-        r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|"
-        r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)$",
+        r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))$",
         re.I,
     )
     # Algunas fuentes anidan marcas: "Canal (Opc.1) [Opción 2]".
@@ -196,6 +195,11 @@ def _canonical_channel_name(channel: dict) -> str:
         or channel.get("nombre", "")
         or _attr(channel.get("extinf", ""), "tvg-name")
     )
+    # Solo normalizar OPCIÓN N sin corchetes cuando la entrada declara
+    # explícitamente una fuente externa; no colapsar nombres históricos como
+    # "Los Simpson Latino Opc. 2" del bloque fijo de entretenimiento.
+    if _source_tag(channel):
+        value = re.sub(r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*$", "", value, flags=re.I)
     value = _without_option_suffix(value)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
@@ -270,7 +274,7 @@ def _clean_channel_display(value: str) -> str:
 
 def _clean_channel_display_preserving_option(value: str) -> str:
     option = re.search(
-        r"\s*(\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)\s*$",
+        r"\s*(\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))\s*$",
         value or "",
         flags=re.I,
     )
@@ -543,8 +547,7 @@ def _merge_extinf(current: str, source: str, destination: str, allow_resolution_
         # conservarla: algunas fuentes reutilizan el nombre de otra variante.
         option_pattern = re.compile(
             r"\s*(\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|"
-            r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\)|"
-            r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*\d+)$",
+            r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))$",
             re.I,
         )
         existing_option = option_pattern.search(existing_display)

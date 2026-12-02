@@ -41,7 +41,8 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertTrue(all('tvg-source="BuddyChewChew"' in item.get("extinf", "") for item in channels))
         self.assertTrue(all("tvg-source-list=" in item.get("extinf", "") for item in channels))
         self.assertFalse(any(any(term.lower() in item.get("nombre", "").lower() for term in ("Wipeout", "Rugby Pass TV", "Desafío Super Humanos", "Hell's Kitchen")) for item in channels))
-        self.assertEqual(ap.normalizar_nombre_canal("Monster Jam OPCION 2"), ap.normalizar_nombre_canal("Monster Jam"))
+        self.assertTrue(all("OPCION " in item.get("extinf", "") for item in channels))
+        self.assertNotEqual(ap.normalizar_nombre_canal("Los Simpson Latino Opc. 2"), ap.normalizar_nombre_canal("Los Simpson Latino"))
 
     def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
         principal = load_principal_settings()
