@@ -13,7 +13,7 @@ def sample_playlist(zoom_before_west=False):
         ("CHILE", "TV+"),
         ("Entretenimiento", "¿Le temes a la oscuridad?"),
     ]
-    west_items = [("Entretenimiento", "Cine Western"), ("Entretenimiento", "WEST")]
+    west_items = [("Entretenimiento", "Cine Western"), ("Entretenimiento", "WEST TV")]
     zoom_items = [("Entretenimiento", "Zoom Tecnologico Plus"), ("Entretenimiento", "Zoom Tecnologico Plus [Opción 2]")]
     items += zoom_items + west_items if zoom_before_west else west_items + zoom_items
     items += [
