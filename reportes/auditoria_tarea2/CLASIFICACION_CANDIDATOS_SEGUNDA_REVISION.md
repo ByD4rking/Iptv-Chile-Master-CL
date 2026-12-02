@@ -379,3 +379,61 @@ La aparición del mismo endpoint en más de una lista demuestra circulación pú
 - Logos, archivos protegidos y `main`: sin modificaciones.
 - Informe: esta sección K agrega una clasificación más precisa y evita confundir TeleHit con Telehit Música.
 - Pendientes obligatorios: lectura/cotejo individual de los 252 favoritos y prueba real de los endpoints candidatos. Hasta resolver ambos, esta lista es una preselección técnica, no una lista autorizada para integrar.
+
+
+## L. Incorporación de seis canales aprobados (02-12-2026)
+
+Se incorporaron seis entradas a `IPTV-CHILE-MAESTRA_CORREGIDO.m3u` en la rama `feat/agregar-6-canales-franquicias`, usando las URLs candidatas ya identificadas y sin modificar `IPTV-CHILE-MAESTRA_GOD.m3u`, logos existentes ni `IPTV-CHILE-GENERADOR/**`.
+
+| Canal agregado | Grupo de destino | Endpoint incorporado |
+|---|---|---|
+| Golden Plus | Películas Premium, junto al bloque Golden | `http://45.5.118.152:8000/play/a03p/index.m3u8` |
+| HBO 2 Latin America HD | Películas Premium, junto al bloque HBO2 | `http://45.171.64.30:6060/play/a00i/index.m3u8` |
+| HBO Latin America | Películas Premium, junto al bloque HBO | `https://streaming.onnethn.com/HBO/playlist.m3u8` |
+| Sky Sports 1 | Sky Sports | `http://45.228.234.9:8000/play/a06b/index.m3u8` |
+| TeleHit | Música, junto a Telehit Musica como señal independiente | `http://190.61.47.54:8000/play/a029/index.m3u8` |
+| Colimdo TV | Deportes | `https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8` |
+
+- Conteo antes: 4.676 entradas.
+- Conteo después: 4.682 entradas (+6).
+- Las seis URLs exactas aparecen una sola vez en la maestra modificada.
+- Los seis nombres aparecen una vez cada uno; HBO 2 Latin America HD y HBO Latin America se insertaron como dos entradas separadas.
+- Se creó respaldo previo en `backups/IPTV-CHILE-MAESTRA_CORREGIDO.pre-agregados-6-canales-20261202.m3u`.
+- No se ha confirmado reproducción real de estos seis endpoints en esta etapa. Colimdo TV conserva advertencia especial: el índice público consultado no confirmó reproducción (0 fuentes reproducibles comprobadas). No etiquetar los enlaces como probados/estables hasta prueba en reproductor.
+
+## M. Revisión de los 19 canales alternativos solicitados (02-12-2026)
+
+Se descargaron nuevamente las versiones actuales de `spa.m3u` y `eng.m3u` (rama `dist`) y se cotejaron los registros contra la maestra ya modificada. Versiones: spa blob `76009cf11d20eb29f56803baa163bbe4faf6a542` (593 entradas), eng blob `79d37e0ef1757df0358052b11623bf78efd02b12` (2.545 entradas). Los tokens de Pluto son sesiones temporales: no deben copiarse como URLs permanentes ni tratarse como canales diferentes cuando el ID de canal coincide.
+
+| Canal | Estado en la maestra | Resultado del cotejo de fuentes | Decisión |
+|---|---|---|---|
+| Claro Sports | Ya existe en varias variantes HD/SD y FAST | spa ofrece Pluto ID `6320d2755e54db000783fd87`, ya representado en la maestra; cambia la URL/token de sesión | No agregar otra entrada; solo renovar URL si el flujo de actualización Pluto lo requiere |
+| Euronews Español | Ya existe, además de Euronews | spa ofrece Pluto ID `619d59b7cbef25000728221c`, ya presente; URL de sesión distinta | No es canal nuevo; tratar como actualización de sesión, no como alternativa editorial |
+| France 24 Español | Ya existe en Noticieros | Una URL 1080p de spa coincide literalmente con la maestra; otras variantes cambian ruta/resolución | Excluir la URL idéntica; conservar las demás como alternativas técnicas no aprobadas, sin duplicar el canal |
+| Naruto | Ya existe en Anime, con varias opciones y películas | spa ofrece el Pluto ID ya integrado `5ee92e72fb286e0007285fec`; eng también lista otro ID estadounidense y un feed 1080p distinto | No agregar por nombre; separar feed regional/1080p como posible alternativa solo si corresponde al favorito |
+| Naruto Shippuden | Ya existe en Anime, con dos opciones | Un ID spa `64c92fea3c3344000869e8a9` ya está integrado; otro ID `64c92f965580090008084968` es distinto | No duplicar la señal existente; el ID distinto queda como alternativa regional pendiente de selección |
+| Pluto TV E-Sports | Ya existe en Anime | Pluto ID `5ff3934600d4c7000733ff49` coincide con el integrado; cambia token/URL de sesión | No agregar; solo actualización de sesión si corresponde |
+| RCN Más | Ya existe en Novelas y como RCN Mas + HD | Una URL Wurl de spa coincide literalmente con la maestra; otras variantes Wurl/Pluto no son idénticas | Excluir la URL exacta; estudiar solo endpoints alternativos, sin crear otro canal |
+| RCN Noticias | Ya existe en Noticieros | Pluto ID `67d9b0ebc290c9499046e88f` coincide; cambia URL/token | No agregar; posible renovación de sesión |
+| TV Éxitos | Ya existe como TV Exitos y TV Exitos | DO | spa ofrece un endpoint distinto de streaming.grupomediosdelnorte.com | No es alta nueva; posible URL alternativa para la entrada correcta, pendiente de región y reproducción |
+| TVE Star | Ya existe con 1080p, 720p y Auto | Una URL 1080p de spa coincide literalmente con la maestra; otras son 576p o 1080p no-DVR | No agregar duplicados; mantener la URL existente y evaluar las otras solo si aportan una mejora comprobada |
+| Video Tour Channel | Ya existe con opción y variante CR | spa ofrece otro hostname para la misma ruta de Video Tour | Posible mirror/alternativa; no crear otra entrada hasta probar estabilidad |
+| American Ninja Warrior | Ya existe en Competencia | eng ofrece dos endpoints CloudFront distintos, ambos anunciados 1080p | Dos endpoints candidatos para la misma identidad; probar y elegir uno, no crear dos canales |
+| Bellator MMA | Ya existe en Deportes | Pluto ID `5ebc8688f3697d00072f7cf8` coincide con la entrada existente; cambia URL/token | No agregar; renovación de sesión si corresponde |
+| FailArmy | Ya existe en Comedia y Entretenimiento | eng publica 21 variantes entre Pluto y Wurl/regionales; dos IDs Pluto ya están representados y el resto incluye señales/regiones distintas | No importar el lote. Revisar ID, región e idioma de cada favorito; conservar solo una alternativa concreta que aporte algo |
+| Fear Factor | Ya existe en Competencia | De cuatro variantes eng, una URL coincide literalmente; otras son feeds regionales y una aparece marcada Geo-blocked | Excluir duplicado exacto y Geo-blocked; las demás quedan como alternativas regionales no aprobadas |
+| Monster Jam | Ya existe en Competencia | eng publica seis variantes; una usa el mismo ID Pluto ya integrado y otras usan IDs Pluto/Wurl distintos | No agregar el mismo ID; evaluar las otras solo como señales regionales/alternativas después de prueba |
+| PFL MMA | Ya existe en Deportes | eng publica cuatro variantes; el ID Pluto `64f6163a30ab3300083d870e` ya está integrado; otras son IDs regionales y un feed Wurl | No duplicar el ID existente; revisar por separado los feeds distintos, sin importación masiva |
+| Red Bull TV ES | Ya existe como Red Bull TV (ES) y Red Bull TV | El ID Pluto `67813f893886aa863497733d` ya está integrado; spa también ofrece un feed directo MediaTailor marcado ES/LATAM y eng feeds de otras regiones | No crear otro canal por Pluto; el feed directo ES/LATAM es la alternativa prioritaria para probar, manteniendo separadas las variantes regionales |
+| The Retro Channel | Ya existe en Música (dos entradas) | spa/eng publican `583ed2f226ac2.streamlock.net/theretrochannel/stream/playlist.m3u8`; la maestra usa otro hostname con la misma ruta | Posible mirror, no URL idéntica ni canal nuevo. Probar antes de sustituir o añadir una opción |
+
+### Conclusión de la revisión M
+
+- Los 19 nombres ya están representados en la maestra, aunque algunos con grafía/metadata distinta (por ejemplo, TV Exitos).
+- No se recomienda agregar ninguno de los 19 como canal nuevo.
+- Las coincidencias por ID Pluto son la misma identidad de canal aunque cambien hostname, token o URL de sesión; no deben convertirse en entradas duplicadas.
+- Las URLs idénticas se excluyen. Las URLs distintas solo quedan como candidatas de actualización/alternativa, no como altas automáticas.
+- Las variantes regionales de FailArmy, Monster Jam, PFL MMA, Naruto y Red Bull TV deben seleccionarse individualmente por región, idioma y reproducción.
+- La comparación individual de las 252 entradas originales del archivo de favoritos sigue sin poder certificarse porque Files no ha devuelto el contenido del archivo. Esta revisión se limita a los 19 nombres indicados expresamente y a las versiones spa/eng identificadas arriba.
+
+**Estado de cambios:** solo se modificó la maestra de trabajo en `feat/agregar-6-canales-franquicias` y este informe. `main`, `IPTV-CHILE-MAESTRA_GOD.m3u`, logos existentes y `IPTV-CHILE-GENERADOR/**` permanecen intactos.
