@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
-  group: iptv-pr-validation-${{ github.head_ref || github.ref_name }}
+  group: validar-estructura-m3u-${{ github.head_ref || github.ref_name }}
   queue: max
   cancel-in-progress: false
 
