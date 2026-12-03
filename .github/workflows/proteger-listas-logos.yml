@@ -69,6 +69,14 @@ jobs:
               ("name:el chavo tv", "logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+              ("tvg-id:strongman.us@uk", "tvg_logo",
+               "https://i.imgur.com/bVQBF6R.png",
+               "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"),
+          }
+          allowed_strongman = {
+              ("tvg-id:strongman.us@uk", "tvg_logo",
+               "https://i.imgur.com/bVQBF6R.png",
+               "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"),
           }
           observed = {
               (item.get("identity", ""), item.get("field", ""),
@@ -77,13 +85,38 @@ jobs:
           }
           unauthorized = observed - allowed
           chavo_changes = {item for item in observed if item[0] == "name:el chavo tv"}
-          incomplete = bool(chavo_changes) and chavo_changes != allowed
-          if unauthorized or incomplete:
+          strongman_changes = {item for item in observed if item[0] == "tvg-id:strongman.us@uk"}
+          incomplete_chavo = bool(chavo_changes) and chavo_changes != {
+              ("name:el chavo tv", "tvg_logo",
+               "https://i.imgur.com/aAEs1Mp.png",
+               "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+              ("name:el chavo tv", "logo",
+               "https://i.imgur.com/aAEs1Mp.png",
+               "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+          }
+          incomplete_strongman = bool(strongman_changes) and strongman_changes != allowed_strongman
+          playlist_path = os.path.join(os.environ["RUNNER_TEMP"], "playlist-after.m3u")
+          with open(playlist_path, encoding="utf-8-sig") as stream:
+              playlist_lines = stream.read().splitlines()
+          strongman_main = [
+              line for line in playlist_lines
+              if line.startswith("#EXTINF:") and line.rsplit(",", 1)[-1].strip() == "Strongman (720p)"
+              and 'tvg-id="Strongman.us@UK"' in line
+          ]
+          def attr(line, key):
+              import re
+              match = re.search(r'(?<![\\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+              return match.group(1).strip() if match else ""
+          expected_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+          strongman_logo_ok = len(strongman_main) == 1 and attr(strongman_main[0], "logo") == expected_logo and attr(strongman_main[0], "tvg-logo") == expected_logo
+          if unauthorized or incomplete_chavo or incomplete_strongman or not strongman_logo_ok:
               print("::error::Se detectaron cambios de logos no autorizados o incompletos.")
               print(json.dumps({"unauthorized": sorted(unauthorized),
-                                "chavo_changes": sorted(chavo_changes)},
+                                "chavo_changes": sorted(chavo_changes),
+                                "strongman_changes": sorted(strongman_changes),
+                                "strongman_logo_ok": strongman_logo_ok},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: solo se permite la transición exacta autorizada de El Chavo TV.")
+          print("Cambios de logos validados: transiciones exactas autorizadas de El Chavo TV y Strongman 720p.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
