@@ -97,45 +97,83 @@ https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/IPTV-CHILE
 
 # 🪐 3. Pluto TV
 
-El proyecto mantiene playlists nacionales independientes para los 30 mercados Pluto configurados, además de LATAM y una lista Mundial (`pluto_all.m3u`) que reúne los catálogos de todos los países. Cada canal conserva su país/región de origen.
+El proyecto publica **30 playlists nacionales independientes**, una playlist regional **LATAM** y una playlist **Mundial** (`pluto_all.m3u`). Cada playlist nacional conserva el catálogo de su mercado y cada canal mantiene sus datos de país/región de origen.
 
-### 🌎 Listas regionales principales — se mantienen independientes
+Las playlists se pueden utilizar individualmente mediante su URL RAW. No es necesario cargarlas juntas.
 
-- 🌎 **Pluto TV Latinoamérica** — `pluto_latam.m3u`
-- 🇪🇸 **Pluto TV España** — `pluto_es.m3u`
-- 🇲🇽 **Pluto TV México** — `pluto_mx.m3u`
-- 🇦🇷 **Pluto TV Argentina** — `pluto_ar.m3u`
-- 🇧🇷 **Pluto TV Brasil** — `pluto_br.m3u`
-- 🇨🇱 **Pluto TV Chile** — `pluto_cl.m3u`
-- 🇺🇸 **Pluto TV Estados Unidos** — `pluto_us.m3u`
+### 🌎 Playlist regional LATAM
 
-Puedes utilizar **una sola o varias** según lo que necesites. No es obligatorio cargarlas juntas.
+| Playlist | Archivo | Enlace RAW | Descarga | Estado y reporte |
+| --- | --- | --- | --- | --- |
+| 🌎 **Pluto TV Latinoamérica** | `pluto_latam.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_latam.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_latam.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
 
-La organización conjunta que utiliza el proyecto es únicamente una **regla interna de integración y mantenimiento** para evitar duplicados y aprovechar primero el contenido de LATAM cuando está disponible.
+### 🧭 Organización de las playlists nacionales
 
-**Prioridad interna de integración:**
+Las listas nacionales se presentan por zona geográfica para facilitar su búsqueda. Esta agrupación es solo documental: **no combina ni fusiona las playlists**.
+
+### 🌎 Sudamérica
+
+| Mercado | Archivo | Enlace RAW | Descarga | Estado y reporte |
+| --- | --- | --- | --- | --- |
+| 🇦🇷 **Argentina** | `pluto_ar.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ar.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_ar.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇧🇴 **Bolivia** | `pluto_bo.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_bo.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_bo.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇧🇷 **Brasil** | `pluto_br.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_br.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_br.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇨🇱 **Chile** | `pluto_cl.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_cl.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_cl.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇨🇴 **Colombia** | `pluto_co.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_co.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_co.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇪🇨 **Ecuador** | `pluto_ec.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ec.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_ec.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇵🇾 **Paraguay** | `pluto_py.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_py.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_py.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇵🇪 **Perú** | `pluto_pe.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_pe.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_pe.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇺🇾 **Uruguay** | `pluto_uy.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_uy.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_uy.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇻🇪 **Venezuela** | `pluto_ve.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ve.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_ve.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+
+### 🌴 Centroamérica y Caribe
+
+| Mercado | Archivo | Enlace RAW | Descarga | Estado y reporte |
+| --- | --- | --- | --- | --- |
+| 🇨🇷 **Costa Rica** | `pluto_cr.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_cr.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_cr.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇩🇴 **República Dominicana** | `pluto_do.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_do.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_do.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇸🇻 **El Salvador** | `pluto_sv.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_sv.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_sv.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇬🇹 **Guatemala** | `pluto_gt.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_gt.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_gt.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇭🇳 **Honduras** | `pluto_hn.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_hn.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_hn.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇳🇮 **Nicaragua** | `pluto_ni.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ni.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_ni.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇵🇦 **Panamá** | `pluto_pa.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_pa.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_pa.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+
+### 🌎 Norteamérica
+
+| Mercado | Archivo | Enlace RAW | Descarga | Estado y reporte |
+| --- | --- | --- | --- | --- |
+| 🇨🇦 **Canadá** | `pluto_ca.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ca.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_ca.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇲🇽 **México** | `pluto_mx.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_mx.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_mx.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇺🇸 **Estados Unidos** | `pluto_us.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_us.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_us.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+
+### 🇪🇺 Europa
+
+| Mercado | Archivo | Enlace RAW | Descarga | Estado y reporte |
+| --- | --- | --- | --- | --- |
+| 🇦🇹 **Austria** | `pluto_at.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_at.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_at.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇨🇭 **Suiza** | `pluto_ch.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ch.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_ch.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇩🇪 **Alemania** | `pluto_de.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_de.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_de.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇩🇰 **Dinamarca** | `pluto_dk.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_dk.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_dk.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇪🇸 **España** | `pluto_es.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_es.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_es.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇫🇷 **Francia** | `pluto_fr.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_fr.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_fr.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇬🇧 **Reino Unido** | `pluto_gb.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_gb.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_gb.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇮🇹 **Italia** | `pluto_it.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_it.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_it.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇳🇴 **Noruega** | `pluto_no.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_no.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_no.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+| 🇸🇪 **Suecia** | `pluto_se.m3u` | [RAW — copiar URL](https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_se.m3u) | [Descarga directa](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_se.m3u) | [Ver reporte](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md) |
+
+No hay mercados asiáticos ni de otras regiones adicionales configurados actualmente en las 30 playlists nacionales. Si se incorporan en la configuración de Pluto, deberán aparecer aquí después de verificarse sus archivos.
+
+### ⚙️ Prioridad interna de integración
+
+La organización conjunta se utiliza únicamente para el mantenimiento de la lista principal y para evitar duplicados cuando una señal está disponible en más de una región.
 
 **LATAM → España → México**
 
-Esto significa que, cuando un mismo canal aparece en varias regiones, el proyecto prioriza la versión LATAM y utiliza España o México cuando aportan contenido que no está disponible en una región anterior.
+Esta prioridad no limita el uso individual de las playlists nacionales o regionales. España, México, Chile, Argentina, Brasil y los demás mercados mantienen sus propios archivos y enlaces.
 
-> **Importante:** esta prioridad no limita al usuario. Cada playlist Pluto puede utilizarse por separado y directamente mediante su URL RAW.
+### 🌍 Pluto TV Mundial — todos los mercados
 
-### 📋 Playlists regionales principales
-
-| Región                         | Archivo           | Uso                                    |
-| ------------------------------ | ----------------- | -------------------------------------- |
-| 🌎 **Pluto TV LATAM**           | `pluto_latam.m3u` | Contenido orientado a Latinoamérica    |
-| 🇪🇸 **Pluto TV España**         | `pluto_es.m3u`    | Contenido específico de España         |
-| 🇲🇽 **Pluto TV México**         | `pluto_mx.m3u`    | Contenido específico de México         |
-| 🇦🇷 **Pluto TV Argentina**      | `pluto_ar.m3u`    | Contenido específico de Argentina      |
-| 🇧🇷 **Pluto TV Brasil**         | `pluto_br.m3u`    | Contenido específico de Brasil         |
-| 🇨🇱 **Pluto TV Chile**          | `pluto_cl.m3u`    | Contenido específico de Chile          |
-| 🇺🇸 **Pluto TV Estados Unidos** | `pluto_us.m3u`    | Contenido específico de Estados Unidos |
-
-### 🌍 Pluto TV Mundial — todos los países
-
-**`pluto_all.m3u`** reúne los canales de los 30 mercados nacionales configurados, no solamente los países que ya tenían una playlist regional en el proyecto. Se deduplica por ID de Pluto y conserva el país y código de región de origen de cada canal.
+**`pluto_all.m3u`** reúne los catálogos nacionales de los **30 mercados configurados**. Se deduplica por ID de Pluto y conserva el país y código de región de origen de cada canal.
 
 **🔗 RAW — copiar URL**
 
@@ -143,135 +181,26 @@ Esto significa que, cuando un mismo canal aparece en varias regiones, el proyect
 https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_all.m3u
 ```
 
-**Mercados consultados:** Argentina, Bolivia, Brasil, Canadá, Chile, Colombia, Costa Rica, Estados Unidos, México, República Dominicana, Ecuador, El Salvador, Guatemala, Honduras, Nicaragua, Panamá, Paraguay, Perú, Uruguay, Venezuela, Alemania, Austria, Dinamarca, España, Francia, Italia, Noruega, Reino Unido, Suecia y Suiza.
-
-Un mercado solo entra en Mundial si Pluto entrega un catálogo válido y sus canales superan las validaciones del generador. Si falta un país, la generación Mundial se bloquea para evitar publicar una lista incompleta.
-
-### 📥 Acceso a la lista — Pluto TV LATAM
-
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_latam.m3u
-```
-
 **⬇️ Descarga directa — archivo local**
 
-[Descargar pluto_latam.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_latam.m3u)
+[Descargar pluto_all.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_all.m3u)
 
 **📊 Estado y reporte**
 
-[Ver reporte de Pluto TV LATAM](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
+[Ver reporte de Pluto TV Mundial](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
 
-### 📥 Acceso a la lista — Pluto TV España
+**Mercados incluidos:** Argentina, Bolivia, Brasil, Chile, Colombia, Ecuador, Paraguay, Perú, Uruguay, Venezuela; Costa Rica, República Dominicana, El Salvador, Guatemala, Honduras, Nicaragua y Panamá; Canadá, México y Estados Unidos; Alemania, Austria, Dinamarca, España, Francia, Italia, Noruega, Reino Unido, Suecia y Suiza.
 
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_es.m3u
-```
-
-**⬇️ Descarga directa — archivo local**
-
-[Descargar pluto_es.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_es.m3u)
-
-**📊 Estado y reporte**
-
-[Ver reporte de Pluto TV España](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
-
-### 📥 Acceso a la lista — Pluto TV México
-
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_mx.m3u
-```
-
-**⬇️ Descarga directa — archivo local**
-
-[Descargar pluto_mx.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_mx.m3u)
-
-**📊 Estado y reporte**
-
-[Ver reporte de Pluto TV México](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
-
-### 📥 Acceso a la lista — Pluto TV Argentina
-
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_ar.m3u
-```
-
-**⬇️ Descarga directa — archivo local**
-
-[Descargar pluto_ar.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_ar.m3u)
-
-**📊 Estado y reporte**
-
-[Ver reporte de Pluto TV Argentina](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
-
-### 📥 Acceso a la lista — Pluto TV Brasil
-
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_br.m3u
-```
-
-**⬇️ Descarga directa — archivo local**
-
-[Descargar pluto_br.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_br.m3u)
-
-**📊 Estado y reporte**
-
-[Ver reporte de Pluto TV Brasil](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
-
-### 📥 Acceso a la lista — Pluto TV Chile
-
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_cl.m3u
-```
-
-**⬇️ Descarga directa — archivo local**
-
-[Descargar pluto_cl.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_cl.m3u)
-
-**📊 Estado y reporte**
-
-[Ver reporte de Pluto TV Chile](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
-
-### 📥 Acceso a la lista — Pluto TV Estados Unidos
-
-**🔗 RAW — copiar URL**
-
-```
-https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/output/playlists/pluto_us.m3u
-```
-
-**⬇️ Descarga directa — archivo local**
-
-[Descargar pluto_us.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/releases/download/download-current/pluto_us.m3u)
-
-**📊 Estado y reporte**
-
-[Ver reporte de Pluto TV Estados Unidos](https://github.com/ByD4rking/Iptv-Chile-Master-CL/blob/main/reportes/pluto/REPORTE.md)
+Un mercado solo se incorpora a Mundial si Pluto entrega un catálogo válido y sus canales superan las validaciones del generador. Si falta un mercado configurado o su catálogo no supera las validaciones, la generación Mundial debe bloquearse para evitar publicar una lista incompleta.
 
 ### 🧩 ¿Cómo elegir?
 
-- **Solo quieres contenido latinoamericano:** utiliza **Pluto TV LATAM**.
-- **Quieres específicamente contenido de España:** utiliza **Pluto TV España**.
-- **Quieres específicamente contenido de México:** utiliza **Pluto TV México**.
-- **Quieres específicamente contenido de Argentina:** utiliza **Pluto TV Argentina**.
-- **Quieres específicamente contenido de Brasil:** utiliza **Pluto TV Brasil**.
-- **Quieres específicamente contenido de Chile:** utiliza **Pluto TV Chile**.
-- **Quieres específicamente contenido de Estados Unidos:** utiliza **Pluto TV Estados Unidos**.
-- **Quieres ampliar la cobertura:** puedes cargar varias o todas las listas en un reproductor que admita múltiples playlists.
-- **Quieres evitar administrar varias listas:** puedes utilizar la lista principal o GOD del proyecto cuando corresponda.
+- **Contenido latinoamericano:** utiliza **Pluto TV LATAM**.
+- **Un país concreto:** utiliza la playlist nacional correspondiente.
+- **Más cobertura:** carga varias playlists en un reproductor que admita múltiples listas.
+- **Todos los mercados en una sola lista:** utiliza **Pluto TV Mundial**.
 
-> Pluto TV se mantiene como un bloque separado de la lista principal y de la GOD. Las siete playlists regionales conservan su identidad y pueden utilizarse libremente de forma individual.
+> Pluto TV se mantiene como un bloque independiente de la lista principal y de la GOD. La prioridad LATAM → España → México es una regla interna de integración; no altera la disponibilidad ni la independencia de las playlists regionales y nacionales.
 
 ---
 
@@ -388,7 +317,7 @@ Los tres flujos ejecutan `scripts/auditar_fuentes.py` al iniciar su trabajo:
 
 - **Principal + GOD:** comprueba las fuentes configuradas de ambas listas. GOD se consulta exclusivamente en modo de solo lectura.
 - **Generador:** comprueba sus fuentes independientes y registra canales nuevos, retirados o con cambios de endpoint.
-- **Pluto:** compara las siete playlists regionales antes y después de regenerarlas desde la API.
+- **Pluto:** compara las playlists de los 30 mercados nacionales, LATAM y Mundial antes y después de regenerarlas desde la API.
 
 Cada ámbito conserva su último inventario y publica un informe JSON en `reportes/fuentes/`:
 `auditoria_principal.json`, `auditoria_generador.json` y `auditoria_pluto.json`.
@@ -411,7 +340,7 @@ cambiar una URL o incorporar una fuente nueva.
 - `principal.sources`: fuentes complementarias M3U.CL, IPTV-SV y MAGMA.
 - `principal.special_sources`: URLs especiales de IPTV-SV, MAGMA y la alternativa Pluto MX.
 - `principal.pluto_sources`: LATAM, España y México, en ese orden de prioridad.
-- `god.sources`: fuentes generales, regionales, temáticas y las siete playlists Pluto regionales existentes.
+- `god.sources`: fuentes generales, regionales, temáticas y las playlists Pluto configuradas.
 
 Para incorporar una fuente, agrega un objeto con `name`, `url` y `priority`
 en la sección correspondiente. Para cambiarla, modifica su `url`. Los scripts
@@ -423,8 +352,7 @@ pueden actualizar endpoints de canales ya catalogados; los canales nuevos se
 guardan como candidatos y requieren validación/promoción antes de publicarse.
 
 **Pluto TV** se actualiza mediante su cliente API y la configuración de regiones
-en `pluto/config/regions.json`; genera LATAM, España, México, Argentina,
-Brasil, Chile y Estados Unidos. No se debe agregar una región inventada ni
+en `pluto/config/regions.json`; genera una playlist LATAM, 30 playlists nacionales y una playlist Mundial. No se debe agregar una región inventada ni
 referenciar archivos antiguos que no existen.
 
 La lista **MAESTRA_GOD** sigue protegida contra reescrituras automáticas fuera
@@ -469,12 +397,8 @@ Iptv-Chile-Master-CL/
 │   └── output/
 │       └── playlists/
 │           ├── pluto_latam.m3u
-│           ├── pluto_es.m3u
-│           ├── pluto_mx.m3u
-│           ├── pluto_ar.m3u
-│           ├── pluto_br.m3u
-│           ├── pluto_cl.m3u
-│           └── pluto_us.m3u
+│           ├── pluto_all.m3u
+│           └── pluto_<mercado>.m3u        # 30 playlists nacionales
 ├── scripts/                              # Scripts generales del proyecto
 ├── reportes/                             # Reportes de estado
 ├── docs/                                 # Documentación (VERSIONADO.md, etc.)
