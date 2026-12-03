@@ -1859,6 +1859,15 @@ def obtener_respuesta_fuente(session, url, timeout=30):
     raise RuntimeError(f"M3U.CL no entregó una playlist válida tras {len(variantes)} variantes HTTP: {ultimo_error}")
 
 
+def debe_omitir_identidad_pluto(fuente, identidad, ids_pluto_fuentes):
+    """Omit duplicate IDs from regional catalogs, but keep distinct URLs from the curated alternative source."""
+    return bool(
+        identidad
+        and identidad in ids_pluto_fuentes
+        and fuente != FUENTE_PLUTO_COMPETENCIA
+    )
+
+
 def agregar_bloque(canal, destino, urls_globales, bloques):
     url = canal["url"].strip()
     if url in urls_globales:
@@ -5110,7 +5119,7 @@ def main():
                     omitidos_duplicados += 1
                     continue
 
-                if identidad and identidad in ids_pluto_fuentes:
+                if debe_omitir_identidad_pluto(fuente, identidad, ids_pluto_fuentes):
                     omitidos_duplicados += 1
                     continue
 
