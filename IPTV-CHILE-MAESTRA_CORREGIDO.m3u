@@ -5491,6 +5491,10 @@ http://45.167.1.136:8000/play/a02r
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
 http://186.33.26.18:8000/play/a0rz/index.m3u8
+#EXTINF:-1 tvg-id="GoldenPlus.mx@SD" tvg-name="Golden Plus" group-title="Películas Premium",Golden Plus
+#EXTVLCOPT:http-reconnect=true
+#EXTVLCOPT:network-caching=5000
+http://45.5.118.152:8000/play/a03p/index.m3u8
 #EXTINF:-1 tvg-id="HBOFamily.gt" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/HBO_Family.svg/960px-HBO_Family.svg.png" group-title="Películas Premium" tvg-name="HBO Family HD" logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/HBO_Family.svg/960px-HBO_Family.svg.png",HBO Family HD
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
@@ -5643,6 +5647,14 @@ http://38.52.208.106:8000/play/a00l/index.m3u8
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
 http://38.65.175.87:8000/play/a0ct/index.m3u8?hls
+#EXTINF:-1 tvg-id="HBOLatinAmerica.us@SD" tvg-name="HBO Latin America" group-title="Películas Premium",HBO Latin America
+#EXTVLCOPT:http-reconnect=true
+#EXTVLCOPT:network-caching=5000
+https://streaming.onnethn.com/HBO/playlist.m3u8
+#EXTINF:-1 tvg-id="HBO2LatinAmerica.us@HD" tvg-name="HBO 2 Latin America HD" group-title="Películas Premium",HBO 2 Latin America HD
+#EXTVLCOPT:http-reconnect=true
+#EXTVLCOPT:network-caching=5000
+http://45.171.64.30:6060/play/a00i/index.m3u8
 #EXTINF:0 type="stream" channelId="-1" group-title="Películas Premium" logo="https://i.ibb.co/jZsrJSzH/MP.png" tvg-name="Multipremier HD" tvg-logo="https://i.ibb.co/jZsrJSzH/MP.png",Multipremier HD
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
@@ -7797,6 +7809,14 @@ https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channe
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
 https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/60d39387706fe50007fda8e8/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjI5ZmM5NzFmLTg5ODYtNDgzOC1iYmEwLTg5MTAzMjJmMTJkYiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIzZjFiOTU5OC1lZWE1LTExZjEtOGRkZS1iMjk0NWQwZjRjYzEiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiYjc1MGFjNzgtZjZmYi00ZDc5LTk3MTEtYWRmZTM1YzgzZWI2IiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTG9zX0FuZ2VsZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7ImFkTG9hZCI6eyJjb2hvcnQiOiIifSwibXVsdGlBdWRpbyI6eyJlbmFibGVkIjp0cnVlfSwibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInNlYXJjaEFQSSI6eyJxdWVyeVZlcnNpb24iOiJoeWJyaWQifSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6ImI3NTBhYzc4LWY2ZmItNGQ3OS05NzExLWFkZmUzNWM4M2ViNiIsImZ3VmNJRDJDb3BwYSI6ImI3NTBhYzc4LWY2ZmItNGQ3OS05NzExLWFkZmUzNWM4M2ViNiIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiYjc1MGFjNzgtZjZmYi00ZDc5LTk3MTEtYWRmZTM1YzgzZWI2IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAwOSJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NjI1Mjg5MjA5OCwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlVTOllqYzFNR0ZqTnpndFpqWm1ZaTAwWkRjNUxUazNNVEV0WVdSbVpUTTFZemd6WldJMiIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTYzMzkyOTIsImlhdCI6MTc5NjI1Mjg5MiwianRpIjoiNTIzNGExZmEtNTNhMS00OGVkLTg2MDktNmE4NjkxYzIzMWY4In0.6PeABma91W9wx0yhACuHblt-Zg-AXGrPq20lqdf0dZc&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=b750ac78-f6fb-4d79-9711-adfe35c83eb6&clientModelNumber=1.0.0&country=US&deviceDNT=false&deviceId=b750ac78-f6fb-4d79-9711-adfe35c83eb6&deviceLat=34.0100&deviceLon=-118.2600&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=US&serverSideAds=false&sessionID=3f1b9598-eea5-11f1-8dde-b2945d0f4cc1&sid=3f1b9598-eea5-11f1-8dde-b2945d0f4cc1&userId=&country=US&marketingRegion=US&preferredLanguage=en-US
+#EXTINF:-1 tvg-id="Strongman.us@UK" tvg-name="Strongman" tvg-logo="https://i.imgur.com/bVQBF6R.png" tvg-country="US" tvg-language="eng" group-title="Deportes" tvg-source="iptv-org" tvg-source-list="streams/eng.m3u",Strongman (720p)
+https://rightsboosterltd-scl-1-eu.rakuten.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="StrongmanChampionsLeague.uk@SD" tvg-name="Strongman Champions League" tvg-logo="https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png" tvg-country="UK" tvg-language="eng" group-title="Deportes" tvg-source="iptv-org" tvg-source-list="streams/eng.m3u",Strongman Champions League (1080p)
+https://rightsboosterltd-scl-1-us.xumo.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-name="Colimdo TV" group-title="Deportes",Colimdo TV
+#EXTVLCOPT:http-reconnect=true
+#EXTVLCOPT:network-caching=5000
+https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8
 #EXTINF:0 type="stream" channelId="1973" group-title="Música" logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png",MTV
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
@@ -8317,6 +8337,10 @@ https://s2.tvdatta.com:3307/hybrid/play.m3u8?PlaylistM3UCL
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
 http://181.143.237.211:85/tsfile/live/1088_1.m3u8?key=txiptv&playlive=1&authid=0
+#EXTINF:-1 tvg-id="TeleHit.mx@SD" tvg-name="TeleHit" group-title="Música",TeleHit
+#EXTVLCOPT:http-reconnect=true
+#EXTVLCOPT:network-caching=5000
+http://190.61.47.54:8000/play/a029/index.m3u8
 #EXTINF:-1 tvg-id="1631" tvg-name="Cumbia TV" tvg-logo="https://cdn.m3u.cl/logo/1631_Cumbia_TV.png" group-title="Música",Cumbia TV | PA
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
@@ -10007,6 +10031,10 @@ http://186.33.61.182:8000/play/a05q/index.m3u8
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
 http://45.5.118.188:8000/play/a06p/index.m3u8
+#EXTINF:-1 tvg-id="SkySports1.mx@SD" tvg-name="Sky Sports 1" group-title="Sky Sports",Sky Sports 1
+#EXTVLCOPT:http-reconnect=true
+#EXTVLCOPT:network-caching=5000
+http://45.228.234.9:8000/play/a06b/index.m3u8
 #EXTINF:0 type="stream" channelId="-1" group-title="Sony Channels" logo="https://i.ibb.co/JWNj6mNP/sony-one-hits-comedia-es.png" tvg-logo="https://i.ibb.co/JWNj6mNP/sony-one-hits-comedia-es.png",Sony One Hits Comedia
 #EXTVLCOPT:http-reconnect=true
 #EXTVLCOPT:network-caching=5000
