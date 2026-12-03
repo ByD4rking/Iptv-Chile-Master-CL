@@ -45,8 +45,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar FFmpeg para validar MAGMA Cine/Películas
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Comprobar FFmpeg para validar MAGMA Cine/Películas
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
 
       - name: Instalar dependencias del verificador Pluto
         run: python -m pip install -r pluto/requirements.txt

@@ -360,7 +360,7 @@ def main():
 
     # Copia editorial de WWE NXT después de la deduplicación: los originales
     # permanecen en Competencia y las copias deportivas quedan antes de TNA.
-    ordered_lines = alimentador.copiar_wwe_nxt_a_deportes(ordered_lines)
+    ordered_lines = alimentador.copiar_wwe_nxt_a_deportes(ordered_lines, original_lines)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")

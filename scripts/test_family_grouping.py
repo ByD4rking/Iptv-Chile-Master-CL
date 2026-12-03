@@ -267,8 +267,10 @@ class FamilyGroupingTests(unittest.TestCase):
         result = ap.agrupar_familias_por_categoria(lines)
         self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 2)
 
-    def test_logo_authorization_whitelist_contains_only_the_nine_requested_names(self):
-        self.assertEqual(len(ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL), 9)
+    def test_logo_authorization_whitelist_contains_only_explicitly_authorized_names(self):
+        self.assertEqual(len(ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL), 11)
+        self.assertIn("Monster Jam", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
+        self.assertIn("American Gladiators", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
         self.assertNotIn("Radio Rancagua FM (720p)", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
         self.assertNotIn("Radio Ritmo FM", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
 
@@ -379,6 +381,50 @@ class FamilyGroupingTests(unittest.TestCase):
                 cats.append(ap.normalizar(ap.extraer_categoria(line)))
         self.assertEqual(cats, ["primera", "primera", "primera", "segunda"])
 
+
+
+    def test_copiar_wwe_nxt_restaura_competencia_con_urls_actualizadas(self):
+        def wwe_block(category, source, source_list, url, display):
+            return [
+                f'#EXTINF:-1 tvg-id="6a30478d0be0264f4a4e227c" tvg-name="CW Presents WWE NXT" tvg-source="{source}" tvg-source-list="{source_list}" group-title="{category}",{display}',
+                url,
+            ]
+
+        referencia = ["#EXTM3U"]
+        referencia += wwe_block(
+            "Competencia", "ByD4rking", "pluto/output/playlists/pluto_us.m3u",
+            "https://example.test/old-main.m3u8", "CW Presents WWE NXT",
+        )
+        referencia += wwe_block(
+            "Competencia", "BuddyChewChew", "plutotv_us.m3u",
+            "https://example.test/old-alt.m3u8", "CW Presents WWE NXT [Opción 2]",
+        )
+
+        actuales = ["#EXTM3U"]
+        actuales += wwe_block(
+            "Deportes", "ByD4rking", "pluto/output/playlists/pluto_us.m3u",
+            "https://example.test/new-main.m3u8", "CW Presents WWE NXT",
+        )
+        actuales += wwe_block(
+            "Deportes", "BuddyChewChew", "plutotv_us.m3u",
+            "https://example.test/new-alt.m3u8", "CW Presents WWE NXT [Opción 2]",
+        )
+        actuales += [
+            '#EXTINF:-1 group-title="Deportes" tvg-name="TNA Wrestling",TNA Wrestling',
+            "https://example.test/tna.m3u8",
+        ]
+
+        result = ap.copiar_wwe_nxt_a_deportes(actuales, referencia)
+        entries = ap.parsear_m3u("\n".join(result))
+        wwe = [entry for entry in entries if "CW Presents WWE NXT" in entry["nombre"]]
+        self.assertEqual(len(wwe), 4)
+        self.assertEqual(sum(entry["categoria"] == "Competencia" for entry in wwe), 2)
+        self.assertEqual(sum(entry["categoria"] == "Deportes" for entry in wwe), 2)
+        urls = {entry["url"] for entry in wwe}
+        self.assertEqual(urls, {
+            "https://example.test/new-main.m3u8",
+            "https://example.test/new-alt.m3u8",
+        })
 
 if __name__ == "__main__":
     unittest.main()

@@ -418,8 +418,8 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             "El Reino Infantil [Opción 2]",
             "Tortugas Ninja",
         ])
-        self.assertIn('tvg-id="pluto-id-1"', extinf[0])
-        self.assertIn('tvg-id="pluto-id-2"', extinf[1])
+        self.assertIn('tvg-id="6523f672a6c38300088cb807"', extinf[0])
+        self.assertIn('tvg-id="5f4d3d06fb60d8000781fce8"', extinf[1])
         self.assertEqual(urls, [
             "https://example.test/reino-1.m3u8",
             "https://example.test/reino-2.m3u8",
@@ -440,6 +440,66 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         result = ap.agrupar_alternativas_por_identidad(sample)
         names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
         self.assertEqual(names, ["Canal Capital", "Canal Dos Yopal", "Canal Capital"])
+
+
+    def test_swerve_sports_favorito_se_conserva_como_opcion_dos(self):
+        principal = (ROOT / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8")
+        channels = ap.parsear_m3u(principal)
+        swerve = [
+            item for item in channels
+            if item["categoria"] == "Deportes"
+            and 'tvg-name="Swerve Sports"' in item["extinf"]
+        ]
+        self.assertEqual(len(swerve), 2)
+        self.assertIn("[Opción 2]", swerve[1]["nombre"])
+        self.assertEqual(
+            swerve[1]["url"],
+            "https://jmp2.uk/plu-683df56f5195c2a60a3f5559.m3u8",
+        )
+        self.assertIn('tvg-source="Favoritos"', swerve[1]["extinf"])
+
+    def test_tna_wrestling_y_tna_wrestling_channel_son_distintos(self):
+        principal = (ROOT / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8")
+        channels = ap.parsear_m3u(principal)
+        tna = [
+            item for item in channels
+            if item["categoria"] == "Deportes"
+            and 'tvg-name="TNA Wrestling"' in item["extinf"]
+        ]
+        tna_channel = [
+            item for item in channels
+            if item["categoria"] == "Deportes"
+            and 'tvg-name="TNA Wrestling Channel"' in item["extinf"]
+        ]
+        self.assertEqual(len(tna), 1)
+        self.assertEqual(len(tna_channel), 1)
+        self.assertIn('tvg-id="59b722526996084038c01e1b"', tna[0]["extinf"])
+        self.assertIn('tvg-source="Favoritos"', tna_channel[0]["extinf"])
+        self.assertIn("d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8", tna_channel[0]["url"])
+
+    def test_swerve_combat_conserva_tres_senales_distintas(self):
+        principal = (ROOT / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8")
+        channels = ap.parsear_m3u(principal)
+        swerve = [
+            item for item in channels
+            if item["categoria"] == "Deportes"
+            and 'tvg-name="Swerve Combat"' in item["extinf"]
+        ]
+        self.assertEqual(len(swerve), 3)
+        self.assertEqual(len({item["url"] for item in swerve}), 3)
+
+    def test_colimdo_y_hbo_latinoamerica_presentes_sin_duplicar_hbo2(self):
+        principal = (ROOT / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8")
+        channels = ap.parsear_m3u(principal)
+        colimdo = [item for item in channels if 'tvg-name="Colimdo TV"' in item["extinf"]]
+        hbo = [item for item in channels if 'tvg-name="HBO Latin America"' in item["extinf"]]
+        hbo2 = [
+            item for item in channels
+            if item["url"] == "http://45.171.64.30:6060/play/a00i/index.m3u8"
+        ]
+        self.assertEqual(len(colimdo), 1)
+        self.assertEqual(len(hbo), 1)
+        self.assertEqual(len(hbo2), 1)
 
 if __name__ == "__main__":
     unittest.main()
