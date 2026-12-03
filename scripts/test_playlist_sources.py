@@ -28,10 +28,11 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
     def test_curated_competition_source_is_imported_but_not_used_as_refresh_catalog(self):
         principal = load_principal_settings()
         source = next(url for url in principal["pluto_sources"] if url.endswith("/00_competencia.m3u"))
-        self.assertRegex(
-            source,
-            r"^https://raw\\.githubusercontent\\.com/ByD4rking/Iptv-Chile-Master-CL/[0-9a-f]{40}/pluto/00_competencia\\.m3u$",
-        )
+        prefix = "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/"
+        self.assertTrue(source.startswith(prefix))
+        self.assertTrue(source.endswith("/pluto/00_competencia.m3u"))
+        commit = source[len(prefix):].split("/", 1)[0]
+        self.assertRegex(commit, r"^[0-9a-f]{40}$")
         self.assertNotIn(source, principal["pluto_catalog_sources"])
         content = (ROOT / "pluto" / "00_competencia.m3u").read_text(encoding="utf-8")
         channels = ap.parsear_m3u(content)
