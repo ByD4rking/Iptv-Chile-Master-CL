@@ -63,7 +63,7 @@ class InformativosOrderTests(unittest.TestCase):
         entries = informativos_names(PLAYLIST.read_text(encoding="utf-8-sig").splitlines())
         for pattern in [
             re.compile(r"^24 Horas TVN", re.I),
-            re.compile(r"^TN(?:\\s|$)", re.I),
+            re.compile(r"^TN(?:\s|$)", re.I),
             re.compile(r"^TeleSUR$", re.I),
             re.compile(r"^RTVE Canal 24 Horas", re.I),
         ]:
