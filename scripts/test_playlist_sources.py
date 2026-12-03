@@ -44,6 +44,20 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertTrue(all("OPCION " in item.get("extinf", "") for item in channels))
         self.assertNotEqual(ap.normalizar_nombre_canal("Los Simpson Latino Opc. 2"), ap.normalizar_nombre_canal("Los Simpson Latino"))
 
+    def test_curated_competition_keeps_distinct_url_when_id_already_exists(self):
+        identity = "id:65c69b683ba51e00084534a3"
+        existing = {identity}
+        self.assertFalse(
+            ap.debe_omitir_identidad_pluto(
+                ap.FUENTE_PLUTO_COMPETENCIA, identity, existing
+            )
+        )
+        self.assertTrue(
+            ap.debe_omitir_identidad_pluto(
+                ap.FUENTES_PLUTO[0], identity, existing
+            )
+        )
+
     def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
         principal = load_principal_settings()
         catalog_paths = [url.rsplit("/", 1)[-1] for url in principal["pluto_catalog_sources"]]
