@@ -379,3 +379,83 @@ La aparición del mismo endpoint en más de una lista demuestra circulación pú
 - Logos, archivos protegidos y `main`: sin modificaciones.
 - Informe: esta sección K agrega una clasificación más precisa y evita confundir TeleHit con Telehit Música.
 - Pendientes obligatorios: lectura/cotejo individual de los 252 favoritos y prueba real de los endpoints candidatos. Hasta resolver ambos, esta lista es una preselección técnica, no una lista autorizada para integrar.
+
+
+## L. Cruce real del archivo de favoritos contra la maestra (03-12-2026)
+
+Se logró leer el archivo de favoritos que anteriormente no era legible en Files. En Library aparece con el nombre `Texto pegado(1).txt` (140.893 bytes); su contenido corresponde a la lista M3U de favoritos: 505 líneas, 252 entradas y 252 URLs únicas. Esta lectura permite, por primera vez en esta auditoría, comparar las 252 URLs completas de favoritos contra la maestra.
+
+### Fuentes y versiones utilizadas
+
+- Favoritos: `Texto pegado(1).txt`, 252 entradas.
+- Maestra de la rama `feat/tarea-2-favoritos-spa-eng`: 4.676 entradas, blob `f795b6ef646b33ae712dc86cdc4d67c4e9fa4651`.
+- `spa.m3u` actual: 588 entradas, blob `7f6851e9aca4028d5d053a4267128d630500fd65`.
+- `eng.m3u` actual: 2.535 entradas, blob `ab1015143fcbbf13c632a04f4b5e6568999eaa07`.
+- IPTV-org `streams/mx.m3u`: 210 entradas.
+- IPTV-org `streams/us.m3u`: 1.071 entradas.
+
+Los catálogos `dist` de spa/eng son referencias móviles y sus conteos cambian entre consultas. Los conteos anteriores se conservan como histórico; esta sección refleja la versión descargada en esta pasada.
+
+### Resultado exacto del cotejo
+
+| Resultado | Cantidad |
+|---|---:|
+| Favoritos cotejados | 252 |
+| URLs completas idénticas a una URL de la maestra | 103 |
+| URLs favoritas distintas de las URLs de la maestra | 149 |
+| Entre esas 149, coincidencia nominal/alias normalizado con la maestra | 108 |
+| Entre esas 149, sin coincidencia nominal normalizada directa | 41 |
+
+**Interpretación:** las 149 URLs distintas NO son 149 canales nuevos. La mayoría corresponden a señales ya representadas con otra URL, región, resolución, servidor o token. Las 41 sin coincidencia nominal directa también contienen aliases y señales ya existentes; se revisaron manualmente antes de proponer altas.
+
+### Candidatos de alta que sí merecen evaluación individual
+
+Estos nombres aparecen en favoritos y no tienen una identidad equivalente confirmada en la maestra. Se mantienen como candidatos provisionales, nunca como altas aprobadas, hasta comprobar reproducción, región y estabilidad:
+
+| Candidato | Evidencia disponible | Criterio |
+|---|---|---|
+| Canal Cine Dios | URL del favorito coincide con la entrada de `spa.m3u` | Candidato a Cine/Películas; no confundir por nombre con Canal Dios Te Ve |
+| Golden Plus | URL del favorito coincide con el registro `GoldenPlus.mx@SD` de IPTV-org | Señal distinta de Golden; no fusionar |
+| HBO 2 Latin America HD | URL del favorito corresponde a `HBO2LatinAmerica.us@HD` de IPTV-org | Candidato independiente de HBO principal |
+| Claro Musica TV | URL presente en favoritos; no se localizó respaldo en spa/eng ni en los catálogos IPTV-org consultados | Candidato no corroborado; no aprobar hasta validar |
+| TeleHit | URL del favorito corresponde a `TeleHit.mx@SD` de IPTV-org | Canal separado de Telehit Música; no fusionar |
+| Colimdo TV | URL del favorito; identidad deportiva dominicana respaldada por el Comité Olímpico Dominicano | Candidato de Deportes; el endpoint de directorio aún no tiene reproducción confirmada |
+| Sky Sports 1 | URL del favorito corresponde a `SkySports1.mx@SD` de IPTV-org | Candidato independiente de Sky Sports F1/LaLiga |
+| Strongman | URL del favorito aparece en `eng.m3u` | Candidato de Deportes; distinto de Strongman Champions League |
+| Strongman Champions League | Nueve URLs regionales del mismo nombre aparecen en favoritos y eng | Una sola identidad; aplicar máximo tres enlaces y elegir regiones/calidad tras pruebas |
+| Swerve Combat | Tres URLs del favorito aparecen en eng; endpoints STIRR, Xumo y Roku | Candidato de Deportes/Combate con tres variantes exactas; respetar máximo tres enlaces |
+| Swerve Sports | URL Pluto del favorito aparece en eng | Candidato de Deportes; identidad distinta de Swerve Combat |
+| TNA Wrestling | URL Pluto del favorito aparece en eng | Candidato de Deportes/Lucha libre |
+| TNA Wrestling Channel | URL Rakuten/Xumo del favorito aparece en eng | Mantener separado de TNA Wrestling; identidad de canal distinta |
+
+### Señales ya representadas: no crear altas por nombre
+
+- CNN en Español: existe como CNN en Español (Internacional / América); la URL del favorito es distinta y se evalúa como alternativa.
+- Tom And Jerry: corresponde nominalmente a Tom y Jerry; no crear canal nuevo. El favorito indica [Not 24/7].
+- E! Latin America Colombia: corresponde a E! Entertainment HD; evaluar URL alternativa.
+- Top Latino TV: ya existe como TOP Latino TV | PE.
+- V Classic TV: ya existe como VClassic TV (Chile); no confundir con Pluto Classic TV.
+- VM Latino: ya existe como Canal VM Latino.
+- FUTV: ya existe como FUTV (Costa Rica).
+- Monterrico TV: ya existe como Monterrico TV (Perú).
+- TNT Sports Premium Argentina: ya existe TNT Sports Premium; evaluar solo alternativa regional si reproduce.
+- Investiga: ya está representado en la maestra como señal Pluto.
+- World Billiards TV: ya está representado como World Billiards TV (EE.UU.) [EN].
+- Euronews Spanish y Red Bull TV ES: los IDs Pluto de los favoritos ya están presentes en la maestra; no son altas nuevas. Sus URLs directas no Pluto se pueden evaluar como alternativas, sin duplicar los IDs existentes.
+- Fail Army / FailArmy International: la familia ya está representada; no importar en bloque las variantes regionales. Selección individual, región y máximo de enlaces requieren revisión.
+- Monster Jam, American Ninja Warrior, Bellator MMA, PFL MMA y Fear Factor: identidades ya presentes; URLs distintas se evalúan como alternativas, no como canales nuevos.
+
+### Casos que siguen en cuarentena
+
+- TV+Pet: no se encontró equivalencia en la maestra ni en spa/eng. El origen es brasileño; no incorporarlo a una lista de orientación hispana hasta confirmar idioma y pertinencia.
+- HBO Latin America SD: el favorito corresponde al feed HBO principal; evaluar como alternativa de HBO HD, no como alta separada.
+- TNT Sports (Argentina/Chile) y TyC Sports USA: requieren comprobar región/feed exacto antes de etiquetar como alternativas.
+- The Retro Channel: ya existe; el endpoint favorito puede ser mirror/alternativa, no un canal nuevo.
+- El resto de las variantes regionales de canales de cine, series, deportes y documentales se mantiene agrupado con su identidad existente; no crear entradas nuevas por cada región o resolución.
+
+### Estado y límites
+
+- El archivo de favoritos ya fue leído y las 252 URLs completas sí fueron cotejadas con la maestra.
+- La maestra sigue en 4.676 entradas y no fue modificada.
+- No se modificaron logos, `IPTV-CHILE-MAESTRA_GOD.m3u`, `IPTV-CHILE-GENERADOR/**` ni `main`.
+- Las URLs publicadas en catálogos no se consideran operativas hasta probar reproducción. La preselección de altas de esta sección es técnica y provisional; no debe integrarse automáticamente.
