@@ -3466,7 +3466,9 @@ def validar_orden_canales(
             ):
                 index = j + 1 if url else index + 1
                 continue
-            familia = clave_familia_canal(nombre_raw)
+            m_tvg_name = re.search(r'tvg-name="([^"]+)"', extinf, re.I)
+            nombre_familia = m_tvg_name.group(1).strip() if m_tvg_name else nombre_raw
+            familia = clave_familia_canal(nombre_familia)
             # La auditoría compara el orden de familias, no el orden interno
             # de sus señales: agrupar variantes no debe generar un falso fallo.
             orden_key = familia or nombre or ("id:" + channel_id if channel_id else "")
