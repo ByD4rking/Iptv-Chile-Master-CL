@@ -3291,14 +3291,14 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                     "real madrid", "realmadrid", "top barca", "barca 24h",
                     "azteca deportes", "telemundo deportes", "bundes liga",
                     "sportmax", "canal del futbol", "pluto tv futbol",
-                )) or re.search(r"\\bl1(?: max)?\\b", texto):
+                )) or re.search(r"\bl1(?: max)?\b", texto):
                     return 2
                 if any(token in texto for token in (
                     "rally", "racing", "motorvision", "dazn f1", "formula",
                     "turf", "teletrak", "monterrico", "powernation",
                     "fierro a fondo", "nitro hd eventos deportivos",
                     "red bull tv", "pluto tv velocidad",
-                )) or re.search(r"\\bf1\\b", texto):
+                )) or re.search(r"\bf1\b", texto):
                     return 3
                 return 4
 
