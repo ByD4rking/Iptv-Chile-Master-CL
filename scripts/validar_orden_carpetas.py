@@ -249,6 +249,39 @@ def validate_franchise_layout(text):
         errors.append(
             "Deportes: el orden debe ser combate, Strongman, fútbol, carreras/rally y otras disciplinas."
         )
+
+    strongman_entries = []
+    for line in text.splitlines():
+        if not line.startswith("#EXTINF:"):
+            continue
+        group_match = re.search(r'group-title="([^"]*)"', line)
+        display = line.split(",", 1)[1].strip() if "," in line else ""
+        if group_match and normalize(group_match.group(1)).strip() == "deportes" and "strongman" in normalize(display):
+            strongman_entries.append((display, line))
+    if strongman_entries:
+        expected_strongman = [
+            "Strongman (720p)",
+            "Strongman [OPCIÓN 2] (720p)",
+            "Strongman [OPCIÓN 3] (720p)",
+            "Strongman Champions League (1080p)",
+        ]
+        actual_strongman = [name for name, _line in strongman_entries]
+        if actual_strongman != expected_strongman:
+            errors.append(
+                "Deportes: Strongman 720p y sus opciones 2/3 deben quedar juntas; "
+                "Strongman Champions League 1080p debe permanecer como señal distinta después."
+            )
+        expected_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+        def read_attr(line, key):
+            match = re.search(r'(?<![\\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+            return match.group(1).strip() if match else ""
+        if len(strongman_entries) == 4:
+            main_line = strongman_entries[0][1]
+            league_line = strongman_entries[3][1]
+            if read_attr(main_line, "logo") != expected_logo or read_attr(main_line, "tvg-logo") != expected_logo:
+                errors.append("Strongman 720p debe conservar el logo 1080p en ambos campos logo y tvg-logo.")
+            if read_attr(league_line, "tvg-logo") != expected_logo:
+                errors.append("Strongman Champions League 1080p debe conservar su logo original.")
     return errors
 
 def expected_group_order(groups):
