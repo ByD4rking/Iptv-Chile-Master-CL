@@ -99,6 +99,8 @@ jobs:
             scripts/test_pluto_identity_validation.py \
             scripts/test_m3ucl_resilience.py \
             scripts/test_history_documentales.py \
+            scripts/proteger_incorporaciones.py \
+            scripts/test_proteger_incorporaciones.py \
             scripts/validar_orden_carpetas.py \
             scripts/test_orden_carpetas.py
 
@@ -116,6 +118,9 @@ jobs:
 
       - name: Probar prioridad History en Documentales y Cultura
         run: python -m unittest scripts.test_history_documentales -v
+
+      - name: Probar protección general de incorporaciones
+        run: python -m unittest scripts.test_proteger_incorporaciones -v
 
       - name: Pruebas unitarias de sincronización complementaria
         run: python -m unittest discover -s scripts -p 'test_sincronizar_complementos.py' -v
@@ -136,6 +141,12 @@ jobs:
 
       - name: Actualizar principal y sincronizar fuentes complementarias
         run: python scripts/ejecutar_actualizacion_principal.py
+
+      - name: Proteger todas las incorporaciones previas, opciones y logos
+        run: >-
+          python scripts/proteger_incorporaciones.py
+          --before /tmp/principal_before.m3u
+          --after IPTV-CHILE-MAESTRA_CORREGIDO.m3u
       - name: Proteger incorporaciones de Noticieros de favoritos (PR #148)
         run: |
           python - <<'PY'
