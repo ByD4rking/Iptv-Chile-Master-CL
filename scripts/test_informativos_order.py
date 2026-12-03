@@ -59,6 +59,19 @@ class InformativosOrderTests(unittest.TestCase):
                 f"Canal no prioritario intercalado antes de cerrar el bloque prioritario: {name}",
             )
 
+    def test_existing_priority_channels_remain_in_noticieros(self):
+        entries = informativos_names(PLAYLIST.read_text(encoding="utf-8-sig").splitlines())
+        for pattern in [
+            re.compile(r"^24 Horas TVN", re.I),
+            re.compile(r"^TN(?:\\s|$)", re.I),
+            re.compile(r"^TeleSUR$", re.I),
+            re.compile(r"^RTVE Canal 24 Horas", re.I),
+        ]:
+            self.assertTrue(
+                any(pattern.search(name) for name in entries),
+                f"Falta en Noticieros un canal prioritario ya disponible: {pattern.pattern}",
+            )
+
     def test_tn_n_mas_priority_and_regional_detection(self):
         self.assertIsNotNone(ap.indice_prioridad_informativos("TN"))
         self.assertIsNotNone(ap.indice_prioridad_informativos("N+ México"))
