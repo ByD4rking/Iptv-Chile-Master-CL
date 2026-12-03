@@ -319,9 +319,8 @@ jobs:
           streams = [line.strip() for line in text.splitlines() if line.startswith(("http://", "https://"))]
           if count <= 0 or len(streams) != count:
               raise SystemExit(f"ERROR: M3U LATAM inválido: EXTINF={count}, streams={len(streams)}")
-          ids = re.findall(r'tvg-id="([^"]+)"', text)
-          if len(ids) != len(set(ids)):
-              raise SystemExit("ERROR: IDs duplicados en LATAM")
+          if len(streams) != len(set(streams)):
+              raise SystemExit("ERROR: URL exacta duplicada en LATAM")
           print(f"LATAM OK: {count} canales; mercados con canales: {', '.join(sorted(regions))}")
           print("Brasil excluido; procedencia tvg-country/tvg-region validada.")
           PY
