@@ -4613,9 +4613,20 @@ def ordenar_informativos(lineas):
         j = i + 1
         while j < len(lineas) and not lineas[j].startswith("#EXTINF"):
             j += 1
-        raw = lineas[inicio:j]
-        categoria = normalizar(extraer_categoria(raw[0]))
+        raw = list(lineas[inicio:j])
         nombre = extraer_nombre(raw[0])
+        prioridad = indice_prioridad_informativos(nombre)
+        # Los canales prioritarios acordados pertenecen siempre a Noticieros,
+        # aunque una fuente externa los entregue en la carpeta de su país.
+        if prioridad is not None:
+            if re.search(r'group-title="[^"]*"', raw[0], re.I):
+                raw[0] = re.sub(
+                    r'group-title="[^"]*"', 'group-title="Noticieros"',
+                    raw[0], count=1, flags=re.I,
+                )
+            elif "," in raw[0]:
+                raw[0] = raw[0].replace(",", ' group-title="Noticieros",', 1)
+        categoria = normalizar(extraer_categoria(raw[0]))
         es_informativo = categoria in {"noticieros", "informativos"}
         bloques.append({
             "lineas": raw,
