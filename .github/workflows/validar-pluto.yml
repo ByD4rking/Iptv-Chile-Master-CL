@@ -297,7 +297,7 @@ jobs:
               raise SystemExit(f"ERROR: M3U LATAM inválido: {count} entradas / {len(streams)} streams")
           ids = re.findall(r'tvg-id="([^"]+)"', text)
           names = re.findall(r'tvg-name="([^"]+)"', text)
-          identities = list(zip(ids, (re.sub(r"\\s+", " ", name.strip().lower()) for name in names)))
+          identities = list(zip(ids, (re.sub(r"\s+", " ", name.strip().lower()) for name in names)))
           if len(streams) != len(set(streams)):
               raise SystemExit("ERROR: URL exacta duplicada en LATAM")
           if len(identities) != len(set(identities)):
