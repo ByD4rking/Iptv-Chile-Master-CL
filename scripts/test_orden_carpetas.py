@@ -199,9 +199,9 @@ https://a.test/2
         ]:
             for name in names:
                 items.append(
-                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\\nhttps://x.test/{len(items)}'
+                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\nhttps://x.test/{len(items)}'
                 )
-        self.assertEqual(validate_franchise_layout("#EXTM3U\\n" + "\\n".join(items)), [])
+        self.assertEqual(validate_franchise_layout("#EXTM3U\n" + "\n".join(items)), [])
 
     def test_rechaza_deportes_con_futbol_antes_de_strongman(self):
         items = []
@@ -214,9 +214,9 @@ https://a.test/2
         ]:
             for name in names:
                 items.append(
-                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\\nhttps://x.test/{len(items)}'
+                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\nhttps://x.test/{len(items)}'
                 )
-        self.assertTrue(any("orden debe ser combate, Strongman" in e for e in validate_franchise_layout("#EXTM3U\\n" + "\\n".join(items))))
+        self.assertTrue(any("orden debe ser combate, Strongman" in e for e in validate_franchise_layout("#EXTM3U\n" + "\n".join(items))))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
