@@ -77,7 +77,7 @@ def parse_playlist(path: Path) -> list[dict]:
         name = family_name(tvg_name or display)
         # ID is the stable signal identity; name disambiguates feeds that reuse
         # generic IDs. Without an ID, use the normalized family name.
-        identity = f"id:{channel_id}" if channel_id else f"name:{name}"
+        identity = f"id:{channel_id}|name:{name}" if channel_id else f"name:{name}"
         logo_values = {
             value.strip() for key, value in attrs.items()
             if key in {"tvg-logo", "logo"} and value.strip()
