@@ -82,6 +82,11 @@ jobs:
       - name: Ejecutar reconciliación completa y auditoría de la M3U (sin publicar)
         run: python scripts/ejecutar_actualizacion_principal.py
 
+      - name: Validar orden editorial y agrupación de franquicias
+        run: |
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python -m unittest scripts.test_orden_carpetas -v
+
       - name: Auditar tokens, alternativas, categorías y orden de la maestra generada
         run: python scripts/selftest_sincronizacion_real.py --audit-only --before /tmp/principal_before.m3u
 
