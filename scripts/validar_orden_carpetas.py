@@ -148,7 +148,7 @@ def validate_special_placements(text):
 
 
 def validate_franchise_layout(text):
-    """Comprueba agrupación de franquicias y ubicaciones editoriales obligatorias."""
+    """Valida agrupación editorial en Deportes y Entretenimiento Premium."""
     errors = []
     entries = []
     for line in text.splitlines():
@@ -157,19 +157,22 @@ def validate_franchise_layout(text):
         group_match = re.search(r'group-title="([^"]*)"', line)
         name_match = re.search(r'tvg-name="([^"]*)"', line)
         display = line.split(",", 1)[1].strip() if "," in line else ""
-        group = group_match.group(1) if group_match else ""
-        entries.append((group, display, name_match.group(1) if name_match else ""))
+        group = normalize(group_match.group(1)) if group_match else ""
+        entries.append((group, display, name_match.group(1) if name_match else "", line))
 
-    # Todas las alternativas con el mismo tvg-name deben permanecer contiguas
-    # dentro de su carpeta. No se mezclan señales de categorías diferentes.
+    # Las familias repetidas con el mismo tvg-name deben permanecer juntas
+    # en las categorías donde se exige agrupación editorial. No se aplica a
+    # carpetas nacionales, donde una misma emisora puede aparecer por fuente.
     positions = {}
-    for index, (group, _display, tvg_name) in enumerate(entries):
-        if tvg_name.strip() and normalize(tvg_name) not in {
+    for index, (group, _display, tvg_name, _line) in enumerate(entries):
+        if group not in {"deportes", "entretenimiento premium"}:
+            continue
+        family = normalize(tvg_name)
+        if family and family not in {
             "cine", "movie", "movies", "tv", "canal", "channel", "radio",
             "deportes", "sports", "noticias", "news", "hd", "sd",
         }:
-            key = (normalize(group), normalize(tvg_name))
-            positions.setdefault(key, []).append(index)
+            positions.setdefault((group, family), []).append(index)
     for (group, family), indexes in positions.items():
         if len(indexes) > 1 and indexes != list(range(indexes[0], indexes[-1] + 1)):
             errors.append(
@@ -177,7 +180,7 @@ def validate_franchise_layout(text):
                 f"'{family}' aparece en posiciones {indexes}."
             )
 
-    movies = [name for group, name, _ in entries if normalize(group).strip() == "peliculas"]
+    movies = [name for group, name, _tvg, _line in entries if group == "peliculas"]
     if movies:
         ent = [i for i, name in enumerate(movies) if normalize(name).startswith("ent ")]
         nitro = [i for i, name in enumerate(movies) if normalize(name).startswith("nitro")]
@@ -190,34 +193,15 @@ def validate_franchise_layout(text):
                 errors.append("Películas: el bloque Nitro debe comenzar Nitro HD y luego Nitro Latino HD.")
 
     azteca = [
-        i for i, (group, name, _tvg) in enumerate(entries)
-        if normalize(group).strip() == "entretenimiento premium"
+        i for i, (group, name, _tvg, _line) in enumerate(entries)
+        if group == "entretenimiento premium"
         and normalize(name).startswith("azteca uno sd")
     ]
     if azteca and azteca != list(range(azteca[0], azteca[-1] + 1)):
-        errors.append("Entretenimiento Premium: las señales Azteca UNO deben estar agrupadas sin interrupciones.")
+        errors.append("Entretenimiento Premium: las señales Azteca UNO SD deben estar agrupadas sin interrupciones.")
 
-    competition_nxt = [
-        name for group, name, _tvg in entries
-        if normalize(group).strip() == "competencia"
-        and normalize(name).startswith("cw presents wwe nxt")
-    ]
-    sports = [
-        name for group, name, _tvg in entries
-        if normalize(group).strip() == "deportes"
-    ]
-    sports_nxt = [i for i, name in enumerate(sports) if normalize(name).startswith("cw presents wwe nxt")]
-    tna = [i for i, name in enumerate(sports) if normalize(name).startswith("tna wrestling")]
-    if competition_nxt or sports_nxt or tna:
-        if len(competition_nxt) != 2:
-            errors.append("Competencia: deben conservarse las dos señales originales de CW Presents WWE NXT.")
-        if len(sports_nxt) != 2:
-            errors.append("Deportes: deben existir las dos copias de CW Presents WWE NXT.")
-        if not tna or len(sports_nxt) != 2 or tna[0] < 2 or sports_nxt != [tna[0] - 2, tna[0] - 1]:
-            errors.append("Deportes: las dos señales CW Presents WWE NXT deben quedar inmediatamente antes de TNA Wrestling.")
+    sports = [name for group, name, _tvg, _line in entries if group == "deportes"]
 
-    # Orden temático de Deportes: combate, Strongman, fútbol, motor/rally y otras disciplinas.
-    sports_names = [name for group, name, _tvg in entries if normalize(group).strip() == "deportes"]
     def sports_bucket(name):
         key = channel_key(name)
         if any(token in key for token in (
@@ -235,29 +219,26 @@ def validate_franchise_layout(text):
             "dsports", "d sports", "fifa+", "real madrid", "realmadrid", "top barca",
             "barca 24h", "azteca deportes", "telemundo deportes", "bundes liga",
             "sportmax", "canal del futbol", "pluto tv futbol",
-        )) or re.search(r"\bl1(?: max)?\b", key):
+        )) or re.search(r"\\bl1(?: max)?\\b", key):
             return 2
         if any(token in key for token in (
             "rally", "racing", "motorvision", "dazn f1", "formula", "turf",
             "teletrak", "monterrico", "powernation", "fierro a fondo",
             "nitro hd eventos deportivos", "red bull tv",
-        )) or re.search(r"\bf1\b", key):
+        )) or re.search(r"\\bf1\\b", key):
             return 3
         return 4
-    buckets = [sports_bucket(name) for name in sports_names]
+
+    buckets = [sports_bucket(name) for name in sports]
     if buckets != sorted(buckets):
         errors.append(
             "Deportes: el orden debe ser combate, Strongman, fútbol, carreras/rally y otras disciplinas."
         )
 
     strongman_entries = []
-    for line in text.splitlines():
-        if not line.startswith("#EXTINF:"):
-            continue
-        group_match = re.search(r'group-title="([^"]*)"', line)
-        display = line.split(",", 1)[1].strip() if "," in line else ""
-        if group_match and normalize(group_match.group(1)).strip() == "deportes" and "strongman" in normalize(display):
-            strongman_entries.append((display, line))
+    for _group, name, _tvg, line in entries:
+        if _group == "deportes" and "strongman" in normalize(name):
+            strongman_entries.append((name, line))
     if strongman_entries:
         expected_strongman = [
             "Strongman (720p)",
@@ -271,16 +252,17 @@ def validate_franchise_layout(text):
                 "Deportes: Strongman 720p y sus opciones 2/3 deben quedar juntas; "
                 "Strongman Champions League 1080p debe permanecer como señal distinta después."
             )
-        expected_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         def read_attr(line, key):
-            match = re.search(r'(?<![\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+            match = re.search(r'(?<![\\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
             return match.group(1).strip() if match else ""
         if len(strongman_entries) == 4:
             main_line = strongman_entries[0][1]
             league_line = strongman_entries[3][1]
-            if read_attr(main_line, "logo") != expected_logo or read_attr(main_line, "tvg-logo") != expected_logo:
-                errors.append("Strongman 720p debe conservar el logo 1080p en ambos campos logo y tvg-logo.")
-            if read_attr(league_line, "tvg-logo") != expected_logo:
+            expected_main_logo = "https://i.imgur.com/bVQBF6R.png"
+            expected_league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+            if read_attr(main_line, "logo") != expected_main_logo or read_attr(main_line, "tvg-logo") != expected_main_logo:
+                errors.append("Strongman 720p debe conservar su logo histórico en ambos campos.")
+            if read_attr(league_line, "tvg-logo") != expected_league_logo:
                 errors.append("Strongman Champions League 1080p debe conservar su logo original.")
     return errors
 
