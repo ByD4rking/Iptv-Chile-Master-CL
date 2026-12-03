@@ -1,3 +1,4 @@
+import re
 import unittest
 from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
