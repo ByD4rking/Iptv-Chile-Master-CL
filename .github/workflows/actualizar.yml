@@ -1,9 +1,8 @@
 ﻿name: Actualizar y verificar listas IPTV
 
 on:
-  # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
-  # Así se siguen reconciliando fuentes externas; la barrera JWT impide publicar
-  # si el último catálogo Pluto disponible ya no permite una renovación segura.
+  # Solo se ejecuta después de que Pluto termine correctamente.
+  # Si Pluto falla, la principal espera al siguiente ciclo exitoso y no publica tokens antiguos.
   workflow_run:
     workflows:
       - "Pluto TV - Actualizar listas regionales"
@@ -28,7 +27,16 @@ jobs:
     # Este workflow publica en main; no ejecutar desde ramas de trabajo.
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]')
+      (
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.conclusion == 'success'
+        ) ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          github.actor != 'github-actions[bot]'
+        )
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
