@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2026-12-03T05:28:31.990374+00:00",
+  "checked_at": "2026-12-03T05:34:51.118319+00:00",
   "sources_configured": 33,
   "sources_unique_urls": 33,
   "sources_checked": 33,
@@ -13,13 +13,13 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 5,
-  "new_sources": 7,
-  "total_added_channels": 3,
+  "changed_sources": 0,
+  "new_sources": 0,
+  "total_added_channels": 0,
   "total_removed_channels": 0,
-  "total_changed_stream_urls": 798,
-  "writable_changed_sources": 5,
-  "writable_changed_stream_urls": 798,
+  "total_changed_stream_urls": 0,
+  "writable_changed_sources": 0,
+  "writable_changed_stream_urls": 0,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -29,16 +29,16 @@
   "changes": [
     {
       "source": "PRINCIPAL/JMIGUE-IPTVSV",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
       "new_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
-      "added_channels": 3,
+      "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 2,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -49,28 +49,13 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "abyayala tv hd [no 24/7]|bolivia",
-          "tele posadas [no 24/7] [kick]|argentina",
-          "tele posadas [no 24/7] [twitch]|argentina"
-        ],
+        "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "cine estrella|cine / peliculas",
-            "before_fingerprint": "a170ab16a1051f0a",
-            "after_fingerprint": "ed78d7f24bc436f4"
-          },
-          {
-            "key": "women's sports network (ee.uu.) [en]|deportes",
-            "before_fingerprint": "67902eb41e9e4115",
-            "after_fingerprint": "e16f60a0e5ee9f03"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
@@ -697,7 +682,7 @@
     },
     {
       "source": "PRINCIPAL/PLUTO-BR-RENOVACION",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -706,7 +691,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 195,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -717,198 +702,119 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
+      "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "5f120e94a5714d00074576a1",
-            "before_fingerprint": "305aade54ab0c83c",
-            "after_fingerprint": "8e2207a38cdd6885"
-          },
-          {
-            "key": "5f120f41b7d403000783a6d6",
-            "before_fingerprint": "d2e0b161cd91fb8b",
-            "after_fingerprint": "e47f9cd69fb592ce"
-          },
-          {
-            "key": "5f12101f0b12f00007844c7c",
-            "before_fingerprint": "c2e8e9387d63ed42",
-            "after_fingerprint": "3107c6c015e999de"
-          },
-          {
-            "key": "5f1210d14ae1f80007bafb1d",
-            "before_fingerprint": "71f6228df60610ca",
-            "after_fingerprint": "00a4ab286461b917"
-          },
-          {
-            "key": "5f12111c9e6c2c00078ef3bb",
-            "before_fingerprint": "6e0b1097e9aac43b",
-            "after_fingerprint": "596322f9d8453093"
-          },
-          {
-            "key": "5f1212ad1728050007a523b8",
-            "before_fingerprint": "d41ef7180d51f27a",
-            "after_fingerprint": "9e8e85037463819a"
-          },
-          {
-            "key": "5f1212fb81e85c00077ae9ef",
-            "before_fingerprint": "e1a71300695ceed3",
-            "after_fingerprint": "796d272fc8a084a3"
-          },
-          {
-            "key": "5f12136385bccc00070142ed",
-            "before_fingerprint": "7016cec4b825dec4",
-            "after_fingerprint": "72529e67716eaf22"
-          },
-          {
-            "key": "5f1213ba0ecebc00070e170f",
-            "before_fingerprint": "6c29b1cd5309de46",
-            "after_fingerprint": "4388290d13c37921"
-          },
-          {
-            "key": "5f12141b146d760007934ea7",
-            "before_fingerprint": "e9653ce7a6c1b84a",
-            "after_fingerprint": "9360b743447bab42"
-          },
-          {
-            "key": "5f1214a637c6fd00079c652f",
-            "before_fingerprint": "702dca69a64e875f",
-            "after_fingerprint": "6bda68420c310a77"
-          },
-          {
-            "key": "5f171d3442a0500007362f22",
-            "before_fingerprint": "49042a8979001d0a",
-            "after_fingerprint": "5ab6e0d4b61f8ddf"
-          },
-          {
-            "key": "5f171f032cd22e0007f17f3d",
-            "before_fingerprint": "e5f6d50ab04d795b",
-            "after_fingerprint": "09a13f8fdf44a239"
-          },
-          {
-            "key": "5f171f988ab9780007fa95ea",
-            "before_fingerprint": "434c61750c38452a",
-            "after_fingerprint": "736cf93015167fab"
-          },
-          {
-            "key": "5f1ef1a8cec6be00072a7ac9",
-            "before_fingerprint": "c2ee653ee7ea7cd5",
-            "after_fingerprint": "0044d4d0109eff7e"
-          },
-          {
-            "key": "5f1ef23020a5ac0007e5e8ea",
-            "before_fingerprint": "38a4179b95be3950",
-            "after_fingerprint": "ae60823eed5bf096"
-          },
-          {
-            "key": "5f32cf37c9ff2b00082adbc8",
-            "before_fingerprint": "4604649d55238ee2",
-            "after_fingerprint": "afb82ae6639f27db"
-          },
-          {
-            "key": "5f32d2db0af67400077f29c4",
-            "before_fingerprint": "92bc2ca0708e84e6",
-            "after_fingerprint": "daa0a94368874909"
-          },
-          {
-            "key": "5f32d432d612e50007e56133",
-            "before_fingerprint": "e5043c8df8257991",
-            "after_fingerprint": "1d4483c0ea2a2fec"
-          },
-          {
-            "key": "5f32d4d9ec194100070c7449",
-            "before_fingerprint": "b48412789bf73c2c",
-            "after_fingerprint": "0257f1ac890f2c9c"
-          },
-          {
-            "key": "5f357e91b18f0b00073583d2",
-            "before_fingerprint": "b678b86c681f11a6",
-            "after_fingerprint": "ae5d5203b4361e4b"
-          },
-          {
-            "key": "5f4fb4cf605ddf000748e16f",
-            "before_fingerprint": "4bbaee07df083a31",
-            "after_fingerprint": "5a21a70f1de3ea50"
-          },
-          {
-            "key": "5f512365abe1f50007d3ff56",
-            "before_fingerprint": "220bb1dbadd86475",
-            "after_fingerprint": "57dd2a2cfc8330b4"
-          },
-          {
-            "key": "5f5141c1605ddf000748eb1b",
-            "before_fingerprint": "0471a4dad1a1be7a",
-            "after_fingerprint": "3e0b6b759c2a02b1"
-          },
-          {
-            "key": "5f515ebac01c0f00080e8439",
-            "before_fingerprint": "11dee990119ee64e",
-            "after_fingerprint": "d854ed879f669275"
-          },
-          {
-            "key": "5f5a545d0dbf7f0007c09408",
-            "before_fingerprint": "5af63850cff8dedc",
-            "after_fingerprint": "f712b71e2ec7d73f"
-          },
-          {
-            "key": "5f5c216df68f920007888315",
-            "before_fingerprint": "dc491e85ce3caa97",
-            "after_fingerprint": "25ddfc3d547e8457"
-          },
-          {
-            "key": "5f6108d8cc331900075e98e4",
-            "before_fingerprint": "bd4100ea03687391",
-            "after_fingerprint": "eb080b1349b0eec8"
-          },
-          {
-            "key": "5f6df5a173d7340007c559f7",
-            "before_fingerprint": "c52cd76d2b0f8d2b",
-            "after_fingerprint": "1c29fd1aa2c7fdbb"
-          },
-          {
-            "key": "5f997e44949bc70007a6941e",
-            "before_fingerprint": "143b7f341d733cdd",
-            "after_fingerprint": "f5b81e36fd43b91e"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-CA-RENOVACION",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 255,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ca.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ca.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ca.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-COMPETENCIA",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 10,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/2171c413d62eeabdb65bc5955be7f76b666ac74d/pluto/00_competencia.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/2171c413d62eeabdb65bc5955be7f76b666ac74d/pluto/00_competencia.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/2171c413d62eeabdb65bc5955be7f76b666ac74d/pluto/00_competencia.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-DK-RENOVACION",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 285,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_dk.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_dk.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_dk.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-ES",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -917,7 +823,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 165,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -928,180 +834,53 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
+      "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "5f1aa7aab66c76000790ee7e",
-            "before_fingerprint": "fa9297c666136e0e",
-            "after_fingerprint": "b0640216a19e27b1"
-          },
-          {
-            "key": "5f1aa9bcd8160700076d45d1",
-            "before_fingerprint": "7c9f2ace756cd222",
-            "after_fingerprint": "9ed5d78f3b76143c"
-          },
-          {
-            "key": "5f1aab1d29b39600073e243f",
-            "before_fingerprint": "170f536b4b4ec86d",
-            "after_fingerprint": "ba26d8bdbbc00ef5"
-          },
-          {
-            "key": "5f1aadf373bed3000794d1d7",
-            "before_fingerprint": "deafaad884317159",
-            "after_fingerprint": "44b4bc709cbda738"
-          },
-          {
-            "key": "5f1ab3c7778230000735cf41",
-            "before_fingerprint": "d522777feee4daa8",
-            "after_fingerprint": "2d934ef9ce254c95"
-          },
-          {
-            "key": "5f1abce155a03d0007718834",
-            "before_fingerprint": "8445b3a526bf6ec5",
-            "after_fingerprint": "c1317adbdb5ef81f"
-          },
-          {
-            "key": "5f1abf5fafb5ee0007d4d0ca",
-            "before_fingerprint": "87e0da44705ebba0",
-            "after_fingerprint": "d944ce1565115d0e"
-          },
-          {
-            "key": "5f1ac1f1b66c76000790ef27",
-            "before_fingerprint": "1778356c5eebe6c6",
-            "after_fingerprint": "c0ccb3dc79a122eb"
-          },
-          {
-            "key": "5f1ac2591dd8880007bb7d6d",
-            "before_fingerprint": "36b82477e46d3d6d",
-            "after_fingerprint": "ee48aa3d05e9ccc9"
-          },
-          {
-            "key": "5f1ac8099c49f600076579b2",
-            "before_fingerprint": "8422d262dcb03903",
-            "after_fingerprint": "050822ebc31223bb"
-          },
-          {
-            "key": "5f1ac8a87cd38d000745d7cf",
-            "before_fingerprint": "fc49c1ee0cb8fc4d",
-            "after_fingerprint": "855553d836edfef1"
-          },
-          {
-            "key": "5f1ac947dcd00d0007937c08",
-            "before_fingerprint": "296352ae7a497fa5",
-            "after_fingerprint": "7843ecdf039413e8"
-          },
-          {
-            "key": "5f1ac9a2d3611d0007a844bb",
-            "before_fingerprint": "75b60c531840733b",
-            "after_fingerprint": "61591c3a38a8490b"
-          },
-          {
-            "key": "5f1aca0b4e448e00075e7c5e",
-            "before_fingerprint": "23823a64645b8f91",
-            "after_fingerprint": "649d579e3740f69b"
-          },
-          {
-            "key": "5f1aca8310a30e00074fab92",
-            "before_fingerprint": "29af6992181d2435",
-            "after_fingerprint": "cfd4332000205520"
-          },
-          {
-            "key": "5f1acba0d1f6340007db8843",
-            "before_fingerprint": "876a069976b05375",
-            "after_fingerprint": "3d93ff6cff5d459c"
-          },
-          {
-            "key": "5f1acbed25948a0007ffbe65",
-            "before_fingerprint": "67d007ca5e939c4e",
-            "after_fingerprint": "1a669998fd565e8a"
-          },
-          {
-            "key": "5f1acce7f17797000718f9be",
-            "before_fingerprint": "7a63217f7e33b26a",
-            "after_fingerprint": "152a6c42ef19c14d"
-          },
-          {
-            "key": "5f1acd36779de70007a680d1",
-            "before_fingerprint": "3385753247284df5",
-            "after_fingerprint": "89211855c238913a"
-          },
-          {
-            "key": "5f1acdaa8ba90f0007d5e760",
-            "before_fingerprint": "afa3342b97733034",
-            "after_fingerprint": "dd174a38cd32fc54"
-          },
-          {
-            "key": "5f28009b150b2500077766b8",
-            "before_fingerprint": "e1369a2ab6aa0a01",
-            "after_fingerprint": "85a3fabac42c2a8e"
-          },
-          {
-            "key": "5f6a38eaa5b68b0007a00e7a",
-            "before_fingerprint": "01314bc21d792d85",
-            "after_fingerprint": "b5cba8f83dd13722"
-          },
-          {
-            "key": "5f984b18dfe75800070e8645",
-            "before_fingerprint": "7e66baaee1a1e4c2",
-            "after_fingerprint": "e7fda0d5b29884bd"
-          },
-          {
-            "key": "5f984f4a09e92d0007d74647",
-            "before_fingerprint": "7b3866eeb921bc80",
-            "after_fingerprint": "af1e4c7f63937cd6"
-          },
-          {
-            "key": "5f98537a5a4341000733aefe",
-            "before_fingerprint": "0be90b86d9ed2b75",
-            "after_fingerprint": "442d251faa8f7a76"
-          },
-          {
-            "key": "600169ec77e6f70008fa9cf0",
-            "before_fingerprint": "94d02024e6c1845b",
-            "after_fingerprint": "05b296324d65296f"
-          },
-          {
-            "key": "600ae6a78d801e0007117d21",
-            "before_fingerprint": "ce190054ebc148e1",
-            "after_fingerprint": "174e75606343b9e2"
-          },
-          {
-            "key": "60218baa464ef900073168c1",
-            "before_fingerprint": "2212683f6dfc9ed5",
-            "after_fingerprint": "5369b1e121b169fd"
-          },
-          {
-            "key": "604f8125c6669b00077f7699",
-            "before_fingerprint": "1fb7131c69a5b673",
-            "after_fingerprint": "351abcaccf79c52f"
-          },
-          {
-            "key": "604f81a49ef73300070e554f",
-            "before_fingerprint": "59e6276087576d59",
-            "after_fingerprint": "f5531ee7c98fe112"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-GB-RENOVACION",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 185,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_gb.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_gb.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_gb.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-LATAM",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -1110,7 +889,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 219,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1121,171 +900,20 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
+      "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "5dcb62e63d4d8f0009f36881",
-            "before_fingerprint": "749c87beb40965d2",
-            "after_fingerprint": "2a5557b408ecc18f"
-          },
-          {
-            "key": "5dcdde78f080d900098550e4",
-            "before_fingerprint": "4ec42a380be979e9",
-            "after_fingerprint": "cff30387f8f16bb7"
-          },
-          {
-            "key": "5dcddf1ed95e740009fef7ab",
-            "before_fingerprint": "c6ff887693bc5b1c",
-            "after_fingerprint": "56a334019d0ac611"
-          },
-          {
-            "key": "5dcddfcb229eff00091b6bdf",
-            "before_fingerprint": "485027b0ffb02fb6",
-            "after_fingerprint": "3d5f7efcbdbbb501"
-          },
-          {
-            "key": "5dcde0657444a40009cd2422",
-            "before_fingerprint": "ce48e33cada4fc51",
-            "after_fingerprint": "e43987dc4a18f1e1"
-          },
-          {
-            "key": "5dcde07af1c85b0009b18651",
-            "before_fingerprint": "0e9f22e4fd50d1df",
-            "after_fingerprint": "a3e3cfde93b09dc0"
-          },
-          {
-            "key": "5dcde0cc2efd2700090b7ff4",
-            "before_fingerprint": "ff7f6b14410c4fdc",
-            "after_fingerprint": "4ff8f24cd161e5e7"
-          },
-          {
-            "key": "5dcde1317578340009b751d0",
-            "before_fingerprint": "e8fbd030019b6033",
-            "after_fingerprint": "5d12449ed7216d00"
-          },
-          {
-            "key": "5dcde17bf6591d0009839e02",
-            "before_fingerprint": "c96185158c2f55fb",
-            "after_fingerprint": "b7bdd130de2ff069"
-          },
-          {
-            "key": "5dcde197f6591d0009839e04",
-            "before_fingerprint": "fb087570b5e4c1f6",
-            "after_fingerprint": "cecd45bf38f0d0f5"
-          },
-          {
-            "key": "5dcde27ffae9520009c0c75a",
-            "before_fingerprint": "419d1d80042b271d",
-            "after_fingerprint": "26997f69b7290ed5"
-          },
-          {
-            "key": "5dcde2ac4bc6c500094ab45b",
-            "before_fingerprint": "939d1dbd7ca6c7ec",
-            "after_fingerprint": "a0f89aed59b2b80e"
-          },
-          {
-            "key": "5dcde2f53449c50009b2b4dc",
-            "before_fingerprint": "5712fc6c774b5565",
-            "after_fingerprint": "af50b1ae231a97b3"
-          },
-          {
-            "key": "5dcde437229eff00091b6c30",
-            "before_fingerprint": "2ea6be0352da084e",
-            "after_fingerprint": "449d8afd7492915b"
-          },
-          {
-            "key": "5dd6d935d000120009bc1132",
-            "before_fingerprint": "3443cc05b65396f5",
-            "after_fingerprint": "ff76fa9a1123895c"
-          },
-          {
-            "key": "5dd6dae8ce788b0009eaf77b",
-            "before_fingerprint": "cb2e6bf4fb0c7174",
-            "after_fingerprint": "ab83c79715a64b73"
-          },
-          {
-            "key": "5dd6dc7480e3550009133d4a",
-            "before_fingerprint": "2bd4e66b62c31783",
-            "after_fingerprint": "ddab94a487c05837"
-          },
-          {
-            "key": "5dd6ddb30a1d8a000908ed4c",
-            "before_fingerprint": "e607ca3ff16b0885",
-            "after_fingerprint": "bf6d6170bc818c30"
-          },
-          {
-            "key": "5dd6ed41526c77000941411c",
-            "before_fingerprint": "f853ae7c1da58a1c",
-            "after_fingerprint": "a47d541fa0447d3c"
-          },
-          {
-            "key": "5dd7ea2aeab5230009986735",
-            "before_fingerprint": "e62c76a4af6183ee",
-            "after_fingerprint": "919a194f85756ac8"
-          },
-          {
-            "key": "5dd837642c6e9300098ad484",
-            "before_fingerprint": "5ebc3eb4706aa691",
-            "after_fingerprint": "cd46381cfa6d8a90"
-          },
-          {
-            "key": "5dd85eac039bba0009e86d1d",
-            "before_fingerprint": "d4b7194f66d4f2bf",
-            "after_fingerprint": "5f627444c32ac861"
-          },
-          {
-            "key": "5ddc266f80e3550009136843",
-            "before_fingerprint": "d3ac689258773eee",
-            "after_fingerprint": "06952e13b5c81a86"
-          },
-          {
-            "key": "5ddc4e8bcbb9010009b4e84f",
-            "before_fingerprint": "111db69a4b642ea9",
-            "after_fingerprint": "b109995a24d9c8d4"
-          },
-          {
-            "key": "5ddc503ac7ef120009b101a2",
-            "before_fingerprint": "067bac8c394b5836",
-            "after_fingerprint": "7868313f521a33d0"
-          },
-          {
-            "key": "5ddd7c348520b40009c347e2",
-            "before_fingerprint": "6e13474a4e4c9fc9",
-            "after_fingerprint": "577207ab7c21ffcd"
-          },
-          {
-            "key": "5ddd7cb2cbb9010009b4fe32",
-            "before_fingerprint": "633161638cf853e4",
-            "after_fingerprint": "2a6537e39e5c5c14"
-          },
-          {
-            "key": "5de5758e1a30dc00094fcd6c",
-            "before_fingerprint": "add647e30ff52f31",
-            "after_fingerprint": "559806a20ecf66ca"
-          },
-          {
-            "key": "5de802659167b10009e7deba",
-            "before_fingerprint": "d356c1fac579de9e",
-            "after_fingerprint": "9c11265cf61db4f4"
-          },
-          {
-            "key": "5de91b7ea86ee60009d89e75",
-            "before_fingerprint": "f9c1b2dfd1ef0652",
-            "after_fingerprint": "86c1dd5a5d7d5c31"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-MX",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -1294,7 +922,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 217,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1305,193 +933,114 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
+      "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "5dcb62e63d4d8f0009f36881",
-            "before_fingerprint": "749c87beb40965d2",
-            "after_fingerprint": "2a5557b408ecc18f"
-          },
-          {
-            "key": "5dcdde78f080d900098550e4",
-            "before_fingerprint": "4ec42a380be979e9",
-            "after_fingerprint": "cff30387f8f16bb7"
-          },
-          {
-            "key": "5dcddf1ed95e740009fef7ab",
-            "before_fingerprint": "c6ff887693bc5b1c",
-            "after_fingerprint": "56a334019d0ac611"
-          },
-          {
-            "key": "5dcddfcb229eff00091b6bdf",
-            "before_fingerprint": "485027b0ffb02fb6",
-            "after_fingerprint": "3d5f7efcbdbbb501"
-          },
-          {
-            "key": "5dcde0657444a40009cd2422",
-            "before_fingerprint": "ce48e33cada4fc51",
-            "after_fingerprint": "e43987dc4a18f1e1"
-          },
-          {
-            "key": "5dcde07af1c85b0009b18651",
-            "before_fingerprint": "0e9f22e4fd50d1df",
-            "after_fingerprint": "a3e3cfde93b09dc0"
-          },
-          {
-            "key": "5dcde0cc2efd2700090b7ff4",
-            "before_fingerprint": "ff7f6b14410c4fdc",
-            "after_fingerprint": "4ff8f24cd161e5e7"
-          },
-          {
-            "key": "5dcde1317578340009b751d0",
-            "before_fingerprint": "e8fbd030019b6033",
-            "after_fingerprint": "5d12449ed7216d00"
-          },
-          {
-            "key": "5dcde17bf6591d0009839e02",
-            "before_fingerprint": "c96185158c2f55fb",
-            "after_fingerprint": "b7bdd130de2ff069"
-          },
-          {
-            "key": "5dcde197f6591d0009839e04",
-            "before_fingerprint": "fb087570b5e4c1f6",
-            "after_fingerprint": "cecd45bf38f0d0f5"
-          },
-          {
-            "key": "5dcde27ffae9520009c0c75a",
-            "before_fingerprint": "419d1d80042b271d",
-            "after_fingerprint": "26997f69b7290ed5"
-          },
-          {
-            "key": "5dcde2ac4bc6c500094ab45b",
-            "before_fingerprint": "939d1dbd7ca6c7ec",
-            "after_fingerprint": "a0f89aed59b2b80e"
-          },
-          {
-            "key": "5dcde2f53449c50009b2b4dc",
-            "before_fingerprint": "5712fc6c774b5565",
-            "after_fingerprint": "af50b1ae231a97b3"
-          },
-          {
-            "key": "5dcde437229eff00091b6c30",
-            "before_fingerprint": "2ea6be0352da084e",
-            "after_fingerprint": "449d8afd7492915b"
-          },
-          {
-            "key": "5dd6d935d000120009bc1132",
-            "before_fingerprint": "3443cc05b65396f5",
-            "after_fingerprint": "ff76fa9a1123895c"
-          },
-          {
-            "key": "5dd6dae8ce788b0009eaf77b",
-            "before_fingerprint": "cb2e6bf4fb0c7174",
-            "after_fingerprint": "ab83c79715a64b73"
-          },
-          {
-            "key": "5dd6dc7480e3550009133d4a",
-            "before_fingerprint": "2bd4e66b62c31783",
-            "after_fingerprint": "ddab94a487c05837"
-          },
-          {
-            "key": "5dd6ddb30a1d8a000908ed4c",
-            "before_fingerprint": "e607ca3ff16b0885",
-            "after_fingerprint": "bf6d6170bc818c30"
-          },
-          {
-            "key": "5dd6ed41526c77000941411c",
-            "before_fingerprint": "f853ae7c1da58a1c",
-            "after_fingerprint": "a47d541fa0447d3c"
-          },
-          {
-            "key": "5dd7ea2aeab5230009986735",
-            "before_fingerprint": "e62c76a4af6183ee",
-            "after_fingerprint": "919a194f85756ac8"
-          },
-          {
-            "key": "5dd837642c6e9300098ad484",
-            "before_fingerprint": "5ebc3eb4706aa691",
-            "after_fingerprint": "cd46381cfa6d8a90"
-          },
-          {
-            "key": "5dd85eac039bba0009e86d1d",
-            "before_fingerprint": "d4b7194f66d4f2bf",
-            "after_fingerprint": "5f627444c32ac861"
-          },
-          {
-            "key": "5ddc266f80e3550009136843",
-            "before_fingerprint": "d3ac689258773eee",
-            "after_fingerprint": "06952e13b5c81a86"
-          },
-          {
-            "key": "5ddc4e8bcbb9010009b4e84f",
-            "before_fingerprint": "111db69a4b642ea9",
-            "after_fingerprint": "b109995a24d9c8d4"
-          },
-          {
-            "key": "5ddc503ac7ef120009b101a2",
-            "before_fingerprint": "067bac8c394b5836",
-            "after_fingerprint": "7868313f521a33d0"
-          },
-          {
-            "key": "5ddd7c348520b40009c347e2",
-            "before_fingerprint": "6e13474a4e4c9fc9",
-            "after_fingerprint": "577207ab7c21ffcd"
-          },
-          {
-            "key": "5ddd7cb2cbb9010009b4fe32",
-            "before_fingerprint": "633161638cf853e4",
-            "after_fingerprint": "2a6537e39e5c5c14"
-          },
-          {
-            "key": "5de5758e1a30dc00094fcd6c",
-            "before_fingerprint": "add647e30ff52f31",
-            "after_fingerprint": "559806a20ecf66ca"
-          },
-          {
-            "key": "5de802659167b10009e7deba",
-            "before_fingerprint": "d356c1fac579de9e",
-            "after_fingerprint": "9c11265cf61db4f4"
-          },
-          {
-            "key": "5de91b7ea86ee60009d89e75",
-            "before_fingerprint": "f9c1b2dfd1ef0652",
-            "after_fingerprint": "86c1dd5a5d7d5c31"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-NO-RENOVACION",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 218,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_no.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_no.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_no.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-SE-RENOVACION",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 240,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_se.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_se.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_se.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
       "source": "PRINCIPAL/PLUTO-US-RENOVACION",
-      "status": "baseline",
+      "status": "unchanged",
       "source_complete": true,
-      "channels": 470,
-      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_us.m3u",
       "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_us.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_us.m3u",
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": false,
+      "channel_order_changed": false,
+      "samples": {
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
+        "categories": []
+      },
       "readonly": false
     },
     {
