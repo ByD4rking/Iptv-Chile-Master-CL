@@ -192,6 +192,14 @@ def protected_hashes() -> dict[str, str]:
     }
 
 
+def family_key(item: dict) -> str:
+    """Usa la misma identidad de familia que el agrupador de la lista principal."""
+    extinf = item.get("extinf", "")
+    display = item.get("display_raw", "")
+    family_name = ap.nombre_familia_desde_extinf(extinf, display)
+    return ap.clave_familia_canal(family_name)
+
+
 def identity_key(item: dict, name_to_ids: dict[str, set[str]]) -> str:
     # Un canal puede tener una entrada sin ID y otra con ID válido. Si el nombre
     # tiene un único ID asociado en ambas versiones, ambas entradas representan
@@ -472,7 +480,7 @@ def main(args: argparse.Namespace) -> None:
         category = norm(item["category"])
         # La familia histórica incluye también alternativas: si una familia
         # ya existía como OPCIÓN, su nueva URL base no es una familia nueva.
-        family = ap.clave_familia_canal(item["display_raw"])
+        family = family_key(item)
         if family and family not in before_families_by_category[category]:
             before_families_by_category[category].append(family)
         # Las alternativas se auditan por identidad, cantidad y contigüidad;
@@ -490,7 +498,7 @@ def main(args: argparse.Namespace) -> None:
             # para comparar orden; no deben contarse como canales nuevos.
             if key not in after_by_category[category]:
                 after_by_category[category].append(key)
-        family = ap.clave_familia_canal(item["display_raw"])
+        family = family_key(item)
         if family and family not in after_families_by_category[category]:
             after_families_by_category[category].append(family)
 
