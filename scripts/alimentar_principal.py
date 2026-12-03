@@ -3352,7 +3352,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     return salida
 
 def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
-    """Mantiene WWE NXT en Competencia y en Deportes, usando las URLs actuales."""
+    """Mantiene WWE NXT en Competencia y Deportes, recuperándolo de la maestra si falta."""
     def dividir_bloques(contenido):
         prefijo = []
         bloques_locales = []
@@ -3381,8 +3381,8 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
     actuales = [bloque for bloque in bloques if es_wwe_nxt(bloque)]
     categorias_actuales = {}
     for bloque in actuales:
-        nombre_categoria = categoria(bloque)
-        categorias_actuales[nombre_categoria] = categorias_actuales.get(nombre_categoria, 0) + 1
+        cat = categoria(bloque)
+        categorias_actuales[cat] = categorias_actuales.get(cat, 0) + 1
     print(f"[WWE NXT] Entradas actuales por categoría: {categorias_actuales}")
 
     originales = [
@@ -3394,8 +3394,10 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
         if categoria(bloque) != normalizar("Competencia")
     ]
 
-    # Si la reconciliación movió WWE NXT a otra carpeta, recupera Competencia
-    # desde las señales vigentes detectadas, no desde URLs antiguas de la maestra.
+    # La reconciliación puede excluir WWE NXT porque no viene en las fuentes
+    # de importación de la principal. En ese caso, recupera las señales de la
+    # maestra original; el orquestador las renueva con el catálogo Pluto justo
+    # después de esta copia y antes de escribir el archivo.
     if not originales and lineas_referencia is not None:
         _, referencia_bloques = dividir_bloques(lineas_referencia)
         referencia_originales = [
@@ -3403,15 +3405,14 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
             if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
         ]
         if referencia_originales:
-            if len(candidatos) < len(referencia_originales):
-                raise RuntimeError(
-                    "No se puede restaurar WWE NXT en Competencia: "
-                    f"maestra original={len(referencia_originales)} señales; "
-                    f"reconciliación actual={len(candidatos)} señales."
-                )
             originales = []
-            for candidato in candidatos[:len(referencia_originales)]:
-                restaurado = list(candidato)
+            restaurados_desde_actuales = 0
+            for indice, referencia in enumerate(referencia_originales):
+                if indice < len(candidatos):
+                    restaurado = list(candidatos[indice])
+                    restaurados_desde_actuales += 1
+                else:
+                    restaurado = list(referencia)
                 restaurado[0] = reemplazar_categoria(restaurado[0], "Competencia")
                 originales.append(restaurado)
 
@@ -3429,16 +3430,18 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
                 insertar_en = indices_deportes[0] if indices_deportes else len(bloques)
             bloques[insertar_en:insertar_en] = originales
             print(
-                f"[WWE NXT] Competencia restaurada con {len(originales)} "
-                "señales actuales."
+                f"[WWE NXT] Competencia restaurada: {restaurados_desde_actuales} "
+                f"señales actuales y {len(originales) - restaurados_desde_actuales} "
+                "recuperadas de la maestra para renovación Pluto."
             )
 
     if not originales:
         if actuales:
             return list(lineas)
-        raise RuntimeError("No se encontraron señales actuales WWE NXT para conservar.")
+        raise RuntimeError("No se encontraron señales WWE NXT en la maestra original.")
 
-    # Mantiene todas las URLs únicas actuales, incluidas alternativas nuevas.
+    # Copia a Deportes todas las URLs únicas disponibles. Las copias entre
+    # Competencia y Deportes son editoriales e intencionales.
     fuentes_deportes = originales + candidatos
     deseados = []
     urls_vistas = set()
@@ -3458,7 +3461,7 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
         copia[0] = reemplazar_categoria(copia[0], "Deportes")
         deseados.append(copia)
 
-    # Quita las copias de otras carpetas, conserva Competencia y reconstruye Deportes.
+    # Quita copias fuera de las dos categorías solicitadas.
     restantes = [
         bloque for bloque in bloques
         if not (

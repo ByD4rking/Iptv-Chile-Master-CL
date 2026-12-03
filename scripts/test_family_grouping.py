@@ -429,5 +429,32 @@ class FamilyGroupingTests(unittest.TestCase):
             },
         )
 
+
+    def test_copiar_wwe_nxt_recupera_desde_maestra_si_fuentes_no_lo_importan(self):
+        referencia = ["#EXTM3U"]
+        referencia += [
+            '#EXTINF:-1 tvg-id="6a30478d0be0264f4a4e227c" tvg-name="CW Presents WWE NXT" tvg-source="ByD4rking" tvg-source-list="pluto/output/playlists/pluto_us.m3u" group-title="Competencia",CW Presents WWE NXT',
+            "https://example.test/old-main.m3u8",
+            '#EXTINF:-1 tvg-id="6a30478d0be0264f4a4e227c" tvg-name="CW Presents WWE NXT" tvg-source="BuddyChewChew" tvg-source-list="plutotv_us.m3u" group-title="Competencia",CW Presents WWE NXT [Opción 2]',
+            "https://example.test/old-alt.m3u8",
+        ]
+        actuales = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="TNA Wrestling",TNA Wrestling',
+            "https://example.test/tna.m3u8",
+        ]
+
+        result = ap.copiar_wwe_nxt_a_deportes(actuales, referencia)
+        entries = ap.parsear_m3u("\n".join(result))
+        wwe = [entry for entry in entries if "WWE NXT" in entry["nombre"]]
+        self.assertEqual(len(wwe), 4)
+        self.assertEqual(sum(entry["categoria"] == "Competencia" for entry in wwe), 2)
+        self.assertEqual(sum(entry["categoria"] == "Deportes" for entry in wwe), 2)
+        self.assertEqual(
+            {entry["url"] for entry in wwe},
+            {"https://example.test/old-main.m3u8", "https://example.test/old-alt.m3u8"},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
