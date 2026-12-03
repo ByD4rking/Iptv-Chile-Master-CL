@@ -302,7 +302,6 @@ def add_verified_candidates(region: Region, client: PlutoClient, channels: list[
                 "number": None,
                 "candidate_source": "external_catalog_hls_verified",
             })
-            seen_ids.add(channel_id)
             seen_streams.add(stream)
             added += 1
             audio = result.get("audio_tracks", [])
@@ -344,16 +343,19 @@ def fetch_region(region: Region) -> list[dict]:
 
     normalized = []
     rejected = 0
-    seen_ids = set()
+    seen_streams = set()
 
     for channel in raw:
         channel_id = channel.get("id")
-        if not channel_id or channel_id in seen_ids:
+        if not channel_id:
             continue
         try:
             item = normalize_channel(client, channel)
+            stream = str(item.get("stream") or "").strip()
+            if not stream or stream in seen_streams:
+                continue
             normalized.append(item)
-            seen_ids.add(channel_id)
+            seen_streams.add(stream)
         except Exception as exc:
             rejected += 1
             print(f"[{region.code.upper()}] No se pudo procesar {channel_id}: {exc}")
@@ -703,8 +705,17 @@ def previous_count(path: Path) -> int:
         return 0
 
 
-def validate_playlist_content(content: str, *, minimum_channels: int = 1) -> int:
-    """Fail closed on malformed entries and duplicate IDs/streams before publication."""
+def validate_playlist_content(
+    content: str,
+    *,
+    minimum_channels: int = 1,
+    allow_duplicate_ids: bool = False,
+) -> int:
+    """Fail closed on malformed entries and duplicate streams before publication.
+
+    LATAM may contain the same Pluto channel ID from different markets when
+    each market provides a distinct playable URL.
+    """
     lines = content.splitlines()
     if not lines or lines[0].strip() != "#EXTM3U":
         raise RuntimeError("Playlist inválida: falta la cabecera #EXTM3U.")
@@ -729,7 +740,7 @@ def validate_playlist_content(content: str, *, minimum_channels: int = 1) -> int
         if not match or not match.group(1).strip():
             raise RuntimeError(f"Playlist inválida: tvg-id ausente en entrada {entries}.")
         channel_id = match.group(1).strip()
-        if channel_id in ids:
+        if channel_id in ids and not allow_duplicate_ids:
             raise RuntimeError(f"Playlist inválida: ID duplicado {channel_id}.")
         ids.add(channel_id)
 
@@ -935,7 +946,6 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         )
 
     merged_channels = []
-    seen_ids = set()
     seen_streams = set()
     source_counts = {}
     for code, channels in regionales:
@@ -947,7 +957,6 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             if (
                 not channel_id
                 or not stream
-                or channel_id in seen_ids
                 or stream in seen_streams
             ):
                 continue
@@ -961,7 +970,7 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             added += 1
         source_counts[code] = added
 
-    if not seen_ids:
+    if not merged_channels:
         raise RuntimeError("LATAM: no hay canales válidos.")
 
     old_count = previous_count(output)
@@ -989,10 +998,14 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             lines.append(entry.rstrip())
 
     content = "\n".join(lines) + "\n"
-    validate_playlist_content(content, minimum_channels=new_count)
+    validate_playlist_content(content, minimum_channels=new_count, allow_duplicate_ids=True)
     tmp = output.with_suffix(".m3u.tmp")
     tmp.write_text(content, encoding="utf-8")
-    validate_playlist_content(tmp.read_text(encoding="utf-8"), minimum_channels=new_count)
+    validate_playlist_content(
+        tmp.read_text(encoding="utf-8"),
+        minimum_channels=new_count,
+        allow_duplicate_ids=True,
+    )
     tmp.replace(output)
     print(
         f"[LATAM] {new_count} canales únicos -> {output} "
