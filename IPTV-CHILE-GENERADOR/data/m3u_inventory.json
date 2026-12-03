@@ -10,12 +10,12 @@
     "comparison_against": "data/teleon_discovery.json"
   },
   "metrics": {
-    "entries_parsed": 180,
-    "unique_urls": 180,
+    "entries_parsed": 181,
+    "unique_urls": 181,
     "duplicate_urls": 0,
     "known_to_teleon": 0,
-    "new_urls_vs_teleon": 180,
-    "new_url_candidates": 180
+    "new_urls_vs_teleon": 181,
+    "new_url_candidates": 181
   },
   "duplicates": [],
   "entries": [
@@ -59,20 +59,6 @@
       }
     },
     {
-      "name": "Disney Channel Latin America (1080p)",
-      "tvg_name": "Disney Channel Latin America (1080p)",
-      "tvg_id": "a573f988627813aab0b0",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg",
-      "groups": [
-        "Animation",
-        "Kids"
-      ],
-      "url": "http://15.204.246.24:8080/DisneyHD/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "Disney Jr. Latin America South (1080p)",
       "tvg_name": "Disney Jr. Latin America South (1080p)",
       "tvg_id": "4e0ace05c5a09adb118f",
@@ -94,7 +80,7 @@
       "groups": [
         "Business"
       ],
-      "url": "https://v2.tustreaming.cl/tevex/index.m3u8",
+      "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -113,6 +99,19 @@
       }
     },
     {
+      "name": "13 Humor (1080p)",
+      "tvg_name": "13 Humor (1080p)",
+      "tvg_id": "f947c91b6ea09bb68c02",
+      "logo": "https://i.imgur.com/KvMuTzN.png",
+      "groups": [
+        "Comedy"
+      ],
+      "url": "https://origin.dpsgo.com/ssai/event/cKWySXKgSK-SzlJmESkOWw/master.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "Comedy Central Latin America (1080p)",
       "tvg_name": "Comedy Central Latin America (1080p)",
       "tvg_id": "d822304b74ef75e17ae7",
@@ -126,14 +125,14 @@
       }
     },
     {
-      "name": "Chiloe Red 25 (720p)",
-      "tvg_name": "Chiloe Red 25 (720p)",
-      "tvg_id": "100f3506d4735afb1eca",
-      "logo": "https://i.imgur.com/3tqrImm.png",
+      "name": "13C (1080p)",
+      "tvg_name": "13C (1080p)",
+      "tvg_id": "a9d4c64b9f2b97e0a31c",
+      "logo": "https://i.imgur.com/Zfe2f5j.png",
       "groups": [
         "Culture"
       ],
-      "url": "https://v2.tustreaming.cl/chiloered/index.m3u8",
+      "url": "https://origin.dpsgo.com/ssai/event/GI-9cp_bT8KcerLpZwkuhw/master.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -282,6 +281,32 @@
       }
     },
     {
+      "name": "13 Realities (1080p)",
+      "tvg_name": "13 Realities (1080p)",
+      "tvg_id": "82b28cebfb98e38bdbe1",
+      "logo": "https://i.imgur.com/m0SuwMU.png",
+      "groups": [
+        "Entertainment"
+      ],
+      "url": "https://origin.dpsgo.com/ssai/event/g7_JOM0ORki9SR5RKHe-Kw/master.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "Canal Chilote (720p)",
+      "tvg_name": "Canal Chilote (720p)",
+      "tvg_id": "2fb41a5c47e5d91a1533",
+      "logo": "https://i.imgur.com/mdYIKyt.png",
+      "groups": [
+        "Entertainment"
+      ],
+      "url": "https://videostream.chileservidores.com:8081/chiloe2/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "El Canal Feliz (720p)",
       "tvg_name": "El Canal Feliz (720p)",
       "tvg_id": "75bbb65dd3cb119078b8",
@@ -342,19 +367,6 @@
         "Entertainment"
       ],
       "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/ln/ln.smil/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "MTV Latin America (1080p)",
-      "tvg_name": "MTV Latin America (1080p)",
-      "tvg_id": "eb768c6d767ec6d37343",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png",
-      "groups": [
-        "Entertainment"
-      ],
-      "url": "http://15.204.246.24:8080/MTVHD/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -452,19 +464,6 @@
       }
     },
     {
-      "name": "Canal 13 (Chile) (1080p)",
-      "tvg_name": "Canal 13 (Chile) (1080p)",
-      "tvg_id": "61ddedfeaac565763257",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/0/01/Canal_13_2018.png/revision/latest/scale-to-width-down/512/",
-      "groups": [
-        "General"
-      ],
-      "url": "http://15.204.246.24:8080/Canal13HD/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "Canal 30 Loncomilla (720p)",
       "tvg_name": "Canal 30 Loncomilla (720p)",
       "tvg_id": "7e4f71c67ed77c29cc49",
@@ -491,14 +490,14 @@
       }
     },
     {
-      "name": "Canal Local (720p)",
-      "tvg_name": "Canal Local (720p)",
-      "tvg_id": "f64c7b5b7402f3f255e6",
-      "logo": "https://i.imgur.com/ReZXqWR.png",
+      "name": "Central TV (Chile) (720p)",
+      "tvg_name": "Central TV (Chile) (720p)",
+      "tvg_id": "c06b052f1896618f5a7a",
+      "logo": "https://cdn.m3u.cl/logo/1706_Central_TV.png",
       "groups": [
         "General"
       ],
-      "url": "https://v2.tustreaming.cl/canallocalcl/index.m3u8",
+      "url": "https://freya.mivideo.pro/centraltv/video.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -603,19 +602,6 @@
         "General"
       ],
       "url": "https://5ff3d9babae13.streamlock.net/xedkektnqj/xedkektnqj/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "El Radar (720p)",
-      "tvg_name": "El Radar (720p)",
-      "tvg_id": "e60f37fe1fd1cb761416",
-      "logo": "https://cdn.m3u.cl/logo/1743_El_Radar.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://video.ipstream.cl:3459/hybrid/play.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -751,6 +737,19 @@
       }
     },
     {
+      "name": "La Metro TV (1080p)",
+      "tvg_name": "La Metro TV (1080p)",
+      "tvg_id": "835a1b9714b398daeec3",
+      "logo": "https://i.imgur.com/0aoI5Zd.jpeg",
+      "groups": [
+        "General"
+      ],
+      "url": "https://jireh-8-hls-video-us-isp.dps.live/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/metropolitanatv/metropolitanatv.smil/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "La Popular TV",
       "tvg_name": "La Popular TV",
       "tvg_id": "9ea9527157d330a243df",
@@ -811,19 +810,6 @@
         "General"
       ],
       "url": "https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "Mega (Chile) (1080p)",
-      "tvg_name": "Mega (Chile) (1080p)",
-      "tvg_id": "0508fb98d6da724d8efb",
-      "logo": "https://i.imgur.com/RlZfR84.png",
-      "groups": [
-        "General"
-      ],
-      "url": "http://15.204.246.24:8080/MEGAHD/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -907,6 +893,19 @@
       }
     },
     {
+      "name": "Polar TV (Chile)",
+      "tvg_name": "Polar TV (Chile)",
+      "tvg_id": "ee16adbdb74c13b831b4",
+      "logo": "https://i.imgur.com/4exfvPt.png",
+      "groups": [
+        "General"
+      ],
+      "url": "https://polartv.webredirect.org/memfs/319ac83c-e602-4e91-8104-2b5501380b5e.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "Primitivos TV (720p)",
       "tvg_name": "Primitivos TV (720p)",
       "tvg_id": "f58291a2c5759ba00852",
@@ -915,6 +914,19 @@
         "General"
       ],
       "url": "https://5eaccbab48461.streamlock.net:1936/heqhvtgebg/heqhvtgebg/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "Radio Ancoa TV (720p)",
+      "tvg_name": "Radio Ancoa TV (720p)",
+      "tvg_id": "4d91a53c57b613882bd7",
+      "logo": "https://cdn.m3u.cl/logo/406_Radio_Ancoa_TV.png",
+      "groups": [
+        "General"
+      ],
+      "url": "https://v2.tustreaming.cl/radioancoatv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -933,14 +945,14 @@
       }
     },
     {
-      "name": "Radio Frecuencia Uno (720p)",
-      "tvg_name": "Radio Frecuencia Uno (720p)",
-      "tvg_id": "13e463c187ed304969d2",
-      "logo": "https://cdn.m3u.cl/logo/1646_Radio_Frecuencia_Uno.png",
+      "name": "Radio Fantasia TV (720p)",
+      "tvg_name": "Radio Fantasia TV (720p)",
+      "tvg_id": "4504c20b84dd00208eea",
+      "logo": "https://cdn.m3u.cl/logo/389_Radio_Fantasia_TV.png",
       "groups": [
         "General"
       ],
-      "url": "https://v1.tustreaming.cl/frecuencia1tv/index.m3u8",
+      "url": "https://v2.tustreaming.cl/fantasiatv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1031,7 +1043,7 @@
       "groups": [
         "General"
       ],
-      "url": "https://stream.making.cl/memfs/ee909361-73e9-4e74-8391-5f1b0b8006c2.m3u8?PlaylistM3UCL",
+      "url": "https://sproxy.solotv.cl/hls/live/fhd.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1102,19 +1114,6 @@
       }
     },
     {
-      "name": "TV Show Fortaleza (720p)",
-      "tvg_name": "TV Show Fortaleza (720p)",
-      "tvg_id": "3e56d39bfafe54979e7d",
-      "logo": "https://static.wixstatic.com/media/9af6b8_e963e864c8fb40d3954f5c1c8cab1b40~mv2.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://stmv8.samcast.com.br/raimundoanselmolimamororo1908/raimundoanselmolimamororo1908/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "TV+ (1080p)",
       "tvg_name": "TV+ (1080p)",
       "tvg_id": "80c2ab3e9233218413cb",
@@ -1128,45 +1127,6 @@
       }
     },
     {
-      "name": "TVN (1080p)",
-      "tvg_name": "TVN (1080p)",
-      "tvg_id": "9b5bdbcfbfb41b220e9c",
-      "logo": "https://i.imgur.com/3FKZHL4.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://iptv.bitred.cl/tvn/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "TVN (Chile) (1080p)",
-      "tvg_name": "TVN (Chile) (1080p)",
-      "tvg_id": "b9c0f01e022b43a665e6",
-      "logo": "https://i.imgur.com/3FKZHL4.png",
-      "groups": [
-        "General"
-      ],
-      "url": "http://15.204.246.24:8080/TVNHD/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "TVU (1080p)",
-      "tvg_name": "TVU (1080p)",
-      "tvg_id": "28232c1b59f81a1a7cf7",
-      "logo": "https://i.ibb.co/5vFMTxt/Logo-tvu.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://unlimited1-cl-isp.dps.live/tvu/tvu.smil/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "Uniregion TV",
       "tvg_name": "Uniregion TV",
       "tvg_id": "8942b2317852ab801a7d",
@@ -1175,6 +1135,19 @@
         "General"
       ],
       "url": "https://5ff3d9babae13.streamlock.net/ubyecbxnfd/ubyecbxnfd/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "13 Kids (1080p)",
+      "tvg_name": "13 Kids (1080p)",
+      "tvg_id": "d9c62510b1e3fd8173df",
+      "logo": "https://i.imgur.com/8WJUbSD.png",
+      "groups": [
+        "Kids"
+      ],
+      "url": "https://origin.dpsgo.com/ssai/event/LhHrVtyeQkKZ-Ye_xEU75g/master.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1467,14 +1440,14 @@
       }
     },
     {
-      "name": "Ritoque TV (720p)",
-      "tvg_name": "Ritoque TV (720p)",
-      "tvg_id": "489ac8d33231a4311a29",
-      "logo": "https://i.imgur.com/nTVJcFA.png",
+      "name": "Sabor TV (720p)",
+      "tvg_name": "Sabor TV (720p)",
+      "tvg_id": "7fdb187ec211f1621619",
+      "logo": "https://cdn.m3u.cl/logo/416_Sabor_TV.png",
       "groups": [
         "Music"
       ],
-      "url": "https://v2.tustreaming.cl/unetev/index.m3u8",
+      "url": "https://v1.tustreaming.cl/sabortv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1727,6 +1700,19 @@
       }
     },
     {
+      "name": "ISA TV",
+      "tvg_name": "ISA TV",
+      "tvg_id": "f3158a288aedc6f67e97",
+      "logo": "https://i.imgur.com/24qGdyn.jpeg",
+      "groups": [
+        "Religious"
+      ],
+      "url": "https://scl.edge.grupoz.cl/isatv/live/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "MTNA TV",
       "tvg_name": "MTNA TV",
       "tvg_id": "e4585e7041482dfcbe27",
@@ -1813,6 +1799,19 @@
         "Religious"
       ],
       "url": "https://v2.tustreaming.cl/tnetv/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "13T (720p)",
+      "tvg_name": "13T (720p)",
+      "tvg_id": "47605f06cad18dc3aa2f",
+      "logo": "https://i.imgur.com/csBNi2L.png",
+      "groups": [
+        "Series"
+      ],
+      "url": "https://origin.dpsgo.com/ssai/event/f4TrySe8SoiGF8Lu3EIq1g/master.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -2255,6 +2254,19 @@
         "Undefined"
       ],
       "url": "https://unlimited1-us.dps.live/uct/uct.smil/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "TV5 Linares (720p)",
+      "tvg_name": "TV5 Linares (720p)",
+      "tvg_id": "9e2e84ca3c4963fe5b46",
+      "logo": "https://i.imgur.com/PNKlJBj.png",
+      "groups": [
+        "Undefined"
+      ],
+      "url": "https://v1.tustreaming.cl/tv5linares/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
