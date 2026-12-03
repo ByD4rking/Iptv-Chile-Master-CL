@@ -3243,6 +3243,8 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Entretenimiento"),
         normalizar("Anime"),
         normalizar("Noticieros"),
+        normalizar("Informativos"),
+        normalizar("Deportes"),
     }
 
     salida = []
