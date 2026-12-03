@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
-  group: validar-estabilidad-${{ github.head_ref || github.ref_name }}
+  group: validar-estabilidad-${{ github.event.pull_request.head.sha || github.sha }}
   queue: max
   cancel-in-progress: false
 
