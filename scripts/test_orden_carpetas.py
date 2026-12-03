@@ -88,15 +88,12 @@ https://a.test/2
 """
         self.assertTrue(any("Franquicia separada" in e for e in validate_franchise_layout(sample)))
 
-    def test_valida_ent_nitro_azteca_y_copias_wwe(self):
+    def test_valida_ent_nitro_y_azteca_agrupados(self):
         items = []
         for name in ["ENT Channel", "ENT Family", "Nitro HD", "Nitro Latino HD"]:
             items.append(f'#EXTINF:-1 group-title="Películas" tvg-name="{name}",{name}\nhttps://x.test/{len(items)}')
         for name in ["Azteca UNO SD (MPV)", "Azteca UNO SD (MPV) [Opción 2]", "Azteca UNO SD", "Azteca UNO SD [Opción 2]", "Azteca UNO SD [Opción 3]"]:
             items.append(f'#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca UNO SD",{name}\nhttps://x.test/{len(items)}')
-        for group in ["Competencia", "Deportes"]:
-            for suffix in ["", " [Opción 2]"]:
-                items.append(f'#EXTINF:-1 group-title="{group}" tvg-name="CW Presents WWE NXT",CW Presents WWE NXT{suffix}\nhttps://x.test/{len(items)}')
         items.append('#EXTINF:-1 group-title="Deportes" tvg-name="TNA Wrestling",TNA Wrestling\nhttps://x.test/tna')
         self.assertEqual(validate_franchise_layout("#EXTM3U\n" + "\n".join(items)), [])
 
@@ -175,7 +172,6 @@ https://a.test/2
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
             items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
         logo = "https://i.imgur.com/bVQBF6R.png"
-        league_logo = "https://i.imgur.com/bVQBF6R.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
             ("FightBox", "FightBox"),
@@ -221,8 +217,6 @@ https://a.test/2
             items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
         sports = [
             ('FightBox', 'FightBox'),
-            ('CW Presents WWE NXT', 'CW Presents WWE NXT'),
-            ('CW Presents WWE NXT', 'CW Presents WWE NXT [Opción 2]'),
             ('TNA Wrestling', 'TNA Wrestling'),
             ('Strongman', 'Strongman (720p)'),
             ('Strongman', 'Strongman [OPCIÓN 2] (720p)'),
@@ -232,7 +226,8 @@ https://a.test/2
             ('Rally TV', 'Rally TV'),
             ('NBA TV', 'NBA TV'),
         ]
-        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+        logo = "https://i.imgur.com/bVQBF6R.png"
+        league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         for tvg, name in sports:
             attrs = f'tvg-name="{tvg}"'
             if name == "Strongman (720p)":
@@ -246,7 +241,8 @@ https://a.test/2
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
             items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
-        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+        logo = "https://i.imgur.com/bVQBF6R.png"
+        league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
             ("TNA Wrestling", "TNA Wrestling"),
             ("Strongman", "Strongman (720p)"),
