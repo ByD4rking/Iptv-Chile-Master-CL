@@ -83,6 +83,11 @@ jobs:
       - name: Verificar orden y reconexión de la lista general
         run: python scripts/selftest_reconexion_principal.py
 
+      - name: Validar orden de carpetas y agrupación de franquicias
+        run: |
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python -m unittest scripts.test_orden_carpetas -v
+
       - name: Verificar salud y continuidad de la lista general
         run: python scripts/selftest_health_principal.py
 
