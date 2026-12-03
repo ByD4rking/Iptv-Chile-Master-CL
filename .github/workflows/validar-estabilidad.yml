@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 concurrency:
-  # Serializar validaciones de la misma rama/PR para que no compitan por CPU ni se cancelen.
-  group: validar-estabilidad-${{ github.ref }}
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: iptv-pr-validation-${{ github.head_ref || github.ref_name }}
   queue: max
   cancel-in-progress: false
 
