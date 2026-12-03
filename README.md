@@ -183,7 +183,7 @@ https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/pluto/outp
 
 **⬇️ Descarga directa — archivo local**
 
-[Descargar pluto_all.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_all.m3u)
+[Descarga directa — pluto_all.m3u](https://github.com/ByD4rking/Iptv-Chile-Master-CL/raw/main/pluto/output/playlists/pluto_all.m3u)
 
 **📊 Estado y reporte**
 
