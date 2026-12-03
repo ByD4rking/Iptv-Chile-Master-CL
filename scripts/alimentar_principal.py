@@ -3021,6 +3021,23 @@ def restaurar_orden_original_por_categoria(lineas, lineas_anteriores, categorias
 
 
 
+TVG_NAMES_GENERICOS = {
+    "cine", "movie", "movies", "tv", "canal", "channel", "radio",
+    "deportes", "sports", "noticias", "news", "hd", "sd",
+}
+
+
+def nombre_familia_desde_extinf(extinf, nombre_visible):
+    """Usa tvg-name como identidad solo cuando no es una etiqueta genérica."""
+    match = re.search(r'tvg-name="([^"]+)"', extinf, re.I)
+    if not match:
+        return nombre_visible
+    tvg_name = match.group(1).strip()
+    if normalizar(tvg_name) in TVG_NAMES_GENERICOS:
+        return nombre_visible
+    return tvg_name
+
+
 def clave_familia_canal(nombre):
     """Identifica familias conocidas sin fusionar canales por prefijos genéricos."""
     texto = normalizar(nombre)
@@ -3158,8 +3175,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 extinf = datos[i]
                 categoria = normalizar(extraer_categoria(extinf))
                 nombre = extraer_nombre(extinf)
-                m_tvg_name = re.search(r'tvg-name="([^"]+)"', extinf, re.I)
-                nombre_familia = m_tvg_name.group(1).strip() if m_tvg_name else nombre
+                nombre_familia = nombre_familia_desde_extinf(extinf, nombre)
                 familia = clave_familia_canal(nombre_familia)
 
                 m_id = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
@@ -3466,8 +3482,7 @@ def validar_orden_canales(
             ):
                 index = j + 1 if url else index + 1
                 continue
-            m_tvg_name = re.search(r'tvg-name="([^"]+)"', extinf, re.I)
-            nombre_familia = m_tvg_name.group(1).strip() if m_tvg_name else nombre_raw
+            nombre_familia = nombre_familia_desde_extinf(extinf, nombre_raw)
             familia = clave_familia_canal(nombre_familia)
             # La auditoría compara el orden de familias, no el orden interno
             # de sus señales: agrupar variantes no debe generar un falso fallo.
