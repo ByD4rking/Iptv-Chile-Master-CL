@@ -105,7 +105,7 @@ jobs:
           ]
           def attr(line, key):
               import re
-              match = re.search(r'(?<![\\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+              match = re.search(r'(?<![\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
               return match.group(1).strip() if match else ""
           expected_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
           strongman_logo_ok = len(strongman_main) == 1 and attr(strongman_main[0], "logo") == expected_logo and attr(strongman_main[0], "tvg-logo") == expected_logo
