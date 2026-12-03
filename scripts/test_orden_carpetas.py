@@ -145,6 +145,12 @@ https://a.test/2
         self.assertEqual(sports[tna - 2:tna], ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"])
 
 
+    def test_tvg_name_generico_no_fusiona_canales_distintos(self):
+        from scripts.alimentar_principal import nombre_familia_desde_extinf, clave_familia_canal
+        ext = '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Opinionsur Cine ✪ | CL'
+        family = clave_familia_canal(nombre_familia_desde_extinf(ext, "Opinionsur Cine ✪ | CL"))
+        self.assertEqual(family, "canal:opinionsur cine ✪")
+
     def test_orden_valida_reagrupacion_de_misma_familia_tvg_name(self):
         before = [
             "#EXTM3U",
