@@ -344,6 +344,9 @@ def main():
     # cubre alternativas reincorporadas por las reconciliaciones terminales.
     ordered_lines, urls_duplicadas_eliminadas = alimentador.deduplicar_urls_exactas(ordered_lines)
     print(f"[ORQUESTADOR] URLs exactas duplicadas eliminadas: {urls_duplicadas_eliminadas}")
+    # Las reconciliaciones tardías pueden insertar noticias después del primer
+    # ordenado. Aplicar la prioridad informativa al cierre, tras todas las altas.
+    ordered_lines = alimentador.ordenar_informativos(ordered_lines)
     inventario_pluto_pre_wwe = alimentador.auditar_urls_pluto(ordered_lines)
     if inventario_pluto_pre_wwe["urls_exactas_duplicadas"]:
         raise RuntimeError(
