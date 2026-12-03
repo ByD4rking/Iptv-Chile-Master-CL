@@ -39,6 +39,22 @@ PLUTO_ES_ANIME_IDS_HISTORICOS = {"608035b8d8705f0007260287"}
 FUENTES = _SOURCE_SETTINGS["sources"]
 FUENTES_PLUTO = _SOURCE_SETTINGS["pluto_sources"]
 FUENTE_PLUTO_CANONICA = FUENTES_PLUTO[0]
+FUENTE_PLUTO_COMPETENCIA = next((fuente for fuente in FUENTES_PLUTO if fuente.lower().endswith("/00_competencia.m3u")), "")
+FUENTES_PLUTO_REGIONALES = [fuente for fuente in FUENTES_PLUTO if fuente != FUENTE_PLUTO_COMPETENCIA]
+
+
+def ordenar_fuentes_pluto():
+    """Prioriza LATAM y luego la fuente curada antes de los mercados regionales."""
+    return sorted(
+        FUENTES_PLUTO,
+        key=lambda fuente: (
+            0 if fuente.lower().endswith("pluto_latam.m3u") else 1,
+            0 if fuente == FUENTE_PLUTO_COMPETENCIA else 1,
+            0 if fuente.lower().endswith("pluto.m3u") else 1,
+            fuente,
+        ),
+    )
+# Retro/Paranormal usan LATAM; Competencia usa LATAM más la fuente global curada.
 PLUTO_CATEGORIAS_CANONICAS = {"retro", "zona paranormal", "competencia"}
 
 CATEGORIAS_PAIS_NO_AUTORIZADAS = {
@@ -53,7 +69,7 @@ FUENTES_PLUTO_CATALOGO_EXTRA = _SOURCE_SETTINGS.get("pluto_catalog_sources", [])
 FUENTES_PLUTO_CATALOGO = [
     *FUENTES_PLUTO[:2],
     FUENTE_PLUTO_ALTERNATIVAS,
-    *FUENTES_PLUTO[2:],
+    *FUENTES_PLUTO_REGIONALES[2:],
     *FUENTES_PLUTO_CATALOGO_EXTRA,
 ]
 # Umbrales conservadores: una descarga truncada no debe provocar bajas masivas.
@@ -61,7 +77,7 @@ PLUTO_CATALOGO_MINIMOS = {
     FUENTES_PLUTO[0]: 100,
     FUENTES_PLUTO[1]: 50,
     FUENTE_PLUTO_ALTERNATIVAS: 50,
-    **{fuente: 100 for fuente in [*FUENTES_PLUTO[2:], *FUENTES_PLUTO_CATALOGO_EXTRA]},
+    **{fuente: 100 for fuente in [*FUENTES_PLUTO_REGIONALES[2:], *FUENTES_PLUTO_CATALOGO_EXTRA]},
 }
 FUENTES_PLUTO_ANTIGUAS = _SOURCE_SETTINGS["legacy_pluto_sources"]
 
@@ -824,14 +840,7 @@ def reclasificar_pluto_existente(lineas, session):
     # Pluto LATAM es la referencia temática principal. Las listas regionales
     # complementan, pero nunca deben sobrescribir una categoría ya declarada
     # por LATAM. Brasil se corrige después con su regla específica.
-    fuentes_pluto_ordenadas = sorted(
-        FUENTES_PLUTO,
-        key=lambda f: (
-            0 if f.lower().endswith("pluto_latam.m3u") else 1,
-            0 if f.lower().endswith("pluto.m3u") else 1,
-            f,
-        ),
-    )
+    fuentes_pluto_ordenadas = ordenar_fuentes_pluto()
 
     for fuente in fuentes_pluto_ordenadas:
         try:
@@ -844,10 +853,12 @@ def reclasificar_pluto_existente(lineas, session):
                 )
                 categoria = (canal.get("categoria") or "").strip()
                 if identidad and categoria:
-                    # La primera fuente que clasifica el ID gana; como
-                    # pluto_latam se procesa primero, sus categorías quedan
-                    # protegidas frente a clasificaciones regionales distintas.
-                    categorias_fuente.setdefault(identidad, categoria)
+                    # LATAM conserva prioridad general; la fuente curada puede
+                    # imponer la carpeta explícita de sus canales seleccionados.
+                    if fuente == FUENTE_PLUTO_COMPETENCIA:
+                        categorias_fuente[identidad] = categoria
+                    else:
+                        categorias_fuente.setdefault(identidad, categoria)
         except Exception as e:
             errores += 1
             print(f"  -> No se pudo consultar Pluto para sincronizar carpetas: {fuente} :: {e}")
@@ -1251,7 +1262,7 @@ def obtener_ids_pluto_existentes(lineas):
 
 
 def cargar_catalogo_pluto_propio(session):
-    """Carga LATAM, ES y MX; LATAM/ES tienen prioridad y MX es fallback sin JWT."""
+    """Carga LATAM/ES/MX y catálogos regionales extra solo para renovar tokens."""
     por_id = {}
     por_nombre = {}
     por_region = defaultdict(dict)
@@ -1848,6 +1859,15 @@ def obtener_respuesta_fuente(session, url, timeout=30):
     raise RuntimeError(f"M3U.CL no entregó una playlist válida tras {len(variantes)} variantes HTTP: {ultimo_error}")
 
 
+def debe_omitir_identidad_pluto(fuente, identidad, ids_pluto_fuentes):
+    """Omit duplicate IDs from regional catalogs, but keep distinct URLs from the curated alternative source."""
+    return bool(
+        identidad
+        and identidad in ids_pluto_fuentes
+        and fuente != FUENTE_PLUTO_COMPETENCIA
+    )
+
+
 def agregar_bloque(canal, destino, urls_globales, bloques):
     url = canal["url"].strip()
     if url in urls_globales:
@@ -2137,7 +2157,7 @@ CATEGORIAS_CANONICAS = {
 
 
 def limpiar_pluto_categorias_canonicas(lineas, session):
-    """Alinea Retro/Paranormal/Competencia con Pluto LATAM por channel ID."""
+    """Alinea Retro/Paranormal con LATAM y Competencia con la fuente curada."""
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
         r.raise_for_status()
@@ -2154,6 +2174,23 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
         identidad = identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
         if identidad:
             canonicos.setdefault(identidad, canal.get("categoria", ""))
+
+    # La fuente curada amplía Competencia sin importar catálogos completos de otros mercados.
+    # Si falla, se conserva la maestra sin borrar canales.
+    if FUENTE_PLUTO_COMPETENCIA:
+        try:
+            r_curada = session.get(FUENTE_PLUTO_COMPETENCIA, timeout=30)
+            r_curada.raise_for_status()
+            for canal in parsear_m3u(r_curada.text):
+                cat = normalizar(canal.get("categoria", ""))
+                if cat not in PLUTO_CATEGORIAS_CANONICAS:
+                    continue
+                identidad = identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
+                if identidad:
+                    canonicos.setdefault(identidad, canal.get("categoria", ""))
+        except Exception as e:
+            print(f"  -> AVISO: no se pudo cargar Competencia curada; no se eliminan canales: {e}")
+            return lineas, 0, 0
 
     if not canonicos:
         return lineas, 0, 0
@@ -2201,7 +2238,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
 
 
 def obtener_ids_pluto_canonicos(session):
-    """Obtiene los IDs canónicos de Retro/Paranormal/Competencia desde LATAM."""
+    """Obtiene IDs canónicos de Retro/Paranormal desde LATAM y Competencia curada."""
     ids = set()
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
@@ -2214,6 +2251,18 @@ def obtener_ids_pluto_canonicos(session):
                 ids.add(identidad)
     except Exception as e:
         print(f"  -> AVISO: no se pudo cargar el catálogo canónico Pluto LATAM: {e}")
+    if FUENTE_PLUTO_COMPETENCIA:
+        try:
+            r_curada = session.get(FUENTE_PLUTO_COMPETENCIA, timeout=30)
+            r_curada.raise_for_status()
+            for canal in parsear_m3u(r_curada.text):
+                if normalizar(canal.get("categoria", "")) not in PLUTO_CATEGORIAS_CANONICAS:
+                    continue
+                identidad = identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
+                if identidad:
+                    ids.add(identidad)
+        except Exception as e:
+            print(f"  -> AVISO: no se pudo cargar el catálogo curado de Competencia: {e}")
     return ids
 
 
@@ -4770,7 +4819,7 @@ def main():
         pluto_reubicados_por_categoria,
     ) = reclasificar_pluto_existente(lineas, session)
 
-    # 3) Pluto: las fuentes permitidas son LATAM, ES y MX.
+    # 3) Pluto: las fuentes permitidas son LATAM, ES, MX y Competencia curada.
     # No se consulta ninguna playlist regional Pluto eliminada.
     pluto_brasil_movidos = 0
     pluto_brasil_errores = 0
@@ -4780,7 +4829,7 @@ def main():
     # canal, aunque tengan URLs Pluto distintas.
     lineas, pluto_duplicados_existentes = deduplicar_pluto_existente(lineas)
 
-    # 5) Pluto: Retro/Paranormal/Competencia usan la referencia LATAM.
+    # 5) Pluto: Retro/Paranormal usan LATAM; Competencia usa LATAM + fuente curada global.
     (
         lineas,
         pluto_canonicos_eliminados,
@@ -5022,8 +5071,9 @@ def main():
     print("PLUTO — SOLO FUENTES PROPIAS")
     print("=" * 72)
 
-    for i, fuente in enumerate(FUENTES_PLUTO, 1):
-        print(f"\n[PLUTO {i}/{len(FUENTES_PLUTO)}] {fuente}")
+    fuentes_pluto_importacion = ordenar_fuentes_pluto()
+    for i, fuente in enumerate(fuentes_pluto_importacion, 1):
+        print(f"\n[PLUTO {i}/{len(fuentes_pluto_importacion)}] {fuente}")
         try:
             r = session.get(fuente, timeout=30)
             r.raise_for_status()
@@ -5069,7 +5119,7 @@ def main():
                     omitidos_duplicados += 1
                     continue
 
-                if identidad and identidad in ids_pluto_fuentes:
+                if debe_omitir_identidad_pluto(fuente, identidad, ids_pluto_fuentes):
                     omitidos_duplicados += 1
                     continue
 
@@ -5097,6 +5147,17 @@ def main():
     # 6) Insertar primero los canales nuevos dentro de sus carpetas existentes.
     # Regla estricta: las fuentes nunca crean categorías nuevas.
     lineas = insertar_bloques(lineas, bloques_nuevos)
+
+    # Reaplicar categorías después de insertar las fuentes propias: así la
+    # fuente curada puede mover a Competencia canales que ya existían en ES.
+    (
+        lineas,
+        pluto_reubicados_post_import,
+        pluto_reubicados_post_import_errores,
+        pluto_reubicados_post_import_por_categoria,
+    ) = reclasificar_pluto_existente(lineas, session)
+    pluto_reubicados += pluto_reubicados_post_import
+    pluto_reubicados_errores += pluto_reubicados_post_import_errores
 
     # 7) Consolidar Pluto sin perder alternativas; la renovación anterior
     # ya aplicó prioridad LATAM > ES > MX.

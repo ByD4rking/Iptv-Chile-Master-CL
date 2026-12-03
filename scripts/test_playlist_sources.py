@@ -20,17 +20,175 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(len(god), 30)
         self.assertEqual(len(god), len(set(god)))
 
-    def test_main_pluto_sources_are_the_requested_three_regions(self):
+    def test_main_pluto_sources_include_regional_and_curated_competition(self):
         principal = load_principal_settings()
         paths = [url.rsplit("/", 1)[-1] for url in principal["pluto_sources"]]
-        self.assertEqual(paths, ["pluto_latam.m3u", "pluto_es.m3u", "pluto_mx.m3u"])
+        self.assertEqual(paths, ["pluto_latam.m3u", "pluto_es.m3u", "pluto_mx.m3u", "00_competencia.m3u"])
 
-    def test_brazil_catalog_is_refresh_only_and_not_an_import_source(self):
+    def test_curated_competition_source_is_imported_but_not_used_as_refresh_catalog(self):
+        principal = load_principal_settings()
+        source = next(url for url in principal["pluto_sources"] if url.endswith("/00_competencia.m3u"))
+        self.assertEqual(source, "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/2171c413d62eeabdb65bc5955be7f76b666ac74d/pluto/00_competencia.m3u")
+        self.assertNotIn(source, principal["pluto_catalog_sources"])
+        content = (ROOT / "pluto" / "00_competencia.m3u").read_text(encoding="utf-8")
+        channels = ap.parsear_m3u(content)
+        self.assertEqual(len(channels), 10)
+        ids = {ap.identidad_pluto(item.get("extinf", ""), item.get("url", "")) for item in channels}
+        self.assertEqual(len(ids), 10)
+        categories = [item.get("categoria") for item in channels]
+        self.assertEqual(categories.count("Competencia"), 9)
+        self.assertEqual(categories.count("Deportes"), 1)
+        self.assertTrue(all('tvg-source="BuddyChewChew"' in item.get("extinf", "") for item in channels))
+        self.assertTrue(all("tvg-source-list=" in item.get("extinf", "") for item in channels))
+        self.assertFalse(any(any(term.lower() in item.get("nombre", "").lower() for term in ("Wipeout", "Rugby Pass TV", "Desafío Super Humanos", "Hell's Kitchen")) for item in channels))
+        self.assertTrue(all("OPCION " in item.get("extinf", "") for item in channels))
+        self.assertNotEqual(ap.normalizar_nombre_canal("Los Simpson Latino Opc. 2"), ap.normalizar_nombre_canal("Los Simpson Latino"))
+
+    def test_curated_competition_keeps_distinct_url_when_id_already_exists(self):
+        identity = "id:65c69b683ba51e00084534a3"
+        existing = {identity}
+        self.assertFalse(
+            ap.debe_omitir_identidad_pluto(
+                ap.FUENTE_PLUTO_COMPETENCIA, identity, existing
+            )
+        )
+        self.assertTrue(
+            ap.debe_omitir_identidad_pluto(
+                ap.FUENTES_PLUTO[0], identity, existing
+            )
+        )
+
+    def test_regional_catalogs_are_refresh_only_and_not_import_sources(self):
         principal = load_principal_settings()
         catalog_paths = [url.rsplit("/", 1)[-1] for url in principal["pluto_catalog_sources"]]
-        self.assertEqual(catalog_paths, ["pluto_br.m3u"])
-        self.assertNotIn(principal["pluto_catalog_sources"][0], principal["pluto_sources"])
-        self.assertEqual(ap.FUENTES_PLUTO_CATALOGO[-1], principal["pluto_catalog_sources"][0])
+        self.assertEqual(
+            catalog_paths,
+            [
+                "pluto_br.m3u", "pluto_us.m3u", "pluto_gb.m3u",
+                "pluto_dk.m3u", "pluto_no.m3u", "pluto_se.m3u", "pluto_ca.m3u",
+            ],
+        )
+        self.assertTrue(all(url not in principal["pluto_sources"] for url in principal["pluto_catalog_sources"]))
+        self.assertEqual(
+            ap.FUENTES_PLUTO_CATALOGO[-len(principal["pluto_catalog_sources"]):],
+            principal["pluto_catalog_sources"],
+        )
+
+    def test_curated_competition_source_precedes_pluto_es(self):
+        curated = ap.FUENTE_PLUTO_COMPETENCIA
+        es = next(url for url in ap.FUENTES_PLUTO if url.endswith("pluto_es.m3u"))
+        ordered = ap.ordenar_fuentes_pluto()
+        self.assertTrue(curated.endswith("/00_competencia.m3u"))
+        self.assertLess(ordered.index(curated), ordered.index(es))
+
+    def test_curated_competition_category_wins_over_pluto_es(self):
+        channel_id = "604f8125c6669b00077f7699"
+        latam = "https://example.test/pluto_latam.m3u"
+        es = "https://example.test/pluto_es.m3u"
+        mx = "https://example.test/pluto_mx.m3u"
+        curated = "https://example.test/00_competencia.m3u"
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def __init__(self, contents):
+                self.contents = contents
+
+            def get(self, url, timeout=30):
+                return Response(self.contents[url])
+
+        def entry(group):
+            return (
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="{group}",Wipeout\n'
+                f"https://jmp2.uk/plu-{channel_id}.m3u8\n"
+            )
+
+        old_sources = ap.FUENTES_PLUTO
+        old_curated = ap.FUENTE_PLUTO_COMPETENCIA
+        try:
+            ap.FUENTES_PLUTO = [latam, es, mx, curated]
+            ap.FUENTE_PLUTO_COMPETENCIA = curated
+            contents = {
+                latam: "#EXTM3U\n",
+                es: "#EXTM3U\n" + entry("Comedia"),
+                mx: "#EXTM3U\n",
+                curated: "#EXTM3U\n" + entry("Competencia"),
+            }
+            original = [
+                "#EXTM3U",
+                '#EXTINF:-1 tvg-id="existing-competition" group-title="Competencia",Canal Competencia',
+                "https://example.test/competition.m3u8",
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Comedia",Wipeout',
+                f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{channel_id}/master.m3u8",
+            ]
+            result, moved, errors, by_category = ap.reclasificar_pluto_existente(
+                original, Session(contents)
+            )
+            wipeout = next(
+                line for line in result
+                if line.startswith("#EXTINF") and f'tvg-id="{channel_id}"' in line
+            )
+            self.assertIn('group-title="Competencia"', wipeout)
+            self.assertEqual(moved, 1)
+            self.assertEqual(errors, 0)
+        finally:
+            ap.FUENTES_PLUTO = old_sources
+            ap.FUENTE_PLUTO_COMPETENCIA = old_curated
+
+    def test_curated_competition_ids_survive_latam_canonical_cleanup(self):
+        channel_id = "6a30478d0be0264f4a4e227c"
+        latam = "https://example.test/pluto_latam.m3u"
+        curated = "https://example.test/00_competencia.m3u"
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def get(self, url, timeout=30):
+                if url == latam:
+                    return Response("#EXTM3U\n")
+                if url == curated:
+                    return Response(
+                        "#EXTM3U\n"
+                        + f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Competencia",WWE NXT\n'
+                        + f"https://jmp2.uk/plu-{channel_id}.m3u8\n"
+                    )
+                raise AssertionError(url)
+
+        old_canonical = ap.FUENTE_PLUTO_CANONICA
+        old_curated = ap.FUENTE_PLUTO_COMPETENCIA
+        try:
+            ap.FUENTE_PLUTO_CANONICA = latam
+            ap.FUENTE_PLUTO_COMPETENCIA = curated
+            ids = ap.obtener_ids_pluto_canonicos(Session())
+            self.assertIn("id:" + channel_id, ids)
+
+            lines = [
+                "#EXTM3U",
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Competencia",WWE NXT',
+                f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{channel_id}/master.m3u8",
+                '#EXTINF:-1 tvg-id="ffffffffffffffffffffffff" group-title="Competencia",Canal no autorizado',
+                "https://jmp2.uk/plu-ffffffffffffffffffffffff.m3u8",
+            ]
+            cleaned, removed, moved = ap.limpiar_pluto_categorias_canonicas(
+                lines, Session()
+            )
+            joined = "\n".join(cleaned)
+            self.assertIn("WWE NXT", joined)
+            self.assertNotIn("Canal no autorizado", joined)
+            self.assertEqual(removed, 1)
+        finally:
+            ap.FUENTE_PLUTO_CANONICA = old_canonical
+            ap.FUENTE_PLUTO_COMPETENCIA = old_curated
 
     def test_pluto_priority_dedup_preserves_distinct_urls_as_options(self):
         channel_id = "68a3a97fd8f7693ae3f8575f"
@@ -99,7 +257,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
     def test_stable_pluto_mx_is_used_as_fallback_catalog(self):
         self.assertEqual(
             ap.FUENTES_PLUTO_CATALOGO,
-            [*ap.FUENTES_PLUTO[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
+            [*ap.FUENTES_PLUTO_REGIONALES[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO_REGIONALES[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
         )
 
     def test_pluto_refresh_prefers_stable_mx_and_removes_only_expired_orphans(self):
@@ -145,7 +303,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         br_id = "999999999999999999999999"
 
         sources = list(ap.FUENTES_PLUTO_CATALOGO)
-        self.assertEqual(len(sources), 5)
+        self.assertEqual(len(sources), 11)
         contents = {
             sources[0]: "#EXTM3U\n" + m3u(latam_id, "Canal LATAM", f"https://jmp2.uk/plu-{latam_id}.m3u8"),
             sources[1]: "#EXTM3U\n" + m3u(es_id, "Canal ES", f"https://jmp2.uk/plu-{es_id}.m3u8"),
@@ -160,6 +318,14 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             # Brasil se consulta solo para renovar IDs ya presentes; no alimenta altas.
             sources[4]: "#EXTM3U\n" + m3u(br_id, "Canal Brasil", f"https://jmp2.uk/plu-{br_id}.m3u8"),
         }
+        # Los catálogos regionales adicionales son solo de renovación; cada uno
+        # aporta una identidad independiente para probar la lectura completa.
+        for index, source in enumerate(sources[5:], start=1):
+            regional_id = f"{index:024x}"
+            contents[source] = (
+                "#EXTM3U\n"
+                + m3u(regional_id, f"Canal regional {index}", f"https://jmp2.uk/plu-{regional_id}.m3u8")
+            )
 
         lineas = ["#EXTM3U"]
         lineas += [
