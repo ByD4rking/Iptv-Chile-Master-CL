@@ -253,7 +253,7 @@ def validate_franchise_layout(text):
                 "Strongman Champions League 1080p debe permanecer como señal distinta después."
             )
         def read_attr(line, key):
-            match = re.search(r'(?<![\\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+            match = re.search(r'(?<![\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
             return match.group(1).strip() if match else ""
         if len(strongman_entries) == 4:
             main_line = strongman_entries[0][1]
