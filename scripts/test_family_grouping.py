@@ -261,6 +261,25 @@ class FamilyGroupingTests(unittest.TestCase):
             "Comedy Central", "Comedy Central en español",
         ])
 
+    def test_pluto_no_reordena_familias_historicas_normales(self):
+        previous = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
+            "https://service.pluto.tv/stable/cine.m3u8",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Opinionsur Cine",Opinionsur Cine',
+            "https://opinionsur.example/live.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Opinionsur Cine",Opinionsur Cine',
+            "https://opinionsur.example/live.m3u8",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
+            "https://new-source.example/cine.m3u8",
+        ]
+        result = agrupar_familias_por_categoria(current, previous)
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, ["Opinionsur Cine", "Cine"])
+
     def test_unnamed_channels_are_not_collapsed_together(self):
         lines = ["#EXTM3U",
                  '#EXTINF:-1 group-title="Test",',
