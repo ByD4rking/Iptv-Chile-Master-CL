@@ -945,6 +945,7 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         )
 
     merged_channels = []
+    seen_channel_keys = set()
     seen_streams = set()
     source_counts = {}
     for code, channels in regionales:
@@ -953,9 +954,13 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         for original in channels:
             channel_id = str(original.get("id") or "").strip()
             stream = str(original.get("stream") or "").strip()
+            channel_name = normalize_channel_name(original.get("name") or "")
+            channel_key = (channel_id, channel_name)
             if (
                 not channel_id
+                or not channel_name
                 or not stream
+                or channel_key in seen_channel_keys
                 or stream in seen_streams
             ):
                 continue
@@ -964,6 +969,7 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             if not channel_to_all_m3u(channel, region):
                 continue
             merged_channels.append(channel)
+            seen_channel_keys.add(channel_key)
             seen_streams.add(stream)
             added += 1
         source_counts[code] = added
@@ -996,13 +1002,12 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             lines.append(entry.rstrip())
 
     content = "\n".join(lines) + "\n"
-    validate_playlist_content(content, minimum_channels=new_count, allow_duplicate_ids=True)
+    validate_playlist_content(content, minimum_channels=new_count)
     tmp = output.with_suffix(".m3u.tmp")
     tmp.write_text(content, encoding="utf-8")
     validate_playlist_content(
         tmp.read_text(encoding="utf-8"),
         minimum_channels=new_count,
-        allow_duplicate_ids=True,
     )
     tmp.replace(output)
     print(
