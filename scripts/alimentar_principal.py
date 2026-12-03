@@ -5208,6 +5208,9 @@ def main():
     if not lineas or not any(x.startswith("#EXTINF") for x in lineas):
         raise RuntimeError("VALIDACION FALLIDA: la principal quedó sin canales.")
 
+    # Validar después del reordenamiento editorial final: antes se validaba
+    # el orden previo y el propio script reordenaba WEST/Zoom recién después.
+    lineas = reordenar_canales_especiales(lineas)
     texto_final = "\n".join(lineas)
     errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
     if errores_estructura:
