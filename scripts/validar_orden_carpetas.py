@@ -219,13 +219,13 @@ def validate_franchise_layout(text):
             "dsports", "d sports", "fifa+", "real madrid", "realmadrid", "top barca",
             "barca 24h", "azteca deportes", "telemundo deportes", "bundes liga",
             "sportmax", "canal del futbol", "pluto tv futbol",
-        )) or re.search(r"\\bl1(?: max)?\\b", key):
+        )) or re.search(r"\bl1(?: max)?\b", key):
             return 2
         if any(token in key for token in (
             "rally", "racing", "motorvision", "dazn f1", "formula", "turf",
             "teletrak", "monterrico", "powernation", "fierro a fondo",
             "nitro hd eventos deportivos", "red bull tv",
-        )) or re.search(r"\\bf1\\b", key):
+        )) or re.search(r"\bf1\b", key):
             return 3
         return 4
 
