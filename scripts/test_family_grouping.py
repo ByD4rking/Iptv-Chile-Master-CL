@@ -489,7 +489,8 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertIn("group: iptv-maintenance", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
         self.assertNotIn("cron:", workflow)
-        self.assertNotIn("\\n  push:", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertNotIn("\n  schedule:", workflow)
         self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
 
 
