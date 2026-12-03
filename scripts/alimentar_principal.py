@@ -3396,6 +3396,37 @@ def copiar_wwe_nxt_a_deportes(lineas):
     return salida
 
 
+def urls_duplicadas_no_autorizadas(entradas):
+    """Permite solo la copia editorial WWE NXT entre Competencia y Deportes."""
+    por_url = defaultdict(list)
+    for entrada in entradas:
+        url = (entrada.get("url") or "").strip()
+        if url:
+            por_url[url].append(entrada)
+
+    duplicadas = []
+    for url, grupo in por_url.items():
+        if len(grupo) <= 1:
+            continue
+        categorias = {normalizar(item.get("category", "")) for item in grupo}
+        nombres = {
+            normalizar(item.get("display_raw") or item.get("name") or "")
+            for item in grupo
+        }
+        ids = {normalizar(item.get("id", "")) for item in grupo}
+        copia_wwe_autorizada = (
+            len(grupo) == 2
+            and categorias == {normalizar("Competencia"), normalizar("Deportes")}
+            and len(nombres) == 1
+            and all(nombre.startswith("cw presents wwe nxt") for nombre in nombres)
+            and len(ids) == 1
+            and "" not in ids
+        )
+        if not copia_wwe_autorizada:
+            duplicadas.append(url)
+    return duplicadas
+
+
 def validar_orden_canales(
     lineas_anteriores,
     lineas_nuevas,
