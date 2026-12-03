@@ -25,6 +25,14 @@ REQUIRE_NONEMPTY_PREVIOUS = True
 # Preserve the established regional order first, then include every additional
 # Pluto market. LATAM remains a separate derived playlist.
 CORE_REGION_ORDER = ("cl", "mx", "ar", "es", "br", "us")
+# LATAM combines only Spanish-speaking Latin American markets. Brazil (pt-BR),
+# Canada/US (English) and Spain (European Spanish) remain outside this playlist.
+LATAM_REGION_ORDER = (
+    "cl", "ar", "mx",
+    "bo", "co", "ec", "py", "pe", "uy", "ve",
+    "cr", "do", "sv", "gt", "hn", "ni", "pa",
+)
+
 REGION_ORDER = CORE_REGION_ORDER + tuple(sorted(set(REGIONS) - set(CORE_REGION_ORDER)))
 HEALTH_REGIONS = REGION_ORDER
 # A channel is removed only after repeated omissions from complete API catalogs.
@@ -885,33 +893,35 @@ def write_if_safe(region: Region, channels: list[dict]) -> tuple[Path, int, bool
 
 def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
     """
-    Construye LATAM exclusivamente con datos frescos de MX + CL + AR.
+    Construye LATAM con los 17 mercados latinoamericanos hispanohablantes.
 
-    Conserva el orden ya publicado para que una actualización del catálogo no
-    cambie de lugar los canales existentes; los canales nuevos se agregan al final.
+    Chile, Argentina y México mantienen prioridad histórica; luego se agregan
+    los otros 14 mercados. Brasil, Estados Unidos, Canadá y España nunca entran.
     """
     PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
     output = PLAYLIST_DIR / "pluto_latam.m3u"
 
     regionales = []
     errores = []
-    for code in ("mx", "cl", "ar"):
+    for code in LATAM_REGION_ORDER:
         channels = fresh_regions.get(code)
         if not channels:
             errores.append(f"{code.upper()}: sin catálogo fresco válido")
-        else:
-            latam_channels = [
-                channel for channel in channels
-                if str(channel.get("id") or "").strip() not in LATAM_EXCLUDED_IDS
-            ]
-            excluded = len(channels) - len(latam_channels)
-            if excluded:
-                print(
-                    f"[LATAM] {code.upper()}: excluidos {excluded} canales "
-                    "sin audio/subtítulos en español verificados."
-                )
-            regionales.append((code, latam_channels))
+            continue
 
+        latam_channels = [
+            channel for channel in channels
+            if str(channel.get("id") or "").strip() not in LATAM_EXCLUDED_IDS
+        ]
+        excluded = len(channels) - len(latam_channels)
+        if excluded:
+            print(
+                f"[LATAM] {code.upper()}: excluidos {excluded} canales "
+                "sin audio/subtítulos en español verificados."
+            )
+        regionales.append((code, latam_channels))
+
+    # Fallar de forma cerrada: no publicar una LATAM con mercados ausentes.
     if errores:
         if output.exists() and output.stat().st_size:
             print(
@@ -925,39 +935,29 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         )
 
     merged_channels = []
-    seen = set()
+    seen_ids = set()
     source_counts = {}
     for code, channels in regionales:
         added = 0
-        for channel in channels:
-            key = str(channel.get("id") or channel.get("stream") or "").strip()
-            if not key or key in seen or not channel_to_m3u(channel, REGIONS["mx"]):
+        region = REGIONS[code]
+        for original in channels:
+            channel_id = str(original.get("id") or "").strip()
+            stream = str(original.get("stream") or "").strip()
+            if not channel_id or not stream or channel_id in seen_ids:
+                continue
+            channel = dict(original)
+            channel["_pluto_source_region"] = code
+            if not channel_to_all_m3u(channel, region):
                 continue
             merged_channels.append(channel)
-            seen.add(key)
+            seen_ids.add(channel_id)
             added += 1
         source_counts[code] = added
 
-    if not seen:
+    if not seen_ids:
         raise RuntimeError("LATAM: no hay canales válidos.")
 
     old_count = previous_count(output)
-    previous = previous_entries(output)
-    seen_ids = {
-        str(channel.get("id") or "").strip()
-        for channel in merged_channels
-    }
-    seen_streams = {
-        str(channel.get("stream") or "").strip()
-        for channel in merged_channels
-    }
-    seen_names = {
-        normalize_channel_name(channel.get("name"))
-        for channel in merged_channels
-        if normalize_channel_name(channel.get("name"))
-    }
-    # Las regiones ya conservan omisiones transitorias durante tres ciclos.
-    # LATAM no vuelve a reinsertar indefinidamente canales ausentes de MX, CL y AR.
     new_count = len(merged_channels)
     if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):
         print(
@@ -973,7 +973,11 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
     )
     lines = ["#EXTM3U"]
     for channel in ordered_channels:
-        entry = channel_to_m3u(channel, REGIONS["mx"])
+        code = str(channel.get("_pluto_source_region") or "").lower()
+        region = REGIONS.get(code)
+        if region is None or code not in LATAM_REGION_ORDER:
+            continue
+        entry = channel_to_all_m3u(channel, region)
         if entry:
             lines.append(entry.rstrip())
 
@@ -985,11 +989,10 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
     tmp.replace(output)
     print(
         f"[LATAM] {new_count} canales únicos -> {output} "
-        f"(MX: {source_counts.get('mx', 0)}, "
-        f"CL: {source_counts.get('cl', 0)}, "
-        f"AR: {source_counts.get('ar', 0)})"
+        + "(" + ", ".join(f"{code.upper()}: {count}" for code, count in source_counts.items()) + ")"
     )
     return output
+
 
 def channel_to_all_m3u(channel: dict, region: Region) -> str:
     """Render a worldwide entry while preserving its original region metadata."""
