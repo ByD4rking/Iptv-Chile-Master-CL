@@ -3,6 +3,11 @@ from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
     validate_groups, validate_special_placements, validate_franchise_layout
 )
+from scripts.alimentar_principal import (
+    agrupar_familias_por_categoria,
+    clave_familia_canal,
+    copiar_wwe_nxt_a_deportes,
+)
 
 def sample_playlist(zoom_before_west=False):
     items = [
@@ -86,6 +91,50 @@ https://a.test/2
                 items.append(f'#EXTINF:-1 group-title="{group}" tvg-name="CW Presents WWE NXT",CW Presents WWE NXT{suffix}\nhttps://x.test/{len(items)}')
         items.append('#EXTINF:-1 group-title="Deportes" tvg-name="TNA Wrestling",TNA Wrestling\nhttps://x.test/tna')
         self.assertEqual(validate_franchise_layout("#EXTM3U\n" + "\n".join(items)), [])
+
+
+    def test_claves_de_franchise_ent_nitro_azteca_y_cine(self):
+        self.assertEqual(clave_familia_canal("ENT Channel"), clave_familia_canal("ENT Family"))
+        self.assertEqual(clave_familia_canal("Nitro HD"), clave_familia_canal("Nitro Latino HD"))
+        self.assertEqual(clave_familia_canal("Azteca UNO SD (MPV)"), clave_familia_canal("Azteca UNO SD"))
+        self.assertEqual(clave_familia_canal("MAXC TV"), clave_familia_canal("MAXC Comedy TV"))
+        self.assertEqual(clave_familia_canal("Retro Plus TV"), clave_familia_canal("Retro Plus TV 3"))
+        self.assertEqual(clave_familia_canal("WOW Movies"), clave_familia_canal("WOW Movies SD"))
+
+    def test_agrupar_tvg_name_igual_en_misma_categoria(self):
+        sample = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Competencia" tvg-name="Monster Jam",Monster Jam',
+            "https://example.test/monster-1.m3u8",
+            '#EXTINF:-1 group-title="Competencia" tvg-name="American Gladiators",American Gladiators',
+            "https://example.test/gladiators.m3u8",
+            '#EXTINF:-1 group-title="Competencia" tvg-name="Monster Jam",Monster Jam [Opción 2]',
+            "https://example.test/monster-2.m3u8",
+        ]
+        result = agrupar_familias_por_categoria(sample, [])
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names[:2], ["Monster Jam", "Monster Jam [Opción 2]"])
+
+    def test_copiar_wwe_nxt_a_deportes_sin_borrar_competencia(self):
+        sample = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-name="CW Presents WWE NXT" tvg-logo="https://logo.test/nxt.png" group-title="Competencia",CW Presents WWE NXT',
+            "#SOURCE: ByD4rking | pluto/output/playlists/pluto_us.m3u",
+            '#EXTINF:-1 tvg-name="CW Presents WWE NXT" tvg-logo="https://logo.test/nxt.png" group-title="Competencia",CW Presents WWE NXT [Opción 2]',
+            "#SOURCE: BuddyChewChew | plutotv_us.m3u | Pluto US",
+            '#EXTINF:-1 tvg-name="TNA Wrestling" group-title="Deportes",TNA Wrestling',
+            "#SOURCE: ByD4rking | pluto/output/playlists/pluto_us.m3u",
+        ]
+        result = copiar_wwe_nxt_a_deportes(sample)
+        entries = [
+            (re.search(r'group-title="([^"]*)"', line).group(1), line.split(",", 1)[1])
+            for line in result if line.startswith("#EXTINF")
+        ]
+        competition = [name for group, name in entries if group == "Competencia" and name.startswith("CW Presents WWE NXT")]
+        sports = [name for group, name in entries if group == "Deportes"]
+        tna = next(i for i, name in enumerate(sports) if name.startswith("TNA Wrestling"))
+        self.assertEqual(len(competition), 2)
+        self.assertEqual(sports[tna - 2:tna], ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
