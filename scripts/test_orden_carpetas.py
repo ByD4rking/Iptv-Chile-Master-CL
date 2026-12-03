@@ -1,10 +1,10 @@
 import re
 import unittest
-from scripts.validar_orden_carpetas import (
+from validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
     validate_groups, validate_special_placements, validate_franchise_layout
 )
-from scripts.alimentar_principal import (
+from alimentar_principal import (
     agrupar_familias_por_categoria,
     clave_familia_canal,
     copiar_wwe_nxt_a_deportes,
