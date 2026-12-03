@@ -136,6 +136,26 @@ jobs:
 
       - name: Actualizar principal y sincronizar fuentes complementarias
         run: python scripts/ejecutar_actualizacion_principal.py
+      - name: Proteger incorporaciones de Noticieros de favoritos (PR #148)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          playlist = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8-sig")
+          required_urls = [
+            "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8",
+            "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_5000.m3u8",
+            "https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_2300.m3u8",
+            "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_2300.m3u8",
+            "https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8"
+          ]
+          missing = [url for url in required_urls if url not in playlist]
+          if missing:
+              for url in missing:
+                  print(f"FALTA INCORPORACIÓN PROTEGIDA: {url}")
+              raise SystemExit("ERROR: se bloquea la publicación para no perder canales de Noticieros integrados desde favoritos.")
+          print(f"OK: las {len(required_urls)} URLs incorporadas desde favoritos permanecen en la principal.")
+          PY
 
       - name: Auditoría integral de la M3U generada
         run: python scripts/selftest_sincronizacion_real.py --audit-only --before /tmp/principal_before.m3u
