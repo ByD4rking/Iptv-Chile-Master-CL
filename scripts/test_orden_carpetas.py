@@ -101,6 +101,12 @@ https://a.test/2
         self.assertEqual(clave_familia_canal("MAXC TV"), clave_familia_canal("MAXC Comedy TV"))
         self.assertEqual(clave_familia_canal("Retro Plus TV"), clave_familia_canal("Retro Plus TV 3"))
         self.assertEqual(clave_familia_canal("WOW Movies"), clave_familia_canal("WOW Movies SD"))
+        self.assertEqual(clave_familia_canal("AMC Series SD"), clave_familia_canal("AMC HD"))
+        self.assertEqual(clave_familia_canal("TNT Series HD"), clave_familia_canal("TNT Novelas HD"))
+        self.assertEqual(clave_familia_canal("RCN Mas + HD"), clave_familia_canal("RCN Novelas SD"))
+        self.assertEqual(clave_familia_canal("Azcorazon HD"), clave_familia_canal("Azteca UNO SD"))
+        self.assertEqual(clave_familia_canal("Cine Feel Good – Verdi TV"), clave_familia_canal("Cines Verdi TV"))
+        self.assertEqual(clave_familia_canal("MyTime Movie Network (México)"), clave_familia_canal("MyTime Movie Network (RuntimeTV)"))
 
     def test_agrupar_tvg_name_igual_en_misma_categoria(self):
         sample = [
