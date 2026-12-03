@@ -164,7 +164,10 @@ def validate_franchise_layout(text):
     # dentro de su carpeta. No se mezclan señales de categorías diferentes.
     positions = {}
     for index, (group, _display, tvg_name) in enumerate(entries):
-        if tvg_name.strip():
+        if tvg_name.strip() and normalize(tvg_name) not in {
+            "cine", "movie", "movies", "tv", "canal", "channel", "radio",
+            "deportes", "sports", "noticias", "news", "hd", "sd",
+        }:
             key = (normalize(group), normalize(tvg_name))
             positions.setdefault(key, []).append(index)
     for (group, family), indexes in positions.items():
