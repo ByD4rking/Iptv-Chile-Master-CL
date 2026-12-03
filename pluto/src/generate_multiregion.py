@@ -964,7 +964,6 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             if not channel_to_all_m3u(channel, region):
                 continue
             merged_channels.append(channel)
-            seen_ids.add(channel_id)
             seen_streams.add(stream)
             added += 1
         source_counts[code] = added
