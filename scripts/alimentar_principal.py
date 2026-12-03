@@ -4279,12 +4279,10 @@ def agrupar_alternativas_por_identidad(lineas):
     for indices in grupos.values():
         if len(indices) < 2:
             continue
-        ids = {bloques[idx]["id"] for idx in indices if bloques[idx]["id"]}
-        if len(ids) > 1:
-            continue
+        # Los IDs distintos pueden ser versiones regionales del mismo canal.
+        # Se agrupan por categoría y nombre normalizado, conservando el ID y URL de cada opción.
         grupo = [bloques[idx] for idx in indices]
         base = next((item["display"] for item in grupo if item["display"]), "")
-        canonical_id = next((item["id"] for item in grupo if item["id"]), "")
         canonical_tvg = next((item["tvg_name"] for item in grupo if item["tvg_name"]), base)
         normalizados, seen_urls = [], set()
         for item in grupo:
