@@ -3064,14 +3064,14 @@ def clave_familia_canal(nombre):
         return "familia:ent"
     if texto.startswith("nitro"):
         return "familia:nitro"
+    if "verdi tv" in texto:
+        return "familia:verdi tv"
     if texto.startswith("cine "):
         return "familia:cine"
     if texto.startswith("azteca uno"):
         return "familia:azteca uno"
     if texto.startswith("max"):
         return "familia:max"
-    if "verdi tv" in texto:
-        return "familia:verdi tv"
     if texto.startswith("mytime movie network"):
         return "familia:mytime movie network"
     if texto.startswith("multivox"):
@@ -3082,7 +3082,7 @@ def clave_familia_canal(nombre):
         return "familia:tnt"
     if texto.startswith("rcn"):
         return "familia:rcn"
-    if texto.startswith("azteca"):
+    if texto.startswith(("azteca", "azcorazon")):
         return "familia:azteca"
     if texto.startswith("atres"):
         return "familia:atres"
