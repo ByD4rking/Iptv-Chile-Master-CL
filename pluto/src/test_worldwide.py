@@ -28,6 +28,9 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "br": [self.sample("br-only", "Canal Brasil")],
                 "us": [self.sample("us-only", "Canal USA")],
             }
+            # LATAM now requires all 17 Spanish-speaking markets as fresh inputs.
+            for code in generator.LATAM_REGION_ORDER:
+                regions.setdefault(code, [self.sample(f"{code}-only", f"Canal {code.upper()}")])
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
                 with patch.object(generator, "REGION_ORDER", ("cl", "mx", "ar", "es", "br", "us")):
                     output = generator.build_all(regions)
@@ -131,6 +134,16 @@ class WorldwidePlaylistTests(unittest.TestCase):
             self.assertIn('tvg-id="5ddd7c348520b40009c347e2"', latam)
             self.assertIn('tvg-id="6ae9d1faa0c7adad77acf7e4"', worldwide)
             self.assertIn('tvg-id="64df7a9a44fe100009b6ac5a"', worldwide)
+            self.assertNotIn('tvg-region="BR"', latam)
+            for code in generator.LATAM_REGION_ORDER:
+                self.assertIn(f'tvg-region="{code.upper()}"', latam)
+
+    def test_latam_requires_all_17_spanish_speaking_markets(self):
+        self.assertEqual(len(generator.LATAM_REGION_ORDER), 17)
+        self.assertNotIn("br", generator.LATAM_REGION_ORDER)
+        self.assertNotIn("us", generator.LATAM_REGION_ORDER)
+        self.assertNotIn("ca", generator.LATAM_REGION_ORDER)
+        self.assertNotIn("es", generator.LATAM_REGION_ORDER)
 
     def test_worldwide_requires_all_30_configured_pluto_markets(self):
         self.assertEqual(len(generator.REGIONS), 30)
