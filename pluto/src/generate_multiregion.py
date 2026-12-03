@@ -779,7 +779,6 @@ def build_playlist(channels: list[dict], region: Region) -> str:
         entry = channel_to_m3u(channel, region)
         if entry:
             lines.append(entry.rstrip())
-            seen_ids.add(channel_id)
             seen_streams.add(stream)
 
     content = "\n".join(lines) + "\n"
