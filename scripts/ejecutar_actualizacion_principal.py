@@ -358,62 +358,21 @@ def main():
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
 
-    # Copia editorial de WWE NXT después de la deduplicación. Si la reconciliación
-    # no importó estos canales, se recuperan desde la maestra original.
-    ordered_lines = alimentador.copiar_wwe_nxt_a_deportes(ordered_lines, original_lines)
-
-    # La recuperación puede traer el JWT histórico de WWE NXT. Renovar Pluto
-    # inmediatamente después garantiza tokens nuevos en ambas categorías.
-    ordered_lines, pluto_renovacion_post_wwe = alimentador.reemplazar_pluto_tercero_por_propio(
-        ordered_lines,
-        session,
-    )
-    print(
-        "[ORQUESTADOR] Renovación Pluto posterior a WWE NXT: "
-        f"{pluto_renovacion_post_wwe['reemplazados']} URLs actualizadas; "
-        f"catálogos completos={'sí' if pluto_renovacion_post_wwe['catalogo_completo'] else 'no'}; "
-        f"errores={pluto_renovacion_post_wwe['errores_catalogo']}."
-    )
-    if not pluto_renovacion_post_wwe["catalogo_completo"] or pluto_renovacion_post_wwe["errores_catalogo"]:
-        raise RuntimeError("No se publica WWE NXT: falló el catálogo Pluto de renovación final.")
-    if pluto_renovacion_post_wwe["reemplazados"] < 2:
-        raise RuntimeError("No se renovaron las dos copias de la señal principal WWE NXT.")
-
-    wwe_jwt_pendientes = []
-    wwe_categorias_finales = []
-    for indice, linea in enumerate(ordered_lines):
-        if not linea.startswith("#EXTINF") or "wwe nxt" not in alimentador.normalizar(alimentador.extraer_nombre(linea)):
-            continue
-        wwe_categorias_finales.append(alimentador.normalizar(alimentador.extraer_categoria(linea)))
-        siguiente = indice + 1
-        while siguiente < len(ordered_lines) and ordered_lines[siguiente].startswith("#") and not ordered_lines[siguiente].startswith("#EXTINF"):
-            siguiente += 1
-        if siguiente < len(ordered_lines) and alimentador.url_es_valida(ordered_lines[siguiente].strip()):
-            url_wwe = ordered_lines[siguiente].strip()
-            if alimentador.es_url_pluto(url_wwe) and re.search(r"(?:[?&])jwt=", url_wwe, re.I):
-                if alimentador.jwt_necesita_renovacion_en_url(url_wwe):
-                    wwe_jwt_pendientes.append(url_wwe)
-
-    if wwe_categorias_finales.count("competencia") != 2 or wwe_categorias_finales.count("deportes") != 2:
-        raise RuntimeError(
-            "WWE NXT debe conservar dos señales en Competencia y dos en Deportes; "
-            f"resultado={wwe_categorias_finales}."
-        )
-    if wwe_jwt_pendientes:
-        raise RuntimeError("No se publica WWE NXT: quedó una URL Pluto JWT vencida o próxima a vencer.")
-    entradas_finales = alimentador.parsear_m3u("\n".join(ordered_lines))
+    # Validación final estricta: no se permiten URLs exactas repetidas.
+    entradas_finales = alimentador.parsear_m3u("\\n".join(ordered_lines))
     duplicadas_no_autorizadas = alimentador.urls_duplicadas_no_autorizadas(entradas_finales)
     if duplicadas_no_autorizadas:
         raise RuntimeError(
-            "La principal conserva URLs exactas duplicadas no autorizadas: "
+            "La principal conserva URLs exactas duplicadas: "
             f"{duplicadas_no_autorizadas[:10]!r}"
         )
     inventario_pluto_final = alimentador.auditar_urls_pluto(ordered_lines)
-    print(
-        "[ORQUESTADOR] Inventario Pluto final validado (incluye copias editoriales WWE NXT):",
-        inventario_pluto_final,
-    )
-    print("[ORQUESTADOR] WWE NXT validado: Competencia + Deportes, URLs renovadas y duplicados autorizados.")
+    if inventario_pluto_final["urls_exactas_duplicadas"]:
+        raise RuntimeError(
+            "La principal conserva URLs Pluto exactas duplicadas: "
+            f"{inventario_pluto_final['urls_exactas_duplicadas']}."
+        )
+    print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
