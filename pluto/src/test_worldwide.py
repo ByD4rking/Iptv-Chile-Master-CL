@@ -140,7 +140,7 @@ class WorldwidePlaylistTests(unittest.TestCase):
             for code in generator.LATAM_REGION_ORDER:
                 self.assertIn(f'tvg-region="{code.upper()}"', latam)
 
-    def test_latam_keeps_same_channel_id_when_stream_urls_differ(self):
+    def test_latam_keeps_one_owned_channel_for_same_id_and_name(self):
         with tempfile.TemporaryDirectory() as directory:
             shared_cl = self.sample("shared-id", "Canal compartido")
             shared_ar = self.sample("shared-id", "Canal compartido")
@@ -154,9 +154,9 @@ class WorldwidePlaylistTests(unittest.TestCase):
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
                 output = generator.build_latam(regions)
             text = output.read_text(encoding="utf-8")
-            self.assertEqual(text.count('tvg-id="shared-id"'), 2)
+            self.assertEqual(text.count('tvg-id="shared-id"'), 1)
             self.assertIn('tvg-region="CL"', text)
-            self.assertIn('tvg-region="AR"', text)
+            self.assertNotIn('tvg-region="AR" tvg-id="shared-id"', text)
 
     def test_latam_deduplicates_only_identical_stream_urls(self):
         with tempfile.TemporaryDirectory() as directory:
