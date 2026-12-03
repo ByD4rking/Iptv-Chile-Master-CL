@@ -9,6 +9,7 @@ from scripts.alimentar_principal import (
     clave_familia_canal,
     copiar_wwe_nxt_a_deportes,
     validar_orden_canales,
+    urls_duplicadas_no_autorizadas,
 )
 
 def sample_playlist(zoom_before_west=False):
@@ -171,6 +172,18 @@ https://a.test/2
             "https://example.test/eco.m3u8",
         ]
         self.assertIsNone(validar_orden_canales(before, after))
+
+    def test_solo_permite_duplicado_wwe_nxt_entre_competencia_y_deportes(self):
+        allowed = [
+            {"url": "https://example.test/wwe.m3u8", "id": "wwe-nxt", "category": "Competencia", "display_raw": "CW Presents WWE NXT"},
+            {"url": "https://example.test/wwe.m3u8", "id": "wwe-nxt", "category": "Deportes", "display_raw": "CW Presents WWE NXT"},
+        ]
+        self.assertEqual(urls_duplicadas_no_autorizadas(allowed), [])
+        forbidden = [
+            {"url": "https://example.test/dup.m3u8", "id": "canal-a", "category": "Deportes", "display_raw": "Canal A"},
+            {"url": "https://example.test/dup.m3u8", "id": "canal-a", "category": "Deportes", "display_raw": "Canal A"},
+        ]
+        self.assertEqual(urls_duplicadas_no_autorizadas(forbidden), ["https://example.test/dup.m3u8"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
