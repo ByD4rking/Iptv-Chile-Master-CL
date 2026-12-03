@@ -282,5 +282,59 @@ https://a.test/2
             items.append(f'#EXTINF:-1 group-title="Deportes" {attrs},{name}\nhttps://x.test/sports/{len(items)}')
         self.assertTrue(any("Strongman 720p y sus opciones" in e for e in validate_franchise_layout("#EXTM3U\n" + "\n".join(items))))
 
+
+    def test_agrupar_franquicias_premium_con_nombres_distintos(self):
+        sample = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="AMC Series SD",AMC Series SD',
+            "https://example.test/amc-series.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Comedy Central HD",Comedy Central HD',
+            "https://example.test/comedy-central.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="AMC HD",AMC HD',
+            "https://example.test/amc.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca UNO SD",Azteca UNO SD',
+            "https://example.test/azteca-uno.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azcorazon HD",Azcorazon HD',
+            "https://example.test/azcorazon.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca Internacional HD",Azteca Internacional HD',
+            "https://example.test/azteca-internacional.m3u8",
+        ]
+        result = agrupar_familias_por_categoria(sample, sample)
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names[:2], ["AMC Series SD", "AMC HD"])
+        self.assertEqual(names[3:6], ["Azteca UNO SD", "Azcorazon HD", "Azteca Internacional HD"])
+
+    def test_agrupar_deportes_por_bloques_tematicos_en_sincronizacion(self):
+        before = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="Strongman",Strongman (720p)',
+            "https://example.test/strongman.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="Canal del Futbol",Canal del Futbol',
+            "https://example.test/futbol.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="NBA TV",NBA TV',
+            "https://example.test/nba.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="Strongman",Strongman (720p)',
+            "https://example.test/strongman.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="Canal del Futbol",Canal del Futbol',
+            "https://example.test/futbol.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="NBA TV",NBA TV',
+            "https://example.test/nba.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="Rally TV",Rally TV',
+            "https://example.test/rally.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="UFC",UFC',
+            "https://example.test/ufc.m3u8",
+            '#EXTINF:-1 group-title="Deportes" tvg-name="FightBox",FightBox',
+            "https://example.test/fightbox.m3u8",
+        ]
+        result = agrupar_familias_por_categoria(current, before)
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, [
+            "UFC", "FightBox", "Strongman (720p)", "Canal del Futbol",
+            "Rally TV", "NBA TV",
+        ])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
