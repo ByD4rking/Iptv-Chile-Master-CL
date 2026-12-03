@@ -78,14 +78,14 @@ https://a.test/2
     def test_valida_ent_nitro_azteca_y_copias_wwe(self):
         items = []
         for name in ["ENT Channel", "ENT Family", "Nitro HD", "Nitro Latino HD"]:
-            items.append(f'#EXTINF:-1 group-title="Películas" tvg-name="{name}",{name}\\nhttps://x.test/{len(items)}')
+            items.append(f'#EXTINF:-1 group-title="Películas" tvg-name="{name}",{name}\nhttps://x.test/{len(items)}')
         for name in ["Azteca UNO SD (MPV)", "Azteca UNO SD (MPV) [Opción 2]", "Azteca UNO SD", "Azteca UNO SD [Opción 2]", "Azteca UNO SD [Opción 3]"]:
-            items.append(f'#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca UNO SD",{name}\\nhttps://x.test/{len(items)}')
+            items.append(f'#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca UNO SD",{name}\nhttps://x.test/{len(items)}')
         for group in ["Competencia", "Deportes"]:
             for suffix in ["", " [Opción 2]"]:
-                items.append(f'#EXTINF:-1 group-title="{group}" tvg-name="CW Presents WWE NXT",CW Presents WWE NXT{suffix}\\nhttps://x.test/{len(items)}')
-        items.append('#EXTINF:-1 group-title="Deportes" tvg-name="TNA Wrestling",TNA Wrestling\\nhttps://x.test/tna')
-        self.assertEqual(validate_franchise_layout("#EXTM3U\\n" + "\\n".join(items)), [])
+                items.append(f'#EXTINF:-1 group-title="{group}" tvg-name="CW Presents WWE NXT",CW Presents WWE NXT{suffix}\nhttps://x.test/{len(items)}')
+        items.append('#EXTINF:-1 group-title="Deportes" tvg-name="TNA Wrestling",TNA Wrestling\nhttps://x.test/tna')
+        self.assertEqual(validate_franchise_layout("#EXTM3U\n" + "\n".join(items)), [])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
