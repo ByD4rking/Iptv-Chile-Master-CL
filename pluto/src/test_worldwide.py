@@ -124,6 +124,8 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "br": [self.sample("br-only", "Canal Brasil")],
                 "us": [self.sample("us-only", "Canal USA")],
             }
+            for code in generator.LATAM_REGION_ORDER:
+                regions.setdefault(code, [self.sample(f"{code}-only", f"Canal {code.upper()}")])
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
                 with patch.object(generator, "REGION_ORDER", ("cl", "mx", "ar", "es", "br", "us")):
                     latam = generator.build_latam(regions).read_text(encoding="utf-8")
