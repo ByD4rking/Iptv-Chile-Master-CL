@@ -276,7 +276,7 @@ class FamilyGroupingTests(unittest.TestCase):
             '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
             "https://new-source.example/cine.m3u8",
         ]
-        result = agrupar_familias_por_categoria(current, previous)
+        result = ap.agrupar_familias_por_categoria(current, previous)
         names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
         self.assertEqual(names, ["Opinionsur Cine", "Cine"])
 
