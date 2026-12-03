@@ -3068,8 +3068,6 @@ def clave_familia_canal(nombre):
         return "familia:verdi tv"
     if texto.startswith("cine "):
         return "familia:cine"
-    if texto.startswith("azteca uno"):
-        return "familia:azteca uno"
     if texto.startswith("max"):
         return "familia:max"
     if texto.startswith("mytime movie network"):
