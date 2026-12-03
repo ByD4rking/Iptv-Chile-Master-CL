@@ -146,6 +146,74 @@ def validate_special_placements(text):
             errors.append(f"{name} debe estar en la carpeta España.")
     return errors
 
+
+def validate_franchise_layout(text):
+    """Comprueba agrupación de franquicias y ubicaciones editoriales obligatorias."""
+    errors = []
+    entries = []
+    for line in text.splitlines():
+        if not line.startswith("#EXTINF"):
+            continue
+        group_match = re.search(r'group-title="([^"]*)"', line)
+        name_match = re.search(r'tvg-name="([^"]*)"', line)
+        display = line.split(",", 1)[1].strip() if "," in line else ""
+        group = group_match.group(1) if group_match else ""
+        entries.append((group, display, name_match.group(1) if name_match else ""))
+
+    # Todas las alternativas con el mismo tvg-name deben permanecer contiguas
+    # dentro de su carpeta. No se mezclan señales de categorías diferentes.
+    positions = {}
+    for index, (group, _display, tvg_name) in enumerate(entries):
+        if tvg_name.strip():
+            key = (normalize(group), normalize(tvg_name))
+            positions.setdefault(key, []).append(index)
+    for (group, family), indexes in positions.items():
+        if len(indexes) > 1 and indexes != list(range(indexes[0], indexes[-1] + 1)):
+            errors.append(
+                f"Franquicia separada en varios bloques dentro de '{group}': "
+                f"'{family}' aparece en posiciones {indexes}."
+            )
+
+    movies = [name for group, name, _ in entries if normalize(group).strip() == "peliculas"]
+    if movies:
+        ent = [i for i, name in enumerate(movies) if normalize(name).startswith("ent ")]
+        nitro = [i for i, name in enumerate(movies) if normalize(name).startswith("nitro")]
+        if not ent or ent != list(range(len(ent))):
+            errors.append("Películas: todas las señales ENT deben formar el primer bloque.")
+        if not nitro or nitro != list(range(len(ent), len(ent) + len(nitro))):
+            errors.append("Películas: Nitro debe formar el segundo bloque, inmediatamente después de ENT.")
+        if len(nitro) >= 2:
+            if not normalize(movies[nitro[0]]).startswith("nitro hd") or not normalize(movies[nitro[1]]).startswith("nitro latino hd"):
+                errors.append("Películas: el bloque Nitro debe comenzar Nitro HD y luego Nitro Latino HD.")
+
+    azteca = [
+        i for i, (group, name, _tvg) in enumerate(entries)
+        if normalize(group).strip() == "entretenimiento premium"
+        and normalize(name).startswith("azteca uno sd")
+    ]
+    if azteca and azteca != list(range(azteca[0], azteca[-1] + 1)):
+        errors.append("Entretenimiento Premium: las señales Azteca UNO deben estar agrupadas sin interrupciones.")
+
+    competition_nxt = [
+        name for group, name, _tvg in entries
+        if normalize(group).strip() == "competencia"
+        and normalize(name).startswith("cw presents wwe nxt")
+    ]
+    sports = [
+        name for group, name, _tvg in entries
+        if normalize(group).strip() == "deportes"
+    ]
+    sports_nxt = [i for i, name in enumerate(sports) if normalize(name).startswith("cw presents wwe nxt")]
+    tna = [i for i, name in enumerate(sports) if normalize(name).startswith("tna wrestling")]
+    if competition_nxt or sports_nxt or tna:
+        if len(competition_nxt) != 2:
+            errors.append("Competencia: deben conservarse las dos señales originales de CW Presents WWE NXT.")
+        if len(sports_nxt) != 2:
+            errors.append("Deportes: deben existir las dos copias de CW Presents WWE NXT.")
+        if not tna or len(sports_nxt) != 2 or tna[0] < 2 or sports_nxt != [tna[0] - 2, tna[0] - 1]:
+            errors.append("Deportes: las dos señales CW Presents WWE NXT deben quedar inmediatamente antes de TNA Wrestling.")
+    return errors
+
 def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
@@ -174,10 +242,10 @@ def main():
     parser=argparse.ArgumentParser(); parser.add_argument("playlist",type=Path); path=parser.parse_args().playlist
     try:
         content = path.read_text(encoding="utf-8-sig")
-        errors = validate_groups(extract_groups(content)) + validate_special_placements(content)
+        errors = validate_groups(extract_groups(content)) + validate_special_placements(content) + validate_franchise_layout(content)
     except (OSError,UnicodeError,ValueError) as exc: print(f"ERROR: {exc}",file=sys.stderr); return 1
     if errors:
         for error in errors: print(f"::error::{error}",file=sys.stderr)
         return 1
-    print("OK: carpetas en el orden editorial autorizado, países en el orden solicitado y sin bloques partidos."); return 0
+    print("OK: carpetas, franquicias, ubicaciones editoriales y bloques protegidos validados."); return 0
 if __name__=="__main__": raise SystemExit(main())
