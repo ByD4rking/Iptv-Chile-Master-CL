@@ -57,9 +57,11 @@ jobs:
       - name: Instalar dependencias del verificador M3U
         run: python -m pip install requests urllib3
 
-      - name: Generar y auditar la lista principal en el runner (sin publicar)
+      - name: Ejecutar actualización integral y auditar la lista regenerada (sin publicar)
         run: |
-          python scripts/alimentar_principal.py
+          python scripts/ejecutar_actualizacion_principal.py
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python -m unittest scripts.test_orden_carpetas -v
           python -m unittest discover -s scripts -p 'test_alternativas_principal.py' -v
 
       - name: Guardar M3U generada para inspección
