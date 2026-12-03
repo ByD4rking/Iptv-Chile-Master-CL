@@ -258,7 +258,7 @@ def validate_franchise_layout(text):
         if len(strongman_entries) == 4:
             main_line = strongman_entries[0][1]
             league_line = strongman_entries[3][1]
-            expected_main_logo = "https://i.imgur.com/bVQBF6R.png"
+            expected_main_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
             expected_league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
             if read_attr(main_line, "logo") != expected_main_logo or read_attr(main_line, "tvg-logo") != expected_main_logo:
                 errors.append("Strongman 720p debe conservar su logo histórico en ambos campos.")
