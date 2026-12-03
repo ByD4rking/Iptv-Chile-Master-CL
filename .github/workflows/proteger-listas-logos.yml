@@ -66,7 +66,8 @@ jobs:
               ("tvg-id:TNAWrestlingChannel.pl@SD|group:deportes#2", "tvg_logo",
                "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/11e7c52e-a7fd-48f3-b4c4-9f25dd37c36b-width200-quality90.jpeg", ""),
               ("tvg-id:65c69b683ba51e00084534a3|group:competencia#3", "tvg_logo",
-               "https://images.pluto.tv/channels/65c69b683ba51e00084534a3/colorLogoPNG.png", ""),
+               "https://images.pluto.tv/channels/65c69b683ba51e00084534a3/colorLogoPNG.png",
+               "https://images.pluto.tv/channels/65bcc9c8d77d450008b34c6b/colorLogoPNG.png"),
               ("tvg-id:6a0f0f857120a26f0d85426c", "tvg_logo",
                "https://images.pluto.tv/channels/6a0f0f7abfa576e1718f1d81/colorLogoPNG.png",
                "https://images.pluto.tv/channels/6a0f0f857120a26f0d85426c/colorLogoPNG_1782464595980.png"),
@@ -127,6 +128,6 @@ jobs:
                                 "strongman_logo_ok": strongman_logo_ok},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: transiciones exactas autorizadas de El Chavo TV y Strongman 720p.")
+          print("Cambios de logos validados: transiciones exactas autorizadas de El Chavo TV, Strongman, Monster Jam y separación de TNA.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY

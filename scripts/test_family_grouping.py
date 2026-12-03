@@ -402,11 +402,11 @@ class FamilyGroupingTests(unittest.TestCase):
 
         actuales = ["#EXTM3U"]
         actuales += wwe_block(
-            "Deportes", "ByD4rking", "pluto/output/playlists/pluto_us.m3u",
+            "Deportes", "", "pluto/output/refresh/current.m3u",
             "https://example.test/new-main.m3u8", "CW Presents WWE NXT",
         )
         actuales += wwe_block(
-            "Deportes", "BuddyChewChew", "plutotv_us.m3u",
+            "Deportes", "BuddyChewChew", "different-refreshed-path.m3u",
             "https://example.test/new-alt.m3u8", "CW Presents WWE NXT [Opción 2]",
         )
         actuales += [

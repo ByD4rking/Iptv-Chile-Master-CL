@@ -3387,9 +3387,8 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
         if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
     ]
 
-    # La actualización puede clasificar temporalmente WWE NXT solo como Deportes.
-    # Si la maestra de entrada lo tenía en Competencia, restauramos esa categoría
-    # usando las URLs ya refrescadas que llegaron a Deportes, nunca tokens antiguos.
+    # Si la reconciliación deja WWE NXT solo en Deportes, recupera Competencia
+    # desde las señales actuales ya renovadas; no reutiliza URLs antiguas.
     if not originales and lineas_referencia is not None:
         _, referencia_bloques = dividir_bloques(lineas_referencia)
         referencia_originales = [
@@ -3405,35 +3404,46 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
             )
             return normalizar(match.group(1)) if match else ""
 
-        def clave_origen(bloque):
-            extinf = bloque[0]
-            nombre = atributo(extinf, "tvg-name") or normalizar(extraer_nombre(extinf))
-            return (
-                atributo(extinf, "tvg-id"),
-                nombre,
-                atributo(extinf, "tvg-source"),
-                atributo(extinf, "tvg-source-list"),
-            )
+        def numero_opcion(bloque):
+            display = extraer_nombre(bloque[0])
+            match = re.search(r'opci[oó]n\s*(\d+)', display, re.IGNORECASE)
+            return int(match.group(1)) if match else 1
 
-        disponibles = {}
-        for bloque in existentes:
-            disponibles.setdefault(clave_origen(bloque), []).append(bloque)
-
+        disponibles = list(existentes)
         restaurados = []
         faltantes = []
         for referencia in referencia_originales:
-            candidatos = disponibles.get(clave_origen(referencia), [])
-            if not candidatos:
-                faltantes.append(clave_origen(referencia))
+            fuente = atributo(referencia[0], "tvg-source")
+            indice = next(
+                (
+                    i for i, actual in enumerate(disponibles)
+                    if fuente and atributo(actual[0], "tvg-source") == fuente
+                ),
+                None,
+            )
+            if indice is None:
+                opcion = numero_opcion(referencia)
+                indice = next(
+                    (
+                        i for i, actual in enumerate(disponibles)
+                        if numero_opcion(actual) == opcion
+                    ),
+                    None,
+                )
+            if indice is None and len(disponibles) == 1:
+                indice = 0
+            if indice is None:
+                faltantes.append(numero_opcion(referencia))
                 continue
-            restaurado = list(candidatos.pop(0))
+
+            restaurado = list(disponibles.pop(indice))
             restaurado[0] = reemplazar_categoria(restaurado[0], "Competencia")
             restaurados.append(restaurado)
 
         if faltantes:
             raise RuntimeError(
                 "No se puede restaurar WWE NXT en Competencia: faltan "
-                f"{len(faltantes)} señales actualizadas coincidentes en Deportes."
+                f"señales actualizadas para las opciones {faltantes}."
             )
 
         if restaurados:
@@ -3454,6 +3464,10 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
                 bloque for bloque in bloques
                 if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
             ]
+            print(
+                f"[WWE NXT] Competencia restaurada con {len(restaurados)} "
+                "señales y URLs vigentes."
+            )
 
     if not originales:
         if existentes:
