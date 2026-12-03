@@ -188,19 +188,32 @@ https://a.test/2
 
     def test_valida_orden_tematico_deportes(self):
         items = []
-        for group, names in [
-            ("Competencia", ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]),
-            ("Deportes", [
-                "FightBox", "CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]",
-                "TNA Wrestling", "TNA Wrestling [OPCIÓN 2]", "Strongman (720p)",
-                "Strongman Champions League (1080p)", "Canal del Futbol",
-                "ESPN", "Rally TV", "Motorvision TV", "NBA TV",
-            ]),
-        ]:
-            for name in names:
-                items.append(
-                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\nhttps://x.test/{len(items)}'
-                )
+        for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
+            items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
+        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+        sports = [
+            ("FightBox", "FightBox"),
+            ("CW Presents WWE NXT", "CW Presents WWE NXT"),
+            ("CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"),
+            ("TNA Wrestling", "TNA Wrestling"),
+            ("TNA Wrestling", "TNA Wrestling [OPCIÓN 2]"),
+            ("Strongman", "Strongman (720p)"),
+            ("Strongman Champions League", "Strongman [OPCIÓN 2] (720p)"),
+            ("Strongman Champions League", "Strongman [OPCIÓN 3] (720p)"),
+            ("Strongman Champions League", "Strongman Champions League (1080p)"),
+            ("Canal del Futbol", "Canal del Futbol"),
+            ("ESPN", "ESPN"),
+            ("Rally TV", "Rally TV"),
+            ("Motorvision TV", "Motorvision TV"),
+            ("NBA TV", "NBA TV"),
+        ]
+        for tvg, name in sports:
+            attrs = f'tvg-name="{tvg}"'
+            if name == "Strongman (720p)":
+                attrs += f' logo="{logo}" tvg-logo="{logo}"'
+            elif name == "Strongman Champions League (1080p)":
+                attrs += f' tvg-logo="{logo}"'
+            items.append(f'#EXTINF:-1 group-title="Deportes" {attrs},{name}\nhttps://x.test/sports/{len(items)}')
         self.assertEqual(validate_franchise_layout("#EXTM3U\n" + "\n".join(items)), [])
 
     def test_rechaza_deportes_con_futbol_antes_de_strongman(self):
