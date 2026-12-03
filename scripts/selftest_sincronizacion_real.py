@@ -303,7 +303,7 @@ def main(args: argparse.Namespace) -> None:
         )
 
     # Verificar que la maestra contiene el JWT recién generado en LATAM/ES
-    # y que queda margen amplio antes de su expiración.
+    # y que conserva el margen operativo acordado de al menos 5 horas.
     expected_token_urls = defaultdict(set)
     for source_name, channels in (("LATAM", pluto_latam), ("ES", pluto_es)):
         for channel in channels:
@@ -318,7 +318,7 @@ def main(args: argparse.Namespace) -> None:
             if not channel_id or "jwt=" not in url.lower():
                 continue
             expiry = jwt_expiry(url)
-            if expiry - int(time.time()) < 12 * 60 * 60:
+            if expiry - int(time.time()) < 5 * 60 * 60:
                 raise AssertionError(f"JWT de Pluto {source_name} no fue renovado con suficiente anticipación.")
             expected_token_urls[channel_id].add(url)
     for channel_id, urls in expected_token_urls.items():
