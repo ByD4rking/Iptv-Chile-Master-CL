@@ -1,13 +1,6 @@
 ﻿name: Actualizar y verificar listas IPTV
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/**"
-      - "config/**"
-      - ".github/workflows/actualizar.yml"
   # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
   # Así se siguen reconciliando fuentes externas; la barrera JWT impide publicar
   # si el último catálogo Pluto disponible ya no permite una renovación segura.
