@@ -3,7 +3,7 @@ name: Validar sincronización IPTV en rama
 on:
   push:
     branches:
-      - "fix/**"
+      - main
     paths:
       - "scripts/**"
       - "config/**"
@@ -22,8 +22,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: validar-iptv-${{ github.ref }}
-  # Esperar a que termine la validación activa; no cancelarla por un push nuevo.
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: validar-sincronizacion-iptv-${{ github.event.pull_request.head.sha || github.sha }}
+  queue: max
   cancel-in-progress: false
 
 jobs:

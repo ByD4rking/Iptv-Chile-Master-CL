@@ -1,4 +1,7 @@
+from pathlib import Path
 import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 import alimentar_principal as ap
 
@@ -258,6 +261,25 @@ class FamilyGroupingTests(unittest.TestCase):
             "Comedy Central", "Comedy Central en español",
         ])
 
+    def test_pluto_no_reordena_familias_historicas_normales(self):
+        previous = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
+            "https://service.pluto.tv/stable/cine.m3u8",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Opinionsur Cine",Opinionsur Cine',
+            "https://opinionsur.example/live.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Opinionsur Cine",Opinionsur Cine',
+            "https://opinionsur.example/live.m3u8",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
+            "https://new-source.example/cine.m3u8",
+        ]
+        result = ap.agrupar_familias_por_categoria(current, previous)
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, ["Opinionsur Cine", "Cine"])
+
     def test_unnamed_channels_are_not_collapsed_together(self):
         lines = ["#EXTM3U",
                  '#EXTINF:-1 group-title="Test",',
@@ -267,8 +289,10 @@ class FamilyGroupingTests(unittest.TestCase):
         result = ap.agrupar_familias_por_categoria(lines)
         self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 2)
 
-    def test_logo_authorization_whitelist_contains_only_the_nine_requested_names(self):
-        self.assertEqual(len(ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL), 9)
+    def test_logo_authorization_whitelist_contains_only_explicitly_authorized_names(self):
+        self.assertEqual(len(ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL), 11)
+        self.assertIn("Monster Jam", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
+        self.assertIn("American Gladiators", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
         self.assertNotIn("Radio Rancagua FM (720p)", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
         self.assertNotIn("Radio Ritmo FM", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
 
@@ -378,6 +402,32 @@ class FamilyGroupingTests(unittest.TestCase):
             if line.startswith("#EXTINF"):
                 cats.append(ap.normalizar(ap.extraer_categoria(line)))
         self.assertEqual(cats, ["primera", "primera", "primera", "segunda"])
+
+
+
+    def test_urls_duplicadas_no_permite_otros_canales(self):
+        url = "https://example.test/otro-canal.m3u8"
+        texto = "\n".join([
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="otro-id" tvg-name="Otro Canal" group-title="Competencia",Otro Canal',
+            url,
+            '#EXTINF:-1 tvg-id="otro-id" tvg-name="Otro Canal" group-title="Deportes",Otro Canal',
+            url,
+        ])
+        entradas = ap.parsear_m3u(texto)
+        self.assertEqual(ap.urls_duplicadas_no_autorizadas(entradas), [url])
+
+
+
+    def test_actualizar_principal_espera_al_pluto_real_y_comparte_cola(self):
+        workflow = (ROOT / ".github" / "workflows" / "actualizar.yml").read_text(encoding="utf-8")
+        self.assertIn('workflows:\n      - "Pluto TV - Actualizar listas regionales"', workflow)
+        self.assertIn("group: iptv-maintenance", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertNotIn("cron:", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertNotIn("\n  schedule:", workflow)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
 
 
 if __name__ == "__main__":

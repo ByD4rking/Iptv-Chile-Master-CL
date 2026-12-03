@@ -27,6 +27,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: validar-sincronizacion-${{ github.event.pull_request.head.sha || github.sha }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   validar:
     runs-on: ubuntu-latest
@@ -40,10 +46,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar FFmpeg y dependencias
+      - name: Comprobar FFmpeg e instalar dependencias Python
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
           python -m pip install requests
 
       - name: Validar sintaxis
@@ -75,6 +84,11 @@ jobs:
 
       - name: Ejecutar reconciliación completa y auditoría de la M3U (sin publicar)
         run: python scripts/ejecutar_actualizacion_principal.py
+
+      - name: Validar orden editorial y agrupación de franquicias
+        run: |
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python -m unittest scripts.test_orden_carpetas -v
 
       - name: Auditar tokens, alternativas, categorías y orden de la maestra generada
         run: python scripts/selftest_sincronizacion_real.py --audit-only --before /tmp/principal_before.m3u

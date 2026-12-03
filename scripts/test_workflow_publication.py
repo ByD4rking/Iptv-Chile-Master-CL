@@ -24,6 +24,19 @@ class WorkflowPublicationTests(unittest.TestCase):
     def test_pluto_hourly_schedule_is_preserved(self):
         self.assertIn('    - cron: "0 * * * *"', self.pluto)
 
+    def test_favorites_noticieros_urls_are_guarded_before_publication(self):
+        self.assertIn("Proteger incorporaciones de Noticieros de favoritos (PR #148)", self.updater)
+        required_urls = [
+          "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8",
+          "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_5000.m3u8",
+          "https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_2300.m3u8",
+          "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_2300.m3u8",
+          "https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8"
+        ]
+        for url in required_urls:
+            with self.subTest(url=url):
+                self.assertIn(url, self.updater)
+
 
 if __name__ == "__main__":
     unittest.main()

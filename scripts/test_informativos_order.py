@@ -59,6 +59,46 @@ class InformativosOrderTests(unittest.TestCase):
                 f"Canal no prioritario intercalado antes de cerrar el bloque prioritario: {name}",
             )
 
+    def test_existing_priority_channels_remain_in_noticieros(self):
+        entries = informativos_names(PLAYLIST.read_text(encoding="utf-8-sig").splitlines())
+        for pattern in [
+            re.compile(r"^24 Horas TVN", re.I),
+            re.compile(r"^TN(?:\s|$)", re.I),
+            re.compile(r"^TeleSUR$", re.I),
+            re.compile(r"^RTVE Canal 24 Horas", re.I),
+        ]:
+            self.assertTrue(
+                any(pattern.search(name) for name in entries),
+                f"Falta en Noticieros un canal prioritario ya disponible: {pattern.pattern}",
+            )
+
+    def test_priority_channels_from_country_folders_move_to_noticieros(self):
+        sample = ["#EXTM3U"]
+        for category, name in [
+            ("CHILE", "24 Horas TVN 🇨🇱"),
+            ("Argentina", "TN 🇦🇷"),
+            ("Noticias", "TeleSUR"),
+            ("España", "RTVE Canal 24 Horas (España)"),
+        ]:
+            sample.extend([
+                f'#EXTINF:-1 group-title="{category}",{name}',
+                f"https://example.com/{len(sample)}.m3u8",
+            ])
+        ordered = ap.ordenar_informativos(sample)
+        entries = informativos_names(ordered)
+        self.assertEqual(entries, [
+            "24 Horas TVN 🇨🇱", "TN 🇦🇷", "TeleSUR", "RTVE Canal 24 Horas (España)"
+        ])
+        self.assertEqual(
+            [line for line in ordered if line.startswith("#EXTINF") and "group-title=" in line],
+            [
+                '#EXTINF:-1 group-title="Noticieros",24 Horas TVN 🇨🇱',
+                '#EXTINF:-1 group-title="Noticieros",TN 🇦🇷',
+                '#EXTINF:-1 group-title="Noticieros",TeleSUR',
+                '#EXTINF:-1 group-title="Noticieros",RTVE Canal 24 Horas (España)',
+            ],
+        )
+
     def test_tn_n_mas_priority_and_regional_detection(self):
         self.assertIsNotNone(ap.indice_prioridad_informativos("TN"))
         self.assertIsNotNone(ap.indice_prioridad_informativos("N+ México"))
