@@ -3263,6 +3263,49 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 if familia not in conjunto_historico
             ]
 
+        if categoria == normalizar("Deportes"):
+            def prioridad_deportes(familia):
+                nombres = []
+                for bloque in familias[familia]:
+                    extinf = next(
+                        (linea for linea in bloque["lineas"] if linea.startswith("#EXTINF")),
+                        "",
+                    )
+                    nombres.append(normalizar(extraer_nombre(extinf)))
+                texto = " ".join(nombres)
+
+                # Primero combate: UFC, Bellator, MMA, wrestling, Swerve y boxeo.
+                if any(token in texto for token in (
+                    "fightbox", "swerve combat", "glory kickboxing", "kickboxing",
+                    "mma", "ufc", "bellator", "wrest", "nxt", "tna", "lucha",
+                    "boxeo", "boxing", "combat", "comba tv", "combatv", "pfl",
+                    "hard knocks", "dominance fc", "sft combat", "pluto tv peleas",
+                )):
+                    return 0
+                if "strongman" in texto:
+                    return 1
+                if any(token in texto for token in (
+                    "futbol", "football", "soccer", "win sports", "espn",
+                    "bein sports", "tnt sports", "tyc sports", "tudn", "goltv",
+                    "futv", "fox deportes", "dsports", "d sports", "fifa+",
+                    "real madrid", "realmadrid", "top barca", "barca 24h",
+                    "azteca deportes", "telemundo deportes", "bundes liga",
+                    "sportmax", "canal del futbol", "pluto tv futbol",
+                )) or re.search(r"\\bl1(?: max)?\\b", texto):
+                    return 2
+                if any(token in texto for token in (
+                    "rally", "racing", "motorvision", "dazn f1", "formula",
+                    "turf", "teletrak", "monterrico", "powernation",
+                    "fierro a fondo", "nitro hd eventos deportivos",
+                    "red bull tv", "pluto tv velocidad",
+                )) or re.search(r"\\bf1\\b", texto):
+                    return 3
+                return 4
+
+            # Orden estable: dentro de cada bloque temático se conserva el orden
+            # histórico; solo las familias nuevas se colocan en su bloque correcto.
+            orden_familias = sorted(orden_familias, key=prioridad_deportes)
+
         identidades = identidades_originales.get(categoria, set())
         for familia in orden_familias:
             grupo = familias[familia]
