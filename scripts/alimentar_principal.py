@@ -3058,6 +3058,33 @@ def clave_familia_canal(nombre):
     if texto.startswith(("caballeros del zodiaco", "saint seiya")):
         return "familia:caballeros del zodiaco"
 
+    # Franquicias editoriales de Películas y Entretenimiento Premium.
+    # Se agrupan por marca sin cambiar la secuencia de aparición de las familias.
+    if texto.startswith("ent "):
+        return "familia:ent"
+    if texto.startswith("nitro"):
+        return "familia:nitro"
+    if texto.startswith("cine "):
+        return "familia:cine"
+    if texto.startswith("azteca uno"):
+        return "familia:azteca uno"
+    if texto.startswith("maxc "):
+        return "familia:maxc"
+    if texto.startswith("maxtv "):
+        return "familia:maxtv"
+    if texto.startswith("retrox"):
+        return "familia:retrox"
+    if texto.startswith("retro plus tv"):
+        return "familia:retro plus tv"
+    if texto.startswith("wow movies"):
+        return "familia:wow movies"
+    if texto.startswith("canal onza tv"):
+        return "familia:canal onza tv"
+    if texto.startswith("grjngo"):
+        return "familia:grjngo"
+    if texto.startswith("atacama tv"):
+        return "familia:atacama tv"
+
     # Franquicias infantiles: las continuaciones y variantes de nombre se
     # mantienen junto a la serie base, aunque la fuente las entregue separadas.
     if texto.startswith("rugrats"):
@@ -3117,7 +3144,9 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 extinf = datos[i]
                 categoria = normalizar(extraer_categoria(extinf))
                 nombre = extraer_nombre(extinf)
-                familia = clave_familia_canal(nombre)
+                m_tvg_name = re.search(r'tvg-name="([^"]+)"', extinf, re.I)
+                nombre_familia = m_tvg_name.group(1).strip() if m_tvg_name else nombre
+                familia = clave_familia_canal(nombre_familia)
 
                 m_id = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
                 channel_id = tvg_id_valido(m_id.group(1)) if m_id else ""
@@ -3128,7 +3157,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                         if channel_id else f"sin-nombre:url:{url}"
                     )
                 m_opcion = re.search(
-                    r"(?:\[|\()\s*(?:opci[oó]n|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
+                    r"(?:\[|\()\s*(?:opci[oó]n|opc|option)\.?\s*(\d+)\s*(?:\]|\))",
                     nombre,
                     re.I,
                 )
@@ -3246,6 +3275,96 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
 
     salida.extend(pendientes)
     return salida
+
+def copiar_wwe_nxt_a_deportes(lineas):
+    """Conserva CW Presents WWE NXT en Competencia y copia sus fuentes a Deportes antes de TNA."""
+    prefijo = []
+    bloques = []
+    actual = None
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual is not None:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual is None:
+            prefijo.append(linea)
+        else:
+            actual.append(linea)
+    if actual is not None:
+        bloques.append(actual)
+
+    def categoria(bloque):
+        return normalizar(extraer_categoria(bloque[0]))
+
+    def es_wwe_nxt(bloque):
+        return normalizar(extraer_nombre(bloque[0])).startswith("cw presents wwe nxt")
+
+    originales = [
+        bloque for bloque in bloques
+        if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
+    ]
+    if not originales:
+        raise RuntimeError(
+            "No se puede copiar WWE NXT: faltan las señales originales en Competencia."
+        )
+
+    existentes = [
+        bloque for bloque in bloques
+        if categoria(bloque) == normalizar("Deportes") and es_wwe_nxt(bloque)
+    ]
+
+    def firma(bloque):
+        extinf = re.sub(
+            r'group-title="[^"]*"',
+            'group-title="__CATEGORIA__"',
+            bloque[0],
+            count=1,
+            flags=re.I,
+        )
+        return (extinf, *bloque[1:])
+
+    por_firma = {}
+    for bloque in existentes:
+        por_firma.setdefault(firma(bloque), bloque)
+
+    deseados = []
+    firmas_usadas = set()
+    for original in originales:
+        copia = list(original)
+        copia[0] = reemplazar_categoria(copia[0], "Deportes")
+        clave = firma(copia)
+        bloque = por_firma.get(clave, copia)
+        if clave not in firmas_usadas:
+            deseados.append(bloque)
+            firmas_usadas.add(clave)
+
+    # Preservar cualquier alternativa deportiva distinta que ya existiera.
+    for bloque in existentes:
+        clave = firma(bloque)
+        if clave not in firmas_usadas:
+            deseados.append(bloque)
+            firmas_usadas.add(clave)
+
+    restantes = [
+        bloque for bloque in bloques
+        if not (categoria(bloque) == normalizar("Deportes") and es_wwe_nxt(bloque))
+    ]
+    anclas_tna = [
+        i for i, bloque in enumerate(restantes)
+        if categoria(bloque) == normalizar("Deportes")
+        and normalizar(extraer_nombre(bloque[0])).startswith("tna wrestling")
+    ]
+    if not anclas_tna:
+        raise RuntimeError(
+            "No se puede ubicar WWE NXT: falta TNA Wrestling en Deportes."
+        )
+    restantes[anclas_tna[0]:anclas_tna[0]] = deseados
+
+    salida = list(prefijo)
+    for bloque in restantes:
+        salida.extend(bloque)
+    return salida
+
 
 def validar_orden_canales(
     lineas_anteriores,
