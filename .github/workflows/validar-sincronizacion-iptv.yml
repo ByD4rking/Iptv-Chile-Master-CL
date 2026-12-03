@@ -22,8 +22,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: validar-iptv-${{ github.ref }}
-  # Esperar a que termine la validación activa; no cancelarla por un push nuevo.
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: iptv-pr-validation-${{ github.head_ref || github.ref_name }}
+  queue: max
   cancel-in-progress: false
 
 jobs:
