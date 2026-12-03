@@ -307,6 +307,12 @@ def main():
             "5 horas de vigencia. Se conserva la lista anterior."
         )
 
+    # La renovación final puede hacer coincidir dos URLs exactas de Pluto.
+    # La regla editorial exige conservar una sola copia de cada URL idéntica.
+    ordered_lines, duplicados_finales = alimentador.deduplicar_urls_exactas(ordered_lines)
+    if duplicados_finales:
+        print(f"[ORQUESTADOR] URLs exactas duplicadas retiradas al cierre: {duplicados_finales}")
+
     ids_pluto_orden = (
         alimentador.obtener_ids_pluto_existentes(original_lines)
         | alimentador.obtener_ids_pluto_existentes(ordered_lines)
