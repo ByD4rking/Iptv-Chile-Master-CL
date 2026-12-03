@@ -8,6 +8,7 @@ from scripts.alimentar_principal import (
     agrupar_familias_por_categoria,
     clave_familia_canal,
     copiar_wwe_nxt_a_deportes,
+    validar_orden_canales,
 )
 
 def sample_playlist(zoom_before_west=False):
@@ -142,6 +143,28 @@ https://a.test/2
         tna = next(i for i, name in enumerate(sports) if name.startswith("TNA Wrestling"))
         self.assertEqual(len(competition), 2)
         self.assertEqual(sports[tna - 2:tna], ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"])
+
+
+    def test_orden_valida_reagrupacion_de_misma_familia_tvg_name(self):
+        before = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Peru" tvg-name="CR TV",CR TV | PE',
+            "https://example.test/cr-1.m3u8",
+            '#EXTINF:-1 group-title="Peru" tvg-name="Eco Television",Eco Television (Ica)',
+            "https://example.test/eco.m3u8",
+            '#EXTINF:-1 group-title="Peru" tvg-name="CR TV",CR TV | PE [Opción 2]',
+            "https://example.test/cr-2.m3u8",
+        ]
+        after = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Peru" tvg-name="CR TV",CR TV | PE',
+            "https://example.test/cr-1.m3u8",
+            '#EXTINF:-1 group-title="Peru" tvg-name="CR TV",CR TV | PE [Opción 2]',
+            "https://example.test/cr-2.m3u8",
+            '#EXTINF:-1 group-title="Peru" tvg-name="Eco Television",Eco Television (Ica)',
+            "https://example.test/eco.m3u8",
+        ]
+        self.assertIsNone(validar_orden_canales(before, after))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
