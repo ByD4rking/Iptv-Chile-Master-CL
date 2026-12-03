@@ -1,4 +1,7 @@
+from pathlib import Path
 import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 import alimentar_principal as ap
 
@@ -415,7 +418,7 @@ class FamilyGroupingTests(unittest.TestCase):
         ]
 
         result = ap.copiar_wwe_nxt_a_deportes(actuales, referencia)
-        entries = ap.parsear_m3u("\\n".join(result))
+        entries = ap.parsear_m3u("\n".join(result))
         wwe = [entry for entry in entries if "CW Presents WWE NXT" in entry["nombre"]]
         self.assertEqual(len(wwe), 4)
         self.assertEqual(sum(entry["categoria"] == "Competencia" for entry in wwe), 2)
