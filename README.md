@@ -416,18 +416,14 @@ Iptv-Chile-Master-CL/
 
 ### 🔒 Separación de las listas
 
-| Componente                  | Playlist                                        | Alcance                         |
-| --------------------------- | ----------------------------------------------- | ------------------------------- |
-| 🇨🇱 **Principal**            | `IPTV-CHILE-MAESTRA_CORREGIDO.m3u`              | Lista maestra controlada        |
-| 🔥 **GOD**                   | `IPTV-CHILE-MAESTRA_GOD.m3u`                    | Colección ampliada              |
-| 🧪 **Generador**             | `IPTV-CHILE-GENERADOR/IPTV-CHILE-GENERADOR.m3u` | Generación independiente        |
-| 🪐 **Pluto LATAM**           | `pluto_latam.m3u`                               | Playlist regional independiente |
-| 🇪🇸 **Pluto España**         | `pluto_es.m3u`                                  | Playlist regional independiente |
-| 🇲🇽 **Pluto México**         | `pluto_mx.m3u`                                  | Playlist regional independiente |
-| 🇦🇷 **Pluto Argentina**      | `pluto_ar.m3u`                                  | Playlist regional independiente |
-| 🇧🇷 **Pluto Brasil**         | `pluto_br.m3u`                                  | Playlist regional independiente |
-| 🇨🇱 **Pluto Chile**          | `pluto_cl.m3u`                                  | Playlist regional independiente |
-| 🇺🇸 **Pluto Estados Unidos** | `pluto_us.m3u`                                  | Playlist regional independiente |
+| Componente | Playlist | Alcance |
+| --- | --- | --- |
+| 🇨🇱 **Principal** | `IPTV-CHILE-MAESTRA_CORREGIDO.m3u` | Lista maestra controlada |
+| 🔥 **GOD** | `IPTV-CHILE-MAESTRA_GOD.m3u` | Colección ampliada |
+| 🧪 **Generador** | `IPTV-CHILE-GENERADOR/IPTV-CHILE-GENERADOR.m3u` | Generación independiente |
+| 🪐 **Pluto LATAM** | `pluto_latam.m3u` | Playlist regional independiente |
+| 🌎 **Pluto nacionales** | `pluto_<mercado>.m3u` | 30 playlists nacionales independientes |
+| 🌍 **Pluto Mundial** | `pluto_all.m3u` | Catálogo conjunto de los 30 mercados |
 
 ### 🧪 IPTV-CHILE-GENERADOR
 
