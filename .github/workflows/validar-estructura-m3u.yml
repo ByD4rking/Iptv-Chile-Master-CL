@@ -34,6 +34,8 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
         with:
           python-version: "3.12"
+      - name: Instalar dependencia para probar el alimentador
+        run: python -m pip install requests
       - name: Validar sintaxis
         run: python -m py_compile scripts/m3u_structure.py scripts/auditar_fuentes.py scripts/test_m3u_structure.py scripts/validar_orden_carpetas.py scripts/test_orden_carpetas.py
       - name: Pruebas de estructura M3U
