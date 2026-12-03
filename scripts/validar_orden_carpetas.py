@@ -273,7 +273,7 @@ def validate_franchise_layout(text):
             )
         expected_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         def read_attr(line, key):
-            match = re.search(r'(?<![\\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+            match = re.search(r'(?<![\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
             return match.group(1).strip() if match else ""
         if len(strongman_entries) == 4:
             main_line = strongman_entries[0][1]
