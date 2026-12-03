@@ -402,11 +402,11 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
     def test_alternativas_mismo_nombre_con_tvg_id_distinto_se_agrupan_y_conservan_urls(self):
         sample = [
             "#EXTM3U",
-            '#EXTINF:-1 group-title="Infantiles" tvg-id="pluto-id-1" tvg-name="El Reino Infantil",El Reino Infantil',
+            '#EXTINF:-1 group-title="Infantiles" tvg-id="6523f672a6c38300088cb807" tvg-name="El Reino Infantil",El Reino Infantil',
             "https://example.test/reino-1.m3u8",
-            '#EXTINF:-1 group-title="Infantiles" tvg-id="otro-canal" tvg-name="Tortugas Ninja",Tortugas Ninja',
+            '#EXTINF:-1 group-title="Infantiles" tvg-id="61373f1a12dd9f00077dcd6f" tvg-name="Tortugas Ninja",Tortugas Ninja',
             "https://example.test/tortugas.m3u8",
-            '#EXTINF:-1 group-title="Infantiles" tvg-id="pluto-id-2" tvg-name="El Reino Infantil",El Reino Infantil',
+            '#EXTINF:-1 group-title="Infantiles" tvg-id="5f4d3d06fb60d8000781fce8" tvg-name="El Reino Infantil",El Reino Infantil',
             "https://example.test/reino-2.m3u8",
         ]
         result = ap.agrupar_alternativas_por_identidad(sample)
@@ -425,6 +425,21 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             "https://example.test/reino-2.m3u8",
             "https://example.test/tortugas.m3u8",
         ])
+
+
+    def test_ids_epg_numericos_distintos_no_se_fusionan_por_nombre(self):
+        sample = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Colombia" tvg-id="115" tvg-name="Canal Capital",Canal Capital',
+            "https://example.test/capital-115.m3u8",
+            '#EXTINF:-1 group-title="Colombia" tvg-id="287" tvg-name="Canal Dos Yopal",Canal Dos Yopal',
+            "https://example.test/yopal.m3u8",
+            '#EXTINF:-1 group-title="Colombia" tvg-id="495" tvg-name="Canal Capital",Canal Capital',
+            "https://example.test/capital-495.m3u8",
+        ]
+        result = ap.agrupar_alternativas_por_identidad(sample)
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, ["Canal Capital", "Canal Dos Yopal", "Canal Capital"])
 
 if __name__ == "__main__":
     unittest.main()

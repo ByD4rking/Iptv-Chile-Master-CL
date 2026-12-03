@@ -63,6 +63,12 @@ jobs:
 
           changes = report.get("existing_logo_changes", [])
           allowed = {
+              ("tvg-id:6a0f0f857120a26f0d85426c", "tvg_logo",
+               "https://images.pluto.tv/channels/6a0f0f7abfa576e1718f1d81/colorLogoPNG.png",
+               "https://images.pluto.tv/channels/6a0f0f857120a26f0d85426c/colorLogoPNG_1782464595980.png"),
+              ("tvg-id:6a0f0f857120a26f0d85426c", "logo",
+               "https://images.pluto.tv/channels/6a0f0f7abfa576e1718f1d81/colorLogoPNG.png",
+               "https://images.pluto.tv/channels/6a0f0f857120a26f0d85426c/colorLogoPNG_1782464595980.png"),
               ("name:el chavo tv", "tvg_logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),

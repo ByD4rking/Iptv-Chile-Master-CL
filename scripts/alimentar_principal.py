@@ -162,6 +162,8 @@ NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL = {
     "MAX Anime (1080p)",
     "Primire Anime",
     "TL+ (El Salvador)",
+    "Monster Jam",
+    "American Gladiators",
 }
 LOGOS_AUTORIZADOS_PRINCIPAL = {
     "TVN HD (LOCAL)": "https://i.imgur.com/3FKZHL4.png",
@@ -4279,8 +4281,12 @@ def agrupar_alternativas_por_identidad(lineas):
     for indices in grupos.values():
         if len(indices) < 2:
             continue
-        # Los IDs distintos pueden ser versiones regionales del mismo canal.
-        # Se agrupan por categoría y nombre normalizado, conservando el ID y URL de cada opción.
+        ids = {bloques[idx]["id"].lower() for idx in indices if bloques[idx]["id"]}
+        # Los IDs hexadecimales largos son channel IDs de Pluto y pueden ser
+        # versiones regionales del mismo canal. IDs EPG numéricos distintos
+        # con el mismo nombre pueden ser señales independientes: no se fusionan.
+        if len(ids) > 1 and not all(re.fullmatch(r"[a-f0-9]{20,}", channel_id) for channel_id in ids):
+            continue
         grupo = [bloques[idx] for idx in indices]
         base = next((item["display"] for item in grupo if item["display"]), "")
         canonical_tvg = next((item["tvg_name"] for item in grupo if item["tvg_name"]), base)
