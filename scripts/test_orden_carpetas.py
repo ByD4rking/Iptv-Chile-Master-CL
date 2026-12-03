@@ -13,7 +13,6 @@ from validar_orden_carpetas import (
 from alimentar_principal import (
     agrupar_familias_por_categoria,
     clave_familia_canal,
-    copiar_wwe_nxt_a_deportes,
     validar_orden_canales,
     urls_duplicadas_no_autorizadas,
 )
