@@ -359,7 +359,7 @@ def main():
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
 
     # Validación final estricta: no se permiten URLs exactas repetidas.
-    entradas_finales = alimentador.parsear_m3u("\\n".join(ordered_lines))
+    entradas_finales = alimentador.parsear_m3u("\n".join(ordered_lines))
     duplicadas_no_autorizadas = alimentador.urls_duplicadas_no_autorizadas(entradas_finales)
     if duplicadas_no_autorizadas:
         raise RuntimeError(
