@@ -266,3 +266,36 @@ jobs:
 
       - name: Autoprueba estructural Pluto
         run: python pluto/src/selftest.py
+
+      - name: Verificar que LATAM use 17 mercados hispanohablantes y excluya Brasil
+        env:
+          PLUTO_OUTPUT_DIR: ${{ runner.temp }}/pluto-live-output
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+          path = Path(os.environ["PLUTO_OUTPUT_DIR"]) / "playlists" / "pluto_latam.m3u"
+          text = path.read_text(encoding="utf-8-sig")
+          allowed = {
+              "CL", "AR", "MX", "BO", "CO", "EC", "PY", "PE", "UY", "VE",
+              "CR", "DO", "SV", "GT", "HN", "NI", "PA",
+          }
+          regions = set(re.findall(r'tvg-region="([A-Z]{2})"', text))
+          countries = set(re.findall(r'tvg-country="([A-Z]{2})"', text))
+          if "BR" in regions or "BR" in countries:
+              raise SystemExit("ERROR: Brasil aparece en pluto_latam.m3u")
+          invalid = sorted((regions | countries) - allowed)
+          if invalid:
+              raise SystemExit("ERROR: regiones no permitidas en LATAM: " + ", ".join(invalid))
+          if not regions:
+              raise SystemExit("ERROR: faltan metadatos de procedencia en LATAM")
+          count = len(re.findall(r"^#EXTINF:", text, re.MULTILINE))
+          streams = [line.strip() for line in text.splitlines() if line.startswith(("http://", "https://"))]
+          ids = re.findall(r'tvg-id="([^"]+)"', text)
+          if not count or count != len(streams):
+              raise SystemExit(f"ERROR: M3U LATAM inválido: {count} entradas / {len(streams)} streams")
+          if len(ids) != len(set(ids)) or len(streams) != len(set(streams)):
+              raise SystemExit("ERROR: IDs o URLs duplicados en LATAM")
+          print(f"LATAM LIVE OK: {count} canales; mercados detectados: {', '.join(sorted(regions))}")
+          print("Brasil excluido; estructura, procedencia y duplicados validados.")
+          PY
