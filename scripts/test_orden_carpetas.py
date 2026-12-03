@@ -185,5 +185,38 @@ https://a.test/2
         ]
         self.assertEqual(urls_duplicadas_no_autorizadas(forbidden), ["https://example.test/dup.m3u8"])
 
+
+    def test_valida_orden_tematico_deportes(self):
+        items = []
+        for group, names in [
+            ("Competencia", ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]),
+            ("Deportes", [
+                "FightBox", "CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]",
+                "TNA Wrestling", "TNA Wrestling [OPCIÓN 2]", "Strongman (720p)",
+                "Strongman Champions League (1080p)", "Canal del Futbol",
+                "ESPN", "Rally TV", "Motorvision TV", "NBA TV",
+            ]),
+        ]:
+            for name in names:
+                items.append(
+                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\\nhttps://x.test/{len(items)}'
+                )
+        self.assertEqual(validate_franchise_layout("#EXTM3U\\n" + "\\n".join(items)), [])
+
+    def test_rechaza_deportes_con_futbol_antes_de_strongman(self):
+        items = []
+        for group, names in [
+            ("Competencia", ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]),
+            ("Deportes", [
+                "FightBox", "CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]",
+                "TNA Wrestling", "Canal del Futbol", "Strongman (720p)", "Rally TV",
+            ]),
+        ]:
+            for name in names:
+                items.append(
+                    f'#EXTINF:-1 group-title="{group}" tvg-name="{name}",{name}\\nhttps://x.test/{len(items)}'
+                )
+        self.assertTrue(any("orden debe ser combate, Strongman" in e for e in validate_franchise_layout("#EXTM3U\\n" + "\\n".join(items))))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
