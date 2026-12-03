@@ -215,6 +215,40 @@ def validate_franchise_layout(text):
             errors.append("Deportes: deben existir las dos copias de CW Presents WWE NXT.")
         if not tna or len(sports_nxt) != 2 or tna[0] < 2 or sports_nxt != [tna[0] - 2, tna[0] - 1]:
             errors.append("Deportes: las dos señales CW Presents WWE NXT deben quedar inmediatamente antes de TNA Wrestling.")
+
+    # Orden temático de Deportes: combate, Strongman, fútbol, motor/rally y otras disciplinas.
+    sports_names = [name for group, name, _tvg in entries if normalize(group).strip() == "deportes"]
+    def sports_bucket(name):
+        key = channel_key(name)
+        if any(token in key for token in (
+            "fightbox", "swerve combat", "glory kickboxing", "kickboxing", "mma",
+            "ufc", "bellator", "wrest", "nxt", "tna", "lucha", "boxeo", "boxing",
+            "combat", "comba tv", "combatv", "pfl", "hard knocks", "dominance fc",
+            "sft combat", "pluto tv peleas",
+        )):
+            return 0
+        if "strongman" in key:
+            return 1
+        if any(token in key for token in (
+            "futbol", "football", "soccer", "win sports", "espn", "bein sports",
+            "tnt sports", "tyc sports", "tudn", "goltv", "futv", "fox deportes",
+            "dsports", "d sports", "fifa+", "real madrid", "realmadrid", "top barca",
+            "barca 24h", "azteca deportes", "telemundo deportes", "bundes liga",
+            "sportmax", "canal del futbol", "pluto tv futbol",
+        )) or re.search(r"\\bl1(?: max)?\\b", key):
+            return 2
+        if any(token in key for token in (
+            "rally", "racing", "motorvision", "dazn f1", "formula", "turf",
+            "teletrak", "monterrico", "powernation", "fierro a fondo",
+            "nitro hd eventos deportivos", "red bull tv",
+        )) or re.search(r"\\bf1\\b", key):
+            return 3
+        return 4
+    buckets = [sports_bucket(name) for name in sports_names]
+    if buckets != sorted(buckets):
+        errors.append(
+            "Deportes: el orden debe ser combate, Strongman, fútbol, carreras/rally y otras disciplinas."
+        )
     return errors
 
 def expected_group_order(groups):
