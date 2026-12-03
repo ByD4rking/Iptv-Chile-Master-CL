@@ -171,7 +171,7 @@ https://a.test/2
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
             items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
-        logo = "https://i.imgur.com/bVQBF6R.png"
+        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
             ("FightBox", "FightBox"),
@@ -226,7 +226,7 @@ https://a.test/2
             ('Rally TV', 'Rally TV'),
             ('NBA TV', 'NBA TV'),
         ]
-        logo = "https://i.imgur.com/bVQBF6R.png"
+        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         for tvg, name in sports:
             attrs = f'tvg-name="{tvg}"'
@@ -241,7 +241,7 @@ https://a.test/2
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
             items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
-        logo = "https://i.imgur.com/bVQBF6R.png"
+        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
             ("TNA Wrestling", "TNA Wrestling"),
