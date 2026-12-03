@@ -3352,7 +3352,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     return salida
 
 def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
-    """Conserva WWE NXT en Competencia y copia sus URLs vigentes a Deportes antes de TNA."""
+    """Mantiene WWE NXT en Competencia y en Deportes, usando las URLs actuales."""
     def dividir_bloques(contenido):
         prefijo = []
         bloques_locales = []
@@ -3376,77 +3376,45 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
         return normalizar(extraer_categoria(bloque[0]))
 
     def es_wwe_nxt(bloque):
-        return normalizar(extraer_nombre(bloque[0])).startswith("cw presents wwe nxt")
+        return "wwe nxt" in normalizar(extraer_nombre(bloque[0]))
 
-    existentes = [
-        bloque for bloque in bloques
-        if categoria(bloque) == normalizar("Deportes") and es_wwe_nxt(bloque)
-    ]
+    actuales = [bloque for bloque in bloques if es_wwe_nxt(bloque)]
+    categorias_actuales = {}
+    for bloque in actuales:
+        nombre_categoria = categoria(bloque)
+        categorias_actuales[nombre_categoria] = categorias_actuales.get(nombre_categoria, 0) + 1
+    print(f"[WWE NXT] Entradas actuales por categoría: {categorias_actuales}")
+
     originales = [
-        bloque for bloque in bloques
-        if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
+        bloque for bloque in actuales
+        if categoria(bloque) == normalizar("Competencia")
+    ]
+    candidatos = [
+        bloque for bloque in actuales
+        if categoria(bloque) != normalizar("Competencia")
     ]
 
-    # Si la reconciliación deja WWE NXT solo en Deportes, recupera Competencia
-    # desde las señales actuales ya renovadas; no reutiliza URLs antiguas.
+    # Si la reconciliación movió WWE NXT a otra carpeta, recupera Competencia
+    # desde las señales vigentes detectadas, no desde URLs antiguas de la maestra.
     if not originales and lineas_referencia is not None:
         _, referencia_bloques = dividir_bloques(lineas_referencia)
         referencia_originales = [
             bloque for bloque in referencia_bloques
             if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
         ]
-
-        def atributo(extinf, nombre):
-            match = re.search(
-                r'(?<![\w-])' + re.escape(nombre) + r'="([^"]*)"',
-                extinf,
-                re.IGNORECASE,
-            )
-            return normalizar(match.group(1)) if match else ""
-
-        def numero_opcion(bloque):
-            display = extraer_nombre(bloque[0])
-            match = re.search(r'opci[oó]n\s*(\d+)', display, re.IGNORECASE)
-            return int(match.group(1)) if match else 1
-
-        disponibles = list(existentes)
-        restaurados = []
-        faltantes = []
-        for referencia in referencia_originales:
-            fuente = atributo(referencia[0], "tvg-source")
-            indice = next(
-                (
-                    i for i, actual in enumerate(disponibles)
-                    if fuente and atributo(actual[0], "tvg-source") == fuente
-                ),
-                None,
-            )
-            if indice is None:
-                opcion = numero_opcion(referencia)
-                indice = next(
-                    (
-                        i for i, actual in enumerate(disponibles)
-                        if numero_opcion(actual) == opcion
-                    ),
-                    None,
+        if referencia_originales:
+            if len(candidatos) < len(referencia_originales):
+                raise RuntimeError(
+                    "No se puede restaurar WWE NXT en Competencia: "
+                    f"maestra original={len(referencia_originales)} señales; "
+                    f"reconciliación actual={len(candidatos)} señales."
                 )
-            if indice is None and len(disponibles) == 1:
-                indice = 0
-            if indice is None:
-                faltantes.append(numero_opcion(referencia))
-                continue
+            originales = []
+            for candidato in candidatos[:len(referencia_originales)]:
+                restaurado = list(candidato)
+                restaurado[0] = reemplazar_categoria(restaurado[0], "Competencia")
+                originales.append(restaurado)
 
-            restaurado = list(disponibles.pop(indice))
-            restaurado[0] = reemplazar_categoria(restaurado[0], "Competencia")
-            restaurados.append(restaurado)
-
-        if faltantes:
-            raise RuntimeError(
-                "No se puede restaurar WWE NXT en Competencia: faltan "
-                f"señales actualizadas para las opciones {faltantes}."
-            )
-
-        if restaurados:
             indices_competencia = [
                 i for i, bloque in enumerate(bloques)
                 if categoria(bloque) == normalizar("Competencia")
@@ -3459,49 +3427,43 @@ def copiar_wwe_nxt_a_deportes(lineas, lineas_referencia=None):
                     if categoria(bloque) == normalizar("Deportes")
                 ]
                 insertar_en = indices_deportes[0] if indices_deportes else len(bloques)
-            bloques[insertar_en:insertar_en] = restaurados
-            originales = [
-                bloque for bloque in bloques
-                if categoria(bloque) == normalizar("Competencia") and es_wwe_nxt(bloque)
-            ]
+            bloques[insertar_en:insertar_en] = originales
             print(
-                f"[WWE NXT] Competencia restaurada con {len(restaurados)} "
-                "señales y URLs vigentes."
+                f"[WWE NXT] Competencia restaurada con {len(originales)} "
+                "señales actuales."
             )
 
     if not originales:
-        if existentes:
+        if actuales:
             return list(lineas)
-        raise RuntimeError(
-            "No se puede copiar WWE NXT: faltan las señales originales en Competencia."
-        )
+        raise RuntimeError("No se encontraron señales actuales WWE NXT para conservar.")
 
-    def firma(bloque):
-        extinf = re.sub(
-            r'group-title="[^"]*"',
-            'group-title="__categoria__"',
-            bloque[0],
-            count=1,
-        )
-        return (extinf, tuple(bloque[1:]))
-
-    por_firma = {firma(bloque): bloque for bloque in existentes}
+    # Mantiene todas las URLs únicas actuales, incluidas alternativas nuevas.
+    fuentes_deportes = originales + candidatos
     deseados = []
-    vistos = set()
-    for original in originales:
-        clave = firma(original)
-        if clave in vistos:
+    urls_vistas = set()
+    for bloque in fuentes_deportes:
+        url = next(
+            (
+                linea.strip() for linea in bloque[1:]
+                if re.match(r'^https?://', linea.strip(), re.IGNORECASE)
+            ),
+            "",
+        )
+        if url and url in urls_vistas:
             continue
-        vistos.add(clave)
-        copia = list(por_firma.get(clave, original))
+        if url:
+            urls_vistas.add(url)
+        copia = list(bloque)
         copia[0] = reemplazar_categoria(copia[0], "Deportes")
         deseados.append(copia)
 
+    # Quita las copias de otras carpetas, conserva Competencia y reconstruye Deportes.
     restantes = [
         bloque for bloque in bloques
         if not (
-            categoria(bloque) == normalizar("Deportes")
-            and es_wwe_nxt(bloque)
+            es_wwe_nxt(bloque)
+            and categoria(bloque) != normalizar("Competencia")
         )
     ]
     anclas_tna = [

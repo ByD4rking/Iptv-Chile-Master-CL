@@ -383,7 +383,7 @@ class FamilyGroupingTests(unittest.TestCase):
 
 
 
-    def test_copiar_wwe_nxt_restaura_competencia_con_urls_actualizadas(self):
+    def test_copiar_wwe_nxt_restaura_competencia_desde_otra_categoria(self):
         def wwe_block(category, source, source_list, url, display):
             return [
                 f'#EXTINF:-1 tvg-id="6a30478d0be0264f4a4e227c" tvg-name="CW Presents WWE NXT" tvg-source="{source}" tvg-source-list="{source_list}" group-title="{category}",{display}',
@@ -402,11 +402,11 @@ class FamilyGroupingTests(unittest.TestCase):
 
         actuales = ["#EXTM3U"]
         actuales += wwe_block(
-            "Deportes", "", "pluto/output/refresh/current.m3u",
+            "Lucha", "", "pluto/output/refresh/current.m3u",
             "https://example.test/new-main.m3u8", "CW Presents WWE NXT",
         )
         actuales += wwe_block(
-            "Deportes", "BuddyChewChew", "different-refreshed-path.m3u",
+            "Lucha", "BuddyChewChew", "different-refreshed-path.m3u",
             "https://example.test/new-alt.m3u8", "CW Presents WWE NXT [Opción 2]",
         )
         actuales += [
@@ -415,16 +415,19 @@ class FamilyGroupingTests(unittest.TestCase):
         ]
 
         result = ap.copiar_wwe_nxt_a_deportes(actuales, referencia)
-        entries = ap.parsear_m3u("\n".join(result))
+        entries = ap.parsear_m3u("\\n".join(result))
         wwe = [entry for entry in entries if "CW Presents WWE NXT" in entry["nombre"]]
         self.assertEqual(len(wwe), 4)
         self.assertEqual(sum(entry["categoria"] == "Competencia" for entry in wwe), 2)
         self.assertEqual(sum(entry["categoria"] == "Deportes" for entry in wwe), 2)
-        urls = {entry["url"] for entry in wwe}
-        self.assertEqual(urls, {
-            "https://example.test/new-main.m3u8",
-            "https://example.test/new-alt.m3u8",
-        })
+        self.assertEqual(sum(entry["categoria"] == "Lucha" for entry in wwe), 0)
+        self.assertEqual(
+            {entry["url"] for entry in wwe},
+            {
+                "https://example.test/new-main.m3u8",
+                "https://example.test/new-alt.m3u8",
+            },
+        )
 
 if __name__ == "__main__":
     unittest.main()
