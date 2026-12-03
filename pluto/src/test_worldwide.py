@@ -140,6 +140,40 @@ class WorldwidePlaylistTests(unittest.TestCase):
             for code in generator.LATAM_REGION_ORDER:
                 self.assertIn(f'tvg-region="{code.upper()}"', latam)
 
+    def test_latam_keeps_same_channel_id_when_stream_urls_differ(self):
+        with tempfile.TemporaryDirectory() as directory:
+            shared_cl = self.sample("shared-id", "Canal compartido")
+            shared_ar = self.sample("shared-id", "Canal compartido")
+            shared_ar["stream"] = "https://example.test/ar/shared/master.m3u8"
+            regions = {
+                code: [self.sample(f"{code}-only", f"Canal {code.upper()}")]
+                for code in generator.LATAM_REGION_ORDER
+            }
+            regions["cl"] = [shared_cl]
+            regions["ar"] = [shared_ar]
+            with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
+                output = generator.build_latam(regions)
+            text = output.read_text(encoding="utf-8")
+            self.assertEqual(text.count('tvg-id="shared-id"'), 2)
+            self.assertIn('tvg-region="CL"', text)
+            self.assertIn('tvg-region="AR"', text)
+
+    def test_latam_deduplicates_only_identical_stream_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = self.sample("same-id", "Canal")
+            second = self.sample("different-id", "Canal alternativo")
+            second["stream"] = first["stream"]
+            regions = {
+                code: [self.sample(f"{code}-only", f"Canal {code.upper()}")]
+                for code in generator.LATAM_REGION_ORDER
+            }
+            regions["cl"] = [first]
+            regions["ar"] = [second]
+            with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
+                output = generator.build_latam(regions)
+            text = output.read_text(encoding="utf-8")
+            self.assertEqual(text.count(first["stream"]), 1)
+
     def test_latam_requires_all_17_spanish_speaking_markets(self):
         self.assertEqual(len(generator.LATAM_REGION_ORDER), 17)
         self.assertNotIn("br", generator.LATAM_REGION_ORDER)
