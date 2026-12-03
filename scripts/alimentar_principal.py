@@ -3493,12 +3493,32 @@ def urls_duplicadas_no_autorizadas(entradas):
     for url, grupo in por_url.items():
         if len(grupo) <= 1:
             continue
-        categorias = {normalizar(item.get("category", "")) for item in grupo}
-        nombres = {
-            normalizar(item.get("display_raw") or item.get("name") or "")
-            for item in grupo
-        }
-        ids = {normalizar(item.get("id", "")) for item in grupo}
+
+        def datos(entrada):
+            extinf = entrada.get("extinf", "")
+            categoria = (
+                entrada.get("category")
+                or entrada.get("categoria")
+                or extraer_categoria(extinf)
+                or ""
+            )
+            nombre = (
+                entrada.get("display_raw")
+                or entrada.get("name")
+                or entrada.get("nombre")
+                or extraer_nombre(extinf)
+                or ""
+            )
+            channel_id = entrada.get("id") or ""
+            if not channel_id and extinf:
+                match = re.search(r'tvg-id="([^"]+)"', extinf, re.IGNORECASE)
+                channel_id = match.group(1) if match else ""
+            return normalizar(categoria), normalizar(nombre), normalizar(channel_id)
+
+        registros = [datos(entrada) for entrada in grupo]
+        categorias = {registro[0] for registro in registros}
+        nombres = {registro[1] for registro in registros}
+        ids = {registro[2] for registro in registros}
         copia_wwe_autorizada = (
             len(grupo) == 2
             and categorias == {normalizar("Competencia"), normalizar("Deportes")}
@@ -3510,7 +3530,6 @@ def urls_duplicadas_no_autorizadas(entradas):
         if not copia_wwe_autorizada:
             duplicadas.append(url)
     return duplicadas
-
 
 def validar_orden_canales(
     lineas_anteriores,

@@ -456,5 +456,31 @@ class FamilyGroupingTests(unittest.TestCase):
         )
 
 
+
+    def test_urls_duplicadas_permite_wwe_nxt_entre_competencia_y_deportes(self):
+        url = "https://example.test/wwe-nxt.m3u8"
+        texto = "\n".join([
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="6a30478d0be0264f4a4e227c" tvg-name="CW Presents WWE NXT" group-title="Competencia",CW Presents WWE NXT',
+            url,
+            '#EXTINF:-1 tvg-id="6a30478d0be0264f4a4e227c" tvg-name="CW Presents WWE NXT" group-title="Deportes",CW Presents WWE NXT',
+            url,
+        ])
+        entradas = ap.parsear_m3u(texto)
+        self.assertEqual(ap.urls_duplicadas_no_autorizadas(entradas), [])
+
+    def test_urls_duplicadas_no_permite_otros_canales(self):
+        url = "https://example.test/otro-canal.m3u8"
+        texto = "\n".join([
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="otro-id" tvg-name="Otro Canal" group-title="Competencia",Otro Canal',
+            url,
+            '#EXTINF:-1 tvg-id="otro-id" tvg-name="Otro Canal" group-title="Deportes",Otro Canal',
+            url,
+        ])
+        entradas = ap.parsear_m3u(texto)
+        self.assertEqual(ap.urls_duplicadas_no_autorizadas(entradas), [url])
+
+
 if __name__ == "__main__":
     unittest.main()
