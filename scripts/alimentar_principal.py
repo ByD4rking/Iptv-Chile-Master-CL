@@ -3205,6 +3205,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                     "categoria": categoria,
                     "familia": familia,
                     "identidad": identidad,
+                    "url": url,
                     "lineas": inicio,
                 })
                 i = j + 1
@@ -3220,6 +3221,10 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     familias_originales = defaultdict(list)
     identidades_originales = defaultdict(set)
     for bloque in originales:
+        # Pluto se recoloca mediante su propia regla al final de cada categoría.
+        # No debe imponer el orden histórico de canales normales al agrupador.
+        if es_url_pluto(bloque.get("url", "")):
+            continue
         categoria = bloque["categoria"]
         familia = bloque["familia"]
         if familia not in familias_originales[categoria]:
