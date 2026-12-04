@@ -3415,6 +3415,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
             ]
 
         if categoria == normalizar("República Dominicana"):
+            elias_keys = [key for key in familias if "elias" in key]
             print(
                 "[DEBUG] RD familias: "
                 f"historico_inicio={familias_originales.get(categoria, [])[:5]!r}; "
@@ -3422,7 +3423,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 f"actual_inicio={orden_familias_actual[:5]!r}; "
                 f"seleccionado_inicio={orden_familias[:5]!r}; "
                 f"intencional={categoria in categorias_orden_intencional}; "
-                f"elias_keys={[key for key in familias if \"elias\" in key]!r}"
+                f"elias_keys={elias_keys!r}"
             )
 
         if categoria == normalizar("Deportes"):
