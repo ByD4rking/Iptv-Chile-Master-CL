@@ -3111,6 +3111,10 @@ def clave_familia_canal(nombre):
         return "familia:canal 9"
     if texto.startswith("grjngo"):
         return "familia:grjngo"
+    if texto.startswith("strongman champions league"):
+        return "familia:strongman-champions-league"
+    if texto.startswith("strongman"):
+        return "familia:strongman"
     if texto.startswith("mytime movie network"):
         return "familia:mytime movie network"
     if texto.startswith("multivox"):
