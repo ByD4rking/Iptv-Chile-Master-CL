@@ -307,6 +307,12 @@ def main():
             "5 horas de vigencia. Se conserva la lista anterior."
         )
 
+    # La renovación final puede hacer coincidir dos URLs exactas de Pluto.
+    # La regla editorial exige conservar una sola copia de cada URL idéntica.
+    ordered_lines, duplicados_finales = alimentador.deduplicar_urls_exactas(ordered_lines)
+    if duplicados_finales:
+        print(f"[ORQUESTADOR] URLs exactas duplicadas retiradas al cierre: {duplicados_finales}")
+
     ids_pluto_orden = (
         alimentador.obtener_ids_pluto_existentes(original_lines)
         | alimentador.obtener_ids_pluto_existentes(ordered_lines)
@@ -338,13 +344,18 @@ def main():
     # cubre alternativas reincorporadas por las reconciliaciones terminales.
     ordered_lines, urls_duplicadas_eliminadas = alimentador.deduplicar_urls_exactas(ordered_lines)
     print(f"[ORQUESTADOR] URLs exactas duplicadas eliminadas: {urls_duplicadas_eliminadas}")
-    inventario_pluto_final = alimentador.auditar_urls_pluto(ordered_lines)
-    if inventario_pluto_final["urls_exactas_duplicadas"]:
+    # Las reconciliaciones tardías pueden insertar noticias después del primer
+    # ordenado. Aplicar la prioridad informativa al cierre, tras todas las altas.
+    ordered_lines = alimentador.ordenar_informativos(ordered_lines)
+    ordered_lines, wwe_reubicados = alimentador.mover_wwe_a_deportes(ordered_lines)
+    print(f"[ORQUESTADOR] WWE reubicado a Deportes después de las reconciliaciones: {wwe_reubicados} entradas.")
+    inventario_pluto_pre_wwe = alimentador.auditar_urls_pluto(ordered_lines)
+    if inventario_pluto_pre_wwe["urls_exactas_duplicadas"]:
         raise RuntimeError(
             "La principal conserva "
-            f"{inventario_pluto_final['urls_exactas_duplicadas']} URLs exactas duplicadas tras la limpieza."
+            f"{inventario_pluto_pre_wwe['urls_exactas_duplicadas']} URLs exactas duplicadas antes de restaurar WWE NXT."
         )
-    print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
+    print("[ORQUESTADOR] Inventario Pluto previo a WWE NXT validado:", inventario_pluto_pre_wwe)
 
     # La agrupación final y la deduplicación pueden reconstruir EXTINF después
     # del primer blindaje. Congelar logos una última vez, ya con el orden final,
@@ -357,6 +368,22 @@ def main():
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
+
+    # Validación final estricta: no se permiten URLs exactas repetidas.
+    entradas_finales = alimentador.parsear_m3u("\n".join(ordered_lines))
+    duplicadas_no_autorizadas = alimentador.urls_duplicadas_no_autorizadas(entradas_finales)
+    if duplicadas_no_autorizadas:
+        raise RuntimeError(
+            "La principal conserva URLs exactas duplicadas: "
+            f"{duplicadas_no_autorizadas[:10]!r}"
+        )
+    inventario_pluto_final = alimentador.auditar_urls_pluto(ordered_lines)
+    if inventario_pluto_final["urls_exactas_duplicadas"]:
+        raise RuntimeError(
+            "La principal conserva URLs Pluto exactas duplicadas: "
+            f"{inventario_pluto_final['urls_exactas_duplicadas']}."
+        )
+    print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
