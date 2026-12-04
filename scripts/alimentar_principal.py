@@ -3176,6 +3176,88 @@ def clave_familia_canal(nombre):
     # (por ejemplo, Comedy Central y Comedy Central HD).
     return "canal:" + texto
 
+
+def mover_wwe_a_deportes(lineas):
+    """Fija WWE en Deportes después de la última reconciliación de fuentes."""
+    prefijo = []
+    bloques = []
+    actual = []
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual:
+            actual.append(linea)
+        else:
+            prefijo.append(linea)
+    if actual:
+        bloques.append(actual)
+    if not bloques:
+        return lineas, 0
+
+    def nombre_bloque(bloque):
+        extinf = bloque[0]
+        nombre = extraer_nombre(extinf)
+        tvg_name = re.search(r'tvg-name="([^"]*)"', extinf, re.I)
+        return normalizar(nombre) + " " + normalizar(tvg_name.group(1) if tvg_name else "")
+
+    indices_wwe = [
+        i for i, bloque in enumerate(bloques)
+        if re.search(r"\bwwe\b", nombre_bloque(bloque))
+    ]
+    if not indices_wwe:
+        return lineas, 0
+
+    def categoria_bloque(bloque):
+        return normalizar(extraer_categoria(bloque[0]))
+
+    indices_deportes = [
+        i for i, bloque in enumerate(bloques)
+        if categoria_bloque(bloque) == "deportes"
+    ]
+    if not indices_deportes:
+        raise RuntimeError("No existe la categoría Deportes para reubicar los canales WWE.")
+
+    bloques_wwe = [bloques[i] for i in indices_wwe]
+    for bloque in bloques_wwe:
+        extinf = bloque[0]
+        if re.search(r'group-title="[^"]*"', extinf, re.I):
+            bloque[0] = re.sub(r'group-title="[^"]*"', 'group-title="Deportes"', extinf, count=1, flags=re.I)
+        elif re.search(r'\bgroup="[^"]*"', extinf, re.I):
+            bloque[0] = re.sub(r'\bgroup="[^"]*"', 'group="Deportes"', extinf, count=1, flags=re.I)
+        else:
+            prefijo_ext, separador, nombre = extinf.rpartition(",")
+            bloque[0] = prefijo_ext + ' group-title="Deportes"' + separador + nombre
+
+    indices_wwe_set = set(indices_wwe)
+    restantes = [bloque for i, bloque in enumerate(bloques) if i not in indices_wwe_set]
+    indices_tna = [
+        i for i, bloque in enumerate(restantes)
+        if categoria_bloque(bloque) == "deportes"
+        and "tna wrestling" in nombre_bloque(bloque)
+    ]
+    if indices_tna:
+        insertar_en = indices_tna[-1] + 1
+    else:
+        indices_deportes_restantes = [
+            i for i, bloque in enumerate(restantes)
+            if categoria_bloque(bloque) == "deportes"
+        ]
+        insertar_en = indices_deportes_restantes[-1] + 1
+
+    salida = list(prefijo)
+    for i, bloque in enumerate(restantes):
+        if i == insertar_en:
+            for bloque_wwe in bloques_wwe:
+                salida.extend(bloque_wwe)
+        salida.extend(bloque)
+    if insertar_en >= len(restantes):
+        for bloque_wwe in bloques_wwe:
+            salida.extend(bloque_wwe)
+    return salida, len(bloques_wwe)
+
+
 def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     """Agrupa familias respetando su orden histórico e inserta novedades al final del grupo."""
 
