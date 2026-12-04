@@ -14,6 +14,8 @@ PLAYLIST = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u")
 
 from alimentar_principal import (
     agrupar_familias_por_categoria,
+    categoria_forzada_por_nombre,
+    determinar_destino_iptvsv,
     clave_familia_canal,
     mover_wwe_a_deportes,
     validar_orden_canales,
@@ -308,6 +310,17 @@ https://a.test/2
             "Rally TV", "NBA TV",
         ])
 
+
+    def test_telemundo_corpus_christi_permanece_en_premium(self):
+        categorias = ["Noticieros", "Entretenimiento Premium"]
+        self.assertEqual(
+            determinar_destino_iptvsv("Noticieros", "Telemundo Live Stream Schedule", categorias),
+            "Entretenimiento Premium",
+        )
+        self.assertEqual(
+            categoria_forzada_por_nombre("Telemundo Corpus Christi"),
+            "Entretenimiento Premium",
+        )
 
     def test_cierre_orden_wwe_vevo_y_franquicias(self):
         lines = PLAYLIST.read_text(encoding="utf-8-sig").splitlines()
