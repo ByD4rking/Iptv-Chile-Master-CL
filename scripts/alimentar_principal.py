@@ -3347,11 +3347,18 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
             familias_originales[categoria].append(familia)
         identidades_originales[categoria].add(bloque["identidad"])
 
-    segmentos = []
+    # Consolidar todas las apariciones de una misma categoría antes de
+    # agrupar familias. Las reconciliaciones pueden dejar bloques tardíos de
+    # Música/Películas intercalados con otras carpetas; procesarlos por segmentos
+    # separados permite que una familia nueva se cuele antes de las históricas.
+    bloques_por_categoria = {}
+    orden_categorias_actual = []
     for bloque in bloques:
-        if not segmentos or segmentos[-1][0]["categoria"] != bloque["categoria"]:
-            segmentos.append([])
-        segmentos[-1].append(bloque)
+        categoria = bloque["categoria"]
+        if categoria not in bloques_por_categoria:
+            bloques_por_categoria[categoria] = []
+            orden_categorias_actual.append(categoria)
+        bloques_por_categoria[categoria].append(bloque)
 
     # Estas carpetas tienen un orden específico aplicado por otras reglas;
     # el agrupador debe respetarlo en vez de restaurar su orden histórico.
@@ -3364,8 +3371,8 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     }
 
     salida = []
-    for segmento in segmentos:
-        categoria = segmento[0]["categoria"]
+    for categoria in orden_categorias_actual:
+        segmento = bloques_por_categoria[categoria]
         familias = {}
         orden_familias_actual = []
         for bloque in segmento:
