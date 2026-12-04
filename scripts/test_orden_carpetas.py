@@ -10,6 +10,8 @@ from validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
     validate_groups, validate_special_placements, validate_franchise_layout
 )
+PLAYLIST = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u")
+
 from alimentar_principal import (
     agrupar_familias_por_categoria,
     clave_familia_canal,
@@ -103,6 +105,12 @@ https://a.test/2
         self.assertEqual(clave_familia_canal("Nitro HD"), clave_familia_canal("Nitro Latino HD"))
         self.assertEqual(clave_familia_canal("Azteca UNO SD (MPV)"), clave_familia_canal("Azteca UNO SD"))
         self.assertEqual(clave_familia_canal("MAXC TV"), clave_familia_canal("MAXC Comedy TV"))
+        self.assertNotEqual(clave_familia_canal("MAXC TV"), clave_familia_canal("MAX2 TV"))
+        self.assertNotEqual(clave_familia_canal("MAXC TV"), clave_familia_canal("MAXTV Movies"))
+        self.assertEqual(clave_familia_canal("MAXTV Movies"), clave_familia_canal("MAXTV Retro"))
+        self.assertEqual(clave_familia_canal("MTV Rocks"), clave_familia_canal("MTV Classic"))
+        self.assertEqual(clave_familia_canal("Vevo Pop"), clave_familia_canal("Vevo Country"))
+        self.assertEqual(clave_familia_canal("Totalmusic 80s"), clave_familia_canal("Totalmusic Dance"))
         self.assertEqual(clave_familia_canal("Retro Plus TV"), clave_familia_canal("Retro Plus TV 3"))
         self.assertEqual(clave_familia_canal("WOW Movies"), clave_familia_canal("WOW Movies SD"))
         self.assertEqual(clave_familia_canal("AMC Series SD"), clave_familia_canal("AMC HD"))
@@ -170,7 +178,7 @@ https://a.test/2
     def test_valida_orden_tematico_deportes(self):
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
-            items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
+            items.append(f'#EXTINF:-1 group-title="Deportes" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
         logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
@@ -214,7 +222,7 @@ https://a.test/2
     def test_valida_familia_strongman_y_logo_solicitado(self):
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
-            items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
+            items.append(f'#EXTINF:-1 group-title="Deportes" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
         sports = [
             ('FightBox', 'FightBox'),
             ('TNA Wrestling', 'TNA Wrestling'),
@@ -240,7 +248,7 @@ https://a.test/2
     def test_rechaza_strongman_1080_intercalado_entre_opciones_720(self):
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
-            items.append(f'#EXTINF:-1 group-title="Competencia" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
+            items.append(f'#EXTINF:-1 group-title="Deportes" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
         logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
@@ -312,6 +320,56 @@ https://a.test/2
             "UFC", "FightBox", "Strongman (720p)", "Canal del Futbol",
             "Rally TV", "NBA TV",
         ])
+
+
+    def test_cierre_de_favoritos_wwe_vevo_y_franquicias(self):
+        lines = PLAYLIST.read_text(encoding="utf-8-sig").splitlines()
+        entries = []
+        for line in lines:
+            if not line.startswith("#EXTINF"):
+                continue
+            group = re.search(r'group-title="([^"]*)"', line, re.I)
+            channel_id = re.search(r'tvg-id="([^"]+)"', line, re.I)
+            entries.append({
+                "group": group.group(1) if group else "",
+                "name": line.rsplit(",", 1)[-1].strip(),
+                "id": channel_id.group(1) if channel_id else "",
+            })
+        premium = [x["name"] for x in entries if x["group"] == "Entretenimiento Premium"]
+        music = [x["name"] for x in entries if x["group"] == "Música"]
+        movies = [x["name"] for x in entries if x["group"] == "Películas"]
+        wwe = [x for x in entries if "wwe" in x["name"].lower()]
+        self.assertEqual(len(wwe), 2)
+        self.assertTrue(all(x["group"] == "Deportes" for x in wwe))
+        self.assertTrue(any(x.startswith("Telemundo Corpus Christi") for x in premium))
+        self.assertTrue(any(x.startswith("Telemundo Novelas Clásicas") for x in premium))
+        self.assertTrue(any(x.startswith("TNT Novelas HD") for x in premium))
+        self.assertEqual(sum(x.startswith("Azteca UNO SD") for x in premium), 5)
+        self.assertTrue(any(x.startswith("RCN Nuestra Tele") for x in premium))
+        self.assertTrue(any(x.startswith("Canal 9") for x in premium))
+        mtv_count = sum(x.lower().startswith("mtv") for x in music)
+        vevo_count = sum("vevo" in x.lower() for x in music)
+        total_count = sum(x.lower().startswith("totalmusic") for x in music)
+        self.assertGreater(mtv_count, 0)
+        self.assertGreaterEqual(vevo_count, 16)
+        self.assertGreater(total_count, 0)
+        self.assertTrue(all(x.lower().startswith("mtv") for x in music[:mtv_count]))
+        self.assertTrue(all("vevo" in x.lower() for x in music[mtv_count:mtv_count + vevo_count]))
+        self.assertTrue(all(x.lower().startswith("totalmusic") for x in music[mtv_count + vevo_count:mtv_count + vevo_count + total_count]))
+        vevo_ids = {
+            "5d93b635b43dd1a399b39eee", "5da0d75e84830900098a1ea0",
+            "5da0d83f66c9700009b96d0e", "5f32f26bcd8aea00071240e5",
+            "5fd7b8bf927e090007685853", "5fd7bb1f86d94a000796e2c2",
+            "5fd7bca3e0a4ee0007a38e8c", "61d4b38226b8a50007fe03a6",
+            "61d4c2817a823d00070ba53e", "64d161c93c785e0008df575e",
+            "64dab5fe35425100080e2991", "6334a3ffdc283500076acf92",
+        }
+        self.assertTrue(vevo_ids.issubset({x["id"] for x in entries}))
+        self.assertTrue(all(x.startswith("ENT ") for x in movies[:8]))
+        self.assertTrue(all(x.startswith("Nitro") for x in movies[8:10]))
+        self.assertTrue(all(x.lower().startswith("max") for x in movies[10:16]))
+        self.assertTrue(all(x.lower().startswith("grjngo") for x in movies[16:18]))
+        self.assertEqual(validate_franchise_layout(PLAYLIST.read_text(encoding="utf-8-sig")), [])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
