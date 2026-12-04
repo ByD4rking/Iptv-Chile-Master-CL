@@ -370,6 +370,19 @@ def main():
     )
     validar_logos_chile_tv(ordered_lines, original_lines)
     validar_logos_tvn_autorizados(ordered_lines)
+
+    # Barrera editorial terminal: el blindaje de logos puede reconstruir bloques.
+    # Reaplicar orden de familias, prioridades y WWE después de todas las mutaciones.
+    ordered_lines = alimentador.agrupar_familias_por_categoria(ordered_lines, original_lines)
+    ordered_lines = _prioritize_infantiles(ordered_lines)
+    ordered_lines = priorizar_history_documentales(ordered_lines)
+    ordered_lines = alimentador.ordenar_informativos(ordered_lines)
+    ordered_lines, wwe_reubicados_finales = alimentador.mover_wwe_a_deportes(ordered_lines)
+    validar_orden_categorias(ordered_lines)
+    validar_prioridad_history_documentales(ordered_lines)
+    validar_logos_chile_tv(ordered_lines, original_lines)
+    validar_logos_tvn_autorizados(ordered_lines)
+    print(f"[ORQUESTADOR] Orden editorial terminal validado; WWE reubicado={wwe_reubicados_finales}.")
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
