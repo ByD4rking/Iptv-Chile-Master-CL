@@ -471,6 +471,16 @@ class FamilyGroupingTests(unittest.TestCase):
         names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
         self.assertEqual(names, ["Orbit TV", "Acento TV", "Elias Piña TV"])
 
+    def test_m3u_header_is_restored_to_first_line(self):
+        cat = "Chile"
+        current = [
+            '#EXTINF:-1 tvg-name="Canal Uno" group-title="Chile",Canal Uno',
+            "https://example.com/canal-uno.m3u8",
+            "#EXTM3U",
+        ]
+        result = ap.agrupar_familias_por_categoria(current, current)
+        self.assertEqual(result[0], "#EXTM3U")
+
     def test_country_suffixes_do_not_split_a_franchise(self):
         self.assertEqual(
             ap.clave_familia_canal("Vision Musica TV"),
