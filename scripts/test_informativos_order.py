@@ -104,6 +104,7 @@ class InformativosOrderTests(unittest.TestCase):
         self.assertIsNotNone(ap.indice_prioridad_informativos("N+ México"))
         self.assertIsNotNone(ap.indice_prioridad_informativos("Pauta TV | CL"))
         self.assertFalse(ap.es_regional_informativos("Pauta TV | CL"))
+        self.assertTrue(ap.es_canal_prioritario_informativos("Telesur (Latinoamérica)"))
         self.assertTrue(ap.es_regional_informativos("Telesur | VE"))
         self.assertTrue(ap.es_regional_informativos("Telesur English | VE"))
         self.assertTrue(ap.es_regional_informativos("Telesur Costa Rica"))
@@ -228,6 +229,19 @@ class InformativosOrderTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             ap.blindar_categoria_general(sample)
 
+
+
+    def test_telesur_latinoamerica_se_canoniza_y_permanece_prioritario(self):
+        sample = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Venezuela",Telesur (Latinoamérica)',
+            "https://example.com/telesur-latam.m3u8",
+            '#EXTINF:-1 group-title="Noticieros",Telesur | VE',
+            "https://example.com/telesur-ve.m3u8",
+        ]
+        ordered = ap.ordenar_informativos(sample)
+        entries = informativos_names(ordered)
+        self.assertEqual(entries, ["TeleSUR", "Telesur | VE"])
 
 if __name__ == "__main__":
     unittest.main()
