@@ -404,6 +404,10 @@ def main():
     print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
+    # Normalizar solo espacios finales y exigir cabecera antes de escribir.
+    ordered_lines = [line.rstrip() for line in ordered_lines]
+    if not ordered_lines or ordered_lines[0].lstrip("\ufeff").strip() != "#EXTM3U":
+        raise RuntimeError("La maestra final debe comenzar con #EXTM3U.")
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
     temporary.write_text("\n".join(ordered_lines) + "\n", encoding="utf-8")
     temporary.replace(PRINCIPAL)
