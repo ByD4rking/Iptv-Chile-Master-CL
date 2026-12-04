@@ -272,7 +272,7 @@ def validate_franchise_layout(text):
         if any(token in key for token in (
             "futbol", "football", "soccer", "win sports", "espn", "bein sports",
             "tnt sports", "tyc sports", "tudn", "goltv", "futv", "fox deportes",
-            "dsports", "d sports", "fifa+", "real madrid", "realmadrid", "top barca",
+            "dsports", "d sports", "fifa+", "fox central", "real madrid", "realmadrid", "top barca",
             "barca 24h", "azteca deportes", "telemundo deportes", "bundes liga",
             "sportmax", "canal del futbol", "pluto tv futbol",
         )) or re.search(r"\bl1(?: max)?\b", key):
