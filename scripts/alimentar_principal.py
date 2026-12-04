@@ -3137,6 +3137,8 @@ def clave_familia_canal(nombre):
         return "familia:amc"
     if texto.startswith("tnt"):
         return "familia:tnt"
+    if texto.startswith("tna wrestling"):
+        return "familia:tna wrestling"
     # Separar subfamilias RCN evita que una opción nueva de RCN Más quede
     # detrás de RCN Nuestra Tele y rompa la contigüidad de sus variantes.
     # Las tres subfamilias siguen formando un único bloque editorial RCN,
