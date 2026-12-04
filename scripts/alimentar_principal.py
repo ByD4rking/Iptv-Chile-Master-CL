@@ -399,6 +399,8 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
     # editorial es Entretenimiento Premium y no debe ser reclasificado.
     if nombre_norm.startswith(("telemundo corpus christi", "telemundo live stream schedule")):
         return buscar_categoria_existente("Entretenimiento Premium", categorias)
+    if nombre_norm.startswith(("rcn mas", "rcn novelas", "rcn nuestra tele")):
+        return buscar_categoria_existente("Entretenimiento Premium", categorias)
     if categoria_norm == "telemundo noticias" or es_canal_prioritario_informativos(nombre):
         return buscar_categoria_existente("Noticieros", categorias)
 
@@ -602,6 +604,8 @@ def categoria_forzada_por_nombre(nombre):
     """Categorías editoriales fijas para canales que no deben volver a CHILE."""
     nombre_norm = normalizar(nombre or "")
     if nombre_norm.startswith(("telemundo corpus christi", "telemundo live stream schedule")):
+        return "Entretenimiento Premium"
+    if nombre_norm.startswith(("rcn mas", "rcn novelas", "rcn nuestra tele")):
         return "Entretenimiento Premium"
     if nombre_norm.startswith("pauta"):
         return "Noticieros"
