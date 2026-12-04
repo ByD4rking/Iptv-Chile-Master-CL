@@ -3444,30 +3444,6 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 if familia not in conjunto_historico
             ]
 
-        if categoria == normalizar("República Dominicana"):
-            elias_keys = [key for key in familias if "elias" in key]
-            raw_elias = [
-                (idx, linea)
-                for idx, linea in enumerate(anteriores)
-                if "elias pina tv" in normalizar(linea)
-            ]
-            elias_originales = [
-                (bloque["categoria"], bloque["familia"], bloque["url"])
-                for bloque in originales
-                if "elias" in bloque["familia"]
-            ]
-            print(
-                "[DEBUG] RD familias: "
-                f"historico_inicio={familias_originales.get(categoria, [])[:5]!r}; "
-                f"historico_final={familias_originales.get(categoria, [])[-5:]!r}; "
-                f"actual_inicio={orden_familias_actual[:5]!r}; "
-                f"seleccionado_inicio={orden_familias[:5]!r}; "
-                f"intencional={categoria in categorias_orden_intencional}; "
-                f"elias_keys={elias_keys!r}; "
-                f"raw_elias={raw_elias!r}; "
-                f"elias_originales={elias_originales!r}"
-            )
-
         if categoria == normalizar("Deportes"):
             def prioridad_deportes(familia):
                 nombres = []
