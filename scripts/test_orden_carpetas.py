@@ -15,6 +15,7 @@ PLAYLIST = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u")
 from alimentar_principal import (
     agrupar_familias_por_categoria,
     clave_familia_canal,
+    mover_wwe_a_deportes,
     validar_orden_canales,
     urls_duplicadas_no_autorizadas,
 )
@@ -385,6 +386,35 @@ https://a.test/2
         self.assertTrue(any(x["name"].startswith("TV Exitos [Opción 2]") for x in entries))
         self.assertTrue(any(x["name"].startswith("TOP Latino TV | PE [Opción 2]") for x in entries))
         self.assertEqual(validate_franchise_layout(PLAYLIST.read_text(encoding="utf-8-sig")), [])
+
+
+    def test_mover_wwe_a_deportes_despues_de_tna(self):
+        sample = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Deportes",TNA Wrestling',
+            "https://example.test/tna.m3u8",
+            '#EXTINF:-1 group-title="Competencia",CW Presents WWE NXT',
+            "https://example.test/wwe1.m3u8",
+            '#EXTINF:-1 group-title="Competencia",CW Presents WWE NXT [Opción 2]',
+            "https://example.test/wwe2.m3u8",
+            '#EXTINF:-1 group-title="Deportes",Strongman (720p)',
+            "https://example.test/strongman.m3u8",
+        ]
+        ordered, moved = mover_wwe_a_deportes(sample)
+        self.assertEqual(moved, 2)
+        entries = []
+        for line in ordered:
+            if line.startswith("#EXTINF"):
+                group = re.search(r'group-title="([^"]*)"', line, re.I)
+                entries.append((group.group(1) if group else "", line.rsplit(",", 1)[-1].strip()))
+        wwe = [item for item in entries if "wwe" in item[1].lower()]
+        self.assertEqual(len(wwe), 2)
+        self.assertTrue(all(group == "Deportes" for group, _name in wwe))
+        deportes_names = [name for group, name in entries if group == "Deportes"]
+        self.assertEqual(deportes_names[:4], [
+            "TNA Wrestling", "CW Presents WWE NXT",
+            "CW Presents WWE NXT [Opción 2]", "Strongman (720p)",
+        ])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
