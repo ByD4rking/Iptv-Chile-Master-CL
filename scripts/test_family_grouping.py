@@ -390,6 +390,28 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertEqual(entry.count(correct), 2)
         self.assertNotIn("old.example", entry)
 
+    def test_music_families_keep_mtv_vevo_totalmusic_then_group_rest(self):
+        cat = "Música"
+        lines = ["#EXTM3U"]
+        lines += bloque("MTV", categoria=cat)
+        lines += bloque("VEVO Latino", categoria=cat)
+        lines += bloque("Totalmusic 80s", categoria=cat)
+        lines += bloque("Salsa TV", categoria=cat)
+        lines += bloque("Urban TV", categoria=cat)
+        lines += bloque("Salsa TV [Opción 2]", categoria=cat)
+        lines += bloque("The Retro Channel", categoria=cat)
+        lines += bloque("Cumbia TV", categoria=cat)
+        lines += bloque("The Retro Channel [Opción 2]", categoria=cat)
+        result = ap.agrupar_familias_por_categoria(lines, lines)
+        names = [line.rsplit(",", 1)[-1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, [
+            "MTV", "VEVO Latino", "Totalmusic 80s",
+            "Salsa TV", "Salsa TV [Opción 2]",
+            "Urban TV",
+            "The Retro Channel", "The Retro Channel [Opción 2]",
+            "Cumbia TV",
+        ])
+
     def test_category_order_is_preserved(self):
         lines = ["#EXTM3U"]
         lines += bloque("Canal A", categoria="Primera")
