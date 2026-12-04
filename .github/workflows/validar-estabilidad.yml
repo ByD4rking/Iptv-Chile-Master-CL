@@ -69,6 +69,7 @@ jobs:
           python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
           python -m unittest scripts.test_orden_carpetas -v
           python -m unittest scripts.test_orden_musica -v
+          python -m unittest scripts.test_family_grouping -v
           python -m unittest discover -s scripts -p 'test_alternativas_principal.py' -v
 
       - name: Guardar M3U generada para inspección
