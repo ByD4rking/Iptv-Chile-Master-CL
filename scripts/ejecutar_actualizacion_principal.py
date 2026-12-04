@@ -344,6 +344,11 @@ def main():
     # cubre alternativas reincorporadas por las reconciliaciones terminales.
     ordered_lines, urls_duplicadas_eliminadas = alimentador.deduplicar_urls_exactas(ordered_lines)
     print(f"[ORQUESTADOR] URLs exactas duplicadas eliminadas: {urls_duplicadas_eliminadas}")
+    # Reagrupar todas las franquicias después de las últimas reconciliaciones.
+    ordered_lines = alimentador.agrupar_familias_por_categoria(ordered_lines)
+    print("[ORQUESTADOR] Franquicias reagrupadas tras las reconciliaciones finales.")
+    # La agrupación no debe desplazar la secuencia editorial de Anime.
+    ordered_lines = alimentador.ordenar_anime_alfabeticamente(ordered_lines)
     # Las reconciliaciones tardías pueden insertar noticias después del primer
     # ordenado. Aplicar la prioridad informativa al cierre, tras todas las altas.
     ordered_lines = alimentador.ordenar_informativos(ordered_lines)
