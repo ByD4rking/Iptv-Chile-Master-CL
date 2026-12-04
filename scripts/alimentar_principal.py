@@ -3285,6 +3285,36 @@ def mover_wwe_a_deportes(lineas):
 def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     """Agrupa familias respetando su orden histórico e inserta novedades al final del grupo."""
 
+    # La cabecera M3U es metadato global, no un bloque pendiente. Algunas
+    # reconciliaciones la dejan al final; recuperarla explícitamente evita
+    # publicar una lista que no comience con #EXTM3U.
+    cabecera = next(
+        (
+            linea.lstrip("\ufeff").strip()
+            for linea in lineas
+            if linea.lstrip("\ufeff").strip().startswith("#EXTM3U")
+        ),
+        None,
+    )
+    anteriores = list(lineas_anteriores or [])
+    if cabecera is None:
+        cabecera = next(
+            (
+                linea.lstrip("\ufeff").strip()
+                for linea in anteriores
+                if linea.lstrip("\ufeff").strip().startswith("#EXTM3U")
+            ),
+            None,
+        )
+    lineas = [
+        linea for linea in lineas
+        if not linea.lstrip("\ufeff").strip().startswith("#EXTM3U")
+    ]
+    anteriores = [
+        linea for linea in anteriores
+        if not linea.lstrip("\ufeff").strip().startswith("#EXTM3U")
+    ]
+
     def extraer_bloques(datos):
         bloques = []
         pendientes = []
@@ -3348,7 +3378,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         return bloques, pendientes
 
     bloques, pendientes = extraer_bloques(lineas)
-    originales, _ = extraer_bloques(lineas_anteriores or [])
+    originales, _ = extraer_bloques(anteriores)
 
     familias_originales = defaultdict(list)
     identidades_originales = defaultdict(set)
@@ -3416,6 +3446,16 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
 
         if categoria == normalizar("República Dominicana"):
             elias_keys = [key for key in familias if "elias" in key]
+            raw_elias = [
+                (idx, linea)
+                for idx, linea in enumerate(anteriores)
+                if "elias pina tv" in normalizar(linea)
+            ]
+            elias_originales = [
+                (bloque["categoria"], bloque["familia"], bloque["url"])
+                for bloque in originales
+                if "elias" in bloque["familia"]
+            ]
             print(
                 "[DEBUG] RD familias: "
                 f"historico_inicio={familias_originales.get(categoria, [])[:5]!r}; "
@@ -3423,7 +3463,9 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 f"actual_inicio={orden_familias_actual[:5]!r}; "
                 f"seleccionado_inicio={orden_familias[:5]!r}; "
                 f"intencional={categoria in categorias_orden_intencional}; "
-                f"elias_keys={elias_keys!r}"
+                f"elias_keys={elias_keys!r}; "
+                f"raw_elias={raw_elias!r}; "
+                f"elias_originales={elias_originales!r}"
             )
 
         if categoria == normalizar("Deportes"):
@@ -3508,6 +3550,8 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 salida.extend(bloque["lineas"])
 
     salida.extend(pendientes)
+    if cabecera:
+        salida.insert(0, cabecera)
     return salida
 
 def urls_duplicadas_no_autorizadas(entradas):
