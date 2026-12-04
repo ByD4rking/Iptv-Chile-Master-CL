@@ -65,9 +65,11 @@ def channel_name_key(value: str) -> str:
 
 
 def family_key(item: dict) -> str:
-    # Debe usar el mismo nombre base que el agrupador: tvg-name cuando existe,
-    # y el nombre visible solo cuando no hay tvg-name.
-    return ap.clave_familia_canal(item.get("tvg_name_raw") or item.get("display_raw") or "")
+    # Reutilizar el fallback de nombres genéricos del agrupador de producción.
+    nombre = ap.nombre_familia_desde_extinf(
+        item.get("extinf", ""), item.get("display_raw", "")
+    )
+    return ap.clave_familia_canal(nombre)
 
 
 def is_es_region_url(url: str) -> bool:
