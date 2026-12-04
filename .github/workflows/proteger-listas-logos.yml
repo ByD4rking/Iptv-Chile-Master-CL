@@ -1,6 +1,17 @@
 name: Proteger listas críticas y logos existentes
 
 on:
+  push:
+    branches:
+      - "fix/**"
+    paths:
+      - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+      - "IPTV-CHILE-MAESTRA_GOD.m3u"
+      - "IPTV-CHILE-GENERADOR/**"
+      - ".github/workflows/proteger-listas-logos.yml"
+      - ".github/workflows/generador.yml"
+      - ".github/workflows/generador-tests.yml"
+      - ".github/workflows/validar-generador.yml"
   pull_request:
     paths:
       - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
