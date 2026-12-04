@@ -1,16 +1,8 @@
 ﻿name: Actualizar y verificar listas IPTV
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/**"
-      - "config/**"
-      - ".github/workflows/actualizar.yml"
-  # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
-  # Así se siguen reconciliando fuentes externas; la barrera JWT impide publicar
-  # si el último catálogo Pluto disponible ya no permite una renovación segura.
+  # Solo se ejecuta después de que Pluto termine correctamente.
+  # Si Pluto falla, la principal espera al siguiente ciclo exitoso y no publica tokens antiguos.
   workflow_run:
     workflows:
       - "Pluto TV - Actualizar listas regionales"
@@ -35,7 +27,16 @@ jobs:
     # Este workflow publica en main; no ejecutar desde ramas de trabajo.
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]')
+      (
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.conclusion == 'success'
+        ) ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          github.actor != 'github-actions[bot]'
+        )
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -99,6 +100,8 @@ jobs:
             scripts/test_pluto_identity_validation.py \
             scripts/test_m3ucl_resilience.py \
             scripts/test_history_documentales.py \
+            scripts/proteger_incorporaciones.py \
+            scripts/test_proteger_incorporaciones.py \
             scripts/validar_orden_carpetas.py \
             scripts/test_orden_carpetas.py
 
@@ -116,6 +119,12 @@ jobs:
 
       - name: Probar prioridad History en Documentales y Cultura
         run: python -m unittest scripts.test_history_documentales -v
+
+      - name: Probar protección general de incorporaciones
+        run: python -m unittest scripts.test_proteger_incorporaciones -v
+
+      - name: Probar orden y agrupación de franquicias
+        run: python -m unittest scripts.test_orden_carpetas -v
 
       - name: Pruebas unitarias de sincronización complementaria
         run: python -m unittest discover -s scripts -p 'test_sincronizar_complementos.py' -v
@@ -136,6 +145,32 @@ jobs:
 
       - name: Actualizar principal y sincronizar fuentes complementarias
         run: python scripts/ejecutar_actualizacion_principal.py
+
+      - name: Proteger todas las incorporaciones previas, opciones y logos
+        run: >-
+          python scripts/proteger_incorporaciones.py
+          --before /tmp/principal_before.m3u
+          --after IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+      - name: Proteger incorporaciones de Noticieros de favoritos (PR #148)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          playlist = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8-sig")
+          required_urls = [
+            "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8",
+            "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_5000.m3u8",
+            "https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_2300.m3u8",
+            "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_2300.m3u8",
+            "https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8"
+          ]
+          missing = [url for url in required_urls if url not in playlist]
+          if missing:
+              for url in missing:
+                  print(f"FALTA INCORPORACIÓN PROTEGIDA: {url}")
+              raise SystemExit("ERROR: se bloquea la publicación para no perder canales de Noticieros integrados desde favoritos.")
+          print(f"OK: las {len(required_urls)} URLs incorporadas desde favoritos permanecen en la principal.")
+          PY
 
       - name: Auditoría integral de la M3U generada
         run: python scripts/selftest_sincronizacion_real.py --audit-only --before /tmp/principal_before.m3u
