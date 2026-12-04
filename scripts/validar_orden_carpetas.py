@@ -191,6 +191,17 @@ def validate_franchise_layout(text):
         if len(nitro) >= 2:
             if not normalize(movies[nitro[0]]).startswith("nitro hd") or not normalize(movies[nitro[1]]).startswith("nitro latino hd"):
                 errors.append("Películas: el bloque Nitro debe comenzar Nitro HD y luego Nitro Latino HD.")
+        max_positions = [i for i, name in enumerate(movies) if normalize(name).startswith("max")]
+        if max_positions and max_positions != list(range(len(ent) + len(nitro), len(ent) + len(nitro) + len(max_positions))):
+            errors.append("Películas: todos los MAX deben ir inmediatamente después de Nitro y agrupados por franquicia.")
+        west_positions = [
+            i for i, name in enumerate(movies)
+            if normalize(name).startswith("grjngo") or "peliculas del oeste" in normalize(name)
+        ]
+        if west_positions:
+            west_start = max_positions[-1] + 1 if max_positions else len(ent) + len(nitro)
+            if west_positions != list(range(west_start, west_start + len(west_positions))):
+                errors.append("Películas: Grjngo / Películas del Oeste debe quedar agrupado después de MAX.")
 
     azteca = [
         i for i, (group, name, _tvg, _line) in enumerate(entries)
@@ -200,7 +211,44 @@ def validate_franchise_layout(text):
     if azteca and azteca != list(range(azteca[0], azteca[-1] + 1)):
         errors.append("Entretenimiento Premium: las señales Azteca UNO SD deben estar agrupadas sin interrupciones.")
 
+    premium = [name for group, name, _tvg, _line in entries if group == "entretenimiento premium"]
+    premium_families = {
+        "Telemundo": lambda name: normalize(name).startswith("telemundo"),
+        "TNT": lambda name: normalize(name).startswith("tnt"),
+        "Azteca": lambda name: normalize(name).startswith(("azteca", "azcorazon")),
+        "RCN": lambda name: normalize(name).startswith("rcn"),
+        "Canal 9": lambda name: normalize(name).startswith("canal 9") or normalize(name) == "nueve",
+    }
+    for label, predicate in premium_families.items():
+        indexes = [i for i, name in enumerate(premium) if predicate(name)]
+        if len(indexes) > 1 and indexes != list(range(indexes[0], indexes[-1] + 1)):
+            errors.append(f"Entretenimiento Premium: la franquicia {label} debe permanecer agrupada.")
+
+    azteca_internacional = [i for i, name in enumerate(premium) if normalize(name).startswith("azteca internacional")]
+    azteca_uno = [i for i, name in enumerate(premium) if normalize(name).startswith("azteca uno")]
+    if azteca_internacional and azteca_uno and azteca_uno[0] != azteca_internacional[-1] + 1:
+        errors.append("Entretenimiento Premium: Azteca UNO debe ir inmediatamente después de Azteca Internacional.")
+
+    tnt_series = [i for i, name in enumerate(premium) if normalize(name).startswith("tnt series")]
+    tnt_novelas = [i for i, name in enumerate(premium) if normalize(name).startswith("tnt novelas")]
+    if tnt_series and tnt_novelas and tnt_novelas[0] != tnt_series[-1] + 1:
+        errors.append("Entretenimiento Premium: TNT Novelas debe quedar junto a TNT Series.")
+
+    music = [name for group, name, _tvg, _line in entries if group == "musica"]
+    mtv = [i for i, name in enumerate(music) if normalize(name).startswith("mtv")]
+    vevo = [i for i, name in enumerate(music) if "vevo" in normalize(name)]
+    totalmusic = [i for i, name in enumerate(music) if normalize(name).startswith("totalmusic")]
+    if mtv and mtv != list(range(0, len(mtv))):
+        errors.append("Música: todos los MTV deben quedar al principio.")
+    if vevo and vevo != list(range(len(mtv), len(mtv) + len(vevo))):
+        errors.append("Música: todos los VEVO deben quedar inmediatamente después de MTV.")
+    if totalmusic and totalmusic != list(range(len(mtv) + len(vevo), len(mtv) + len(vevo) + len(totalmusic))):
+        errors.append("Música: Totalmusic debe quedar después de VEVO.")
+
     sports = [name for group, name, _tvg, _line in entries if group == "deportes"]
+    wwe_entries = [(group, name) for group, name, _tvg, _line in entries if "wwe" in normalize(name)]
+    if any(group != "deportes" for group, _name in wwe_entries):
+        errors.append("Deportes: los canales WWE no deben quedar en Competencia ni en otra categoría.")
 
     def sports_bucket(name):
         key = channel_key(name)
