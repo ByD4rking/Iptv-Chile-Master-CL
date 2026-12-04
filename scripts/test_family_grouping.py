@@ -412,6 +412,31 @@ class FamilyGroupingTests(unittest.TestCase):
             "Cumbia TV",
         ])
 
+    def test_rcn_mas_variants_stay_contiguous_inside_rcn_franchise(self):
+        cat = "Entretenimiento Premium"
+        original = ["#EXTM3U"]
+        original += bloque("RCN Novelas SD", categoria=cat)
+        original += bloque("RCN Más", categoria=cat)
+        original += bloque("RCN Nuestra Tele HD", categoria=cat)
+        current = ["#EXTM3U"]
+        current += bloque("RCN Novelas SD", categoria=cat)
+        current += bloque("RCN Más", categoria=cat)
+        current += bloque("RCN Nuestra Tele HD", categoria=cat)
+        current += [
+            '#EXTINF:-1 tvg-name="RCN Más" group-title="Entretenimiento Premium",RCN Más [Opción 2]',
+            "https://example.com/rcn-mas-option2.m3u8",
+        ]
+        current += [
+            '#EXTINF:-1 tvg-name="RCN Más" group-title="Entretenimiento Premium",RCN Más [Opción 3]',
+            "https://example.com/rcn-mas-option3.m3u8",
+        ]
+        result = ap.agrupar_familias_por_categoria(current, original)
+        names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, [
+            "RCN Novelas SD", "RCN Más", "RCN Más [Opción 2]",
+            "RCN Más [Opción 3]", "RCN Nuestra Tele HD",
+        ])
+
     def test_country_suffixes_do_not_split_a_franchise(self):
         self.assertEqual(
             ap.clave_familia_canal("Vision Musica TV"),
