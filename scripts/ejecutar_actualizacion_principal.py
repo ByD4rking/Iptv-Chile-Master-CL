@@ -347,6 +347,8 @@ def main():
     # Las reconciliaciones tardías pueden insertar noticias después del primer
     # ordenado. Aplicar la prioridad informativa al cierre, tras todas las altas.
     ordered_lines = alimentador.ordenar_informativos(ordered_lines)
+    ordered_lines, wwe_reubicados = alimentador.mover_wwe_a_deportes(ordered_lines)
+    print(f"[ORQUESTADOR] WWE reubicado a Deportes después de las reconciliaciones: {wwe_reubicados} entradas.")
     inventario_pluto_pre_wwe = alimentador.auditar_urls_pluto(ordered_lines)
     if inventario_pluto_pre_wwe["urls_exactas_duplicadas"]:
         raise RuntimeError(
