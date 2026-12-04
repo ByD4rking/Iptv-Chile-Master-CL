@@ -412,6 +412,12 @@ class FamilyGroupingTests(unittest.TestCase):
             "Cumbia TV",
         ])
 
+    def test_max_families_group_without_merging_independent_brands(self):
+        self.assertEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAXC Family TV"))
+        self.assertEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAXC Comedy TV"))
+        self.assertNotEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAX2 TV"))
+        self.assertEqual(ap.clave_familia_canal("MAXTV Movies"), ap.clave_familia_canal("MAXTV Retro"))
+
     def test_category_order_is_preserved(self):
         lines = ["#EXTM3U"]
         lines += bloque("Canal A", categoria="Primera")
