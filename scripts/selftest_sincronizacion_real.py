@@ -497,7 +497,7 @@ def main(args: argparse.Namespace) -> None:
             # para comparar orden; no deben contarse como canales nuevos.
             if key not in after_by_category[category]:
                 after_by_category[category].append(key)
-        family = ap.clave_familia_canal(item["display_raw"])
+        family = family_key(item)
         if family and family not in after_families_by_category[category]:
             after_families_by_category[category].append(family)
 
