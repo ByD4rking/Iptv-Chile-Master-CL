@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: proteger-listas-logos-${{ github.event.pull_request.head.sha || github.sha }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   proteger:
     runs-on: ubuntu-latest
@@ -57,12 +63,31 @@ jobs:
 
           changes = report.get("existing_logo_changes", [])
           allowed = {
+              ("tvg-id:TNAWrestlingChannel.pl@SD|group:deportes#2", "tvg_logo",
+               "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/11e7c52e-a7fd-48f3-b4c4-9f25dd37c36b-width200-quality90.jpeg", ""),
+              ("tvg-id:65c69b683ba51e00084534a3|group:competencia#3", "tvg_logo",
+               "https://images.pluto.tv/channels/65c69b683ba51e00084534a3/colorLogoPNG.png",
+               "https://images.pluto.tv/channels/65bcc9c8d77d450008b34c6b/colorLogoPNG.png"),
+              ("tvg-id:6a0f0f857120a26f0d85426c", "tvg_logo",
+               "https://images.pluto.tv/channels/6a0f0f7abfa576e1718f1d81/colorLogoPNG.png",
+               "https://images.pluto.tv/channels/6a0f0f857120a26f0d85426c/colorLogoPNG_1782464595980.png"),
+              ("tvg-id:6a0f0f857120a26f0d85426c", "logo",
+               "https://images.pluto.tv/channels/6a0f0f7abfa576e1718f1d81/colorLogoPNG.png",
+               "https://images.pluto.tv/channels/6a0f0f857120a26f0d85426c/colorLogoPNG_1782464595980.png"),
               ("name:el chavo tv", "tvg_logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
               ("name:el chavo tv", "logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+              ("tvg-id:strongman.us@uk", "tvg_logo",
+               "https://i.imgur.com/bVQBF6R.png",
+               "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"),
+          }
+          allowed_strongman = {
+              ("tvg-id:strongman.us@uk", "tvg_logo",
+               "https://i.imgur.com/bVQBF6R.png",
+               "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"),
           }
           observed = {
               (item.get("identity", ""), item.get("field", ""),
@@ -71,13 +96,38 @@ jobs:
           }
           unauthorized = observed - allowed
           chavo_changes = {item for item in observed if item[0] == "name:el chavo tv"}
-          incomplete = bool(chavo_changes) and chavo_changes != allowed
-          if unauthorized or incomplete:
+          strongman_changes = {item for item in observed if item[0] == "tvg-id:strongman.us@uk"}
+          incomplete_chavo = bool(chavo_changes) and chavo_changes != {
+              ("name:el chavo tv", "tvg_logo",
+               "https://i.imgur.com/aAEs1Mp.png",
+               "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+              ("name:el chavo tv", "logo",
+               "https://i.imgur.com/aAEs1Mp.png",
+               "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+          }
+          incomplete_strongman = bool(strongman_changes) and strongman_changes != allowed_strongman
+          playlist_path = os.path.join(os.environ["RUNNER_TEMP"], "playlist-after.m3u")
+          with open(playlist_path, encoding="utf-8-sig") as stream:
+              playlist_lines = stream.read().splitlines()
+          strongman_main = [
+              line for line in playlist_lines
+              if line.startswith("#EXTINF:") and line.rsplit(",", 1)[-1].strip() == "Strongman (720p)"
+              and 'tvg-id="Strongman.us@UK"' in line
+          ]
+          def attr(line, key):
+              import re
+              match = re.search(r'(?<![\w-])' + re.escape(key) + r'="([^"]*)"', line, re.I)
+              return match.group(1).strip() if match else ""
+          expected_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+          strongman_logo_ok = len(strongman_main) == 1 and attr(strongman_main[0], "logo") == expected_logo and attr(strongman_main[0], "tvg-logo") == expected_logo
+          if unauthorized or incomplete_chavo or incomplete_strongman or not strongman_logo_ok:
               print("::error::Se detectaron cambios de logos no autorizados o incompletos.")
               print(json.dumps({"unauthorized": sorted(unauthorized),
-                                "chavo_changes": sorted(chavo_changes)},
+                                "chavo_changes": sorted(chavo_changes),
+                                "strongman_changes": sorted(strongman_changes),
+                                "strongman_logo_ok": strongman_logo_ok},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: solo se permite la transición exacta autorizada de El Chavo TV.")
+          print("Cambios de logos validados: transiciones exactas autorizadas de El Chavo TV, Strongman, Monster Jam y separación de TNA.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
