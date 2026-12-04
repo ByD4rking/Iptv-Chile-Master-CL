@@ -302,7 +302,7 @@ INFORMATIVOS_PRIORITARIOS = [
     r"^n\+\s*mexico(?:\b|$)",
     r"^noticias caracol(?:\b|$)",
     r"^rcn noticias(?:\b|$)",
-    r"^telesur$",
+    r"^telesur(?:\s+latinoamerica)?$",
     r"^cnn en espanol(?:\b|$)",
     r"^bbc news mundo(?:\b|$)",
     r"^dw espanol(?:\b|$)",
@@ -325,6 +325,14 @@ def indice_prioridad_informativos(nombre):
 
 def es_canal_prioritario_informativos(nombre):
     return indice_prioridad_informativos(nombre) is not None
+
+
+def nombre_canonico_informativos(nombre):
+    """Mantiene el rótulo editorial TeleSUR aunque la fuente agregue Latinoamérica."""
+    base = re.sub(r"\s*\[(?:opci[oó]n|option)\s*\d+\]\s*$", "", nombre, flags=re.I).strip()
+    if normalizar(base) == "telesur latinoamerica":
+        return "TeleSUR" + nombre[len(base):]
+    return nombre
 
 
 REGIONALES_INFORMATIVOS = (
@@ -3087,8 +3095,22 @@ def clave_familia_canal(nombre):
         return "familia:verdi tv"
     if texto.startswith("cine "):
         return "familia:cine"
-    if texto.startswith("max"):
-        return "familia:max"
+    if texto.startswith("maxc "):
+        return "familia:maxc"
+    if texto.startswith("max2 "):
+        return "familia:max2"
+    if texto.startswith("maxtv "):
+        return "familia:maxtv"
+    if texto.startswith("mtv"):
+        return "familia:mtv"
+    if texto.startswith("vevo"):
+        return "familia:vevo"
+    if texto.startswith("totalmusic"):
+        return "familia:totalmusic"
+    if texto.startswith(("canal 9", "nueve")):
+        return "familia:canal 9"
+    if texto.startswith("grjngo"):
+        return "familia:grjngo"
     if texto.startswith("mytime movie network"):
         return "familia:mytime movie network"
     if texto.startswith("multivox"):
@@ -3245,6 +3267,9 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Noticieros"),
         normalizar("Informativos"),
         normalizar("Deportes"),
+        normalizar("Películas"),
+        normalizar("Entretenimiento Premium"),
+        normalizar("Música"),
     }
 
     salida = []
@@ -4614,7 +4639,12 @@ def ordenar_informativos(lineas):
         while j < len(lineas) and not lineas[j].startswith("#EXTINF"):
             j += 1
         raw = list(lineas[inicio:j])
-        nombre = extraer_nombre(raw[0])
+        nombre_original = extraer_nombre(raw[0])
+        nombre = nombre_canonico_informativos(nombre_original)
+        if nombre != nombre_original:
+            prefijo, separador, _ = raw[0].rpartition(",")
+            if separador:
+                raw[0] = prefijo + separador + nombre
         prioridad = indice_prioridad_informativos(nombre)
         # Los canales prioritarios acordados pertenecen siempre a Noticieros,
         # aunque una fuente externa los entregue en la carpeta de su país.
