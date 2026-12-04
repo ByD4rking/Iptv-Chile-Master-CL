@@ -3062,7 +3062,7 @@ def clave_familia_canal(nombre):
     texto = re.sub(r"\s*(?:\[|\()\s*(?:opc(?:ion)?|option)\.?\s*\d+\s*(?:\]|\))$", "", texto)
     texto = re.sub(r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p|geo)$", "", texto)
     # Las etiquetas regionales son metadatos del nombre, no una familia distinta.
-    texto = re.sub(r"\s*\|\s*(?:cl|co|do|chile)$", "", texto)
+    texto = re.sub(r"\s*\|\s*(?:ar|bo|cl|co|cr|do|ec|es|gt|hn|mx|ni|pa|pe|pr|py|sv|us|uy|ve|chile|colombia|peru|argentina)$", "", texto)
     if not texto:
         return ""
 
