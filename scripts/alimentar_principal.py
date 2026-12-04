@@ -4722,6 +4722,138 @@ def ordenar_anime_alfabeticamente(lineas):
         salida.extend(elegido["lineas"])
     return salida
 
+def ordenar_musica_y_mover_mtv_hd(lineas):
+    """Agrupa Música: MTV, VEVO Pluto USA, resto de VEVO, Totalmusic y franquicias.
+
+    También recupera los canales MTV que hayan quedado en Entretenimiento Premium.
+    Para MTV HD conserva como máximo tres URLs distintas, respetando el orden actual.
+    """
+    prefijo, bloques = [], []
+
+    def nombre_canal(extinf):
+        match = re.search(r'\btvg-name="([^"]*)"', extinf, re.I)
+        return match.group(1).strip() if match else extraer_nombre(extinf)
+
+    def url_bloque(raw):
+        return next(
+            (
+                linea.strip()
+                for linea in raw[1:]
+                if linea.strip() and not linea.lstrip().startswith("#")
+            ),
+            "",
+        )
+
+    i = 0
+    while i < len(lineas):
+        if not lineas[i].startswith("#EXTINF"):
+            if bloques:
+                bloques[-1]["lineas"].append(lineas[i])
+            else:
+                prefijo.append(lineas[i])
+            i += 1
+            continue
+
+        j = i + 1
+        while j < len(lineas) and not lineas[j].startswith("#EXTINF"):
+            j += 1
+        raw = list(lineas[i:j])
+        extinf = raw[0]
+        bloques.append(
+            {
+                "lineas": raw,
+                "categoria": normalizar(extraer_categoria(extinf)),
+                "nombre": nombre_canal(extinf),
+                "url": url_bloque(raw),
+            }
+        )
+        i = j
+
+    categoria_premium = normalizar("Entretenimiento Premium")
+    categoria_musica = normalizar("Música")
+    musica_original = []
+    mtv_movidos = []
+    bloques_sin_mtv_premium = []
+
+    for bloque in bloques:
+        nombre_norm = normalizar(bloque["nombre"])
+        es_mtv = nombre_norm.startswith("mtv")
+        if bloque["categoria"] == categoria_premium and es_mtv:
+            bloque["lineas"][0] = re.sub(
+                r'group-title="[^"]*"',
+                'group-title="Música"',
+                bloque["lineas"][0],
+                count=1,
+                flags=re.I,
+            )
+            bloque["categoria"] = categoria_musica
+            mtv_movidos.append(bloque)
+            continue
+        if bloque["categoria"] == categoria_musica:
+            musica_original.append(bloque)
+            continue
+        bloques_sin_mtv_premium.append(bloque)
+
+    # Mantener las entradas existentes primero y añadir después las MTV recuperadas.
+    musica_completa = musica_original + mtv_movidos
+    musica_filtrada = []
+    urls_vistas = set()
+    mtv_hd_key = "mtv hd"
+    mtv_hd_conservadas = 0
+
+    for bloque in musica_completa:
+        nombre_norm = normalizar(bloque["nombre"])
+        url = bloque["url"]
+        if url and url in urls_vistas:
+            continue
+        if nombre_norm == mtv_hd_key:
+            if mtv_hd_conservadas >= 3:
+                continue
+            mtv_hd_conservadas += 1
+        if url:
+            urls_vistas.add(url)
+        musica_filtrada.append(bloque)
+
+    def prioridad_musica(bloque):
+        nombre_norm = normalizar(bloque["nombre"])
+        extinf = bloque["lineas"][0]
+        source_list = re.search(r'\btvg-source-list="([^"]*)"', extinf, re.I)
+        source_list = source_list.group(1).lower() if source_list else ""
+        if nombre_norm.startswith("mtv"):
+            return 0
+        if "vevo" in nombre_norm and "pluto/output/playlists/pluto_us.m3u" in source_list:
+            return 1
+        if "vevo" in nombre_norm:
+            return 2
+        if "totalmusic" in nombre_norm or "total music" in nombre_norm:
+            return 3
+        return 4
+
+    grupos = [
+        [bloque for bloque in musica_filtrada if prioridad_musica(bloque) == prioridad]
+        for prioridad in range(5)
+    ]
+    musica_ordenada = [bloque for grupo in grupos for bloque in grupo]
+
+    salida_bloques = []
+    musica_insertada = False
+    for bloque in bloques_sin_mtv_premium:
+        if bloque["categoria"] == categoria_musica:
+            if not musica_insertada:
+                salida_bloques.extend(musica_ordenada)
+                musica_insertada = True
+            continue
+        salida_bloques.append(bloque)
+
+    if not musica_insertada and musica_ordenada:
+        salida_bloques.extend(musica_ordenada)
+
+    salida = list(prefijo)
+    for bloque in salida_bloques:
+        salida.extend(bloque["lineas"])
+    return salida
+
+
 def mover_paises_al_final(lineas):
     """Deja CHILE primero y todas las carpetas-país al final.
 
