@@ -412,6 +412,16 @@ class FamilyGroupingTests(unittest.TestCase):
             "Cumbia TV",
         ])
 
+    def test_country_suffixes_do_not_split_a_franchise(self):
+        self.assertEqual(
+            ap.clave_familia_canal("Vision Musica TV"),
+            ap.clave_familia_canal("Vision Musica TV | PE"),
+        )
+        self.assertEqual(
+            ap.clave_familia_canal("Sport Vision"),
+            ap.clave_familia_canal("Sport Vision | DO"),
+        )
+
     def test_max_families_group_without_merging_independent_brands(self):
         self.assertEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAXC Family TV"))
         self.assertEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAXC Comedy TV"))
