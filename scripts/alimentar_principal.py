@@ -3353,9 +3353,6 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Noticieros"),
         normalizar("Informativos"),
         normalizar("Deportes"),
-        normalizar("Películas"),
-        normalizar("Entretenimiento Premium"),
-        normalizar("Música"),
     }
 
     salida = []
@@ -3429,22 +3426,20 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         identidades = identidades_originales.get(categoria, set())
         for familia in orden_familias:
             grupo = familias[familia]
-            if categoria in categorias_orden_intencional:
-                # Anime, Informativos y el bloque MAGMA conservan sus reglas
-                # especiales. Infantiles sí se agrupa por franquicia más abajo.
-                grupo_ordenado = grupo
-            else:
-                # Primero las señales ya existentes, en su orden actual; después
-                # las nuevas variantes, inmediatamente al final de esa familia.
-                existentes = [
-                    bloque for bloque in grupo
-                    if bloque["identidad"] in identidades
-                ]
-                nuevas = [
-                    bloque for bloque in grupo
-                    if bloque["identidad"] not in identidades
-                ]
-                grupo_ordenado = existentes + nuevas
+            # En todas las categorías, primero se conservan las señales que ya
+            # existían y después se insertan las variantes nuevas dentro de su
+            # franquicia. El orden de familias se decide arriba: las categorías
+            # editoriales usan el historial; Anime/Entretenimiento/Noticieros
+            # conservan su secuencia intencional y Deportes aplica sus bloques.
+            existentes = [
+                bloque for bloque in grupo
+                if bloque["identidad"] in identidades
+            ]
+            nuevas = [
+                bloque for bloque in grupo
+                if bloque["identidad"] not in identidades
+            ]
+            grupo_ordenado = existentes + nuevas
 
             # En Infantiles, la familia conserva la posición de su primera
             # aparición. Dentro de Rugrats, la serie original precede a
