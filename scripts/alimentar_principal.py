@@ -136,6 +136,13 @@ def normalizar_nombre_canal(value):
         value,
         flags=re.I,
     )
+    # La resolución entre paréntesis es metadato de calidad, no otra identidad.
+    value = re.sub(
+        r"\s+(?:2160p|1440p|1080p|720p|576p|540p|480p|fhd|uhd|4k)$",
+        "",
+        value,
+        flags=re.I,
+    )
     if not re.match(r"^cartoonito\s+hd\s*\(\s*opc\.?\s*\d+\s*\)$", value, re.I):
         value = re.sub(r"\s*\(\s*opc\.?\s*\d+\s*\)\s*$", "", value, flags=re.I)
     value = re.sub(r"\s*\|\s*(?:cl|co|do|chile)\s*$", "", value, flags=re.I)
@@ -4384,7 +4391,8 @@ def agrupar_alternativas_por_identidad(lineas):
             legacy_logo = re.search(r'(?<![\w-])logo="([^"]*)"', extinf, re.I)
             if (not current_logo or not current_logo.group(1).strip()) and legacy_logo and legacy_logo.group(1).strip():
                 extinf = set_attr(extinf, "tvg-logo", legacy_logo.group(1).strip())
-            label = base if not normalizados else f"{base} [Opción {len(normalizados) + 1}]"
+            # Conservar la calidad declarada de cada URL al renumerar alternativas.
+            label = item["display"] if not normalizados else f'{item["display"]} [Opción {len(normalizados) + 1}]'
             raw[0] = re.sub(r",.*$", "," + label, extinf)
             normalizados.append(raw)
         if len(normalizados) > 1:
