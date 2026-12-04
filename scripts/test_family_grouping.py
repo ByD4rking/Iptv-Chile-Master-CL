@@ -418,18 +418,18 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertNotEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAX2 TV"))
         self.assertEqual(ap.clave_familia_canal("MAXTV Movies"), ap.clave_familia_canal("MAXTV Retro"))
 
-    def test_category_order_is_preserved(self):
+    def test_category_order_is_preserved_when_categories_are_interleaved(self):
         lines = ["#EXTM3U"]
         lines += bloque("Canal A", categoria="Primera")
-        lines += bloque("Canal B", categoria="Primera")
-        lines += bloque("Canal A HD", categoria="Primera")
         lines += bloque("Canal C", categoria="Segunda")
+        lines += bloque("Canal B", categoria="Primera")
+        lines += bloque("Canal D", categoria="Primera")
         result = ap.agrupar_familias_por_categoria(lines)
-        cats = []
-        for line in result:
-            if line.startswith("#EXTINF"):
-                cats.append(ap.normalizar(ap.extraer_categoria(line)))
+        entries = [line for line in result if line.startswith("#EXTINF")]
+        cats = [ap.normalizar(ap.extraer_categoria(line)) for line in entries]
+        names = [ap.extraer_nombre(line) for line in entries]
         self.assertEqual(cats, ["primera", "primera", "primera", "segunda"])
+        self.assertEqual(names, ["Canal A", "Canal B", "Canal D", "Canal C"])
 
 
 
