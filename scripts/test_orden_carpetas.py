@@ -311,6 +311,15 @@ https://a.test/2
         ])
 
 
+    def test_rcn_entertainment_family_stays_in_premium(self):
+        categorias = ["Colombia", "Entretenimiento", "Entretenimiento Premium", "Noticieros"]
+        for nombre in ("RCN Más", "RCN Más [Opción 2]", "RCN Novelas", "RCN Nuestra Tele HD"):
+            self.assertEqual(categoria_forzada_por_nombre(nombre), "Entretenimiento Premium")
+            self.assertEqual(
+                determinar_destino_iptvsv("Colombia", nombre, categorias),
+                "Entretenimiento Premium",
+            )
+
     def test_telemundo_corpus_christi_permanece_en_premium(self):
         categorias = ["Noticieros", "Entretenimiento Premium"]
         self.assertEqual(
