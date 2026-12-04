@@ -4773,7 +4773,6 @@ def ordenar_musica_y_mover_mtv_hd(lineas):
     categoria_musica = normalizar("Música")
     musica_original = []
     mtv_movidos = []
-    bloques_sin_mtv_premium = []
 
     for bloque in bloques:
         nombre_norm = normalizar(bloque["nombre"])
@@ -4787,13 +4786,12 @@ def ordenar_musica_y_mover_mtv_hd(lineas):
                 flags=re.I,
             )
             bloque["categoria"] = categoria_musica
+            bloque["moved_mtv"] = True
             mtv_movidos.append(bloque)
             continue
         if bloque["categoria"] == categoria_musica:
             musica_original.append(bloque)
             continue
-        bloques_sin_mtv_premium.append(bloque)
-
     # Mantener las entradas existentes primero y añadir después las MTV recuperadas.
     musica_completa = musica_original + mtv_movidos
     musica_filtrada = []
@@ -4837,7 +4835,9 @@ def ordenar_musica_y_mover_mtv_hd(lineas):
 
     salida_bloques = []
     musica_insertada = False
-    for bloque in bloques_sin_mtv_premium:
+    for bloque in bloques:
+        if bloque.get("moved_mtv"):
+            continue
         if bloque["categoria"] == categoria_musica:
             if not musica_insertada:
                 salida_bloques.extend(musica_ordenada)
