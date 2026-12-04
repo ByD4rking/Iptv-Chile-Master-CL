@@ -302,7 +302,7 @@ INFORMATIVOS_PRIORITARIOS = [
     r"^n\+\s*mexico(?:\b|$)",
     r"^noticias caracol(?:\b|$)",
     r"^rcn noticias(?:\b|$)",
-    r"^telesur(?:\s+latinoamerica)?$",
+    r"^telesur(?:\s+\(?\s*latinoamerica\s*\)?)?$",
     r"^cnn en espanol(?:\b|$)",
     r"^bbc news mundo(?:\b|$)",
     r"^dw espanol(?:\b|$)",
@@ -330,7 +330,9 @@ def es_canal_prioritario_informativos(nombre):
 def nombre_canonico_informativos(nombre):
     """Mantiene el rótulo editorial TeleSUR aunque la fuente agregue Latinoamérica."""
     base = re.sub(r"\s*\[(?:opci[oó]n|option)\s*\d+\]\s*$", "", nombre, flags=re.I).strip()
-    if normalizar(base) == "telesur latinoamerica":
+    canonical_key = re.sub(r"[()\[\]]", " ", normalizar(base))
+    canonical_key = re.sub(r"\s+", " ", canonical_key).strip()
+    if canonical_key == "telesur latinoamerica":
         return "TeleSUR" + nombre[len(base):]
     return nombre
 
@@ -3411,6 +3413,17 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 familia for familia in orden_familias_actual
                 if familia not in conjunto_historico
             ]
+
+        if categoria == normalizar("República Dominicana"):
+            print(
+                "[DEBUG] RD familias: "
+                f"historico_inicio={familias_originales.get(categoria, [])[:5]!r}; "
+                f"historico_final={familias_originales.get(categoria, [])[-5:]!r}; "
+                f"actual_inicio={orden_familias_actual[:5]!r}; "
+                f"seleccionado_inicio={orden_familias[:5]!r}; "
+                f"intencional={categoria in categorias_orden_intencional}; "
+                f"elias_keys={[key for key in familias if \"elias\" in key]!r}"
+            )
 
         if categoria == normalizar("Deportes"):
             def prioridad_deportes(familia):
