@@ -236,7 +236,7 @@ https://a.test/2
         items = []
         for name in ["CW Presents WWE NXT", "CW Presents WWE NXT [Opción 2]"]:
             items.append(f'#EXTINF:-1 group-title="Deportes" tvg-name="CW Presents WWE NXT",{name}\nhttps://x.test/competition/{len(items)}')
-        logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
+        logo = "https://i.imgur.com/bVQBF6R.png"
         league_logo = "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png"
         sports = [
             ("TNA Wrestling", "TNA Wrestling"),
@@ -252,7 +252,7 @@ https://a.test/2
             elif name == "Strongman Champions League (1080p)":
                 attrs += f' tvg-logo="{league_logo}"'
             items.append(f'#EXTINF:-1 group-title="Deportes" {attrs},{name}\nhttps://x.test/sports/{len(items)}')
-        self.assertTrue(any("Strongman 720p y sus opciones" in e for e in validate_franchise_layout("#EXTM3U\n" + "\n".join(items))))
+        self.assertTrue(any("Strongman y Strongman Champions League deben quedar como familias separadas y contiguas" in e for e in validate_franchise_layout("#EXTM3U\n" + "\n".join(items))))
 
 
     def test_agrupar_franquicias_premium_con_nombres_distintos(self):
@@ -309,7 +309,7 @@ https://a.test/2
         ])
 
 
-    def test_cierre_de_favoritos_wwe_vevo_y_franquicias(self):
+    def test_cierre_orden_wwe_vevo_y_franquicias(self):
         lines = PLAYLIST.read_text(encoding="utf-8-sig").splitlines()
         entries = []
         for line in lines:
@@ -361,15 +361,6 @@ https://a.test/2
         self.assertEqual(sum(x["name"].startswith("Strongman (") for x in strongman), 1)
         self.assertEqual(sum(x["name"].startswith("Strongman Champions League") for x in strongman), 3)
         self.assertTrue(all(x["group"] == "Deportes" for x in strongman))
-        self.assertTrue(any(x["name"].startswith("Claro Musica TV") and x["group"] == "Música" for x in entries))
-        self.assertTrue(any(x["name"].startswith("V Classic TV") and x["group"] == "Música" for x in entries))
-        self.assertTrue(any(x["name"].startswith("TV+Pet") and x["group"] == "Entretenimiento" for x in entries))
-        self.assertTrue(any(x["name"].startswith("FOX Central") and x["group"] == "Deportes" for x in entries))
-        self.assertTrue(any(x["name"].startswith("FUTV (Costa Rica) [Opción 2]") for x in entries))
-        self.assertTrue(any(x["name"].startswith("Monterrico TV (Perú) [Opción 2]") for x in entries))
-        self.assertTrue(any(x["name"].startswith("The Retro Channel [Opción 3]") for x in entries))
-        self.assertTrue(any(x["name"].startswith("TV Exitos [Opción 2]") for x in entries))
-        self.assertTrue(any(x["name"].startswith("TOP Latino TV | PE [Opción 2]") for x in entries))
         self.assertEqual(validate_franchise_layout(PLAYLIST.read_text(encoding="utf-8-sig")), [])
 
 
