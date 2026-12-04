@@ -162,6 +162,8 @@ NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL = {
     "MAX Anime (1080p)",
     "Primire Anime",
     "TL+ (El Salvador)",
+    "Monster Jam",
+    "American Gladiators",
 }
 LOGOS_AUTORIZADOS_PRINCIPAL = {
     "TVN HD (LOCAL)": "https://i.imgur.com/3FKZHL4.png",
@@ -300,7 +302,7 @@ INFORMATIVOS_PRIORITARIOS = [
     r"^n\+\s*mexico(?:\b|$)",
     r"^noticias caracol(?:\b|$)",
     r"^rcn noticias(?:\b|$)",
-    r"^telesur$",
+    r"^telesur(?:\s+latinoamerica)?$",
     r"^cnn en espanol(?:\b|$)",
     r"^bbc news mundo(?:\b|$)",
     r"^dw espanol(?:\b|$)",
@@ -323,6 +325,14 @@ def indice_prioridad_informativos(nombre):
 
 def es_canal_prioritario_informativos(nombre):
     return indice_prioridad_informativos(nombre) is not None
+
+
+def nombre_canonico_informativos(nombre):
+    """Mantiene el rótulo editorial TeleSUR aunque la fuente agregue Latinoamérica."""
+    base = re.sub(r"\s*\[(?:opci[oó]n|option)\s*\d+\]\s*$", "", nombre, flags=re.I).strip()
+    if normalizar(base) == "telesur latinoamerica":
+        return "TeleSUR" + nombre[len(base):]
+    return nombre
 
 
 REGIONALES_INFORMATIVOS = (
@@ -3021,6 +3031,23 @@ def restaurar_orden_original_por_categoria(lineas, lineas_anteriores, categorias
 
 
 
+TVG_NAMES_GENERICOS = {
+    "cine", "movie", "movies", "tv", "canal", "channel", "radio",
+    "deportes", "sports", "noticias", "news", "hd", "sd",
+}
+
+
+def nombre_familia_desde_extinf(extinf, nombre_visible):
+    """Usa tvg-name como identidad solo cuando no es una etiqueta genérica."""
+    match = re.search(r'tvg-name="([^"]+)"', extinf, re.I)
+    if not match:
+        return nombre_visible
+    tvg_name = match.group(1).strip()
+    if normalizar(tvg_name) in TVG_NAMES_GENERICOS:
+        return nombre_visible
+    return tvg_name
+
+
 def clave_familia_canal(nombre):
     """Identifica familias conocidas sin fusionar canales por prefijos genéricos."""
     texto = normalizar(nombre)
@@ -3058,6 +3085,65 @@ def clave_familia_canal(nombre):
     if texto.startswith(("caballeros del zodiaco", "saint seiya")):
         return "familia:caballeros del zodiaco"
 
+    # Franquicias editoriales de Películas y Entretenimiento Premium.
+    # Se agrupan por marca sin cambiar la secuencia de aparición de las familias.
+    if texto.startswith("ent "):
+        return "familia:ent"
+    if texto.startswith("nitro"):
+        return "familia:nitro"
+    if "verdi tv" in texto:
+        return "familia:verdi tv"
+    if texto.startswith("cine "):
+        return "familia:cine"
+    if texto.startswith("maxc "):
+        return "familia:maxc"
+    if texto.startswith("max2 "):
+        return "familia:max2"
+    if texto.startswith("maxtv "):
+        return "familia:maxtv"
+    if texto.startswith("mtv"):
+        return "familia:mtv"
+    if texto.startswith("vevo"):
+        return "familia:vevo"
+    if texto.startswith("totalmusic"):
+        return "familia:totalmusic"
+    if texto.startswith(("canal 9", "nueve")):
+        return "familia:canal 9"
+    if texto.startswith("grjngo"):
+        return "familia:grjngo"
+    if texto.startswith("strongman champions league"):
+        return "familia:strongman-champions-league"
+    if texto.startswith("strongman"):
+        return "familia:strongman"
+    if texto.startswith("mytime movie network"):
+        return "familia:mytime movie network"
+    if texto.startswith("multivox"):
+        return "familia:multivox"
+    if texto.startswith("amc"):
+        return "familia:amc"
+    if texto.startswith("tnt"):
+        return "familia:tnt"
+    if texto.startswith("rcn"):
+        return "familia:rcn"
+    if texto.startswith(("azteca", "azcorazon")):
+        return "familia:azteca"
+    if texto.startswith("atres"):
+        return "familia:atres"
+    if texto.startswith("canal claro"):
+        return "familia:canal claro"
+    if texto.startswith("retrox"):
+        return "familia:retrox"
+    if texto.startswith("retro plus tv"):
+        return "familia:retro plus tv"
+    if texto.startswith("wow movies"):
+        return "familia:wow movies"
+    if texto.startswith("canal onza tv"):
+        return "familia:canal onza tv"
+    if texto.startswith("grjngo"):
+        return "familia:grjngo"
+    if texto.startswith("atacama tv"):
+        return "familia:atacama tv"
+
     # Franquicias infantiles: las continuaciones y variantes de nombre se
     # mantienen junto a la serie base, aunque la fuente las entregue separadas.
     if texto.startswith("rugrats"):
@@ -3090,6 +3176,88 @@ def clave_familia_canal(nombre):
     # (por ejemplo, Comedy Central y Comedy Central HD).
     return "canal:" + texto
 
+
+def mover_wwe_a_deportes(lineas):
+    """Fija WWE en Deportes después de la última reconciliación de fuentes."""
+    prefijo = []
+    bloques = []
+    actual = []
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual:
+            actual.append(linea)
+        else:
+            prefijo.append(linea)
+    if actual:
+        bloques.append(actual)
+    if not bloques:
+        return lineas, 0
+
+    def nombre_bloque(bloque):
+        extinf = bloque[0]
+        nombre = extraer_nombre(extinf)
+        tvg_name = re.search(r'tvg-name="([^"]*)"', extinf, re.I)
+        return normalizar(nombre) + " " + normalizar(tvg_name.group(1) if tvg_name else "")
+
+    indices_wwe = [
+        i for i, bloque in enumerate(bloques)
+        if re.search(r"\bwwe\b", nombre_bloque(bloque))
+    ]
+    if not indices_wwe:
+        return lineas, 0
+
+    def categoria_bloque(bloque):
+        return normalizar(extraer_categoria(bloque[0]))
+
+    indices_deportes = [
+        i for i, bloque in enumerate(bloques)
+        if categoria_bloque(bloque) == "deportes"
+    ]
+    if not indices_deportes:
+        raise RuntimeError("No existe la categoría Deportes para reubicar los canales WWE.")
+
+    bloques_wwe = [bloques[i] for i in indices_wwe]
+    for bloque in bloques_wwe:
+        extinf = bloque[0]
+        if re.search(r'group-title="[^"]*"', extinf, re.I):
+            bloque[0] = re.sub(r'group-title="[^"]*"', 'group-title="Deportes"', extinf, count=1, flags=re.I)
+        elif re.search(r'\bgroup="[^"]*"', extinf, re.I):
+            bloque[0] = re.sub(r'\bgroup="[^"]*"', 'group="Deportes"', extinf, count=1, flags=re.I)
+        else:
+            prefijo_ext, separador, nombre = extinf.rpartition(",")
+            bloque[0] = prefijo_ext + ' group-title="Deportes"' + separador + nombre
+
+    indices_wwe_set = set(indices_wwe)
+    restantes = [bloque for i, bloque in enumerate(bloques) if i not in indices_wwe_set]
+    indices_tna = [
+        i for i, bloque in enumerate(restantes)
+        if categoria_bloque(bloque) == "deportes"
+        and "tna wrestling" in nombre_bloque(bloque)
+    ]
+    if indices_tna:
+        insertar_en = indices_tna[-1] + 1
+    else:
+        indices_deportes_restantes = [
+            i for i, bloque in enumerate(restantes)
+            if categoria_bloque(bloque) == "deportes"
+        ]
+        insertar_en = indices_deportes_restantes[-1] + 1
+
+    salida = list(prefijo)
+    for i, bloque in enumerate(restantes):
+        if i == insertar_en:
+            for bloque_wwe in bloques_wwe:
+                salida.extend(bloque_wwe)
+        salida.extend(bloque)
+    if insertar_en >= len(restantes):
+        for bloque_wwe in bloques_wwe:
+            salida.extend(bloque_wwe)
+    return salida, len(bloques_wwe)
+
+
 def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     """Agrupa familias respetando su orden histórico e inserta novedades al final del grupo."""
 
@@ -3117,7 +3285,8 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 extinf = datos[i]
                 categoria = normalizar(extraer_categoria(extinf))
                 nombre = extraer_nombre(extinf)
-                familia = clave_familia_canal(nombre)
+                nombre_familia = nombre_familia_desde_extinf(extinf, nombre)
+                familia = clave_familia_canal(nombre_familia)
 
                 m_id = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
                 channel_id = tvg_id_valido(m_id.group(1)) if m_id else ""
@@ -3128,7 +3297,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                         if channel_id else f"sin-nombre:url:{url}"
                     )
                 m_opcion = re.search(
-                    r"(?:\[|\()\s*(?:opci[oó]n|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
+                    r"(?:\[|\()\s*(?:opci[oó]n|opc|option)\.?\s*(\d+)\s*(?:\]|\))",
                     nombre,
                     re.I,
                 )
@@ -3144,6 +3313,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                     "categoria": categoria,
                     "familia": familia,
                     "identidad": identidad,
+                    "url": url,
                     "lineas": inicio,
                 })
                 i = j + 1
@@ -3159,6 +3329,10 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     familias_originales = defaultdict(list)
     identidades_originales = defaultdict(set)
     for bloque in originales:
+        # Pluto se recoloca mediante su propia regla al final de cada categoría.
+        # No debe imponer el orden histórico de canales normales al agrupador.
+        if es_url_pluto(bloque.get("url", "")):
+            continue
         categoria = bloque["categoria"]
         familia = bloque["familia"]
         if familia not in familias_originales[categoria]:
@@ -3177,6 +3351,11 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Entretenimiento"),
         normalizar("Anime"),
         normalizar("Noticieros"),
+        normalizar("Informativos"),
+        normalizar("Deportes"),
+        normalizar("Películas"),
+        normalizar("Entretenimiento Premium"),
+        normalizar("Música"),
     }
 
     salida = []
@@ -3203,6 +3382,49 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 familia for familia in orden_familias_actual
                 if familia not in conjunto_historico
             ]
+
+        if categoria == normalizar("Deportes"):
+            def prioridad_deportes(familia):
+                nombres = []
+                for bloque in familias[familia]:
+                    extinf = next(
+                        (linea for linea in bloque["lineas"] if linea.startswith("#EXTINF")),
+                        "",
+                    )
+                    nombres.append(normalizar(extraer_nombre(extinf)))
+                texto = " ".join(nombres)
+
+                # Primero combate: UFC, Bellator, MMA, wrestling, Swerve y boxeo.
+                if any(token in texto for token in (
+                    "fightbox", "swerve combat", "glory kickboxing", "kickboxing",
+                    "mma", "ufc", "bellator", "wrest", "nxt", "tna", "lucha",
+                    "boxeo", "boxing", "combat", "comba tv", "combatv", "pfl",
+                    "hard knocks", "dominance fc", "sft combat", "pluto tv peleas",
+                )):
+                    return 0
+                if "strongman" in texto:
+                    return 1
+                if any(token in texto for token in (
+                    "futbol", "football", "soccer", "win sports", "espn",
+                    "bein sports", "tnt sports", "tyc sports", "tudn", "goltv",
+                    "futv", "fox deportes", "dsports", "d sports", "fifa+",
+                    "real madrid", "realmadrid", "top barca", "barca 24h",
+                    "azteca deportes", "telemundo deportes", "bundes liga",
+                    "sportmax", "canal del futbol", "pluto tv futbol",
+                )) or re.search(r"\bl1(?: max)?\b", texto):
+                    return 2
+                if any(token in texto for token in (
+                    "rally", "racing", "motorvision", "dazn f1", "formula",
+                    "turf", "teletrak", "monterrico", "powernation",
+                    "fierro a fondo", "nitro hd eventos deportivos",
+                    "red bull tv", "pluto tv velocidad",
+                )) or re.search(r"\bf1\b", texto):
+                    return 3
+                return 4
+
+            # Orden estable: dentro de cada bloque temático se conserva el orden
+            # histórico; solo las familias nuevas se colocan en su bloque correcto.
+            orden_familias = sorted(orden_familias, key=prioridad_deportes)
 
         identidades = identidades_originales.get(categoria, set())
         for familia in orden_familias:
@@ -3246,6 +3468,15 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
 
     salida.extend(pendientes)
     return salida
+
+def urls_duplicadas_no_autorizadas(entradas):
+    """Rechaza cualquier URL exacta repetida en la lista principal."""
+    por_url = defaultdict(int)
+    for entrada in entradas:
+        url = (entrada.get("url") or "").strip()
+        if url:
+            por_url[url] += 1
+    return [url for url, cantidad in por_url.items() if cantidad > 1]
 
 def validar_orden_canales(
     lineas_anteriores,
@@ -3333,7 +3564,8 @@ def validar_orden_canales(
             ):
                 index = j + 1 if url else index + 1
                 continue
-            familia = clave_familia_canal(nombre_raw)
+            nombre_familia = nombre_familia_desde_extinf(extinf, nombre_raw)
+            familia = clave_familia_canal(nombre_familia)
             # La auditoría compara el orden de familias, no el orden interno
             # de sus señales: agrupar variantes no debe generar un falso fallo.
             orden_key = familia or nombre or ("id:" + channel_id if channel_id else "")
@@ -4055,12 +4287,14 @@ def agrupar_alternativas_por_identidad(lineas):
     for indices in grupos.values():
         if len(indices) < 2:
             continue
-        ids = {bloques[idx]["id"] for idx in indices if bloques[idx]["id"]}
-        if len(ids) > 1:
+        ids = {bloques[idx]["id"].lower() for idx in indices if bloques[idx]["id"]}
+        # Los IDs hexadecimales largos son channel IDs de Pluto y pueden ser
+        # versiones regionales del mismo canal. IDs EPG numéricos distintos
+        # con el mismo nombre pueden ser señales independientes: no se fusionan.
+        if len(ids) > 1 and not all(re.fullmatch(r"[a-f0-9]{20,}", channel_id) for channel_id in ids):
             continue
         grupo = [bloques[idx] for idx in indices]
         base = next((item["display"] for item in grupo if item["display"]), "")
-        canonical_id = next((item["id"] for item in grupo if item["id"]), "")
         canonical_tvg = next((item["tvg_name"] for item in grupo if item["tvg_name"]), base)
         normalizados, seen_urls = [], set()
         for item in grupo:
@@ -4490,9 +4724,25 @@ def ordenar_informativos(lineas):
         j = i + 1
         while j < len(lineas) and not lineas[j].startswith("#EXTINF"):
             j += 1
-        raw = lineas[inicio:j]
+        raw = list(lineas[inicio:j])
+        nombre_original = extraer_nombre(raw[0])
+        nombre = nombre_canonico_informativos(nombre_original)
+        if nombre != nombre_original:
+            prefijo, separador, _ = raw[0].rpartition(",")
+            if separador:
+                raw[0] = prefijo + separador + nombre
+        prioridad = indice_prioridad_informativos(nombre)
+        # Los canales prioritarios acordados pertenecen siempre a Noticieros,
+        # aunque una fuente externa los entregue en la carpeta de su país.
+        if prioridad is not None:
+            if re.search(r'group-title="[^"]*"', raw[0], re.I):
+                raw[0] = re.sub(
+                    r'group-title="[^"]*"', 'group-title="Noticieros"',
+                    raw[0], count=1, flags=re.I,
+                )
+            elif "," in raw[0]:
+                raw[0] = raw[0].replace(",", ' group-title="Noticieros",', 1)
         categoria = normalizar(extraer_categoria(raw[0]))
-        nombre = extraer_nombre(raw[0])
         es_informativo = categoria in {"noticieros", "informativos"}
         bloques.append({
             "lineas": raw,
