@@ -1,4 +1,7 @@
+from pathlib import Path
 import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 import alimentar_principal as ap
 
@@ -258,6 +261,25 @@ class FamilyGroupingTests(unittest.TestCase):
             "Comedy Central", "Comedy Central en español",
         ])
 
+    def test_pluto_no_reordena_familias_historicas_normales(self):
+        previous = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
+            "https://service.pluto.tv/stable/cine.m3u8",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Opinionsur Cine",Opinionsur Cine',
+            "https://opinionsur.example/live.m3u8",
+        ]
+        current = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Opinionsur Cine",Opinionsur Cine',
+            "https://opinionsur.example/live.m3u8",
+            '#EXTINF:-1 group-title="Cine" tvg-name="Cine",Cine',
+            "https://new-source.example/cine.m3u8",
+        ]
+        result = ap.agrupar_familias_por_categoria(current, previous)
+        names = [line.split(",", 1)[1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, ["Opinionsur Cine", "Cine"])
+
     def test_unnamed_channels_are_not_collapsed_together(self):
         lines = ["#EXTM3U",
                  '#EXTINF:-1 group-title="Test",',
@@ -267,8 +289,10 @@ class FamilyGroupingTests(unittest.TestCase):
         result = ap.agrupar_familias_por_categoria(lines)
         self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 2)
 
-    def test_logo_authorization_whitelist_contains_only_the_nine_requested_names(self):
-        self.assertEqual(len(ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL), 9)
+    def test_logo_authorization_whitelist_contains_only_explicitly_authorized_names(self):
+        self.assertEqual(len(ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL), 11)
+        self.assertIn("Monster Jam", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
+        self.assertIn("American Gladiators", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
         self.assertNotIn("Radio Rancagua FM (720p)", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
         self.assertNotIn("Radio Ritmo FM", ap.NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
 
@@ -366,18 +390,73 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertEqual(entry.count(correct), 2)
         self.assertNotIn("old.example", entry)
 
-    def test_category_order_is_preserved(self):
+    def test_music_families_keep_mtv_vevo_totalmusic_then_group_rest(self):
+        cat = "Música"
+        lines = ["#EXTM3U"]
+        lines += bloque("MTV", categoria=cat)
+        lines += bloque("VEVO Latino", categoria=cat)
+        lines += bloque("Totalmusic 80s", categoria=cat)
+        lines += bloque("Salsa TV", categoria=cat)
+        lines += bloque("Urban TV", categoria=cat)
+        lines += bloque("Salsa TV [Opción 2]", categoria=cat)
+        lines += bloque("The Retro Channel", categoria=cat)
+        lines += bloque("Cumbia TV", categoria=cat)
+        lines += bloque("The Retro Channel [Opción 2]", categoria=cat)
+        result = ap.agrupar_familias_por_categoria(lines, lines)
+        names = [line.rsplit(",", 1)[-1] for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, [
+            "MTV", "VEVO Latino", "Totalmusic 80s",
+            "Salsa TV", "Salsa TV [Opción 2]",
+            "Urban TV",
+            "The Retro Channel", "The Retro Channel [Opción 2]",
+            "Cumbia TV",
+        ])
+
+    def test_country_suffixes_do_not_split_a_franchise(self):
+        self.assertEqual(
+            ap.clave_familia_canal("Vision Musica TV"),
+            ap.clave_familia_canal("Vision Musica TV | PE"),
+        )
+        self.assertEqual(
+            ap.clave_familia_canal("Sport Vision"),
+            ap.clave_familia_canal("Sport Vision | DO"),
+        )
+
+    def test_max_families_group_without_merging_independent_brands(self):
+        self.assertEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAXC Family TV"))
+        self.assertEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAXC Comedy TV"))
+        self.assertNotEqual(ap.clave_familia_canal("MAXC TV"), ap.clave_familia_canal("MAX2 TV"))
+        self.assertEqual(ap.clave_familia_canal("MAXTV Movies"), ap.clave_familia_canal("MAXTV Retro"))
+
+    def test_category_order_is_preserved_when_categories_are_interleaved(self):
         lines = ["#EXTM3U"]
         lines += bloque("Canal A", categoria="Primera")
-        lines += bloque("Canal B", categoria="Primera")
-        lines += bloque("Canal A HD", categoria="Primera")
         lines += bloque("Canal C", categoria="Segunda")
+        lines += bloque("Canal B", categoria="Primera")
+        lines += bloque("Canal D", categoria="Primera")
         result = ap.agrupar_familias_por_categoria(lines)
-        cats = []
-        for line in result:
-            if line.startswith("#EXTINF"):
-                cats.append(ap.normalizar(ap.extraer_categoria(line)))
+        entries = [line for line in result if line.startswith("#EXTINF")]
+        cats = [ap.normalizar(ap.extraer_categoria(line)) for line in entries]
+        names = [ap.extraer_nombre(line) for line in entries]
         self.assertEqual(cats, ["primera", "primera", "primera", "segunda"])
+        self.assertEqual(names, ["Canal A", "Canal B", "Canal D", "Canal C"])
+
+
+
+    def test_urls_duplicadas_no_permite_otros_canales(self):
+        url = "https://example.test/otro-canal.m3u8"
+        texto = "\n".join([
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="otro-id" tvg-name="Otro Canal" group-title="Competencia",Otro Canal',
+            url,
+            '#EXTINF:-1 tvg-id="otro-id" tvg-name="Otro Canal" group-title="Deportes",Otro Canal',
+            url,
+        ])
+        entradas = ap.parsear_m3u(texto)
+        self.assertEqual(ap.urls_duplicadas_no_autorizadas(entradas), [url])
+
+
+
 
 
 if __name__ == "__main__":

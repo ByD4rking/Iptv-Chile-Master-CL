@@ -1,6 +1,18 @@
 name: Validar estructura de fuentes M3U
 
 on:
+  push:
+    branches:
+      - "fix/**"
+    paths:
+      - "scripts/m3u_structure.py"
+      - "scripts/auditar_fuentes.py"
+      - "scripts/test_m3u_structure.py"
+      - "scripts/test_auditar_fuentes.py"
+      - "scripts/validar_orden_carpetas.py"
+      - "scripts/test_orden_carpetas.py"
+      - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+      - ".github/workflows/validar-estructura-m3u.yml"
   pull_request:
     branches:
       - main
@@ -17,6 +29,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: validar-estructura-m3u-${{ github.event.pull_request.head.sha || github.sha }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   validar:
     runs-on: ubuntu-latest
@@ -28,6 +46,8 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
         with:
           python-version: "3.12"
+      - name: Instalar dependencia para probar el alimentador
+        run: python -m pip install requests
       - name: Validar sintaxis
         run: python -m py_compile scripts/m3u_structure.py scripts/auditar_fuentes.py scripts/test_m3u_structure.py scripts/validar_orden_carpetas.py scripts/test_orden_carpetas.py
       - name: Pruebas de estructura M3U

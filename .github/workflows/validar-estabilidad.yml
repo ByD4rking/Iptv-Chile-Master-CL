@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "codex/**"
+      - "fix/**"
     paths:
       - ".github/workflows/**"
       - "IPTV-CHILE-GENERADOR/**"
@@ -27,14 +28,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: validar-estabilidad-${{ github.ref }}-${{ github.sha }}
-  # Una ejecución antigua bloqueada no debe dejar pendiente la validación del último commit.
-  cancel-in-progress: true
+  # Todas las validaciones del mismo PR/branch se ejecutan en cola; no se cancelan entre sí.
+  group: validar-estabilidad-${{ github.event.pull_request.head.sha || github.sha }}
+  queue: max
+  cancel-in-progress: false
 
 jobs:
   validar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -44,8 +46,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar FFmpeg para validar MAGMA Cine/Películas
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Comprobar FFmpeg para validar MAGMA Cine/Películas
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
 
       - name: Instalar dependencias del verificador Pluto
         run: python -m pip install -r pluto/requirements.txt
@@ -56,9 +63,11 @@ jobs:
       - name: Instalar dependencias del verificador M3U
         run: python -m pip install requests urllib3
 
-      - name: Generar y auditar la lista principal en el runner (sin publicar)
+      - name: Ejecutar actualización integral y auditar la lista regenerada (sin publicar)
         run: |
-          python scripts/alimentar_principal.py
+          python scripts/ejecutar_actualizacion_principal.py
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python -m unittest scripts.test_orden_carpetas -v
           python -m unittest discover -s scripts -p 'test_alternativas_principal.py' -v
 
       - name: Guardar M3U generada para inspección
@@ -81,6 +90,11 @@ jobs:
 
       - name: Verificar orden y reconexión de la lista general
         run: python scripts/selftest_reconexion_principal.py
+
+      - name: Validar orden de carpetas y agrupación de franquicias
+        run: |
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python -m unittest scripts.test_orden_carpetas -v
 
       - name: Verificar salud y continuidad de la lista general
         run: python scripts/selftest_health_principal.py
