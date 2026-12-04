@@ -250,6 +250,14 @@ def validate_franchise_layout(text):
     if any(group != "deportes" for group, _name in wwe_entries):
         errors.append("Deportes: los canales WWE no deben quedar en Competencia ni en otra categoría.")
 
+    strongman_positions = [i for i, name in enumerate(sports) if normalize(name).startswith("strongman ") and not normalize(name).startswith("strongman champions league")]
+    strongman_league_positions = [i for i, name in enumerate(sports) if normalize(name).startswith("strongman champions league")]
+    if strongman_positions and strongman_league_positions:
+        if strongman_league_positions != list(range(strongman_league_positions[0], strongman_league_positions[-1] + 1)):
+            errors.append("Deportes: Strongman Champions League debe conservar sus opciones agrupadas.")
+        if strongman_league_positions[0] != strongman_positions[-1] + 1:
+            errors.append("Deportes: Strongman y Strongman Champions League deben quedar como familias separadas y contiguas.")
+
     def sports_bucket(name):
         key = channel_key(name)
         if any(token in key for token in (
