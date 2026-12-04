@@ -3378,6 +3378,9 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
     # el agrupador debe respetarlo en vez de restaurar su orden histórico.
     categorias_orden_intencional = {
         normalizar("Entretenimiento"),
+        # Infantiles recibe prioridades explícitas (Popeye, Los Pitufos, Heidi);
+        # el agrupador no debe restaurar un orden histórico que las deshaga.
+        normalizar("Infantiles"),
         normalizar("Anime"),
         normalizar("Noticieros"),
         normalizar("Informativos"),
