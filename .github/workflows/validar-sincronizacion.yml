@@ -4,7 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      - "fix/**"
     paths:
       - "scripts/alimentar_principal.py"
       - "scripts/sincronizar_complementos.py"
@@ -17,6 +16,7 @@ on:
   push:
     branches:
       - main
+      - "fix/**"
     paths:
       - "scripts/alimentar_principal.py"
       - "scripts/sincronizar_complementos.py"
