@@ -393,6 +393,12 @@ def determinar_destino_iptvsv(categoria, nombre, categorias):
         return None
 
     categoria_norm = normalizar(categoria)
+    nombre_norm = normalizar(nombre or "")
+    # Telemundo Corpus Christi proviene de una fuente que lo etiqueta como
+    # "Telemundo Live Stream Schedule" dentro de Noticieros. Su ubicación
+    # editorial es Entretenimiento Premium y no debe ser reclasificado.
+    if nombre_norm.startswith(("telemundo corpus christi", "telemundo live stream schedule")):
+        return buscar_categoria_existente("Entretenimiento Premium", categorias)
     if categoria_norm == "telemundo noticias" or es_canal_prioritario_informativos(nombre):
         return buscar_categoria_existente("Noticieros", categorias)
 
@@ -595,6 +601,8 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 def categoria_forzada_por_nombre(nombre):
     """Categorías editoriales fijas para canales que no deben volver a CHILE."""
     nombre_norm = normalizar(nombre or "")
+    if nombre_norm.startswith(("telemundo corpus christi", "telemundo live stream schedule")):
+        return "Entretenimiento Premium"
     if nombre_norm.startswith("pauta"):
         return "Noticieros"
     if re.match(r"^chocolate\s*fm\b", nombre_norm):
