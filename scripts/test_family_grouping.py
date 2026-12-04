@@ -528,5 +528,32 @@ class FamilyGroupingTests(unittest.TestCase):
 
 
 
+    def test_tna_wrestling_channels_are_adjacent_but_remain_distinct(self):
+        cat = "Deportes"
+        lines = ["#EXTM3U"]
+        lines += bloque("TNA Wrestling", categoria=cat)
+        lines += bloque("Bellator MMA", categoria=cat)
+        lines += bloque("TNA Wrestling Channel", categoria=cat)
+
+        result = ap.agrupar_familias_por_categoria(lines, lines)
+        names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
+
+        self.assertEqual(names[:2], ["TNA Wrestling", "TNA Wrestling Channel"])
+        self.assertEqual(
+            ap.clave_familia_canal("TNA Wrestling"),
+            ap.clave_familia_canal("TNA Wrestling Channel"),
+        )
+        self.assertNotEqual(
+            ap.nombre_familia_desde_extinf(
+                '#EXTINF:-1 tvg-name="TNA Wrestling" group-title="Deportes",TNA Wrestling',
+                "TNA Wrestling",
+            ),
+            ap.nombre_familia_desde_extinf(
+                '#EXTINF:-1 tvg-name="TNA Wrestling Channel" group-title="Deportes",TNA Wrestling Channel',
+                "TNA Wrestling Channel",
+            ),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
