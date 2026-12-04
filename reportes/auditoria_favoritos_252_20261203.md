@@ -63,3 +63,12 @@ Este informe documenta la clasificación de los 252 registros; la integración a
 ## Corrección terminal de WWE en el orquestador
 
 La sincronización de Pluto volvía a asignar WWE NXT a `Competencia` por la categoría de origen. Se añadió `mover_wwe_a_deportes` como última reclasificación estructural, después de las reconciliaciones y del orden informativo, para dejar todas las señales WWE en `Deportes`, inmediatamente después de TNA. La prueba unitaria reproduce el movimiento desde `Competencia` y verifica que las dos opciones queden juntas en `Deportes`.
+
+## Verificación final de estructura y logos
+
+- Maestra: **4.731 entradas**, **4.731 URLs únicas**, **0 duplicados exactos**.
+- Comparación por URL contra la maestra base: **4.546 registros con logo comparados**, **0 logos existentes modificados**. Se restauró el logo original de Strongman que había sido reemplazado por el logo de Rakuten.
+- Música: **22 MTV**, luego **16 VEVO**, luego **5 Totalmusic**; no hay canales MTV después del bloque VEVO.
+- Películas: ENT (8 señales) → Nitro (2) → MAX (6) → Grjngo / Oeste (2) → resto.
+- WWE: las dos señales quedan en Deportes.
+- RCN Más: tres señales contiguas en Entretenimiento Premium.
