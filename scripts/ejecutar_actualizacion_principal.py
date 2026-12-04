@@ -378,6 +378,8 @@ def main():
     ordered_lines = priorizar_history_documentales(ordered_lines)
     ordered_lines = alimentador.ordenar_informativos(ordered_lines)
     ordered_lines, wwe_reubicados_finales = alimentador.mover_wwe_a_deportes(ordered_lines)
+    # La agrupación terminal puede alterar el orden de Anime; reaplicarlo al final.
+    ordered_lines = alimentador.ordenar_anime_alfabeticamente(ordered_lines)
     validar_orden_categorias(ordered_lines)
     validar_prioridad_history_documentales(ordered_lines)
     validar_logos_chile_tv(ordered_lines, original_lines)
