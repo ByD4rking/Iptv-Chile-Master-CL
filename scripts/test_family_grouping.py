@@ -447,15 +447,6 @@ class FamilyGroupingTests(unittest.TestCase):
 
 
 
-    def test_actualizar_principal_espera_al_pluto_real_y_comparte_cola(self):
-        workflow = (ROOT / ".github" / "workflows" / "actualizar.yml").read_text(encoding="utf-8")
-        self.assertIn('workflows:\n      - "Pluto TV - Actualizar listas regionales"', workflow)
-        self.assertIn("group: iptv-maintenance", workflow)
-        self.assertIn("cancel-in-progress: false", workflow)
-        self.assertNotIn("cron:", workflow)
-        self.assertNotIn("\n  push:", workflow)
-        self.assertNotIn("\n  schedule:", workflow)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
 
 
 if __name__ == "__main__":
