@@ -437,6 +437,40 @@ class FamilyGroupingTests(unittest.TestCase):
             "RCN Más [Opción 3]", "RCN Nuestra Tele HD",
         ])
 
+    def test_infantile_priority_survives_family_grouping(self):
+        cat = "Infantiles"
+        original = ["#EXTM3U"]
+        original += bloque("Looney Tunes", categoria=cat)
+        original += bloque("El Pájaro Loco", categoria=cat)
+        original += bloque("Popeye", categoria=cat)
+        original += bloque("Los Pitufos", categoria=cat)
+        original += bloque("Heidi", categoria=cat)
+        current = ["#EXTM3U"]
+        current += bloque("Popeye", categoria=cat)
+        current += bloque("Los Pitufos", categoria=cat)
+        current += bloque("Heidi", categoria=cat)
+        current += bloque("Looney Tunes", categoria=cat)
+        current += bloque("El Pájaro Loco", categoria=cat)
+        result = ap.agrupar_familias_por_categoria(current, original)
+        names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, [
+            "Popeye", "Los Pitufos", "Heidi", "Looney Tunes", "El Pájaro Loco",
+        ])
+
+    def test_country_family_order_is_restored_after_source_insertions(self):
+        cat = "República Dominicana"
+        original = ["#EXTM3U"]
+        original += bloque("Orbit TV", categoria=cat)
+        original += bloque("Acento TV", categoria=cat)
+        original += bloque("Elias Piña TV", categoria=cat)
+        current = ["#EXTM3U"]
+        current += bloque("Elias Piña TV", categoria=cat)
+        current += bloque("Orbit TV", categoria=cat)
+        current += bloque("Acento TV", categoria=cat)
+        result = ap.agrupar_familias_por_categoria(current, original)
+        names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, ["Orbit TV", "Acento TV", "Elias Piña TV"])
+
     def test_country_suffixes_do_not_split_a_franchise(self):
         self.assertEqual(
             ap.clave_familia_canal("Vision Musica TV"),
