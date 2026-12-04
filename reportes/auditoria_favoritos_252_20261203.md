@@ -59,3 +59,7 @@ No se eliminaron señales existentes por esta clasificación.
 - Logos existentes: preservados
 
 Este informe documenta la clasificación de los 252 registros; la integración aún debe superar las Actions del PR antes de considerarse cerrada.
+
+## Corrección terminal de WWE en el orquestador
+
+La sincronización de Pluto volvía a asignar WWE NXT a `Competencia` por la categoría de origen. Se añadió `mover_wwe_a_deportes` como última reclasificación estructural, después de las reconciliaciones y del orden informativo, para dejar todas las señales WWE en `Deportes`, inmediatamente después de TNA. La prueba unitaria reproduce el movimiento desde `Competencia` y verifica que las dos opciones queden juntas en `Deportes`.
