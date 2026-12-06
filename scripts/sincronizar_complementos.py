@@ -748,8 +748,9 @@ def _prioritize_historical_primary_urls(
             block["raw"] = [extinf] + block.get("extras", []) + ([block["url"]] if block.get("url") else [])
             normalized.append(block)
 
-        replacements[id(group[0])] = normalized
-        omitted.update(id(block) for block in normalized[1:])
+        anchor_block = min(group, key=lambda block: positions[id(block)])
+        replacements[id(anchor_block)] = normalized
+        omitted.update(id(block) for block in normalized if id(block) != id(anchor_block))
 
     if not replacements:
         return lines
