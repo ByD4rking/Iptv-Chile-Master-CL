@@ -639,5 +639,32 @@ class FamilyGroupingTests(unittest.TestCase):
         ])
 
 
+    def test_historical_primary_url_stays_option_one_after_family_reordering(self):
+        def entry(display, url):
+            return [
+                f'#EXTINF:-1 tvg-name="BabyFirst SD" group-title="Infantiles",{display}',
+                url,
+            ]
+
+        original = ["#EXTM3U"]
+        original += entry("BabyFirstSD", "https://master.example/babyfirst.m3u8?token=old")
+        original += entry("BabyFirstSD [Opción 2]", "https://backup.example/babyfirst.m3u8")
+
+        current = ["#EXTM3U"]
+        current += entry("BabyFirstSD", "https://backup.example/babyfirst.m3u8")
+        current += entry("BabyFirstSD [Opción 2]", "https://master.example/babyfirst.m3u8?token=new")
+
+        result = sc._prioritize_historical_primary_urls(current, original)
+        parsed = []
+        for index, line in enumerate(result):
+            if line.startswith("#EXTINF") and "BabyFirst" in line:
+                parsed.append((line.rsplit(",", 1)[-1], result[index + 1]))
+
+        self.assertEqual(parsed, [
+            ("BabyFirstSD", "https://master.example/babyfirst.m3u8?token=new"),
+            ("BabyFirstSD [Opción 2]", "https://backup.example/babyfirst.m3u8"),
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()
