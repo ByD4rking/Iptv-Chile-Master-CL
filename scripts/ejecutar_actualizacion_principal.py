@@ -26,6 +26,7 @@ from calidad_magma_cine import (
 from sincronizar_complementos import (
     _group_and_label_alternatives,
     _group_azteca_tnt_premium,
+    _prioritize_historical_primary_urls,
     _prioritize_infantiles,
     normalizar_nombres_solicitados,
     quitar_los_pitufos_es,
@@ -377,6 +378,7 @@ def main():
     ordered_lines = alimentador.agrupar_familias_por_categoria(ordered_lines, original_lines)
     ordered_lines = _prioritize_infantiles(ordered_lines, original_lines)
     ordered_lines = _group_azteca_tnt_premium(ordered_lines)
+    ordered_lines = _prioritize_historical_primary_urls(ordered_lines, original_lines)
     ordered_lines = priorizar_history_documentales(ordered_lines)
     ordered_lines = alimentador.ordenar_informativos(ordered_lines)
     ordered_lines, wwe_reubicados_finales = alimentador.mover_wwe_a_deportes(ordered_lines)
