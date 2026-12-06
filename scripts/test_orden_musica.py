@@ -103,6 +103,28 @@ class MusicOrderTests(unittest.TestCase):
             3,
         )
 
+    def test_preserves_distinct_xumo_channels_sharing_path(self):
+        lines = ["#EXTM3U"]
+        lines += bloque(
+            "Concert Channel (Internacional)",
+            "Música",
+            "https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99992075",
+        )
+        lines += bloque(
+            "TikTok Radio Brasil (1080p)",
+            "Música",
+            "https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99992529",
+        )
+
+        result = ap.ordenar_musica_y_mover_mtv_hd(lines)
+        parsed = entradas(result)
+        music = [item for item in parsed if item["grupo"] == "Música"]
+
+        self.assertEqual(
+            [item["display"] for item in music],
+            ["Concert Channel (Internacional)", "TikTok Radio Brasil (1080p)"],
+        )
+
     def test_music_order_is_idempotent(self):
         lines = ["#EXTM3U"]
         lines += bloque("MTV", "Música", "https://example.com/mtv")
