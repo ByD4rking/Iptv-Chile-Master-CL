@@ -594,5 +594,50 @@ class FamilyGroupingTests(unittest.TestCase):
         ])
 
 
+    def test_moves_remaining_azteca_uno_and_tnt_novelas_into_premium_families(self):
+        lines = ["#EXTM3U"]
+        lines += [
+            '#EXTINF:-1 group-title="Entretenimiento" tvg-name="Azteca Internacional",Azteca Internacional',
+            "https://example.com/azteca-internacional.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento" tvg-name="Azteca UNO -1 hora",Azteca UNO -1 hora',
+            "https://example.com/azteca-uno-1h.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento" tvg-name="Azteca UNO -1 hora",Azteca UNO -1 hora [Opción 2]',
+            "https://example.com/azteca-uno-1h-2.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento" tvg-name="TNT Novelas",TNT Novelas (1080p)',
+            "https://example.com/tnt-novelas-1080.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="TNT Series HD",TNT Series HD',
+            "https://example.com/tnt-series.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="TNT Novelas HD",TNT Novelas HD',
+            "https://example.com/tnt-novelas-hd.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca Internacional HD",Azteca Internacional HD',
+            "https://example.com/azteca-int-hd.m3u8",
+            '#EXTINF:-1 group-title="Entretenimiento Premium" tvg-name="Azteca UNO SD",Azteca UNO SD',
+            "https://example.com/azteca-uno-sd.m3u8",
+        ]
+        result = sc._group_azteca_tnt_premium(lines)
+        entries = []
+        for index, line in enumerate(result):
+            if line.startswith("#EXTINF"):
+                name = line.rsplit(",", 1)[-1]
+                category = (line.split('group-title="', 1)[1].split('"', 1)[0]
+                            if 'group-title="' in line else "")
+                url = result[index + 1] if index + 1 < len(result) else ""
+                entries.append((name, category, url))
+
+        moved_names = {"Azteca Internacional", "Azteca UNO -1 hora",
+                       "Azteca UNO -1 hora [Opción 2]", "TNT Novelas (1080p)"}
+        moved = [item for item in entries if item[0] in moved_names]
+        self.assertEqual(len(moved), 4)
+        self.assertTrue(all(item[1] == "Entretenimiento Premium" for item in moved))
+        tnt_names = [item[0] for item in entries if item[0].startswith("TNT ")]
+        self.assertEqual(tnt_names, ["TNT Series HD", "TNT Novelas HD", "TNT Novelas (1080p)"])
+        azteca_names = [item[0] for item in entries if item[0].startswith("Azteca ")]
+        self.assertEqual(azteca_names, [
+            "Azteca Internacional HD", "Azteca UNO SD",
+            "Azteca Internacional", "Azteca UNO -1 hora",
+            "Azteca UNO -1 hora [Opción 2]",
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()
