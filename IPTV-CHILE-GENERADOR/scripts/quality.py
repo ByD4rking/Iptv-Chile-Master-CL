@@ -702,6 +702,10 @@ def main():
             state["last_error"] = result.get("error") or result.get("playback_error")
             if state["consecutive_failures"] >= ENDPOINT_QUARANTINE_AFTER:
                 state["quarantine_until"] = (datetime.now(timezone.utc) + timedelta(hours=ENDPOINT_QUARANTINE_HOURS)).isoformat()
+        elif result.get("failure_class") == "not_found_candidate":
+            # Un 404/410 aislado queda registrado como candidato, no como caída confirmada.
+            state["last_not_found_candidate_error"] = result.get("error") or result.get("playback_error")
+            state["last_not_found_candidate_at"] = checked_at
         else:
             # Un 403, timeout, 5xx o error de red no suma fallos consecutivos.
             state["last_transient_error"] = result.get("error") or result.get("playback_error")
