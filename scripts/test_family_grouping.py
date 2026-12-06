@@ -633,8 +633,8 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertEqual(tnt_names, ["TNT Series HD", "TNT Novelas HD", "TNT Novelas (1080p)"])
         azteca_names = [item[0] for item in entries if item[0].startswith("Azteca ")]
         self.assertEqual(azteca_names, [
-            "Azteca Internacional HD", "Azteca UNO SD",
-            "Azteca Internacional", "Azteca UNO -1 hora",
+            "Azteca Internacional HD", "Azteca Internacional",
+            "Azteca UNO SD", "Azteca UNO -1 hora",
             "Azteca UNO -1 hora [Opción 2]",
         ])
 
