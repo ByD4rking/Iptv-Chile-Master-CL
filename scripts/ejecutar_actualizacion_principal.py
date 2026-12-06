@@ -384,7 +384,7 @@ def main():
     ordered_lines, wwe_reubicados_finales = alimentador.mover_wwe_a_deportes(ordered_lines)
     # La agrupación terminal puede alterar el orden de Anime; reaplicarlo al final.
     ordered_lines = alimentador.ordenar_anime_alfabeticamente(ordered_lines)
-    ordered_lines = alimentador.ordenar_musica_y_mover_mtv_hd(ordered_lines)
+    ordered_lines = alimentador.ordenar_musica_y_mover_mtv_hd(ordered_lines, original_lines)
     print("[ORQUESTADOR] Música terminal: MTV > VEVO Pluto USA > VEVO resto > Totalmusic > franquicias; MTV HD máximo 3.")
     validar_orden_categorias(ordered_lines)
     validar_prioridad_history_documentales(ordered_lines)
