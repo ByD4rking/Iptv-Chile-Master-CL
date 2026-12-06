@@ -474,11 +474,37 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
     return output
 
 
-def _prioritize_infantiles(lines: list[str]) -> list[str]:
-    """Deja Popeye, Los Pitufos y Heidi al inicio de Infantiles, en ese orden."""
+def _prioritize_infantiles(
+    lines: list[str],
+    original_lines: list[str] | None = None,
+) -> list[str]:
+    """Prioriza Popeye, Los Pitufos y Heidi sin degradar la URL principal histórica."""
     prefix, blocks, trailing = _read_blocks(lines)
     targets = ("popeye", "los pitufos", "heidi")
     selected: dict[str, list[dict]] = {name: [] for name in targets}
+
+    def stable_url(url: str) -> str:
+        channel_id = ap.extraer_pluto_id(url or "")
+        return f"pluto:{channel_id.lower()}" if channel_id else (url or "").strip()
+
+    original_order: dict[str, dict[str, int]] = {name: {} for name in targets}
+    original_base_display: dict[str, str] = {}
+    if original_lines:
+        _, original_blocks, _ = _read_blocks(original_lines)
+        for block in original_blocks:
+            if ap.normalizar(ap.extraer_categoria(block["extinf"])) not in {"infantiles", "infantil"}:
+                continue
+            name = ap.normalizar(_without_option_suffix(ap.extraer_nombre(block["extinf"])))
+            target = next((item for item in targets if name == item or name.startswith(item + " ")), None)
+            if not target or not block.get("url"):
+                continue
+            key = stable_url(block["url"])
+            if key and key not in original_order[target]:
+                original_order[target][key] = len(original_order[target])
+            display = ap.extraer_nombre(block["extinf"])
+            if display and not _has_option_suffix(display) and target not in original_base_display:
+                original_base_display[target] = _clean_channel_display(display)
+
     for block in blocks:
         if ap.normalizar(ap.extraer_categoria(block["extinf"])) not in {"infantiles", "infantil"}:
             continue
@@ -491,13 +517,64 @@ def _prioritize_infantiles(lines: list[str]) -> list[str]:
     moving_ids = {id(block) for group in selected.values() for block in group}
     if not moving_ids:
         return lines
+
+    for target, group in selected.items():
+        if not group:
+            continue
+        order = original_order[target]
+        positions = {id(block): index for index, block in enumerate(group)}
+
+        def option_number(block: dict) -> int:
+            display = ap.extraer_nombre(block["extinf"])
+            match = re.search(
+                r"(?:\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*(\d+)\s*\]|"
+                r"\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*(\d+)\s*\)|"
+                r"\s+(?:opc(?:i[oó]n)?\.?|option)\s*(\d+))$",
+                display,
+                re.I,
+            )
+            if not match:
+                return 0
+            return int(next(value for value in match.groups() if value))
+
+        def primary_order(block: dict) -> tuple[int, int, int]:
+            key = stable_url(block.get("url", ""))
+            if key in order:
+                return (0, order[key], positions[id(block)])
+            number = option_number(block)
+            return (1, number if number else 0, positions[id(block)])
+
+        group.sort(key=primary_order)
+
+        # Si existe una referencia histórica, sus URLs determinan cuál sigue
+        # siendo la señal principal incluso cuando Pluto renueva el JWT.
+        if order:
+            base_display = original_base_display.get(
+                target,
+                _clean_channel_display(ap.extraer_nombre(group[0]["extinf"])),
+            )
+            for index, block in enumerate(group, start=1):
+                label = base_display if index == 1 else f"{base_display} [Opción {index}]"
+                extinf = _set_display_name(block["extinf"], label)
+                block["extinf"] = extinf
+                block["raw"] = [extinf] + block.get("extras", []) + ([block["url"]] if block.get("url") else [])
+
     remaining = [block for block in blocks if id(block) not in moving_ids]
-    first_kids = next((i for i, block in enumerate(remaining) if ap.normalizar(ap.extraer_categoria(block["extinf"])) in {"infantiles", "infantil"}), len(remaining))
+    first_kids = next(
+        (
+            i for i, block in enumerate(remaining)
+            if ap.normalizar(ap.extraer_categoria(block["extinf"])) in {"infantiles", "infantil"}
+        ),
+        len(remaining),
+    )
     ordered_targets = [block for target in targets for block in selected[target]]
     blocks = remaining[:first_kids] + ordered_targets + remaining[first_kids:]
     output = list(prefix)
     for block in blocks:
-        output.extend(block.get("raw") or ([block["extinf"]] + block["extras"] + ([block["url"]] if block.get("url") else [])))
+        output.extend(
+            block.get("raw")
+            or ([block["extinf"]] + block["extras"] + ([block["url"]] if block.get("url") else []))
+        )
     output.extend(trailing)
     return output
 
