@@ -4747,12 +4747,8 @@ def ordenar_anime_alfabeticamente(lineas):
         salida.extend(elegido["lineas"])
     return salida
 
-def ordenar_musica_y_mover_mtv_hd(lineas):
-    """Agrupa Música: MTV, VEVO Pluto USA, resto de VEVO, Totalmusic y franquicias.
-
-    También recupera los canales MTV que hayan quedado en Entretenimiento Premium.
-    Para MTV HD conserva como máximo tres URLs distintas, respetando el orden actual.
-    """
+def ordenar_musica_y_mover_mtv_hd(lineas, original_lines=None):
+    """Agrupa Música y limita altas nuevas de MTV HD sin perder URLs históricas."""
     prefijo, bloques = [], []
 
     def nombre_canal(extinf):
@@ -4768,6 +4764,9 @@ def ordenar_musica_y_mover_mtv_hd(lineas):
             ),
             "",
         )
+
+    def identidad_url(url):
+        return (url or "").strip().split("?", 1)[0].rstrip("/")
 
     i = 0
     while i < len(lineas):
@@ -4798,6 +4797,11 @@ def ordenar_musica_y_mover_mtv_hd(lineas):
     categoria_musica = normalizar("Música")
     musica_original = []
     mtv_movidos = []
+    urls_actuales = {
+        identidad_url(bloque["url"])
+        for bloque in bloques
+        if bloque.get("url")
+    }
 
     for bloque in bloques:
         nombre_norm = normalizar(bloque["nombre"])
@@ -4817,24 +4821,65 @@ def ordenar_musica_y_mover_mtv_hd(lineas):
         if bloque["categoria"] == categoria_musica:
             musica_original.append(bloque)
             continue
+
+    # Reincorporar desde la instantánea original las MTV HD históricas que una
+    # etapa anterior pudiera haber recortado. Las altas nuevas siguen limitadas.
+    mtv_historicas = set()
+    if original_lines:
+        i = 0
+        while i < len(original_lines):
+            if not original_lines[i].startswith("#EXTINF"):
+                i += 1
+                continue
+            j = i + 1
+            while j < len(original_lines) and not original_lines[j].startswith("#EXTINF"):
+                j += 1
+            raw = list(original_lines[i:j])
+            extinf = raw[0]
+            name = nombre_canal(extinf)
+            url = url_bloque(raw)
+            if normalizar(name) == "mtv hd" and url:
+                identity = identidad_url(url)
+                mtv_historicas.add(identity)
+                if identity not in urls_actuales:
+                    raw[0] = re.sub(
+                        r'group-title="[^"]*"',
+                        'group-title="Música"',
+                        raw[0],
+                        count=1,
+                        flags=re.I,
+                    )
+                    mtv_movidos.append(
+                        {
+                            "lineas": raw,
+                            "categoria": categoria_musica,
+                            "nombre": name,
+                            "url": url,
+                            "moved_mtv": True,
+                        }
+                    )
+                    urls_actuales.add(identity)
+            i = j
+
     # Mantener las entradas existentes primero y añadir después las MTV recuperadas.
     musica_completa = musica_original + mtv_movidos
     musica_filtrada = []
     urls_vistas = set()
-    mtv_hd_key = "mtv hd"
     mtv_hd_conservadas = 0
 
     for bloque in musica_completa:
         nombre_norm = normalizar(bloque["nombre"])
         url = bloque["url"]
-        if url and url in urls_vistas:
+        identity = identidad_url(url)
+        if identity and identity in urls_vistas:
             continue
-        if nombre_norm == mtv_hd_key:
-            if mtv_hd_conservadas >= 3:
+        if nombre_norm == "mtv hd":
+            es_historica = identity in mtv_historicas
+            if not es_historica and mtv_hd_conservadas >= 3:
                 continue
             mtv_hd_conservadas += 1
-        if url:
-            urls_vistas.add(url)
+        if identity:
+            urls_vistas.add(identity)
         musica_filtrada.append(bloque)
 
     def prioridad_musica(bloque):
