@@ -1,9 +1,12 @@
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import alimentar_principal as ap
+import sincronizar_complementos as sc
 
 
 def bloque(nombre, categoria="Entretenimiento", url=None):
@@ -553,6 +556,42 @@ class FamilyGroupingTests(unittest.TestCase):
                 "TNA Wrestling Channel",
             ),
         )
+
+
+    def test_los_pitufos_preserves_master_url_before_options_after_pipeline_reordering(self):
+        def entry(display, url):
+            return [
+                f'#EXTINF:-1 tvg-name="Los Pitufos" group-title="Infantiles",{display}',
+                url,
+            ]
+
+        original = ["#EXTM3U"]
+        original += entry(
+            "Los Pitufos",
+            "https://pluto.example/channel/68a3a97fd8f7693ae3f8575f/master.m3u8?jwt=old",
+        )
+        original += entry("Los Pitufos [Opción 2]", "https://example.com/pitufos-2.m3u8")
+        original += entry("Los Pitufos [Opción 3]", "https://example.com/pitufos-3.m3u8")
+
+        current = ["#EXTM3U"]
+        current += entry("Los Pitufos [Opción 3]", "https://example.com/pitufos-3.m3u8")
+        current += entry(
+            "Los Pitufos [Opción 3]",
+            "https://pluto.example/channel/68a3a97fd8f7693ae3f8575f/master.m3u8?jwt=new",
+        )
+        current += entry("Los Pitufos", "https://example.com/pitufos-2.m3u8")
+
+        result = sc._prioritize_infantiles(current, original)
+        parsed = []
+        for index, line in enumerate(result):
+            if line.startswith("#EXTINF") and "Los Pitufos" in line:
+                parsed.append((line.rsplit(",", 1)[-1], result[index + 1]))
+
+        self.assertEqual(parsed, [
+            ("Los Pitufos", "https://pluto.example/channel/68a3a97fd8f7693ae3f8575f/master.m3u8?jwt=new"),
+            ("Los Pitufos [Opción 2]", "https://example.com/pitufos-2.m3u8"),
+            ("Los Pitufos [Opción 3]", "https://example.com/pitufos-3.m3u8"),
+        ])
 
 
 if __name__ == "__main__":
