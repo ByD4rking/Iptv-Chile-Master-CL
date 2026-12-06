@@ -374,7 +374,7 @@ def main():
     # Barrera editorial terminal: el blindaje de logos puede reconstruir bloques.
     # Reaplicar orden de familias, prioridades y WWE después de todas las mutaciones.
     ordered_lines = alimentador.agrupar_familias_por_categoria(ordered_lines, original_lines)
-    ordered_lines = _prioritize_infantiles(ordered_lines)
+    ordered_lines = _prioritize_infantiles(ordered_lines, original_lines)
     ordered_lines = priorizar_history_documentales(ordered_lines)
     ordered_lines = alimentador.ordenar_informativos(ordered_lines)
     ordered_lines, wwe_reubicados_finales = alimentador.mover_wwe_a_deportes(ordered_lines)
