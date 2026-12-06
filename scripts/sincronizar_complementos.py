@@ -662,6 +662,112 @@ def _group_azteca_tnt_premium(lines: list[str]) -> list[str]:
     return output
 
 
+def _prioritize_historical_primary_urls(
+    lines: list[str],
+    original_lines: list[str],
+) -> list[str]:
+    """Restaura como opción 1 la URL histórica de cada familia que siga presente."""
+    prefix, blocks, trailing = _read_blocks(lines)
+    _, original_blocks, _ = _read_blocks(original_lines)
+
+    def stable_url(url: str) -> str:
+        # Quitar tokens/consultas variables conserva la identidad de la ruta,
+        # pero distingue Pluto stitcher de jmp2 para un mismo channel ID.
+        return (url or "").strip().split("?", 1)[0].rstrip("/")
+
+    def key_for(block: dict) -> tuple[str, str] | None:
+        category = ap.normalizar(ap.extraer_categoria(block["extinf"]))
+        display = _without_option_suffix(ap.extraer_nombre(block["extinf"]))
+        name = ap.normalizar_nombre_canal(display)
+        if not category or not name or not block.get("url"):
+            return None
+        return category, name
+
+    original_order: dict[tuple[str, str], list[str]] = defaultdict(list)
+    original_base: dict[tuple[str, str], str] = {}
+    for block in original_blocks:
+        key = key_for(block)
+        if not key:
+            continue
+        identity = stable_url(block["url"])
+        if identity and identity not in original_order[key]:
+            original_order[key].append(identity)
+        display = ap.extraer_nombre(block["extinf"])
+        if display and not _has_option_suffix(display) and key not in original_base:
+            original_base[key] = _clean_channel_display(display)
+
+    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for block in blocks:
+        key = key_for(block)
+        if key:
+            groups[key].append(block)
+
+    replacements: dict[int, list[dict]] = {}
+    omitted: set[int] = set()
+    for key, group in groups.items():
+        if len(group) < 2:
+            continue
+        ids = {
+            re.search(r'tvg-id="([^"]*)"', block["extinf"], re.I).group(1).strip().lower()
+            for block in group
+            if re.search(r'tvg-id="([^"]*)"', block["extinf"], re.I)
+        }
+        if len(ids) > 1 and not all(re.fullmatch(r"[a-f0-9]{20,}", value) for value in ids):
+            continue
+        order = original_order.get(key, [])
+        if not order:
+            continue
+
+        positions = {id(block): index for index, block in enumerate(group)}
+        order_map = {url: index for index, url in enumerate(order)}
+        if not any(stable_url(block["url"]) in order_map for block in group):
+            continue
+        group.sort(
+            key=lambda block: (
+                0 if stable_url(block["url"]) in order_map else 1,
+                order_map.get(stable_url(block["url"]), len(order)),
+                positions[id(block)],
+            )
+        )
+
+        base_display = original_base.get(key) or _clean_channel_display(ap.extraer_nombre(group[0]["extinf"]))
+        normalized: list[dict] = []
+        for index, block in enumerate(group, start=1):
+            current_display = ap.extraer_nombre(block["extinf"])
+            quality = re.search(
+                r"\s*(?:\(\s*(?:2160p|1440p|1080p|720p|576p|540p|480p)\s*\)|"
+                r"\s+(?:2160p|1440p|1080p|720p|576p|540p|480p))$",
+                current_display,
+                re.I,
+            )
+            label = base_display + (quality.group(0) if quality else "")
+            if index > 1:
+                label += f" [Opción {index}]"
+            extinf = _set_display_name(block["extinf"], label)
+            block["extinf"] = extinf
+            block["raw"] = [extinf] + block.get("extras", []) + ([block["url"]] if block.get("url") else [])
+            normalized.append(block)
+
+        replacements[id(group[0])] = normalized
+        omitted.update(id(block) for block in normalized[1:])
+
+    if not replacements:
+        return lines
+
+    output = list(prefix)
+    for block in blocks:
+        if id(block) in omitted:
+            continue
+        replacement = replacements.get(id(block))
+        for item in replacement or [block]:
+            output.extend(
+                item.get("raw")
+                or ([item["extinf"]] + item.get("extras", []) + ([item["url"]] if item.get("url") else []))
+            )
+    output.extend(trailing)
+    return output
+
+
 def _set_attr(extinf: str, key: str, value: str) -> str:
     if not value:
         return extinf
