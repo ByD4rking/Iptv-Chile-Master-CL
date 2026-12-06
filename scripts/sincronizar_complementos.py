@@ -582,39 +582,56 @@ def _prioritize_infantiles(
 def _group_azteca_tnt_premium(lines: list[str]) -> list[str]:
     """Reúne en Entretenimiento Premium las variantes pendientes de Azteca y TNT Novelas."""
     prefix, blocks, trailing = _read_blocks(lines)
-    moved_azteca: list[dict] = []
+    moved_azteca_internacional: list[dict] = []
+    moved_azteca_uno: list[dict] = []
     moved_tnt: list[dict] = []
     remaining: list[dict] = []
 
     for block in blocks:
         category = ap.normalizar(ap.extraer_categoria(block["extinf"]))
         name = ap.normalizar(_without_option_suffix(ap.extraer_nombre(block["extinf"])))
-        move_azteca = category == "entretenimiento" and (
-            name == "azteca internacional" or name.startswith("azteca uno -1 hora")
-        )
+        move_internacional = category == "entretenimiento" and name == "azteca internacional"
+        move_uno = category == "entretenimiento" and name.startswith("azteca uno -1 hora")
         move_tnt = category == "entretenimiento" and name.startswith("tnt novelas")
-        if not (move_azteca or move_tnt):
+        if not (move_internacional or move_uno or move_tnt):
             remaining.append(block)
             continue
 
         extinf = _set_attr(block["extinf"], "group-title", "Entretenimiento Premium")
         block["extinf"] = extinf
         block["raw"] = [extinf] + block.get("extras", []) + ([block["url"]] if block.get("url") else [])
-        (moved_tnt if move_tnt else moved_azteca).append(block)
+        if move_tnt:
+            moved_tnt.append(block)
+        elif move_internacional:
+            moved_azteca_internacional.append(block)
+        else:
+            moved_azteca_uno.append(block)
 
-    if not moved_azteca and not moved_tnt:
+    if not moved_azteca_internacional and not moved_azteca_uno and not moved_tnt:
         return lines
 
-    last_azteca = -1
+    last_azteca_internacional = -1
+    last_azteca_uno = -1
     last_tnt = -1
+    last_premium = -1
     for index, block in enumerate(remaining):
         if ap.normalizar(ap.extraer_categoria(block["extinf"])) != "entretenimiento premium":
             continue
+        last_premium = index
         name = ap.normalizar(_without_option_suffix(ap.extraer_nombre(block["extinf"])))
-        if name.startswith(("azteca internacional", "azteca uno", "azcorazon")):
-            last_azteca = index
+        if name.startswith("azteca internacional"):
+            last_azteca_internacional = index
+        if name.startswith("azteca uno"):
+            last_azteca_uno = index
         if name.startswith(("tnt series", "tnt novelas")):
             last_tnt = index
+
+    def append_group(output: list[str], group: list[dict]) -> None:
+        for item in group:
+            output.extend(
+                item.get("raw")
+                or ([item["extinf"]] + item.get("extras", []) + ([item["url"]] if item.get("url") else []))
+            )
 
     output = list(prefix)
     for index, block in enumerate(remaining):
@@ -622,41 +639,32 @@ def _group_azteca_tnt_premium(lines: list[str]) -> list[str]:
             block.get("raw")
             or ([block["extinf"]] + block.get("extras", []) + ([block["url"]] if block.get("url") else []))
         )
-        if index == last_tnt and moved_tnt:
-            for item in moved_tnt:
-                output.extend(item.get("raw") or [item["extinf"]] + item.get("extras", []) + ([item["url"]] if item.get("url") else []))
-        if index == last_azteca and moved_azteca:
-            for item in moved_azteca:
-                output.extend(item.get("raw") or [item["extinf"]] + item.get("extras", []) + ([item["url"]] if item.get("url") else []))
+        if index == last_tnt:
+            append_group(output, moved_tnt)
+        if index == last_azteca_internacional:
+            append_group(output, moved_azteca_internacional)
+        if index == last_azteca_uno:
+            append_group(output, moved_azteca_uno)
 
-    # Si aún no existía una familia de referencia, no perder la variante:
-    # incorporarla al final de la categoría Premium, antes de otras categorías.
-    if last_tnt < 0 and moved_tnt or last_azteca < 0 and moved_azteca:
+    # Si una familia no tiene ancla, insertarla al cierre de la categoría Premium.
+    if (
+        (moved_tnt and last_tnt < 0)
+        or (moved_azteca_internacional and last_azteca_internacional < 0)
+        or (moved_azteca_uno and last_azteca_uno < 0)
+    ):
         rebuilt = list(prefix)
-        inserted_tnt = inserted_azteca = False
-        for block in remaining:
+        for index, block in enumerate(remaining):
             rebuilt.extend(
                 block.get("raw")
                 or ([block["extinf"]] + block.get("extras", []) + ([block["url"]] if block.get("url") else []))
             )
-            if (
-                not inserted_tnt
-                and last_tnt < 0
-                and ap.normalizar(ap.extraer_categoria(block["extinf"])) == "entretenimiento premium"
-                and moved_tnt
-            ):
-                for item in moved_tnt:
-                    rebuilt.extend(item.get("raw") or [item["extinf"]] + item.get("extras", []) + ([item["url"]] if item.get("url") else []))
-                inserted_tnt = True
-            if (
-                not inserted_azteca
-                and last_azteca < 0
-                and ap.normalizar(ap.extraer_categoria(block["extinf"])) == "entretenimiento premium"
-                and moved_azteca
-            ):
-                for item in moved_azteca:
-                    rebuilt.extend(item.get("raw") or [item["extinf"]] + item.get("extras", []) + ([item["url"]] if item.get("url") else []))
-                inserted_azteca = True
+            if index == last_premium:
+                if moved_tnt and last_tnt < 0:
+                    append_group(rebuilt, moved_tnt)
+                if moved_azteca_internacional and last_azteca_internacional < 0:
+                    append_group(rebuilt, moved_azteca_internacional)
+                if moved_azteca_uno and last_azteca_uno < 0:
+                    append_group(rebuilt, moved_azteca_uno)
         output = rebuilt
     output.extend(trailing)
     return output
