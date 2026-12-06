@@ -4391,8 +4391,23 @@ def agrupar_alternativas_por_identidad(lineas):
             legacy_logo = re.search(r'(?<![\w-])logo="([^"]*)"', extinf, re.I)
             if (not current_logo or not current_logo.group(1).strip()) and legacy_logo and legacy_logo.group(1).strip():
                 extinf = set_attr(extinf, "tvg-logo", legacy_logo.group(1).strip())
-            # Conservar la calidad declarada de cada URL al renumerar alternativas.
-            label = item["display"] if not normalizados else f'{item["display"]} [Opción {len(normalizados) + 1}]'
+            # Unificar el nombre visible con la variante principal, pero conservar
+            # la resolución explícita de cada URL cuando la fuente la declara.
+            quality_suffix = re.search(
+                r"\\s*(?:\\(\\s*(?:2160p|1440p|1080p|720p|576p|540p|480p)\\s*\\)|"
+                r"\\s+(?:2160p|1440p|1080p|720p|576p|540p|480p))$",
+                item["display"],
+                re.I,
+            )
+            base_label = re.sub(
+                r"\\s*(?:\\(\\s*(?:2160p|1440p|1080p|720p|576p|540p|480p)\\s*\\)|"
+                r"\\s+(?:2160p|1440p|1080p|720p|576p|540p|480p))$",
+                "",
+                base,
+                flags=re.I,
+            ).strip()
+            label_base = f"{base_label}{quality_suffix.group(0) if quality_suffix else ''}".strip()
+            label = label_base if not normalizados else f"{label_base} [Opción {len(normalizados) + 1}]"
             raw[0] = re.sub(r",.*$", "," + label, extinf)
             normalizados.append(raw)
         if len(normalizados) > 1:
