@@ -4766,7 +4766,11 @@ def ordenar_musica_y_mover_mtv_hd(lineas, original_lines=None):
         )
 
     def identidad_url(url):
-        return (url or "").strip().split("?", 1)[0].rstrip("/")
+        # La query puede formar parte de la identidad del stream: Xumo reutiliza
+        # la misma ruta y distingue canales mediante ads.xumo_channelId.
+        # Ignorarla elimina canales distintos, como Concert Channel y TikTok
+        # Radio Brasil. Solo URLs exactamente iguales son duplicadas aquí.
+        return (url or "").strip()
 
     i = 0
     while i < len(lineas):
