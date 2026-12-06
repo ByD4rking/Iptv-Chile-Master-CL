@@ -120,5 +120,27 @@ class MusicOrderTests(unittest.TestCase):
         self.assertEqual(twice, once)
 
 
+    def test_preserves_all_historical_mtv_hd_urls_beyond_new_import_cap(self):
+        current = ["#EXTM3U"]
+        current += bloque("MTV HD", "Música", "https://example.com/mtv-hd-1")
+        current += bloque("MTV HD", "Música", "https://example.com/mtv-hd-2", display="MTV HD [Opción 2]")
+        current += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-3", display="MTV HD [Opción 3]")
+        current += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-6", display="MTV HD [Opción 4]")
+        original = ["#EXTM3U"]
+        original += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-1")
+        original += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-2", display="MTV HD [Opción 2]")
+        original += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-3", display="MTV HD [Opción 3]")
+        original += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-4", display="MTV HD [Opción 4]")
+        original += bloque("MTV HD", "Entretenimiento Premium", "https://example.com/mtv-hd-5", display="MTV HD [Opción 5]")
+
+        result = ap.ordenar_musica_y_mover_mtv_hd(current, original)
+        parsed = entradas(result)
+        music = [item for item in parsed if item["grupo"] == "Música" and item["nombre"] == "MTV HD"]
+        self.assertEqual([item["display"] for item in music], [
+            "MTV HD", "MTV HD [Opción 2]", "MTV HD [Opción 3]",
+            "MTV HD [Opción 4]", "MTV HD [Opción 5]",
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()
