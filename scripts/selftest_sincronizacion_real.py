@@ -64,6 +64,14 @@ def channel_name_key(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", base_name(value))
 
 
+def family_key(item: dict) -> str:
+    # Reutilizar el fallback de nombres genéricos del agrupador de producción.
+    nombre = ap.nombre_familia_desde_extinf(
+        item.get("extinf", ""), item.get("display_raw", "")
+    )
+    return ap.clave_familia_canal(nombre)
+
+
 def is_es_region_url(url: str) -> bool:
     value = (url or "").lower()
     return any(marker in value for marker in ("country=es", "marketingregion=es", "preferredlanguage=es-es"))
@@ -473,7 +481,7 @@ def main(args: argparse.Namespace) -> None:
         category = norm(item["category"])
         # La familia histórica incluye también alternativas: si una familia
         # ya existía como OPCIÓN, su nueva URL base no es una familia nueva.
-        family = ap.clave_familia_canal(item["display_raw"])
+        family = family_key(item)
         if family and family not in before_families_by_category[category]:
             before_families_by_category[category].append(family)
         # Las alternativas se auditan por identidad, cantidad y contigüidad;
@@ -491,7 +499,7 @@ def main(args: argparse.Namespace) -> None:
             # para comparar orden; no deben contarse como canales nuevos.
             if key not in after_by_category[category]:
                 after_by_category[category].append(key)
-        family = ap.clave_familia_canal(item["display_raw"])
+        family = family_key(item)
         if family and family not in after_families_by_category[category]:
             after_families_by_category[category].append(family)
 
