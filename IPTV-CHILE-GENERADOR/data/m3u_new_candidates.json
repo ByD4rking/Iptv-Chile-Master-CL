@@ -3,7 +3,7 @@
   "mode": "candidate_inventory_only",
   "source": "IPTV-CHILE-GENERADOR.m3u",
   "published_automatically": false,
-  "count": 185,
+  "count": 187,
   "candidates": [
     {
       "name": "Disney Jr. Latin America South (1080p)",
@@ -204,40 +204,6 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "EnerGeek (1080p)",
-      "tvg_name": "EnerGeek (1080p)",
-      "tvg_id": "a2048bdccbc2fe4f327e",
-      "logo": "https://cdn.energeek.cl/logos/EG-Retro-2025_pfp.png",
-      "groups": [
-        "Animation"
-      ],
-      "url": "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=IPTVgh26",
-      "headers": {
-        "http-reconnect": "true"
-      },
-      "origin": "IPTV-CHILE-GENERADOR.m3u",
-      "classification": {
-        "category": "Anime",
-        "profile": "anime",
-        "confidence": 30,
-        "matched_terms": [
-          "animation"
-        ],
-        "matches": [
-          {
-            "profile": "anime",
-            "category": "Anime",
-            "score": 2,
-            "matched_terms": [
-              "animation"
-            ]
-          }
-        ]
-      },
-      "requires_validation": true,
-      "safe_to_publish_automatically": false
-    },
-    {
       "name": "EnerGeek FAN (1080p)",
       "tvg_name": "EnerGeek FAN (1080p)",
       "tvg_id": "67d6892f14e2159daa35",
@@ -245,7 +211,7 @@
       "groups": [
         "Animation"
       ],
-      "url": "https://cl-2.backend.energeek.cl/bkp/egfanweb/index.m3u8?token=W3bEnerG33k2026",
+      "url": "https://cl-2.backend.energeek.cl/bkp/egfan/mobile/index.m3u8?token=IPTVgh26",
       "headers": {
         "http-reconnect": "true"
       },
@@ -651,6 +617,29 @@
       "safe_to_publish_automatically": false
     },
     {
+      "name": "Campo Abierto TV (720p)",
+      "tvg_name": "Campo Abierto TV (720p)",
+      "tvg_id": "65a795a52bb1b32864ef",
+      "logo": "https://i.imgur.com/KL6pgaL.png",
+      "groups": [
+        "Undefined"
+      ],
+      "url": "https://v2.tustreaming.cl/catvlive/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
       "name": "CampusTV (720p) [Not 24/7]",
       "tvg_name": "CampusTV (720p) [Not 24/7]",
       "tvg_id": "6ebb8141b52741bcd47d",
@@ -866,6 +855,29 @@
         "Religious"
       ],
       "url": "https://unlimited1-us.dps.live/isb/isb.smil/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
+      "name": "Canal Latino 54 (360p)",
+      "tvg_name": "Canal Latino 54 (360p)",
+      "tvg_id": "331cd87b44ea71dd73d2",
+      "logo": "https://i.imgur.com/mKUQoX7.png",
+      "groups": [
+        "Undefined"
+      ],
+      "url": "https://videostream.chileservidores.com:8081/latina/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -1434,29 +1446,6 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "El Centro TV (720p)",
-      "tvg_name": "El Centro TV (720p)",
-      "tvg_id": "ebe3ab804ca689eb3fa8",
-      "logo": "https://i.imgur.com/2KqGHvA.png",
-      "groups": [
-        "News"
-      ],
-      "url": "https://v1.tustreaming.cl/diarioelcentrotv/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      },
-      "origin": "IPTV-CHILE-GENERADOR.m3u",
-      "classification": {
-        "category": "Sin clasificar",
-        "profile": null,
-        "confidence": 0,
-        "matched_terms": [],
-        "matches": []
-      },
-      "requires_validation": true,
-      "safe_to_publish_automatically": false
-    },
-    {
       "name": "El Pinguino TV (720p)",
       "tvg_name": "El Pinguino TV (720p)",
       "tvg_id": "5b8834004437c378d4c1",
@@ -1465,29 +1454,6 @@
         "News"
       ],
       "url": "https://redirector.dps.live/hls/pinguinotv/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      },
-      "origin": "IPTV-CHILE-GENERADOR.m3u",
-      "classification": {
-        "category": "Sin clasificar",
-        "profile": null,
-        "confidence": 0,
-        "matched_terms": [],
-        "matches": []
-      },
-      "requires_validation": true,
-      "safe_to_publish_automatically": false
-    },
-    {
-      "name": "Emocion TV (720p)",
-      "tvg_name": "Emocion TV (720p)",
-      "tvg_id": "5504f7e7f50fde9847b7",
-      "logo": "https://i.imgur.com/OJ3omla.jpeg",
-      "groups": [
-        "Entertainment"
-      ],
-      "url": "https://v1.tustreaming.cl/emociontv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -1940,29 +1906,6 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "La Granja TV",
-      "tvg_name": "La Granja TV",
-      "tvg_id": "a5ee3579d9d4c23d4aa3",
-      "logo": "https://i.imgur.com/90luGab.png",
-      "groups": [
-        "Music"
-      ],
-      "url": "https://oracle.streaminghd.cl/8126/8126/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      },
-      "origin": "IPTV-CHILE-GENERADOR.m3u",
-      "classification": {
-        "category": "Sin clasificar",
-        "profile": null,
-        "confidence": 0,
-        "matched_terms": [],
-        "matches": []
-      },
-      "requires_validation": true,
-      "safe_to_publish_automatically": false
-    },
-    {
       "name": "La Melinkana TV (720p)",
       "tvg_name": "La Melinkana TV (720p)",
       "tvg_id": "903a94e486cc98be38ec",
@@ -2101,6 +2044,29 @@
       "safe_to_publish_automatically": false
     },
     {
+      "name": "Marga Marga TV (720p)",
+      "tvg_name": "Marga Marga TV (720p)",
+      "tvg_id": "bf7b9b7e13ceafa66b30",
+      "logo": "https://i.imgur.com/4cg51eE.png",
+      "groups": [
+        "General"
+      ],
+      "url": "https://v1.tustreaming.cl/margamargatv/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
       "name": "Mega (1080p)",
       "tvg_name": "Mega (1080p)",
       "tvg_id": "89e5df3bcb70ef2ff4dd",
@@ -2154,7 +2120,7 @@
       "groups": [
         "Culture"
       ],
-      "url": "http://15.204.196.147:22880/MEGA2-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8",
+      "url": "http://15.204.246.24:8080/Mega2HD/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -2178,6 +2144,29 @@
         "Series"
       ],
       "url": "http://15.204.196.147:22880/MEGAFICCION-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
+      "name": "Meganoticias Ahora (1080p)",
+      "tvg_name": "Meganoticias Ahora (1080p)",
+      "tvg_id": "193ec34de3051448c15d",
+      "logo": "https://i.imgur.com/JCVEqTc.png",
+      "groups": [
+        "News"
+      ],
+      "url": "http://15.204.196.147:22880/MEGANOTICIA-MEGAMEDIA-EE.UU-PROVEEDOR/video.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -2331,6 +2320,29 @@
       "safe_to_publish_automatically": false
     },
     {
+      "name": "Nina TV (720p)",
+      "tvg_name": "Nina TV (720p)",
+      "tvg_id": "afb0f71f7cc01a896520",
+      "logo": "https://cdn.m3u.cl/logo/1552_Nina_TV.png",
+      "groups": [
+        "General"
+      ],
+      "url": "https://tv1.ninatv.cl/hls/stream.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
       "name": "Nuevo Tiempo TV (720p)",
       "tvg_name": "Nuevo Tiempo TV (720p)",
       "tvg_id": "351ded065366b98e1e96",
@@ -2400,14 +2412,14 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "Osorno TV (720p)",
-      "tvg_name": "Osorno TV (720p)",
-      "tvg_id": "830019dd3126e31aabbc",
-      "logo": "https://i.imgur.com/0ELjva6.png",
+      "name": "Patagonia Radio TV (720p)",
+      "tvg_name": "Patagonia Radio TV (720p)",
+      "tvg_id": "fdb0dea1ca4cb670b20d",
+      "logo": "https://i.imgur.com/oFuWBZO.png",
       "groups": [
-        "General"
+        "Music"
       ],
-      "url": "https://envivo.osornotv.cl/memfs/cb5800be-330b-40c9-8519-af788c7e29eb.m3u8",
+      "url": "https://video01.logicahost.com.br/grupomedia/grupomedia/playlist.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -2538,6 +2550,52 @@
       "safe_to_publish_automatically": false
     },
     {
+      "name": "Pucon TV (1080p)",
+      "tvg_name": "Pucon TV (1080p)",
+      "tvg_id": "098bd4a70097b101867e",
+      "logo": "https://i.imgur.com/nO4cV3E.png",
+      "groups": [
+        "Undefined"
+      ],
+      "url": "https://redirector.dps.live/hls/pucontv/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
+      "name": "Pucon TV (1080p)",
+      "tvg_name": "Pucon TV (1080p)",
+      "tvg_id": "9c69afd537add1b93ba3",
+      "logo": "https://i.imgur.com/nO4cV3E.png",
+      "groups": [
+        "Undefined"
+      ],
+      "url": "https://pantera1-100gb-cl-movistar.dps.live/pucontv/pucontv.smil/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      },
+      "origin": "IPTV-CHILE-GENERADOR.m3u",
+      "classification": {
+        "category": "Sin clasificar",
+        "profile": null,
+        "confidence": 0,
+        "matched_terms": [],
+        "matches": []
+      },
+      "requires_validation": true,
+      "safe_to_publish_automatically": false
+    },
+    {
       "name": "Puranoticia TV (720p)",
       "tvg_name": "Puranoticia TV (720p)",
       "tvg_id": "b9735b1b5a9a07b5dc0f",
@@ -2568,7 +2626,7 @@
       "groups": [
         "Undefined"
       ],
-      "url": "https://v2.tustreaming.cl/americamovil/index.m3u8",
+      "url": "https://v2.tustreaming.cl/radioamericatv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -2607,14 +2665,14 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "Radio Chiloe (720p)",
-      "tvg_name": "Radio Chiloe (720p)",
-      "tvg_id": "e2d4a88d0c03be9ff4b3",
-      "logo": "https://cdn.m3u.cl/logo/409_Radio_Chiloe.png",
+      "name": "Radio Armonia TV (720p)",
+      "tvg_name": "Radio Armonia TV (720p)",
+      "tvg_id": "4cfe8c7dffe941bb9513",
+      "logo": "https://i.imgur.com/puWBnP3.png",
       "groups": [
-        "General"
+        "Religious"
       ],
-      "url": "https://videostream.chileservidores.com:8081/chiloe1/index.m3u8",
+      "url": "https://v2.tustreaming.cl/armoniamovil/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -2745,14 +2803,14 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "Radio La Serena TV (720p)",
-      "tvg_name": "Radio La Serena TV (720p)",
-      "tvg_id": "dd7eeb8e59a328ded73f",
-      "logo": "https://i.imgur.com/65ftM3v.png",
+      "name": "Radio Frecuencia Uno (720p)",
+      "tvg_name": "Radio Frecuencia Uno (720p)",
+      "tvg_id": "13e463c187ed304969d2",
+      "logo": "https://cdn.m3u.cl/logo/1646_Radio_Frecuencia_Uno.png",
       "groups": [
-        "Music"
+        "General"
       ],
-      "url": "https://5ff3d9babae13.streamlock.net/chrgkqgkyb/chrgkqgkyb/playlist.m3u8",
+      "url": "https://v1.tustreaming.cl/frecuencia1tv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -2768,14 +2826,14 @@
       "safe_to_publish_automatically": false
     },
     {
-      "name": "Radio Nuble (720p)",
-      "tvg_name": "Radio Nuble (720p)",
-      "tvg_id": "5e733b30f2981a58ce6c",
-      "logo": "https://cdn.m3u.cl/logo/870_Radio_Nuble.png",
+      "name": "Radio La Serena TV (720p)",
+      "tvg_name": "Radio La Serena TV (720p)",
+      "tvg_id": "dd7eeb8e59a328ded73f",
+      "logo": "https://i.imgur.com/65ftM3v.png",
       "groups": [
-        "General"
+        "Music"
       ],
-      "url": "https://tv.telselec.cl:3376/live/nublefmlive.m3u8",
+      "url": "https://5ff3d9babae13.streamlock.net/chrgkqgkyb/chrgkqgkyb/playlist.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
@@ -3743,29 +3801,6 @@
         "Travel"
       ],
       "url": "https://stmv3.voxtvhd.com.br/turismotraveltv/turismotraveltv/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      },
-      "origin": "IPTV-CHILE-GENERADOR.m3u",
-      "classification": {
-        "category": "Sin clasificar",
-        "profile": null,
-        "confidence": 0,
-        "matched_terms": [],
-        "matches": []
-      },
-      "requires_validation": true,
-      "safe_to_publish_automatically": false
-    },
-    {
-      "name": "Turno (720p)",
-      "tvg_name": "Turno (720p)",
-      "tvg_id": "92ebe9dd4bc51ccb1961",
-      "logo": "https://i.imgur.com/XuSeHBt.png",
-      "groups": [
-        "News"
-      ],
-      "url": "https://redirector.dps.live/hls/turno/playlist.m3u8",
       "headers": {
         "http-reconnect": "true"
       },
