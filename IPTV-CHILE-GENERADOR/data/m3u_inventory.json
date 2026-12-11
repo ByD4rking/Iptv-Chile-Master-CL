@@ -10,15 +10,28 @@
     "comparison_against": "data/teleon_discovery.json"
   },
   "metrics": {
-    "entries_parsed": 187,
-    "unique_urls": 187,
+    "entries_parsed": 182,
+    "unique_urls": 182,
     "duplicate_urls": 0,
     "known_to_teleon": 0,
-    "new_urls_vs_teleon": 187,
-    "new_url_candidates": 187
+    "new_urls_vs_teleon": 182,
+    "new_url_candidates": 182
   },
   "duplicates": [],
   "entries": [
+    {
+      "name": "EnerGeek (1080p)",
+      "tvg_name": "EnerGeek (1080p)",
+      "tvg_id": "a2048bdccbc2fe4f327e",
+      "logo": "https://cdn.energeek.cl/logos/EG-Retro-2025_pfp.png",
+      "groups": [
+        "Animation"
+      ],
+      "url": "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=IPTVgh26",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
     {
       "name": "EnerGeek FAN (1080p)",
       "tvg_name": "EnerGeek FAN (1080p)",
@@ -172,7 +185,7 @@
       "groups": [
         "Culture"
       ],
-      "url": "http://15.204.246.24:8080/Mega2HD/index.m3u8",
+      "url": "http://15.204.196.147:22880/MEGA2-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -334,14 +347,14 @@
       }
     },
     {
-      "name": "Estacion Limache TV (720p)",
-      "tvg_name": "Estacion Limache TV (720p)",
-      "tvg_id": "aace81180846eeaf7ce1",
-      "logo": "https://i.imgur.com/YAADx7P.png",
+      "name": "Emocion TV (720p)",
+      "tvg_name": "Emocion TV (720p)",
+      "tvg_id": "5504f7e7f50fde9847b7",
+      "logo": "https://i.imgur.com/OJ3omla.jpeg",
       "groups": [
         "Entertainment"
       ],
-      "url": "https://v4.tustreaming.cl/limachemovil/index.m3u8",
+      "url": "https://v1.tustreaming.cl/emociontv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -686,19 +699,6 @@
       }
     },
     {
-      "name": "EPA! TV (720p)",
-      "tvg_name": "EPA! TV (720p)",
-      "tvg_id": "86c947085bf2ac5c0f2b",
-      "logo": "https://cdn.m3u.cl/logo/1649_EPA__TV.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/epatv/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "Frecuencia 7 TV (720p)",
       "tvg_name": "Frecuencia 7 TV (720p)",
       "tvg_id": "d420fcd6a9641275fa32",
@@ -933,14 +933,14 @@
       }
     },
     {
-      "name": "Oli TV (Chile) (1080p)",
-      "tvg_name": "Oli TV (Chile) (1080p)",
-      "tvg_id": "5580af0518d372a4a0d2",
-      "logo": "https://i.imgur.com/2emMRvf.jpeg",
+      "name": "Osorno TV (720p)",
+      "tvg_name": "Osorno TV (720p)",
+      "tvg_id": "830019dd3126e31aabbc",
+      "logo": "https://i.imgur.com/0ELjva6.png",
       "groups": [
         "General"
       ],
-      "url": "https://v4.tustreaming.cl/retroplaytv/index.m3u8",
+      "url": "https://envivo.osornotv.cl/memfs/cb5800be-330b-40c9-8519-af788c7e29eb.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -972,14 +972,14 @@
       }
     },
     {
-      "name": "Radio Ancoa TV (720p)",
-      "tvg_name": "Radio Ancoa TV (720p)",
-      "tvg_id": "4d91a53c57b613882bd7",
-      "logo": "https://cdn.m3u.cl/logo/406_Radio_Ancoa_TV.png",
+      "name": "Radio Chiloe (720p)",
+      "tvg_name": "Radio Chiloe (720p)",
+      "tvg_id": "e2d4a88d0c03be9ff4b3",
+      "logo": "https://cdn.m3u.cl/logo/409_Radio_Chiloe.png",
       "groups": [
         "General"
       ],
-      "url": "https://v2.tustreaming.cl/radioancoatv/index.m3u8",
+      "url": "https://videostream.chileservidores.com:8081/chiloe1/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1076,32 +1076,6 @@
       }
     },
     {
-      "name": "Radio Vida Curico (720p)",
-      "tvg_name": "Radio Vida Curico (720p)",
-      "tvg_id": "5d99099aa551a98a5f7f",
-      "logo": "https://cdn.m3u.cl/logo/167_Radio_Vida_Curico.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://v2.tustreaming.cl/radiovidacurico/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "San Nicolas TV (720p)",
-      "tvg_name": "San Nicolas TV (720p)",
-      "tvg_id": "fd581de913d049017a2f",
-      "logo": "https://i.imgur.com/z94YCpH.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://v4.tustreaming.cl/sannicolastv/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "Solo TV",
       "tvg_name": "Solo TV",
       "tvg_id": "fd9bf3545734d77b8e8d",
@@ -1161,7 +1135,7 @@
       "groups": [
         "General"
       ],
-      "url": "http://138.121.15.230:9002/TELEMUNDO/index.m3u8",
+      "url": "http://190.60.46.156:8089/TELEMUNDO/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1636,6 +1610,19 @@
       }
     },
     {
+      "name": "El Centro TV (720p)",
+      "tvg_name": "El Centro TV (720p)",
+      "tvg_id": "ebe3ab804ca689eb3fa8",
+      "logo": "https://i.imgur.com/2KqGHvA.png",
+      "groups": [
+        "News"
+      ],
+      "url": "https://v1.tustreaming.cl/diarioelcentrotv/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "El Pinguino TV (720p)",
       "tvg_name": "El Pinguino TV (720p)",
       "tvg_id": "5b8834004437c378d4c1",
@@ -1709,6 +1696,19 @@
         "News"
       ],
       "url": "https://tr.live.clarovtrcdn.vtrplay.com/telecanalsdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "Turno (720p)",
+      "tvg_name": "Turno (720p)",
+      "tvg_id": "92ebe9dd4bc51ccb1961",
+      "logo": "https://i.imgur.com/XuSeHBt.png",
+      "groups": [
+        "News"
+      ],
+      "url": "https://redirector.dps.live/hls/turno/playlist.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1987,19 +1987,6 @@
       }
     },
     {
-      "name": "Campo Abierto TV (720p)",
-      "tvg_name": "Campo Abierto TV (720p)",
-      "tvg_id": "65a795a52bb1b32864ef",
-      "logo": "https://i.imgur.com/KL6pgaL.png",
-      "groups": [
-        "Undefined"
-      ],
-      "url": "https://v2.tustreaming.cl/catvlive/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "CampusTV (720p) [Not 24/7]",
       "tvg_name": "CampusTV (720p) [Not 24/7]",
       "tvg_id": "6ebb8141b52741bcd47d",
@@ -2150,7 +2137,7 @@
       "groups": [
         "Undefined"
       ],
-      "url": "https://v2.tustreaming.cl/radioamericatv/index.m3u8",
+      "url": "https://v2.tustreaming.cl/americamovil/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -2273,19 +2260,6 @@
       }
     },
     {
-      "name": "Tendencias Prime (720p)",
-      "tvg_name": "Tendencias Prime (720p)",
-      "tvg_id": "7fca5ee63389293c6ce2",
-      "logo": "https://i.imgur.com/nDWW4m7.png",
-      "groups": [
-        "Undefined"
-      ],
-      "url": "https://v4.tustreaming.cl/tendenciastv/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "Thema Television (1080p)",
       "tvg_name": "Thema Television (1080p)",
       "tvg_id": "06d8395608fb18997ce1",
@@ -2364,19 +2338,6 @@
       }
     },
     {
-      "name": "TVR (1080p)",
-      "tvg_name": "TVR (1080p)",
-      "tvg_id": "1d36be87f8ada23c462b",
-      "logo": "https://i.postimg.cc/prDRDZw3/TVR-Logo.png",
-      "groups": [
-        "Undefined"
-      ],
-      "url": "https://unlimited1-us.dps.live/tvr/tvr.smil/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
       "name": "UTV (Chile) (720p)",
       "tvg_name": "UTV (Chile) (720p)",
       "tvg_id": "edf812335af3f37e3cbd",
@@ -2385,19 +2346,6 @@
         "Undefined"
       ],
       "url": "https://v2.tustreaming.cl/utv/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "Via X (576p)",
-      "tvg_name": "Via X (576p)",
-      "tvg_id": "293287bd3a76acb511ad",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/d/d3/VIAX-oficial.png",
-      "groups": [
-        "Undefined"
-      ],
-      "url": "http://45.170.130.224:8000/play/a025/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -2437,19 +2385,6 @@
         "Undefined"
       ],
       "url": "https://unlimited1-us.dps.live/vtv/vtv.smil/playlist.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "Zona Latina (576p)",
-      "tvg_name": "Zona Latina (576p)",
-      "tvg_id": "d140ce7a720ae8fd8ca3",
-      "logo": "https://i.imgur.com/lMyZZtk.png",
-      "groups": [
-        "Undefined"
-      ],
-      "url": "http://45.170.130.224:8000/play/a00x/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
