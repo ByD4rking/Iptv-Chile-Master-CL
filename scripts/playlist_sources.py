@@ -47,7 +47,7 @@ def load_principal_settings() -> dict:
     data = load_source_config()
     principal = data.get("principal") or {}
     special = principal.get("special_sources") or {}
-    required = {"iptvsv", "magma", "pluto_mx_alternatives"}
+    required = {"iptvsv", "pluto_mx_alternatives"}
     missing = sorted(required - set(special))
     if missing:
         raise ValueError("Faltan fuentes especiales de Principal: " + ", ".join(missing))
