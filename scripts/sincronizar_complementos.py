@@ -196,14 +196,14 @@ def _canonical_channel_name(channel: dict) -> str:
     value = _without_option_suffix(value)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
-        r"\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
+        r"\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value,
         flags=re.I,
     )
     value = re.sub(
-        r"\s*(?:[-–—|•]\s*)?(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
+        r"\s*(?:[-–—|•]\s*)?(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
         r")$",
         "",
         value,
@@ -249,14 +249,14 @@ def _is_pluto_es_url(url: str) -> bool:
 def _clean_channel_display(value: str) -> str:
     value = _without_option_suffix(value)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
-        r"\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
+        r"\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value or "",
         flags=re.I,
     )
     value = re.sub(
-        r"\s*(?:[-–—|•]\s*)?(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
+        r"\s*(?:[-–—|•]\s*)?(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
         r")$",
         "",
         value,
