@@ -119,7 +119,7 @@ def normalizar_nombre_canal(value):
     """Clave de nombre estable para preservar orden entre fuentes con etiquetas distintas."""
     value = normalizar(value)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value,
         flags=re.I,
@@ -135,7 +135,7 @@ def normalizar_nombre_canal(value):
     value = re.sub(r"\s*\|\s*(?:cl|co|do|chile)\s*$", "", value, flags=re.I)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
-        r"\s+(?:magna|magma|pluto\s*(?:latam|mx|es))$",
+        r"\s+(?:pluto\s*(?:latam|mx|es))$",
         "",
         value,
         flags=re.I,
@@ -3998,7 +3998,7 @@ def agrupar_alternativas_por_identidad(lineas):
             "", display, flags=re.I,
         ).strip()
         display_base = re.sub(
-            r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+            r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
             "", display_base, flags=re.I,
         ).strip()
         # HD/SD/FHD/UHD son variantes distintas y no deben fusionarse.
