@@ -59,15 +59,15 @@ class FamilyGroupingTests(unittest.TestCase):
 
     def test_new_family_variant_is_inserted_after_existing_family(self):
         original = ["#EXTM3U"]
-        original += bloque("CityTV SD", categoria="Entretenimiento")
-        original += bloque("DHE HD", categoria="Entretenimiento")
-        original += bloque("Caracol Internacional SD", categoria="Entretenimiento")
+        original += bloque("CityTV SD", categoria="Series")
+        original += bloque("DHE HD", categoria="Series")
+        original += bloque("Caracol Internacional SD", categoria="Series")
 
         current = ["#EXTM3U"]
-        current += bloque("Caracol HD2", categoria="Entretenimiento")
-        current += bloque("CityTV SD", categoria="Entretenimiento")
-        current += bloque("DHE HD", categoria="Entretenimiento")
-        current += bloque("Caracol Internacional SD", categoria="Entretenimiento")
+        current += bloque("Caracol HD2", categoria="Series")
+        current += bloque("CityTV SD", categoria="Series")
+        current += bloque("DHE HD", categoria="Series")
+        current += bloque("Caracol Internacional SD", categoria="Series")
 
         result = ap.agrupar_familias_por_categoria(current, original)
         names = [line.rsplit(",", 1)[-1] for line in result if line.startswith("#EXTINF")]
@@ -80,13 +80,13 @@ class FamilyGroupingTests(unittest.TestCase):
 
     def test_new_option_is_inserted_after_existing_base(self):
         original = ["#EXTM3U"]
-        original += bloque("Caracol Internacional SD", categoria="Entretenimiento")
-        original += bloque("CityTV SD", categoria="Entretenimiento")
+        original += bloque("Caracol Internacional SD", categoria="Series")
+        original += bloque("CityTV SD", categoria="Series")
 
         current = ["#EXTM3U"]
         current += bloque("Caracol Internacional SD [Opción 2]", categoria="Entretenimiento")
-        current += bloque("CityTV SD", categoria="Entretenimiento")
-        current += bloque("Caracol Internacional SD", categoria="Entretenimiento")
+        current += bloque("CityTV SD", categoria="Series")
+        current += bloque("Caracol Internacional SD", categoria="Series")
 
         result = ap.agrupar_familias_por_categoria(current, original)
         names = [line.rsplit(",", 1)[-1] for line in result if line.startswith("#EXTINF")]
