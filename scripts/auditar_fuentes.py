@@ -252,8 +252,8 @@ def configured_sources(scope: str) -> list[dict]:
         for item in principal.get("sources", []):
             result.append({"name": "PRINCIPAL/" + item["name"], "url": item["url"], "readonly": False})
         for name, url in principal.get("special_sources", {}).items():
-            # IPTVSV y MAGMA ya están en "sources"; se agregan los especiales restantes.
-            if name not in {"iptvsv", "magma"}:
+            # IPTVSV ya está en "sources"; se agregan los especiales restantes.
+            if name != "iptvsv":
                 result.append({"name": "PRINCIPAL/SPECIAL-" + name.upper(), "url": url, "readonly": False})
         for section in ("pluto_sources", "pluto_catalog_sources", "legacy_pluto_sources"):
             for item in principal.get(section, []):

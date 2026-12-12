@@ -7,11 +7,6 @@ import unicodedata
 import requests
 from collections import defaultdict
 from sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
-from calidad_magma_cine import (
-    audit_and_filter_channels as _audit_magma_cinema,
-    probe_stream as _probe_magma_stream,
-    remove_rejected_cinema_blocks as _remove_rejected_magma_cinema,
-)
 try:
     from scripts.validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
 except ImportError:
@@ -28,7 +23,6 @@ from playlist_sources import load_principal_settings
 _SOURCE_SETTINGS = load_principal_settings()
 _SPECIAL_SOURCES = _SOURCE_SETTINGS["special_sources"]
 FUENTE_IPTVSV = _SPECIAL_SOURCES["iptvsv"]
-FUENTE_MAGMA = _SPECIAL_SOURCES["magma"]
 FUENTE_PLUTO_ALTERNATIVAS = _SPECIAL_SOURCES["pluto_mx_alternatives"]
 FUENTE_FEAR_FACTOR = _SPECIAL_SOURCES.get("fear_factor", "")
 
@@ -125,7 +119,7 @@ def normalizar_nombre_canal(value):
     """Clave de nombre estable para preservar orden entre fuentes con etiquetas distintas."""
     value = normalizar(value)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value,
         flags=re.I,
@@ -141,7 +135,7 @@ def normalizar_nombre_canal(value):
     value = re.sub(r"\s*\|\s*(?:cl|co|do|chile)\s*$", "", value, flags=re.I)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
-        r"\s+(?:magna|magma|pluto\s*(?:latam|mx|es))$",
+        r"\s+(?:pluto\s*(?:latam|mx|es))$",
         "",
         value,
         flags=re.I,
@@ -665,30 +659,6 @@ def determinar_destino(categoria, nombre, pais_fuente, categorias):
                 return destino
 
     return None
-
-def determinar_destino_magma(categoria, nombre, categorias):
-    """Clasifica MAGMA usando exclusivamente carpetas ya existentes."""
-    aliases = {
-        "chile": "CHILE",
-        "espn": "ESPN",
-        "dsports": "DSports",
-        "fox sports": "FOX Sports",
-        "deportes": "Deportes",
-        "cine / peliculas": "Películas",
-        "cine / peliculas premium": "Películas Premium",
-        "infantiles": "Infantiles",
-        "anime": "Anime",
-        "documentales y cultura": "Documentales",
-        "doramas / asia": "Doramas",
-        "entretenimiento / cine / series": "Entretenimiento",
-        "informativos": "Noticieros",
-        "tecnologia": "Entretenimiento",
-    }
-    destino = aliases.get(normalizar(categoria), categoria)
-    existente = buscar_categoria_existente(destino, categorias)
-    if existente:
-        return existente
-    return determinar_destino(categoria, nombre, None, categorias)
 
 
 def canal_excluido_pluto_es(fuente, canal):
@@ -3208,7 +3178,7 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         for familia in orden_familias:
             grupo = familias[familia]
             if categoria in categorias_orden_intencional:
-                # Anime, Informativos y el bloque MAGMA conservan sus reglas
+                # Anime e Informativos conservan sus reglas
                 # especiales. Infantiles sí se agrupa por franquicia más abajo.
                 grupo_ordenado = grupo
             else:
@@ -4028,7 +3998,7 @@ def agrupar_alternativas_por_identidad(lineas):
             "", display, flags=re.I,
         ).strip()
         display_base = re.sub(
-            r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+            r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
             "", display_base, flags=re.I,
         ).strip()
         # HD/SD/FHD/UHD son variantes distintas y no deben fusionarse.
@@ -4542,143 +4512,6 @@ def ordenar_informativos(lineas):
     return salida
 
 
-def ordenar_bloques_magma_y_originales(lineas, session):
-    """
-    Ordena exclusivamente Entretenimiento en tres bloques:
-      1) Los cinco canales fijos solicitados.
-      2) Canales de la fuente MAGMA, alfabéticamente.
-      3) Canales originales, alfabéticamente.
-    Las alternativas permanecen junto a su canal base.
-    """
-    respuesta = session.get(FUENTE_MAGMA, timeout=30)
-    respuesta.raise_for_status()
-    canales_magma = parsear_m3u(respuesta.text)
-    categoria_objetivo = normalizar("Entretenimiento")
-    aliases_magma = {
-        "entretenimiento / cine / series": "entretenimiento",
-    }
-    urls_magma = {
-        (canal.get("url") or "").strip()
-        for canal in canales_magma
-        if aliases_magma.get(normalizar(canal.get("categoria", "")), normalizar(canal.get("categoria", ""))) == categoria_objetivo
-        and (canal.get("url") or "").strip()
-    }
-    if not urls_magma:
-        raise RuntimeError("La fuente MAGMA no entregó canales de Entretenimiento.")
-
-    prefijo = []
-    bloques = []
-    i = 0
-    while i < len(lineas):
-        if not lineas[i].startswith("#EXTINF"):
-            if not bloques:
-                prefijo.append(lineas[i])
-            i += 1
-            continue
-        inicio = i
-        j = i + 1
-        while j < len(lineas) and not lineas[j].startswith("#EXTINF"):
-            j += 1
-        raw = lineas[inicio:j]
-        url = next((x.strip() for x in raw[1:] if url_es_valida(x.strip())), "")
-        bloques.append({
-            "lineas": raw,
-            "categoria": extraer_categoria(raw[0]),
-            "nombre": extraer_nombre(raw[0]),
-            "url": url,
-            "orden": len(bloques),
-        })
-        i = j
-
-    objetivo = [
-        b for b in bloques
-        if normalizar(b["categoria"]) == categoria_objetivo
-    ]
-    if not objetivo:
-        raise RuntimeError("No existe la categoría Entretenimiento en la principal.")
-
-    fijos = [
-        "Los Simpson Latino",
-        "Los Simpson Latino Opc. 2",
-        "El Chavo TV",
-        "Chespirito TV",
-        "Retro TV",
-    ]
-    claves_fijas = {normalizar(x) for x in fijos}
-    fijos_por_nombre = {}
-    for bloque in objetivo:
-        clave = normalizar(bloque["nombre"])
-        if clave in claves_fijas:
-            fijos_por_nombre.setdefault(clave, []).append(bloque)
-
-    faltantes_fijos = [
-        nombre for nombre in fijos
-        if normalizar(nombre) not in fijos_por_nombre
-    ]
-    if faltantes_fijos:
-        raise RuntimeError(
-            "Faltan canales del bloque fijo de entretenimiento: "
-            + ", ".join(faltantes_fijos)
-        )
-
-    fijos_ordenados = [
-        fijos_por_nombre[normalizar(nombre)][0]
-        for nombre in fijos
-    ]
-    fijos_ids = {id(b) for b in fijos_ordenados}
-
-    magma = [b for b in objetivo if b["url"] in urls_magma and id(b) not in fijos_ids]
-    urls_presentes_magma = {b["url"] for b in magma}
-    faltantes_magma = urls_magma - urls_presentes_magma
-    if faltantes_magma:
-        raise RuntimeError(
-            f"Faltan {len(faltantes_magma)} canales MAGMA en la categoría objetivo; "
-            "se cancela el ordenamiento para no publicar una lista incompleta."
-        )
-
-    magma_ids = {id(b) for b in magma}
-    originales = [
-        b for b in objetivo
-        if id(b) not in fijos_ids and id(b) not in magma_ids
-    ]
-
-    def clave_alfabetica(bloque):
-        nombre = re.sub(r"\s*\[MAGMA\]$", "", bloque["nombre"], flags=re.I).strip()
-        version = re.search(r"\[V(\d+)\]", nombre, flags=re.I)
-        if version:
-            numero_variante = int(version.group(1))
-            base = (nombre[:version.start()] + nombre[version.end():]).strip()
-        else:
-            opcion = re.search(
-                r"\s*(?:\((?:OPCIÓN|OPC)\s*\.?\s*(\d+)\)|\[(?:OPCIÓN|OPC)\s*\.?\s*(\d+)\])$",
-                nombre,
-                flags=re.I,
-            )
-            numero_variante = int(opcion.group(1) or opcion.group(2)) if opcion else 0
-            base = nombre[:opcion.start()].strip() if opcion else nombre
-        return (normalizar(base), numero_variante, normalizar(nombre), bloque["orden"])
-
-    magma_ordenado = sorted(magma, key=clave_alfabetica)
-    originales_ordenados = sorted(originales, key=clave_alfabetica)
-    ordenados = fijos_ordenados + magma_ordenado + originales_ordenados
-
-    primer_indice = min(b["orden"] for b in objetivo)
-    objetivo_ids = {id(b) for b in objetivo}
-    resultado = [b for b in bloques if id(b) not in objetivo_ids]
-    resultado[primer_indice:primer_indice] = ordenados
-
-    salida = list(prefijo)
-    for bloque in resultado:
-        salida.extend(bloque["lineas"])
-
-    auditoria = {
-        "fijos": len(fijos_ordenados),
-        "magma": len(magma_ordenado),
-        "originales": len(originales_ordenados),
-        "urls_magma": len(urls_magma),
-    }
-    return salida, auditoria
-
 
 def reordenar_canales_especiales(lineas):
     """Fija posiciones de CHILE y de WEST/Zoom después de todas las fusiones."""
@@ -4869,40 +4702,6 @@ def main():
         try:
             r = obtener_respuesta_fuente(session, fuente, timeout=30)
             canales = parsear_m3u(r.text)
-            if fuente == FUENTE_MAGMA:
-                canales, rechazados_calidad, no_verificados_calidad = _audit_magma_cinema(
-                    canales,
-                    probe=lambda url: _probe_magma_stream(url, session=session),
-                )
-                urls_rechazadas_calidad = {
-                    item["channel"].get("url", "").strip()
-                    for item in rechazados_calidad
-                    if item["channel"].get("url", "").strip()
-                }
-                if urls_rechazadas_calidad:
-                    lineas = _remove_rejected_magma_cinema(
-                        lineas,
-                        urls_rechazadas_calidad,
-                    )
-                print(
-                    "  -> MAGMA Cine/Películas calidad: "
-                    f"{sum(1 for item in canales if item.get('categoria', '').strip().lower() in {'peliculas', 'películas', 'peliculas premium', 'películas premium'})} aceptados 1080p 16:9; "
-                    f"{len(rechazados_calidad)} rechazados y retirados por calidad; "
-                    f"{len(no_verificados_calidad)} sin verificación (no se borran)."
-                )
-                for item in rechazados_calidad:
-                    print(
-                        "     RECHAZADO: "
-                        f"{item['channel'].get('nombre', '')} -> "
-                        f"{item.get('reason', 'calidad-no-valida')} "
-                        f"({item.get('resolution') or 'resolución desconocida'}, "
-                        f"{item.get('display_aspect_ratio') or 'DAR desconocido'})"
-                    )
-                for item in no_verificados_calidad:
-                    print(
-                        "     SIN VERIFICAR: "
-                        f"{item['channel'].get('nombre', '')} -> {item.get('reason', 'sin-datos')}"
-                    )
             referencias_canales_logo.extend(canales)
             if fuente_es_iptvsv := es_fuente_iptvsv(fuente):
                 # Primero sincronizar group-title de las URLs que ya existen.
@@ -4949,12 +4748,6 @@ def main():
                     if destino is None:
                         omitidos_regla_especial += 1
                         continue
-                elif fuente == FUENTE_MAGMA:
-                    destino = determinar_destino_magma(
-                        canal.get("categoria", ""),
-                        canal.get("nombre", ""),
-                        categorias,
-                    )
                 else:
                     destino = determinar_destino(
                         canal.get("categoria", ""),
@@ -5387,7 +5180,7 @@ def main():
     # verificar el catálogo, se aborta antes de escribir la lista principal.
     ids_pluto_es_anime = cargar_ids_pluto_es_anime(session)
 
-    # Las reglas de referencia y el orden MAGNA se aplican después de restaurar
+    # Las reglas de referencia se aplican después de restaurar
     # los canales existentes, para que ninguna reconciliación posterior los deshaga.
 
     # Restaurar al FINAL de todas las limpiezas y ajustes. Antes se hacía
@@ -5419,15 +5212,7 @@ def main():
     # volver a colocar canales infantiles en su categoría/posición anterior.
     lineas = aplicar_ajustes_referencia(lineas, ids_pluto_es_anime)
 
-    # Fijar el bloque MAGNA y reagrupar alternativas después de toda restauración.
-    lineas, orden_entretenimiento = ordenar_bloques_magma_y_originales(lineas, session)
     lineas = agrupar_alternativas_por_identidad(lineas)
-    print(
-        "Orden entretenimiento: "
-        f"{orden_entretenimiento['fijos']} fijos; "
-        f"{orden_entretenimiento['magma']} MAGMA; "
-        f"{orden_entretenimiento['originales']} originales."
-    )
     total_final = sum(1 for x in lineas if x.startswith("#EXTINF"))
 
     # ÚLTIMA barrera Pluto: las correcciones posteriores pueden retirar una

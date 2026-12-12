@@ -49,14 +49,14 @@ def base_name(value: str) -> str:
     value = re.sub(r"\s*\|\s*(?:cl|co|chile)\s*$", "", value, flags=re.I)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
-        r"\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
+        r"\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value,
         flags=re.I,
     )
     # Las resoluciones son variantes independientes, no sufijos descartables.
-    value = re.sub(r"\s+(?:magna|magma|pluto\s*(?:latam|mx|es))$", "", value, flags=re.I)
+    value = re.sub(r"\s+(?:pluto\s*(?:latam|mx|es))$", "", value, flags=re.I)
     return norm(value)
 
 
@@ -224,7 +224,6 @@ def main(args: argparse.Namespace) -> None:
     hashes_before = protected_hashes()
 
     iptvsv = source_channels(ap.FUENTE_IPTVSV)
-    magma = source_channels(ap.FUENTE_MAGMA)
     chichicasteca = [
         channel for channel in iptvsv
         if norm(channel.get("categoria", "")) == "tv chichicasteca"
@@ -352,7 +351,7 @@ def main(args: argparse.Namespace) -> None:
         if item["is_pitufos"] and norm(item["category"]) in {"infantil", "infantiles"}
     ]
     if not pitufos_infantiles:
-        raise AssertionError("No quedó Los Pitufos de LATAM/MX/MAGNA en Infantiles.")
+        raise AssertionError("No quedó Los Pitufos de Pluto LATAM/MX en Infantiles.")
     latam_mx_identity = {norm(channel_id) for channel_id in latam_mx_ids}
     if any(
         item["is_es_anime"]
@@ -528,9 +527,7 @@ def main(args: argparse.Namespace) -> None:
             before_urls_by_identity[(norm(item["category"]), key)].add(url)
 
     for category, before_keys in before_by_category.items():
-        # Estos dos bloques tienen reordenamiento intencional y validaciones
-        # específicas: MAGMA se consolida en Entretenimiento y los tres
-        # prioritarios se ponen al inicio de Infantiles.
+        # Los tres canales prioritarios se ponen al inicio de Infantiles.
         if category in {
             norm("Entretenimiento"),
             norm("Infantiles"),
@@ -751,7 +748,7 @@ def main(args: argparse.Namespace) -> None:
     print("SELFTEST SINCRONIZACIÓN REAL: OK")
     print(f"Canales iniciales: {len(before)}")
     print(f"Canales finales: {len(after)}")
-    print(f"Canales IPTVSV: {len(iptvsv)}; MAGMA: {len(magma)}")
+    print(f"Canales IPTVSV: {len(iptvsv)}")
     print(f"Canales TV Chichicasteca clasificados en Guatemala: {len(source_urls)}")
     print(f"Canales Pluto LATAM/ES/MX externo: {len(pluto_latam)}/{len(pluto_es)}/{len(pluto_mx)}")
     print(f"Canales Anime LATAM/MX integrados: {len(allowed_anime_names)}")

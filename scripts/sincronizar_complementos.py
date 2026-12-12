@@ -15,11 +15,6 @@ from pathlib import Path
 import requests
 
 import alimentar_principal as ap
-from calidad_magma_cine import (
-    audit_and_filter_channels as _audit_magma_cinema,
-    probe_stream as _probe_magma_stream,
-    remove_rejected_cinema_blocks as _remove_rejected_magma_cinema,
-)
 
 BASE = Path(__file__).resolve().parent.parent
 PRINCIPAL = BASE / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
@@ -125,18 +120,16 @@ def _is_los_pitufos_es_channel(extinf: str, url: str = "") -> bool:
 
 
 def _source_priority(source: str) -> int:
-    """Prioridad de alternativas acordada: LATAM, MX, MAGMA y luego el resto."""
+    """Prioridad de alternativas acordada: Pluto LATAM, MX y luego el resto."""
     if source == ap.FUENTES_PLUTO[0]:
         return 0
     if source == ap.FUENTE_PLUTO_ALTERNATIVAS:
         return 1
-    if source == ap.FUENTE_MAGMA:
-        return 2
     if source == ap.FUENTES_PLUTO[1]:
-        return 3
+        return 2
     if source == ap.FUENTE_IPTVSV:
-        return 4
-    return 5
+        return 3
+    return 4
 
 
 def _set_display_name(extinf: str, display_name: str) -> str:
@@ -203,14 +196,14 @@ def _canonical_channel_name(channel: dict) -> str:
     value = _without_option_suffix(value)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
-        r"\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
+        r"\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value,
         flags=re.I,
     )
     value = re.sub(
-        r"\s*(?:[-–—|•]\s*)?(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
+        r"\s*(?:[-–—|•]\s*)?(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
         r")$",
         "",
         value,
@@ -256,14 +249,14 @@ def _is_pluto_es_url(url: str) -> bool:
 def _clean_channel_display(value: str) -> str:
     value = _without_option_suffix(value)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
-        r"\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
+        r"\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value or "",
         flags=re.I,
     )
     value = re.sub(
-        r"\s*(?:[-–—|•]\s*)?(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
+        r"\s*(?:[-–—|•]\s*)?(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?|"
         r")$",
         "",
         value,
@@ -384,7 +377,7 @@ def _group_and_label_alternatives(lines: list[str], url_priority: dict[str, int]
             continue
         emitted.add(group_key)
 
-        # Prioridad: Pluto LATAM, Pluto MX externo sin JWT, MAGNA y después
+        # Prioridad: Pluto LATAM, Pluto MX externo sin JWT y después
         # URLs históricas cuya fuente ya no está disponible.
         unique: list[dict] = []
         seen_urls: set[str] = set()
@@ -638,7 +631,6 @@ def quitar_los_pitufos_es(lines: list[str]) -> list[str]:
 def _source_label(source: str) -> str:
     known = {
         ap.FUENTE_IPTVSV: "IPTVSV",
-        ap.FUENTE_MAGMA: "MAGMA",
         ap.FUENTES_PLUTO[0]: "Pluto LATAM",
         ap.FUENTES_PLUTO[1]: "Pluto ES",
         ap.FUENTES_PLUTO[2]: "Pluto MX JWT interno",
@@ -708,9 +700,6 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
             return country_destinations[category_norm]
         return ap.determinar_destino_iptvsv(category, name, categories) or category
 
-    if source_url == ap.FUENTE_MAGMA:
-        return ap.determinar_destino_magma(category, name, categories) or category
-
     if source_url in FUENTES_PLUTO_COMPLETAS:
         if source_url.lower().endswith("pluto_es.m3u") and category_norm == "anime":
             return None
@@ -731,12 +720,12 @@ def collect_candidates(session: requests.Session) -> tuple[list[dict], dict]:
     """Descarga fuentes válidas; una fuente vacía/rota nunca provoca borrados."""
     ordinary = list(ap.FUENTES)
     # Orden explícito de autoridad para la misma identidad.
-    ordered = [ap.FUENTE_IPTVSV, ap.FUENTE_MAGMA]
+    ordered = [ap.FUENTE_IPTVSV]
     ordered.extend(url for url in ordinary if url not in ordered)
     ordered.extend(FUENTES_PLUTO_COMPLETAS)
 
     candidates: list[dict] = []
-    stats = {"fuentes_ok": 0, "fuentes_error": 0, "canales_fuente": 0, "sin_categoria": 0, "magma_cine_rejected_urls": [], "magma_cine_unverified": 0}
+    stats = {"fuentes_ok": 0, "fuentes_error": 0, "canales_fuente": 0, "sin_categoria": 0}
     for source_url in ordered:
         try:
             response = ap.obtener_respuesta_fuente(session, source_url, timeout=TIMEOUT)
@@ -746,23 +735,6 @@ def collect_candidates(session: requests.Session) -> tuple[list[dict], dict]:
             parsed = ap.parsear_m3u(body)
             if not parsed:
                 raise ValueError("fuente sin entradas M3U válidas")
-            if source_url == ap.FUENTE_MAGMA:
-                parsed, rejected_quality, unverified_quality = _audit_magma_cinema(
-                    parsed,
-                    probe=lambda url: _probe_magma_stream(url, session=session),
-                )
-                stats["magma_cine_rejected_urls"].extend(
-                    item["channel"].get("url", "").strip()
-                    for item in rejected_quality
-                    if item["channel"].get("url", "").strip()
-                )
-                stats["magma_cine_unverified"] += len(unverified_quality)
-                print(
-                    "[SYNC] MAGMA Cine/Películas: "
-                    f"{sum(1 for item in parsed if ap.normalizar(item.get('categoria', '')) in {'cine / peliculas', 'cine / peliculas premium'})} "
-                    f"aceptados 1080p 16:9; {len(rejected_quality)} rechazados; "
-                    f"{len(unverified_quality)} sin verificar."
-                )
             stats["fuentes_ok"] += 1
         except Exception as exc:
             stats["fuentes_error"] += 1
@@ -800,8 +772,8 @@ def collect_candidates(session: requests.Session) -> tuple[list[dict], dict]:
 def reconcile_lines(lines: list[str], candidates: list[dict], manifest: dict | None = None) -> tuple[list[str], dict]:
     """Agrega, actualiza URL/metadatos y reclasifica por identidad estable.
 
-    El manifiesto conserva qué fuente es propietaria de cada canal. Así MAGNA
-    puede actualizar sus canales aunque otra lista también publique el mismo ID.
+    El manifiesto conserva qué fuente es propietaria de cada canal para evitar
+    que una fuente secundaria reemplace indebidamente otra fuente registrada.
     """
     if manifest is None:
         manifest = {}
@@ -895,7 +867,7 @@ def reconcile_lines(lines: list[str], candidates: list[dict], manifest: dict | N
     category_lookup = {ap.normalizar(value): value for value in categories}
 
     # Pluto MX externo no publica group-title útil en la mayoría de sus URLs.
-    # Heredar categoría solo cuando LATAM/ES/MAGMA o la maestra dan un destino
+    # Heredar categoría solo cuando LATAM/ES o la maestra dan un destino
     # único; si hay conflicto, no se inventa una categoría.
     main_destinations_by_id: dict[str, list[str]] = defaultdict(list)
     main_destinations_by_name: dict[str, list[str]] = defaultdict(list)
@@ -924,7 +896,6 @@ def reconcile_lines(lines: list[str], candidates: list[dict], manifest: dict | N
         if candidate.get("source") not in {
             ap.FUENTES_PLUTO[0],
             ap.FUENTES_PLUTO[1],
-            ap.FUENTE_MAGMA,
         }:
             continue
         destination = _destination(candidate.get("source", ""), candidate, categories)
@@ -1341,10 +1312,6 @@ def synchronize_once() -> dict:
         manifest = {}
 
     updated, changes = reconcile_lines(original, candidates, manifest)
-    # Los MAGMA rechazados se bloquean al importar/actualizar candidatos.
-    # No borrar bloques ya existentes: la M3U no conserva procedencia fiable
-    # y una URL compartida podría pertenecer a un canal histórico ajeno a MAGMA.
-    source_stats.pop("magma_cine_rejected_urls", None)
     text = "\n".join(updated).rstrip("\n") + "\n"
     if not text.startswith("#EXTM3U\n") or not any(line.startswith("#EXTINF:") for line in updated):
         raise RuntimeError("La sincronización produjo una M3U inválida; se conserva el archivo original.")

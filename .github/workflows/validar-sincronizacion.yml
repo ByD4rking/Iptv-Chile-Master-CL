@@ -10,8 +10,6 @@ on:
       - "scripts/ejecutar_actualizacion_principal.py"
       - "scripts/test_sincronizar_complementos.py"
       - "scripts/selftest_sincronizacion_real.py"
-      - "scripts/calidad_magma_cine.py"
-      - "scripts/test_calidad_magma_cine.py"
       - ".github/workflows/validar-sincronizacion.yml"
   push:
     branches:
@@ -55,11 +53,7 @@ jobs:
             scripts/test_sincronizar_complementos.py \
             scripts/test_pluto_identity_validation.py \
             scripts/selftest_sincronizacion_real.py \
-            scripts/calidad_magma_cine.py \
-            scripts/test_calidad_magma_cine.py
 
-      - name: Probar filtro MAGMA 1080p 16:9
-        run: python -m unittest discover -s scripts -p 'test_calidad_magma_cine.py' -v
 
       - name: Ejecutar pruebas unitarias de sincronización
         run: python -m unittest discover -s scripts -p 'test_sincronizar_complementos.py' -v

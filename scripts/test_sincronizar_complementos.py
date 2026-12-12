@@ -1,4 +1,6 @@
 import unittest
+
+TEST_EXTERNAL_SOURCE = "https://external-source.example/list.m3u"
 import re
 
 import alimentar_principal as ap
@@ -344,20 +346,19 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertIn("https://new.example/kids.m3u8", output)
         self.assertEqual(stats["canales_nuevos"], 1)
 
-    def test_new_source_category_is_created(self):
+    def test_unconfigured_source_cannot_create_new_category(self):
         source = [
             candidate(
                 "new.local",
                 "Canales Locales",
                 "Canal Local",
                 "https://new.example/local.m3u8",
-                ap.FUENTE_MAGMA,
+                TEST_EXTERNAL_SOURCE,
             )
         ]
         output, stats = reconcile_lines(self.base, source)
-        extinf = next(line for line in output if 'tvg-id="new.local"' in line)
-        self.assertIn('group-title="Canales Locales"', extinf)
-        self.assertEqual(stats["canales_nuevos"], 1)
+        self.assertFalse(any('tvg-id="new.local"' in line for line in output))
+        self.assertEqual(stats["canales_nuevos"], 0)
 
     def test_missing_from_source_is_not_deleted(self):
         source = [
@@ -372,7 +373,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertIn("https://keep.example/kids.m3u8", output)
 
     def test_existing_channel_uses_its_recorded_source_owner(self):
-        manifest = {"id:sports.one": {"source": ap.FUENTE_MAGMA}}
+        manifest = {"id:sports.one": {"source": TEST_EXTERNAL_SOURCE}}
         source = [
             candidate(
                 "sports.one",
@@ -385,18 +386,18 @@ class ComplementSyncTests(unittest.TestCase):
                 "sports.one",
                 "Deportes",
                 "Canal Uno",
-                "https://magma.example/live.m3u8",
-                ap.FUENTE_MAGMA,
+                "https://external.example/live.m3u8",
+                TEST_EXTERNAL_SOURCE,
             ),
         ]
         output, stats = reconcile_lines(self.base, source, manifest)
-        self.assertIn("https://magma.example/live.m3u8", output)
+        self.assertIn("https://external.example/live.m3u8", output)
         self.assertNotIn("https://old.example/one.m3u8", output)
-        self.assertEqual(manifest["id:sports.one"]["source"], ap.FUENTE_MAGMA)
+        self.assertEqual(manifest["id:sports.one"]["source"], TEST_EXTERNAL_SOURCE)
         self.assertEqual(stats["url_actualizadas"], 1)
 
     def test_other_source_cannot_take_over_when_owner_is_temporarily_missing(self):
-        manifest = {"id:sports.one": {"source": ap.FUENTE_MAGMA}}
+        manifest = {"id:sports.one": {"source": TEST_EXTERNAL_SOURCE}}
         source = [
             candidate(
                 "sports.one",
@@ -423,7 +424,7 @@ class ComplementSyncTests(unittest.TestCase):
                 "Deportes",
                 "Canal Repetido",
                 "https://new.example/live.m3u8",
-                ap.FUENTE_MAGMA,
+                TEST_EXTERNAL_SOURCE,
             )
         ]
         output, stats = reconcile_lines(base, source)
@@ -488,7 +489,7 @@ class ComplementSyncTests(unittest.TestCase):
             "pokemon.id", "Infantiles", "Pokémon", "https://old.example/pokemon.m3u8"
         )
         source = [
-            candidate("pokemon.id", "Infantiles", "Pokémon", "https://magma.example/pokemon.m3u8", ap.FUENTE_MAGMA),
+            candidate("pokemon.id", "Infantiles", "Pokémon", "https://external.example/pokemon.m3u8", TEST_EXTERNAL_SOURCE),
             candidate("pokemon.id", "Infantiles", "Pokémon", "https://mx.example/pokemon.m3u8", ap.FUENTE_PLUTO_ALTERNATIVAS),
             candidate("pokemon.id", "Infantiles", "Pokémon", "https://latam.example/pokemon.m3u8", ap.FUENTES_PLUTO[0]),
         ]
@@ -502,7 +503,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertEqual(urls, [
             "https://latam.example/pokemon.m3u8",
             "https://mx.example/pokemon.m3u8",
-            "https://magma.example/pokemon.m3u8",
+            "https://external.example/pokemon.m3u8",
         ])
         self.assertIn(",Pokémon", extinfs[0])
         self.assertIn(",Pokémon [Opción 2]", extinfs[1])
@@ -534,8 +535,8 @@ class ComplementSyncTests(unittest.TestCase):
                 "",
                 "Anime",
                 "Pokémon",
-                "https://magma.example/pokemon.m3u8",
-                ap.FUENTE_MAGMA,
+                "https://external.example/pokemon.m3u8",
+                TEST_EXTERNAL_SOURCE,
             ),
         ]
         source[0]["extinf"] = source[0]["extinf"].replace(
@@ -551,12 +552,12 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertEqual(urls, [
             f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{pluto_id}/master.m3u8?jwt=latam",
             f"https://jmp2.uk/plu-{pluto_id}.m3u8",
-            "https://magma.example/pokemon.m3u8",
+            "https://external.example/pokemon.m3u8",
         ])
         self.assertIn(",Pokémon", extinfs[0])
         self.assertIn(",Pokémon [Opción 2]", extinfs[1])
         self.assertIn(",Pokémon [Opción 3]", extinfs[2])
-        self.assertTrue(all("MAGNA" not in line and "Pluto" not in line for line in extinfs))
+        self.assertTrue(all("External" not in line and "Pluto" not in line for line in extinfs))
         self.assertTrue(all('tvg-logo="https://logos.example/pokemon.png"' in line for line in extinfs))
         self.assertEqual(stats["alternativas_agregadas"], 2)
 
@@ -584,8 +585,8 @@ class ComplementSyncTests(unittest.TestCase):
                 "",
                 "Anime",
                 "Pokémon",
-                "https://magma.example/pokemon.m3u8",
-                ap.FUENTE_MAGMA,
+                "https://external.example/pokemon.m3u8",
+                TEST_EXTERNAL_SOURCE,
             ),
         ]
         source[0]["extinf"] = source[0]["extinf"].replace(
@@ -601,7 +602,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertEqual(urls, [
             f"https://stitcher.pluto.tv/channel/{pluto_id}/master.m3u8?country=MX&jwt=latam",
             f"https://jmp2.uk/plu-{pluto_id}.m3u8",
-            "https://magma.example/pokemon.m3u8",
+            "https://external.example/pokemon.m3u8",
         ])
         self.assertEqual(stats["candidatos_validos_por_fuente"]["Pluto MX"], 1)
         self.assertEqual(stats["sin_categoria_por_fuente"].get("Pluto MX", 0), 0)
@@ -674,7 +675,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertIn(mx_url, output)
         self.assertNotIn("https://old.example/yugioh-es.m3u8", output)
 
-    def test_yugioh_espanol_is_removed_but_latam_mx_and_magna_stay_grouped(self):
+    def test_yugioh_espanol_is_removed_but_latam_mx_and_external_source_stay_grouped(self):
         base = ["#EXTM3U"] + (
             entry(
                 "yugioh.es",
@@ -709,8 +710,8 @@ class ComplementSyncTests(unittest.TestCase):
                 "",
                 "Anime",
                 "Yu-Gi-Oh!",
-                "https://magma.example/yugioh.m3u8",
-                ap.FUENTE_MAGMA,
+                "https://external.example/yugioh.m3u8",
+                TEST_EXTERNAL_SOURCE,
             ),
         ]
         output, stats = reconcile_lines(base, source)
@@ -723,7 +724,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertEqual(urls, [
             f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/{pluto_id}/master.m3u8?jwt=latam",
             f"https://jmp2.uk/plu-{pluto_id}.m3u8",
-            "https://magma.example/yugioh.m3u8",
+            "https://external.example/yugioh.m3u8",
         ])
         self.assertIn(",Yu-Gi-Oh", extinfs[0])
         self.assertIn(",Yu-Gi-Oh [Opción 2]", extinfs[1])
@@ -855,8 +856,8 @@ class ComplementSyncTests(unittest.TestCase):
                 "",
                 "Infantiles",
                 "Los Pitufos",
-                "https://magma.example/pitufos.m3u8",
-                ap.FUENTE_MAGMA,
+                "https://external.example/pitufos.m3u8",
+                TEST_EXTERNAL_SOURCE,
             ),
             candidate(
                 "68d27949793c71d988ca624c",
@@ -876,7 +877,7 @@ class ComplementSyncTests(unittest.TestCase):
         output, _ = reconcile_lines(base, source)
         self.assertFalse(any("pitufos-es" in line and "country=ES" in line for line in output))
         self.assertIn(f"https://jmp2.uk/plu-{pitufos_id}.m3u8", output)
-        self.assertIn("https://magma.example/pitufos.m3u8", output)
+        self.assertIn("https://external.example/pitufos.m3u8", output)
         self.assertIn(f"https://jmp2.uk/plu-{popeye_id}.m3u8", output)
         infant_names = [
             ap.extraer_nombre(line)
@@ -1170,7 +1171,7 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
         names = [ap.extraer_nombre(line) for line in output if line.startswith("#EXTINF")]
         self.assertEqual(names, ["Cine Marvel", "Cine Marvel HD"])
 
-    def test_magma_resolution_names_keep_distinct_sync_identity(self):
+    def test_hd_resolution_names_keep_distinct_sync_identity(self):
         cases = [
             ("El Chavo del 8", "El Chavo del 8 HD"),
             ("Malcolm", "Malcolm HD"),
@@ -1192,8 +1193,8 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
             # La fuente puede repetir el tvg-name base aunque el nombre visible sea HD.
             hd_extinf = f'#EXTINF:-1 tvg-name="{normal}" group-title="Cine",{hd}'
             self.assertNotEqual(
-                _identity({"extinf": normal_extinf, "url": "https://magma.example/normal.m3u8"}),
-                _identity({"extinf": hd_extinf, "url": "https://magma.example/hd.m3u8"}),
+                _identity({"extinf": normal_extinf, "url": "https://external.example/normal.m3u8"}),
+                _identity({"extinf": hd_extinf, "url": "https://external.example/hd.m3u8"}),
             )
 
     def test_visible_resolution_wins_over_stale_tvg_name(self):
@@ -1235,7 +1236,7 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
             + entry("espn3", "ESPN", "ESPN 3", "https://sports.example/espn3.m3u8")
             + entry("3746", "ESPN", "ESPN 2 HD [Opción 3]", alt_url)
         )
-        source = candidate("3746", "ESPN", "ESPN 2 HD", main_url, source=ap.FUENTE_MAGMA)
+        source = candidate("3746", "ESPN", "ESPN 2 HD", main_url, source=ap.FUENTES_PLUTO[0])
         output, _ = reconcile_lines(lines, [source])
         main_index = output.index(main_url)
         extinf_index = max(i for i in range(main_index) if output[i].startswith("#EXTINF"))
@@ -1331,10 +1332,6 @@ class InformativosClassificationTests(unittest.TestCase):
         )
         self.assertEqual(
             ap.determinar_destino("Tecnología", "Platzi TV", None, categories),
-            "Entretenimiento",
-        )
-        self.assertEqual(
-            ap.determinar_destino_magma("Tecnología", "Platzi TV", categories),
             "Entretenimiento",
         )
         self.assertEqual(

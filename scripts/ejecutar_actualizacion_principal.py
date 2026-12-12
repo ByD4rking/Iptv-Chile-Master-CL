@@ -18,11 +18,6 @@ from blindajes_principal import (
     validar_logos_tvn_autorizados,
     validar_logos_chile_tv,
 )
-from calidad_magma_cine import (
-    audit_and_filter_channels as _audit_magma_cinema,
-    probe_stream as _probe_magma_stream,
-    remove_rejected_cinema_blocks as _remove_rejected_magma_cinema,
-)
 from sincronizar_complementos import (
     _group_and_label_alternatives,
     _prioritize_infantiles,
@@ -61,7 +56,7 @@ def main():
     # alimentador base normalice o reordene canales.
     original_lines = PRINCIPAL.read_text(encoding="utf-8-sig").splitlines()
 
-    print("\n[ORQUESTADOR] Actualización base: Pluto, IPTVSV, MAGMA y fuentes existentes.")
+    print("\n[ORQUESTADOR] Actualización base: Pluto, IPTVSV y fuentes existentes.")
     # El alimentador conserva las barreras de identidad/cobertura Pluto.
     alimentador.main()
     _trace_pitufos_mx("después de alimentar_principal")
@@ -102,12 +97,7 @@ def main():
     )
     _trace_pitufos_mx("después de ajustes referencia", ordered_lines)
 
-    # MAGMA se vuelve a ordenar DESPUÉS de sincronizar: así los canales que
-    # entren en este ciclo no quedan mezclados con el bloque histórico.
-    ordered_lines, magma_stats = alimentador.ordenar_bloques_magma_y_originales(
-        ordered_lines,
-        session,
-    )
+
     alimentador.validar_orden_canales(
         original_lines,
         ordered_lines,
@@ -132,7 +122,7 @@ def main():
 
     # Última restauración de orden después de sincronizar y agrupar alternativas.
     # CHILE y Anime no son categorías reordenables: los canales históricos
-    # mantienen su posición; los nuevos quedan al final. Infantiles y MAGMA
+    # mantienen su posición; los nuevos quedan al final. Infantiles
     # conservan sus reglas explícitas.
     ordered_lines = alimentador.restaurar_orden_original_por_categoria(
         ordered_lines,
@@ -202,33 +192,6 @@ def main():
     # La integración terminal puede añadir opciones después del agrupador inicial.
     # Reagrupar aquí para mantenerlas contiguas y renumerarlas por posición real.
     ordered_lines = alimentador.agrupar_alternativas_por_identidad(ordered_lines)
-
-    # La restauración del orden histórico puede recuperar bloques previos.
-    # Reaplicar al final la regla estricta solo a URLs de Cine/Películas MAGMA.
-    respuesta_magma = session.get(alimentador.FUENTE_MAGMA, timeout=30)
-    respuesta_magma.raise_for_status()
-    canales_magma = alimentador.parsear_m3u(respuesta_magma.text)
-    _, rechazados_magma, no_verificados_magma = _audit_magma_cinema(
-        canales_magma,
-        probe=lambda url: _probe_magma_stream(url, session=session),
-    )
-    urls_rechazadas_magma = {
-        item["channel"].get("url", "").strip()
-        for item in rechazados_magma
-        if item["channel"].get("url", "").strip()
-    }
-    # No eliminar canales históricos por URL: la M3U no registra de forma
-    # fiable su procedencia y una URL compartida podría afectar otra entrada.
-    # Los nuevos candidatos MAGMA no conformes ya se bloquean en sincronización.
-    print(
-        "[ORQUESTADOR] Canales existentes preservados; "
-        "nuevas importaciones MAGMA no conformes bloqueadas."
-    )
-    print(
-        "[ORQUESTADOR] Regla MAGMA Cine/Películas: "
-        f"{len(rechazados_magma)} rechazados por resolución/formato; "
-        f"{len(no_verificados_magma)} sin verificar y conservados sin cambios."
-    )
 
     # La agrupación global puede alterar el orden de las sagas; Anime se reordena
     # aquí, al final, para que Naruto/Boruto/Películas y las demás franquicias
@@ -364,7 +327,6 @@ def main():
     temporary.replace(PRINCIPAL)
 
     print("[ORQUESTADOR] Orden previo restaurado por categoría.")
-    print("[ORQUESTADOR] Bloque MAGMA:", magma_stats)
     print("[ORQUESTADOR] Resultado de sincronización:", result)
     return result
 

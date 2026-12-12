@@ -408,8 +408,8 @@ Las fuentes M3U de **Principal** y **GOD** se administran desde
 `config/playlist_sources.json`. Los scripts ya no necesitan editarse para
 cambiar una URL o incorporar una fuente nueva.
 
-- `principal.sources`: fuentes complementarias M3U.CL, IPTV-SV y MAGMA.
-- `principal.special_sources`: URLs especiales de IPTV-SV, MAGMA y la alternativa Pluto MX.
+- `principal.sources`: fuentes complementarias M3U.CL e IPTV-SV.
+- `principal.special_sources`: URLs especiales de IPTV-SV y la alternativa Pluto MX.
 - `principal.pluto_sources`: LATAM, España y México, en ese orden de prioridad.
 - `god.sources`: fuentes generales, regionales, temáticas y las siete playlists Pluto regionales existentes.
 
