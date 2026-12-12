@@ -88,7 +88,6 @@ class M3UCLResilienceTests(unittest.TestCase):
 
         session = CandidateSession()
         with patch.object(ap, "FUENTE_IPTVSV", "https://source-one.example/list.m3u"), \
-             patch.object(ap, "FUENTE_MAGMA", "https://source-two.example/list.m3u"), \
              patch.object(ap, "FUENTES", [m3ucl]), \
              patch.object(sc, "FUENTES_PLUTO_COMPLETAS", []):
             with patch.object(ap, "obtener_respuesta_fuente", wraps=ap.obtener_respuesta_fuente) as fetch:
