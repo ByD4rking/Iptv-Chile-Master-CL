@@ -84,7 +84,7 @@ class FamilyGroupingTests(unittest.TestCase):
         original += bloque("CityTV SD", categoria="Series")
 
         current = ["#EXTM3U"]
-        current += bloque("Caracol Internacional SD [Opción 2]", categoria="Entretenimiento")
+        current += bloque("Caracol Internacional SD [Opción 2]", categoria="Series")
         current += bloque("CityTV SD", categoria="Series")
         current += bloque("Caracol Internacional SD", categoria="Series")
 
