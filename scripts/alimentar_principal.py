@@ -3097,9 +3097,13 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                         f"sin-nombre:id:{channel_id}"
                         if channel_id else f"sin-nombre:url:{url}"
                     )
+                # Normalizar primero evita que variantes acentuadas de
+                # "Opción" queden fuera de la identidad y se ordenen antes
+                # de la señal base al insertar alternativas nuevas.
+                nombre_opcion = normalizar(nombre)
                 m_opcion = re.search(
-                    r"(?:\[|\()\s*(?:opci[oó]n|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
-                    nombre,
+                    r"(?:\[|\()\s*(?:opcion|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
+                    nombre_opcion,
                     re.I,
                 )
                 numero_opcion = int(m_opcion.group(1)) if m_opcion else 1
