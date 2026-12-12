@@ -71,6 +71,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             [
                 "pluto_br.m3u", "pluto_us.m3u", "pluto_gb.m3u",
                 "pluto_dk.m3u", "pluto_no.m3u", "pluto_se.m3u", "pluto_ca.m3u",
+                "pluto_it.m3u", "pluto_at.m3u",
             ],
         )
         self.assertTrue(all(url not in principal["pluto_sources"] for url in principal["pluto_catalog_sources"]))
@@ -308,7 +309,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         br_id = "999999999999999999999999"
 
         sources = list(ap.FUENTES_PLUTO_CATALOGO)
-        self.assertEqual(len(sources), 11)
+        self.assertEqual(len(sources), 13)
         contents = {
             sources[0]: "#EXTM3U\n" + m3u(latam_id, "Canal LATAM", f"https://jmp2.uk/plu-{latam_id}.m3u8"),
             sources[1]: "#EXTM3U\n" + m3u(es_id, "Canal ES", f"https://jmp2.uk/plu-{es_id}.m3u8"),
