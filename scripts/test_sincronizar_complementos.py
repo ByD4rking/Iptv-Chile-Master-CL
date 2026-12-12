@@ -346,7 +346,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertIn("https://new.example/kids.m3u8", output)
         self.assertEqual(stats["canales_nuevos"], 1)
 
-    def test_new_source_category_is_created(self):
+    def test_unconfigured_source_cannot_create_new_category(self):
         source = [
             candidate(
                 "new.local",
@@ -357,9 +357,8 @@ class ComplementSyncTests(unittest.TestCase):
             )
         ]
         output, stats = reconcile_lines(self.base, source)
-        extinf = next(line for line in output if 'tvg-id="new.local"' in line)
-        self.assertIn('group-title="Canales Locales"', extinf)
-        self.assertEqual(stats["canales_nuevos"], 1)
+        self.assertFalse(any('tvg-id="new.local"' in line for line in output))
+        self.assertEqual(stats["canales_nuevos"], 0)
 
     def test_missing_from_source_is_not_deleted(self):
         source = [
@@ -1237,7 +1236,7 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
             + entry("espn3", "ESPN", "ESPN 3", "https://sports.example/espn3.m3u8")
             + entry("3746", "ESPN", "ESPN 2 HD [Opción 3]", alt_url)
         )
-        source = candidate("3746", "ESPN", "ESPN 2 HD", main_url, source=TEST_EXTERNAL_SOURCE)
+        source = candidate("3746", "ESPN", "ESPN 2 HD", main_url, source=ap.FUENTES_PLUTO[0])
         output, _ = reconcile_lines(lines, [source])
         main_index = output.index(main_url)
         extinf_index = max(i for i in range(main_index) if output[i].startswith("#EXTINF"))
