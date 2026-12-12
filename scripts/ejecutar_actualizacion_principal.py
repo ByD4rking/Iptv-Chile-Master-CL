@@ -98,6 +98,7 @@ def main():
     _trace_pitufos_mx("después de ajustes referencia", ordered_lines)
 
 
+    alimentador.validar_orden_canales(
         original_lines,
         ordered_lines,
         categorias_reordenables={
