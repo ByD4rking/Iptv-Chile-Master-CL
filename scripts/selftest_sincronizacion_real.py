@@ -49,14 +49,14 @@ def base_name(value: str) -> str:
     value = re.sub(r"\s*\|\s*(?:cl|co|chile)\s*$", "", value, flags=re.I)
     value = re.sub(r"\s*(?:\[\s*v2\s*\]|\(\s*v2\s*\)|v2)\s*$", " 2", value, flags=re.I)
     value = re.sub(
-        r"\s*(?:\[\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
-        r"\(\s*(?:magna|magma|pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
+        r"\s*(?:\[\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\]|"
+        r"\(\s*(?:pluto(?:\s*tv)?(?:\s*(?:latam|mx|es|españa))?)\s*\))\s*$",
         "",
         value,
         flags=re.I,
     )
     # Las resoluciones son variantes independientes, no sufijos descartables.
-    value = re.sub(r"\s+(?:magna|magma|pluto\s*(?:latam|mx|es))$", "", value, flags=re.I)
+    value = re.sub(r"\s+(?:pluto\s*(?:latam|mx|es))$", "", value, flags=re.I)
     return norm(value)
 
 
