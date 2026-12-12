@@ -3097,9 +3097,13 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                         f"sin-nombre:id:{channel_id}"
                         if channel_id else f"sin-nombre:url:{url}"
                     )
+                # Normalizar primero evita que variantes acentuadas de
+                # "Opción" queden fuera de la identidad y se ordenen antes
+                # de la señal base al insertar alternativas nuevas.
+                nombre_opcion = normalizar(nombre)
                 m_opcion = re.search(
-                    r"(?:\[|\()\s*(?:opci[oó]n|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
-                    nombre,
+                    r"(?:\[|\()\s*(?:opcion|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
+                    nombre_opcion,
                     re.I,
                 )
                 numero_opcion = int(m_opcion.group(1)) if m_opcion else 1
@@ -3147,6 +3151,11 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Entretenimiento"),
         normalizar("Anime"),
         normalizar("Noticieros"),
+        normalizar("Competencia"),
+        # Estas dos carpetas tienen orden editorial manual por franquicias.
+        # No restaurar su secuencia histórica al regenerar la lista.
+        normalizar("Entretenimiento Premium"),
+        normalizar("Películas Premium"),
     }
 
     salida = []
@@ -3160,6 +3169,17 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 familias[familia] = []
                 orden_familias_actual.append(familia)
             familias[familia].append(bloque)
+
+        # Las carpetas premium tienen orden editorial manual por franquicias.
+        # Se conserva literalmente la secuencia de bloques ya ordenada en la
+        # playlist: reagrupar por clave aquí movería familias completas.
+        if categoria in {
+            normalizar("Entretenimiento Premium"),
+            normalizar("Películas Premium"),
+        }:
+            for bloque in segmento:
+                salida.extend(bloque["lineas"])
+            continue
 
         if categoria in categorias_orden_intencional:
             orden_familias = orden_familias_actual
@@ -3322,6 +3342,13 @@ def validar_orden_canales(
     actual = firmas_por_categoria(lineas_nuevas)
     for categoria in set(anterior) | set(actual):
         if categoria in categorias_omitidas:
+            continue
+        # El usuario define manualmente el orden de franquicias de estas dos
+        # carpetas; un cambio deliberado allí no es una regresión de sync.
+        if categoria in {
+            normalizar("Entretenimiento Premium"),
+            normalizar("Películas Premium"),
+        }:
             continue
         old_items = anterior.get(categoria, [])
         new_items = actual.get(categoria, [])
