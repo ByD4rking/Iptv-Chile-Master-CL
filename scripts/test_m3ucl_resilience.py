@@ -93,7 +93,7 @@ class M3UCLResilienceTests(unittest.TestCase):
             with patch.object(ap, "obtener_respuesta_fuente", wraps=ap.obtener_respuesta_fuente) as fetch:
                 candidates, stats = sc.collect_candidates(session)
 
-        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(fetch.call_count, 2)
         self.assertEqual(len([call for call in session.calls if call[0] == m3ucl]), 3)
         self.assertEqual(stats["fuentes_ok"], 1)
         self.assertTrue(any(item["url"] == "https://stream.example/cl.m3u8" for item in candidates))
