@@ -390,10 +390,9 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertEqual(set(local), expected)
         self.assertFalse(any(url.endswith("/pluto_all.m3u") or url.endswith("/pluto.m3u") for url in god))
 
-    def test_special_sources_keep_their_current_urls(self):
+    def test_special_sources_keep_their_current_urls_without_magma(self):
         special = load_principal_settings()["special_sources"]
         self.assertEqual(special["iptvsv"], "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u")
-        self.assertEqual(special["magma"], "https://raw.githubusercontent.com/Rayder378/IPTV-SV/refs/heads/main/Magma%20TV%20-Titan2022_XD.m3u")
         self.assertEqual(special["pluto_mx_alternatives"], "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/PlutoTV.MX.m3u")
 
 
