@@ -13,11 +13,9 @@ from alimentar_principal import (
     integrar_pluto_mx,
     aplicar_ajustes_referencia,
     cargar_ids_pluto_es_anime,
-    FUENTE_MAGMA,
     FUENTE_PLUTO_ALTERNATIVAS,
     reubicar_bloques_pluto_sin_reordenar_principal,
     reemplazar_categoria,
-    ordenar_bloques_magma_y_originales,
     obtener_ids_pluto_existentes,
     restaurar_orden_original_por_categoria,
     reclasificar_iptvsv_existente,
@@ -735,89 +733,6 @@ def test_pluto_option_on_external_cdn_stays_adjacent() -> None:
     assert option_index == base_index + 1, names
 
 
-def test_magma_and_original_entertainment_blocks_are_sorted() -> None:
-    class FakeResponse:
-        def __init__(self, text: str):
-            self.text = text
-
-        def raise_for_status(self) -> None:
-            return None
-
-    class FakeSession:
-        def get(self, url: str, timeout: int):
-            return FakeResponse("\n".join([
-                "#EXTM3U",
-                '#EXTINF:-1 group-title="Entretenimiento",Alpha',
-                "https://magma.example/alpha.m3u8",
-                '#EXTINF:-1 group-title="Entretenimiento",Zulu',
-                "https://magma.example/zulu.m3u8",
-            ]))
-
-    lines = [
-        "#EXTM3U",
-        '#EXTINF:-1 group-title="Entretenimiento",Retro TV',
-        "https://original.example/retro.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Zulu [MAGMA]',
-        "https://magma.example/zulu.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Original Zulu',
-        "https://original.example/zulu.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Venevisión Internacional (Venezuela)',
-        "https://original.example/venevision-int.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Venevisión [V3](Venezuela)',
-        "https://original.example/venevision-v3.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Venevisión (Venezuela)[Opc.2]',
-        "https://original.example/venevision-opc2.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Venevisión [V2](Venezuela)',
-        "https://original.example/venevision-v2.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Venevisión (Venezuela)',
-        "https://original.example/venevision.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Chespirito TV',
-        "https://original.example/chespirito.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Alpha [MAGMA]',
-        "https://magma.example/alpha.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Los Simpson Latino Opc. 2',
-        "https://original.example/simpson2.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Original Alpha',
-        "https://original.example/alpha.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",El Chavo TV',
-        "https://original.example/chavo.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Los Simpson Latino',
-        "https://original.example/simpson.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Canal fijo extra',
-        "https://original.example/fijo-extra.m3u8",
-        '#EXTINF:-1 group-title="Entretenimiento",Canal original extra',
-        "https://original.example/extra.m3u8",
-        '#EXTINF:-1 group-title="Anime",Delmi TV [V2]',
-        "https://original.example/delmi.m3u8",
-    ]
-    result, audit = ordenar_bloques_magma_y_originales(lines, FakeSession())
-    names = [
-        line.split(",", 1)[1]
-        for line in result
-        if line.startswith("#EXTINF") and 'group-title="Entretenimiento"' in line
-    ]
-    assert names[:5] == [
-        "Los Simpson Latino",
-        "Los Simpson Latino Opc. 2",
-        "El Chavo TV",
-        "Chespirito TV",
-        "Retro TV",
-    ], names
-    assert names[5:7] == ["Alpha [MAGMA]", "Zulu [MAGMA]"], names
-    assert names[7:] == [
-        "Canal fijo extra",
-        "Canal original extra",
-        "Original Alpha",
-        "Original Zulu",
-        "Venevisión (Venezuela)",
-        "Venevisión (Venezuela)[Opc.2]",
-        "Venevisión [V2](Venezuela)",
-        "Venevisión [V3](Venezuela)",
-        "Venevisión Internacional (Venezuela)",
-    ], names
-    assert audit == {"fijos": 5, "magma": 2, "originales": 9, "urls_magma": 2}
-    assert "Delmi TV [V2]" in "\n".join(result)
-
 
 def test_pluto_mx_tvg_id_keeps_extinf_duration() -> None:
     class FakeResponse:
@@ -883,7 +798,6 @@ def test_restauracion_final_omite_categorias_limpiadas() -> None:
 
 
 def test_external_source_urls() -> None:
-    assert FUENTE_MAGMA == "https://raw.githubusercontent.com/Rayder378/IPTV-SV/refs/heads/main/Magma%20TV%20-Titan2022_XD.m3u"
     assert FUENTE_PLUTO_ALTERNATIVAS == "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/PlutoTV.MX.m3u"
 
 
@@ -901,9 +815,8 @@ if __name__ == "__main__":
     test_extinf_category_fallback_preserves_duration()
     test_pluto_mx_fails_closed()
     test_pluto_option_on_external_cdn_stays_adjacent()
-    test_magma_and_original_entertainment_blocks_are_sorted()
     test_pluto_mx_tvg_id_keeps_extinf_duration()
     test_restauracion_final_omite_categorias_limpiadas()
     test_external_source_urls()
-    print("SELFTEST OK: MAGMA, Pluto MX, Anime, Avatar y American Ninja Warrior.")
+    print("SELFTEST OK: Pluto MX, Anime, Avatar y American Ninja Warrior.")
 
