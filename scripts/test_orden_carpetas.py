@@ -1,5 +1,5 @@
 import unittest
-from scripts.alimentar_principal import ordenar_zoom_despues_de_west
+from scripts.orden_editorial import ordenar_zoom_despues_de_west
 from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
     validate_groups, validate_special_placements
