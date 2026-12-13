@@ -117,9 +117,9 @@ def validate_special_placements(text):
     if zoom_elsewhere:
         errors.append(f"Zoom Tecnológico debe estar en Entretenimiento, no en otra carpeta: {zoom_elsewhere}")
     if zoom and len(west) < 2:
-        errors.append("Deben existir los dos canales WEST antes de Zoom Tecnológico en Entretenimiento.")
+        errors.append("Deben existir al menos dos señales WEST/Cine Western antes de Zoom Tecnológico en Entretenimiento.")
     if zoom and west and max(west) >= min(zoom):
-        errors.append("Zoom Tecnológico debe ir después de los dos canales WEST en Entretenimiento.")
+        errors.append("Zoom Tecnológico debe ir después de las señales WEST/Cine Western en Entretenimiento.")
 
     pauta = [(group, name) for group, name in entries if channel_key(name).startswith("pauta")]
     if pauta and any(normalize(group).strip() != "noticieros" for group, _ in pauta):
