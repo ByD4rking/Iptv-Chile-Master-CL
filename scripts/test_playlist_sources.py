@@ -255,7 +255,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             url_compartida,
         ]
         result, removed = ap.deduplicar_urls_exactas(lines)
-        joined = "\\n".join(result)
+        joined = "\n".join(result)
         self.assertEqual(removed, 2)
         self.assertEqual(joined.count(url_radio), 1)
         self.assertEqual(joined.count(url_retro), 1)
