@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "scope": "generador",
-  "checked_at": "2026-12-13T11:45:46.193798+00:00",
+  "checked_at": "2026-12-13T22:00:44.040656+00:00",
   "sources_configured": 31,
   "sources_unique_urls": 31,
-  "sources_checked": 17,
-  "sources_failed": 14,
+  "sources_checked": 16,
+  "sources_failed": 15,
   "sources_partial": 0,
   "partial_sources": [],
   "partial_warnings_total": 0,
@@ -13,13 +13,13 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 9,
+  "changed_sources": 8,
   "new_sources": 0,
-  "total_added_channels": 38,
-  "total_removed_channels": 226,
-  "total_changed_stream_urls": 1823,
-  "writable_changed_sources": 9,
-  "writable_changed_stream_urls": 1823,
+  "total_added_channels": 0,
+  "total_removed_channels": 0,
+  "total_changed_stream_urls": 1717,
+  "writable_changed_sources": 8,
+  "writable_changed_stream_urls": 1717,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -27,29 +27,14 @@
   "removed_sources": [],
   "errors": [
     {
-      "source": "GENERADOR/M3UCL-ES",
-      "url": "https://m3u.cl/lista/ES.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-PY",
-      "url": "https://m3u.cl/lista/PY.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
       "source": "GENERADOR/M3UCL-MX",
       "url": "https://m3u.cl/lista/MX.m3u",
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-VE",
-      "url": "https://m3u.cl/lista/VE.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-PE",
-      "url": "https://m3u.cl/lista/PE.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-EC",
+      "url": "https://m3u.cl/lista/EC.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-DO",
@@ -57,9 +42,24 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-EC",
-      "url": "https://m3u.cl/lista/EC.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-PE",
+      "url": "https://m3u.cl/lista/PE.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-PY",
+      "url": "https://m3u.cl/lista/PY.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-ES",
+      "url": "https://m3u.cl/lista/ES.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-VE",
+      "url": "https://m3u.cl/lista/VE.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-CR",
@@ -70,11 +70,6 @@
       "source": "GENERADOR/M3UCL-CO",
       "url": "https://m3u.cl/lista/CO.m3u",
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-CL",
-      "url": "https://m3u.cl/lista/CL.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-BO",
@@ -92,8 +87,18 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
+      "source": "GENERADOR/M3UCL-CL",
+      "url": "https://m3u.cl/lista/CL.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
       "source": "GENERADOR/JMIGUE-IPTVSV",
       "url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
+      "error": "ValueError: https://raw.githubusercontent.com: línea #EXTINF mal formada o sin nombre"
+    },
+    {
+      "source": "GENERADOR/NUESTRA-MAESTRA-CORREGIDO",
+      "url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/IPTV-CHILE-MAESTRA_CORREGIDO.m3u",
       "error": "ValueError: https://raw.githubusercontent.com: línea #EXTINF mal formada o sin nombre"
     }
   ],
@@ -109,7 +114,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 8,
+      "changed_stream_urls": 11,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -129,43 +134,58 @@
         "stream_urls": [
           {
             "key": "BioBioTV.cl",
-            "before_fingerprint": "2c27a46887b840a1",
-            "after_fingerprint": "c4d1bfa8e4c06a17"
+            "before_fingerprint": "c4d1bfa8e4c06a17",
+            "after_fingerprint": "2c27a46887b840a1"
+          },
+          {
+            "key": "ChileVision.cl",
+            "before_fingerprint": "a134d9a2d1f883a9",
+            "after_fingerprint": "3d59cb3d4768ab33"
           },
           {
             "key": "EPATV.cl",
-            "before_fingerprint": "86c947085bf2ac5c",
-            "after_fingerprint": "166542d134f04e73"
+            "before_fingerprint": "166542d134f04e73",
+            "after_fingerprint": "86c947085bf2ac5c"
           },
           {
             "key": "Girovisual.cl",
-            "before_fingerprint": "0ff369cd996e3ea7",
-            "after_fingerprint": "be68856ebb1bdff5"
+            "before_fingerprint": "be68856ebb1bdff5",
+            "after_fingerprint": "0ff369cd996e3ea7"
           },
           {
-            "key": "Mega2.cl",
-            "before_fingerprint": "cc11c1fdb3759d67",
-            "after_fingerprint": "64e3fdd060a27682"
+            "key": "ITVPatagonia.cl",
+            "before_fingerprint": "381a2834dc0c44b0",
+            "after_fingerprint": "23b5e659a9a6d941"
           },
           {
-            "key": "RadioAmericaTV.cl",
-            "before_fingerprint": "55a3f16404afea8d",
-            "after_fingerprint": "333872383ce8b4ed"
+            "key": "Mega.cl",
+            "before_fingerprint": "89e5df3bcb70ef2f",
+            "after_fingerprint": "15f4000704c3a507"
           },
           {
             "key": "RitoqueTV.cl",
-            "before_fingerprint": "3fa9ef435cf7443d",
-            "after_fingerprint": "489ac8d33231a431"
+            "before_fingerprint": "489ac8d33231a431",
+            "after_fingerprint": "3fa9ef435cf7443d"
           },
           {
-            "key": "Tevex.cl",
-            "before_fingerprint": "44fc1dc774e011de",
-            "after_fingerprint": "1084d90b4cf5458f"
+            "key": "TNTSports.cl",
+            "before_fingerprint": "e549a0072674a2b7",
+            "after_fingerprint": "9a222ab8d62278dd"
           },
           {
-            "key": "ThemaTelevision.cl",
-            "before_fingerprint": "06d8395608fb1899",
-            "after_fingerprint": "e39f0e536a3e75c9"
+            "key": "TVN.cl",
+            "before_fingerprint": "b9c0f01e022b43a6",
+            "after_fingerprint": "671f9bafff6c33e6"
+          },
+          {
+            "key": "UATV.cl",
+            "before_fingerprint": "397fdce3c9e59e90",
+            "after_fingerprint": "5cdea783add4ac83"
+          },
+          {
+            "key": "VTVValledeAconcagua.cl",
+            "before_fingerprint": "807c57a519855c5e",
+            "after_fingerprint": "3e5e5741480c98de"
           }
         ],
         "categories": []
@@ -279,10 +299,10 @@
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ar.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_ar.m3u",
-      "added_channels": 1,
+      "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 211,
+      "changed_stream_urls": 212,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -294,163 +314,161 @@
         "url_changed": []
       },
       "content_hash_changed": true,
-      "channel_order_changed": true,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "670ed8dfc7626f000884c3a8"
-        ],
+        "added": [],
         "removed": [],
         "renamed": [],
         "stream_urls": [
           {
             "key": "5dcb62e63d4d8f0009f36881",
-            "before_fingerprint": "a43031b4598ff913",
-            "after_fingerprint": "6466472dde946e92"
+            "before_fingerprint": "6466472dde946e92",
+            "after_fingerprint": "2f847bd7f075c6c6"
           },
           {
             "key": "5dcdde78f080d900098550e4",
-            "before_fingerprint": "b9ba890b3c518280",
-            "after_fingerprint": "7f70b714adc3329d"
+            "before_fingerprint": "7f70b714adc3329d",
+            "after_fingerprint": "9e3ecb597866dd80"
           },
           {
             "key": "5dcddf1ed95e740009fef7ab",
-            "before_fingerprint": "1d284c74517fdb5a",
-            "after_fingerprint": "7a175527986ef9e0"
+            "before_fingerprint": "7a175527986ef9e0",
+            "after_fingerprint": "e47934d11ede0e9a"
           },
           {
             "key": "5dcddfcb229eff00091b6bdf",
-            "before_fingerprint": "7bfc38458b326f1d",
-            "after_fingerprint": "601ec39c3acc65a1"
+            "before_fingerprint": "601ec39c3acc65a1",
+            "after_fingerprint": "9fdc01ec353f97b8"
           },
           {
             "key": "5dcde0657444a40009cd2422",
-            "before_fingerprint": "3ed7074cc208290a",
-            "after_fingerprint": "6b2fd9f2b04127d0"
+            "before_fingerprint": "6b2fd9f2b04127d0",
+            "after_fingerprint": "2090c2999c5bc38e"
           },
           {
             "key": "5dcde07af1c85b0009b18651",
-            "before_fingerprint": "ee2c380ebc427025",
-            "after_fingerprint": "8764d4095f02f65b"
+            "before_fingerprint": "8764d4095f02f65b",
+            "after_fingerprint": "e4bb18d10de63e42"
           },
           {
             "key": "5dcde0cc2efd2700090b7ff4",
-            "before_fingerprint": "fbe785ba25ab6a32",
-            "after_fingerprint": "4a553f8b2acc4603"
+            "before_fingerprint": "4a553f8b2acc4603",
+            "after_fingerprint": "567e93dc567f615f"
           },
           {
             "key": "5dcde1317578340009b751d0",
-            "before_fingerprint": "c741780fdaa47225",
-            "after_fingerprint": "ada5288187bd1629"
+            "before_fingerprint": "ada5288187bd1629",
+            "after_fingerprint": "a01dbcf13a853790"
           },
           {
             "key": "5dcde17bf6591d0009839e02",
-            "before_fingerprint": "2b5a9d1a97bda36e",
-            "after_fingerprint": "9e7efb2f45659672"
+            "before_fingerprint": "9e7efb2f45659672",
+            "after_fingerprint": "5bc60afaf6887fc4"
           },
           {
             "key": "5dcde197f6591d0009839e04",
-            "before_fingerprint": "e766d53ae89f7482",
-            "after_fingerprint": "6a8cae7deabe772c"
+            "before_fingerprint": "6a8cae7deabe772c",
+            "after_fingerprint": "97753f7f1dced080"
           },
           {
             "key": "5dcde27ffae9520009c0c75a",
-            "before_fingerprint": "d420cabf14108f60",
-            "after_fingerprint": "93125229b75961d8"
+            "before_fingerprint": "93125229b75961d8",
+            "after_fingerprint": "b40553e040ddbacf"
           },
           {
             "key": "5dcde2ac4bc6c500094ab45b",
-            "before_fingerprint": "43449d67403d66b8",
-            "after_fingerprint": "e962cae52d6d9953"
+            "before_fingerprint": "e962cae52d6d9953",
+            "after_fingerprint": "d03de1062911bea5"
           },
           {
             "key": "5dcde2f53449c50009b2b4dc",
-            "before_fingerprint": "9299274cd32d8cbe",
-            "after_fingerprint": "f039acce4a14ed80"
+            "before_fingerprint": "f039acce4a14ed80",
+            "after_fingerprint": "d4ba58ea7a98bcc8"
           },
           {
             "key": "5dcde437229eff00091b6c30",
-            "before_fingerprint": "0fc68bee166f3fbc",
-            "after_fingerprint": "524554aa88f9b1f4"
+            "before_fingerprint": "524554aa88f9b1f4",
+            "after_fingerprint": "56fea21cd6b2217a"
           },
           {
             "key": "5dd6d935d000120009bc1132",
-            "before_fingerprint": "f8baaa38531c2e47",
-            "after_fingerprint": "1cd57745dd4429a2"
+            "before_fingerprint": "1cd57745dd4429a2",
+            "after_fingerprint": "490ffc5babfa9b5c"
           },
           {
             "key": "5dd6dae8ce788b0009eaf77b",
-            "before_fingerprint": "9603d0404ca6bfc2",
-            "after_fingerprint": "fab3445b83b94ab4"
+            "before_fingerprint": "fab3445b83b94ab4",
+            "after_fingerprint": "5ab1dfeb67d6977e"
           },
           {
             "key": "5dd6dc7480e3550009133d4a",
-            "before_fingerprint": "1de6646fe6ece0f7",
-            "after_fingerprint": "4b3581295664f086"
+            "before_fingerprint": "4b3581295664f086",
+            "after_fingerprint": "ab238270a551da68"
           },
           {
             "key": "5dd6ddb30a1d8a000908ed4c",
-            "before_fingerprint": "c569ee1e7d68f4ef",
-            "after_fingerprint": "7b52f9c9d7cce9d2"
+            "before_fingerprint": "7b52f9c9d7cce9d2",
+            "after_fingerprint": "6c34006fb1106b65"
           },
           {
             "key": "5dd6ed41526c77000941411c",
-            "before_fingerprint": "719efa5cfb1becd3",
-            "after_fingerprint": "5d37f64d8687e82a"
+            "before_fingerprint": "5d37f64d8687e82a",
+            "after_fingerprint": "0ddd4ac6f2167c68"
           },
           {
             "key": "5dd7ea2aeab5230009986735",
-            "before_fingerprint": "9ca897af736a3455",
-            "after_fingerprint": "3ff3a72774db76d1"
+            "before_fingerprint": "3ff3a72774db76d1",
+            "after_fingerprint": "c814c5e8c3ddb0f0"
           },
           {
             "key": "5dd837642c6e9300098ad484",
-            "before_fingerprint": "5867e219b501c956",
-            "after_fingerprint": "bfda7bbad85cf514"
+            "before_fingerprint": "bfda7bbad85cf514",
+            "after_fingerprint": "39f09b0048cc6116"
           },
           {
             "key": "5dd85eac039bba0009e86d1d",
-            "before_fingerprint": "997f9c4d234b0f67",
-            "after_fingerprint": "916849ff993d914d"
+            "before_fingerprint": "916849ff993d914d",
+            "after_fingerprint": "034c8e9288406c00"
           },
           {
             "key": "5ddc266f80e3550009136843",
-            "before_fingerprint": "5e03e1be32a3d721",
-            "after_fingerprint": "f5df5d6de0f301ce"
+            "before_fingerprint": "f5df5d6de0f301ce",
+            "after_fingerprint": "93a5e2dfc29b63b0"
           },
           {
             "key": "5ddc4e8bcbb9010009b4e84f",
-            "before_fingerprint": "3459c4f8c43552d2",
-            "after_fingerprint": "d3e827802617eebc"
+            "before_fingerprint": "d3e827802617eebc",
+            "after_fingerprint": "ab6cf4bc52437c4b"
           },
           {
             "key": "5ddc503ac7ef120009b101a2",
-            "before_fingerprint": "e84b5f036b84d3d7",
-            "after_fingerprint": "24f40c9691a4e4df"
+            "before_fingerprint": "24f40c9691a4e4df",
+            "after_fingerprint": "b5b61f129fe6b7ad"
           },
           {
             "key": "5ddd7c348520b40009c347e2",
-            "before_fingerprint": "1bf4ee51b1d32c93",
-            "after_fingerprint": "bf50242bec7c5fb4"
+            "before_fingerprint": "bf50242bec7c5fb4",
+            "after_fingerprint": "fce9cbe39de8edf8"
           },
           {
             "key": "5ddd7cb2cbb9010009b4fe32",
-            "before_fingerprint": "a12b5a5ab2be1ffc",
-            "after_fingerprint": "55bebfa5799d4858"
+            "before_fingerprint": "55bebfa5799d4858",
+            "after_fingerprint": "5237bc6c08fd51f8"
           },
           {
             "key": "5de5758e1a30dc00094fcd6c",
-            "before_fingerprint": "1aac8a1a9fea44a5",
-            "after_fingerprint": "81c3de6ebd982320"
+            "before_fingerprint": "81c3de6ebd982320",
+            "after_fingerprint": "b6585e8d762e5a7d"
           },
           {
             "key": "5de802659167b10009e7deba",
-            "before_fingerprint": "de41e72fb74fbcfc",
-            "after_fingerprint": "751f150db8ed20de"
+            "before_fingerprint": "751f150db8ed20de",
+            "after_fingerprint": "d00e839fad587591"
           },
           {
             "key": "5de91b7ea86ee60009d89e75",
-            "before_fingerprint": "d3bbbd533d57c31c",
-            "after_fingerprint": "47c1b7bd2e09b113"
+            "before_fingerprint": "47c1b7bd2e09b113",
+            "after_fingerprint": "70fe8ac33ef5f97f"
           }
         ],
         "categories": []
@@ -488,153 +506,153 @@
         "stream_urls": [
           {
             "key": "5f120e94a5714d00074576a1",
-            "before_fingerprint": "e04623c29d7d8245",
-            "after_fingerprint": "0d901018b3ab95ab"
+            "before_fingerprint": "0d901018b3ab95ab",
+            "after_fingerprint": "597eb8a96efc5066"
           },
           {
             "key": "5f120f41b7d403000783a6d6",
-            "before_fingerprint": "bb6a12373e4beece",
-            "after_fingerprint": "463622fa82b0107f"
+            "before_fingerprint": "463622fa82b0107f",
+            "after_fingerprint": "0fd95dbbf3d9d3e3"
           },
           {
             "key": "5f12101f0b12f00007844c7c",
-            "before_fingerprint": "ff3fa77fb153fa9a",
-            "after_fingerprint": "0973a54b86a43cd8"
+            "before_fingerprint": "0973a54b86a43cd8",
+            "after_fingerprint": "64b0b3baf55090d9"
           },
           {
             "key": "5f1210d14ae1f80007bafb1d",
-            "before_fingerprint": "3215b0b6d9a8c7c2",
-            "after_fingerprint": "457640de50cc28e4"
+            "before_fingerprint": "457640de50cc28e4",
+            "after_fingerprint": "4702958153524a87"
           },
           {
             "key": "5f12111c9e6c2c00078ef3bb",
-            "before_fingerprint": "cc051ac8acbc0963",
-            "after_fingerprint": "fa1279d69b4003b4"
+            "before_fingerprint": "fa1279d69b4003b4",
+            "after_fingerprint": "c07806f892c54e55"
           },
           {
             "key": "5f1212ad1728050007a523b8",
-            "before_fingerprint": "b368da511817e8cc",
-            "after_fingerprint": "bf1b99d849dd70ae"
+            "before_fingerprint": "bf1b99d849dd70ae",
+            "after_fingerprint": "5292620561c1e7b4"
           },
           {
             "key": "5f1212fb81e85c00077ae9ef",
-            "before_fingerprint": "6059f9bc86301ede",
-            "after_fingerprint": "9544a895e235a781"
+            "before_fingerprint": "9544a895e235a781",
+            "after_fingerprint": "5c2f595ebd5f014a"
           },
           {
             "key": "5f12136385bccc00070142ed",
-            "before_fingerprint": "5ed6019b11b3e0a6",
-            "after_fingerprint": "f6c5c30598b721a5"
+            "before_fingerprint": "f6c5c30598b721a5",
+            "after_fingerprint": "a9d03e5bca79f5b7"
           },
           {
             "key": "5f1213ba0ecebc00070e170f",
-            "before_fingerprint": "e1efa94f284f38d1",
-            "after_fingerprint": "97c40170e536f90f"
+            "before_fingerprint": "97c40170e536f90f",
+            "after_fingerprint": "da11437f755d0dd2"
           },
           {
             "key": "5f12141b146d760007934ea7",
-            "before_fingerprint": "b5caa64960a3a3d6",
-            "after_fingerprint": "e5d33eb41958df7b"
+            "before_fingerprint": "e5d33eb41958df7b",
+            "after_fingerprint": "abc403f6f30bd665"
           },
           {
             "key": "5f1214a637c6fd00079c652f",
-            "before_fingerprint": "bf76ff4eac2f16f4",
-            "after_fingerprint": "cc5a80a56fc9e790"
+            "before_fingerprint": "cc5a80a56fc9e790",
+            "after_fingerprint": "7058a1dc8e298143"
           },
           {
             "key": "5f171d3442a0500007362f22",
-            "before_fingerprint": "95e226c5ee91f84f",
-            "after_fingerprint": "e19c975582d266f0"
+            "before_fingerprint": "e19c975582d266f0",
+            "after_fingerprint": "bb655bc814525a23"
           },
           {
             "key": "5f171f032cd22e0007f17f3d",
-            "before_fingerprint": "ca01af914c703d27",
-            "after_fingerprint": "53da80ddc3db9cb8"
+            "before_fingerprint": "53da80ddc3db9cb8",
+            "after_fingerprint": "84da0f15bf91b716"
           },
           {
             "key": "5f171f988ab9780007fa95ea",
-            "before_fingerprint": "b28a86741958eab6",
-            "after_fingerprint": "c7bc04c403784368"
+            "before_fingerprint": "c7bc04c403784368",
+            "after_fingerprint": "dd327552e85a56f1"
           },
           {
             "key": "5f1ef1a8cec6be00072a7ac9",
-            "before_fingerprint": "09fd9a6bf542224a",
-            "after_fingerprint": "eb6d74b133b5691f"
+            "before_fingerprint": "eb6d74b133b5691f",
+            "after_fingerprint": "0269f345aeb36c1b"
           },
           {
             "key": "5f1ef23020a5ac0007e5e8ea",
-            "before_fingerprint": "f1b6714bfaee50ff",
-            "after_fingerprint": "580bffa7ee178ef6"
+            "before_fingerprint": "580bffa7ee178ef6",
+            "after_fingerprint": "733b2d43a3e96e3b"
           },
           {
             "key": "5f32cf37c9ff2b00082adbc8",
-            "before_fingerprint": "c8d02a2b9717d2ae",
-            "after_fingerprint": "1213bda7146251f7"
+            "before_fingerprint": "1213bda7146251f7",
+            "after_fingerprint": "8bdddb6b2787245c"
           },
           {
             "key": "5f32d2db0af67400077f29c4",
-            "before_fingerprint": "80b1a88d751e0c2d",
-            "after_fingerprint": "8b2aed5d32699c55"
+            "before_fingerprint": "8b2aed5d32699c55",
+            "after_fingerprint": "4032fdc60f69c6be"
           },
           {
             "key": "5f32d432d612e50007e56133",
-            "before_fingerprint": "14fb796490f57d46",
-            "after_fingerprint": "dda767fa267fc2ca"
+            "before_fingerprint": "dda767fa267fc2ca",
+            "after_fingerprint": "68b1592ed6f14e2b"
           },
           {
             "key": "5f32d4d9ec194100070c7449",
-            "before_fingerprint": "a850081a9e90a028",
-            "after_fingerprint": "8b23d7b1864c711c"
+            "before_fingerprint": "8b23d7b1864c711c",
+            "after_fingerprint": "82510d1e20953e3b"
           },
           {
             "key": "5f357e91b18f0b00073583d2",
-            "before_fingerprint": "73ed86a81d5449f6",
-            "after_fingerprint": "b9a692eafa9c5310"
+            "before_fingerprint": "b9a692eafa9c5310",
+            "after_fingerprint": "e3e158dbe60d7243"
           },
           {
             "key": "5f4fb4cf605ddf000748e16f",
-            "before_fingerprint": "63bc6c7790105637",
-            "after_fingerprint": "48fb1d0aea271e30"
+            "before_fingerprint": "48fb1d0aea271e30",
+            "after_fingerprint": "d924e7a5399abff9"
           },
           {
             "key": "5f512365abe1f50007d3ff56",
-            "before_fingerprint": "4d191a5ba6d37400",
-            "after_fingerprint": "1deb50d7397c986a"
+            "before_fingerprint": "1deb50d7397c986a",
+            "after_fingerprint": "d5a25c6c5d825cef"
           },
           {
             "key": "5f5141c1605ddf000748eb1b",
-            "before_fingerprint": "f3998d9883575570",
-            "after_fingerprint": "e24e67a74131d3de"
+            "before_fingerprint": "e24e67a74131d3de",
+            "after_fingerprint": "96a251a9c20bbc09"
           },
           {
             "key": "5f515ebac01c0f00080e8439",
-            "before_fingerprint": "6ddeb80a7c24cfef",
-            "after_fingerprint": "579253bbc9e96be7"
+            "before_fingerprint": "579253bbc9e96be7",
+            "after_fingerprint": "bc9b52ef75431981"
           },
           {
             "key": "5f5a545d0dbf7f0007c09408",
-            "before_fingerprint": "5f9772b1454809f4",
-            "after_fingerprint": "d5b960f5b46ad5cb"
+            "before_fingerprint": "d5b960f5b46ad5cb",
+            "after_fingerprint": "1bce2cbf0fd96ee0"
           },
           {
             "key": "5f5c216df68f920007888315",
-            "before_fingerprint": "6960bf1961bbabb0",
-            "after_fingerprint": "8fd0bdf575444ed2"
+            "before_fingerprint": "8fd0bdf575444ed2",
+            "after_fingerprint": "d0b6659117d26f83"
           },
           {
             "key": "5f6108d8cc331900075e98e4",
-            "before_fingerprint": "56f578335a52f7bd",
-            "after_fingerprint": "85a703ea7ed51cf1"
+            "before_fingerprint": "85a703ea7ed51cf1",
+            "after_fingerprint": "9522df9a7c3709c3"
           },
           {
             "key": "5f6df5a173d7340007c559f7",
-            "before_fingerprint": "fad0d725caa0930b",
-            "after_fingerprint": "7fec741971922d76"
+            "before_fingerprint": "7fec741971922d76",
+            "after_fingerprint": "b537c4fe4666a3ef"
           },
           {
             "key": "5f997e44949bc70007a6941e",
-            "before_fingerprint": "5dcca5b3220c42cc",
-            "after_fingerprint": "02277091dcedad3a"
+            "before_fingerprint": "02277091dcedad3a",
+            "after_fingerprint": "be2a8db80a38babe"
           }
         ],
         "categories": []
@@ -649,10 +667,10 @@
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_cl.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_cl.m3u",
-      "added_channels": 1,
+      "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 217,
+      "changed_stream_urls": 218,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -664,163 +682,161 @@
         "url_changed": []
       },
       "content_hash_changed": true,
-      "channel_order_changed": true,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "670ed8dfc7626f000884c3a8"
-        ],
+        "added": [],
         "removed": [],
         "renamed": [],
         "stream_urls": [
           {
             "key": "5dcb62e63d4d8f0009f36881",
-            "before_fingerprint": "427329019ec2c677",
-            "after_fingerprint": "da9f14f81fdac703"
+            "before_fingerprint": "da9f14f81fdac703",
+            "after_fingerprint": "045e057cf457ec6f"
           },
           {
             "key": "5dcdde78f080d900098550e4",
-            "before_fingerprint": "0ef88050ddd2f388",
-            "after_fingerprint": "f63c6cd75c554648"
+            "before_fingerprint": "f63c6cd75c554648",
+            "after_fingerprint": "487fcf361b51f73e"
           },
           {
             "key": "5dcddf1ed95e740009fef7ab",
-            "before_fingerprint": "ecdd6fac7acee1f7",
-            "after_fingerprint": "1e488567e638ccdb"
+            "before_fingerprint": "1e488567e638ccdb",
+            "after_fingerprint": "a0ceb5bbd934974f"
           },
           {
             "key": "5dcddfcb229eff00091b6bdf",
-            "before_fingerprint": "6c03f205def04d70",
-            "after_fingerprint": "edf7c60b86c40250"
+            "before_fingerprint": "edf7c60b86c40250",
+            "after_fingerprint": "493e7f7a660c047a"
           },
           {
             "key": "5dcde0657444a40009cd2422",
-            "before_fingerprint": "07170db11e3741c0",
-            "after_fingerprint": "2fc329ccc1a25c38"
+            "before_fingerprint": "2fc329ccc1a25c38",
+            "after_fingerprint": "44663a6b61649eec"
           },
           {
             "key": "5dcde07af1c85b0009b18651",
-            "before_fingerprint": "29b300e23c374d1d",
-            "after_fingerprint": "04c6b62c7e3ae885"
+            "before_fingerprint": "04c6b62c7e3ae885",
+            "after_fingerprint": "fb33ec7aa67d2a60"
           },
           {
             "key": "5dcde0cc2efd2700090b7ff4",
-            "before_fingerprint": "bfb9cb383dd1fac4",
-            "after_fingerprint": "37b995bb9af4b356"
+            "before_fingerprint": "37b995bb9af4b356",
+            "after_fingerprint": "a2dbb56f3840712f"
           },
           {
             "key": "5dcde1317578340009b751d0",
-            "before_fingerprint": "315051ca2b46a7f9",
-            "after_fingerprint": "e807812605967f94"
+            "before_fingerprint": "e807812605967f94",
+            "after_fingerprint": "eba73b59a13d31f7"
           },
           {
             "key": "5dcde17bf6591d0009839e02",
-            "before_fingerprint": "5d97a10770a2dcab",
-            "after_fingerprint": "9d02992a287af814"
+            "before_fingerprint": "9d02992a287af814",
+            "after_fingerprint": "dc4c40287189675d"
           },
           {
             "key": "5dcde197f6591d0009839e04",
-            "before_fingerprint": "4d743cc846857b03",
-            "after_fingerprint": "e68e15730d818366"
+            "before_fingerprint": "e68e15730d818366",
+            "after_fingerprint": "e7093d5e8046e7a9"
           },
           {
             "key": "5dcde27ffae9520009c0c75a",
-            "before_fingerprint": "1ba5b4af0463b101",
-            "after_fingerprint": "672dd56e19034f60"
+            "before_fingerprint": "672dd56e19034f60",
+            "after_fingerprint": "7c1fa165a3cfb06c"
           },
           {
             "key": "5dcde2ac4bc6c500094ab45b",
-            "before_fingerprint": "e48c08ffb0525a11",
-            "after_fingerprint": "b2f364c9ba50bfaf"
+            "before_fingerprint": "b2f364c9ba50bfaf",
+            "after_fingerprint": "9e6f5cd4da0338cc"
           },
           {
             "key": "5dcde2f53449c50009b2b4dc",
-            "before_fingerprint": "757224008a3c34b5",
-            "after_fingerprint": "66a47fcd16bae055"
+            "before_fingerprint": "66a47fcd16bae055",
+            "after_fingerprint": "6a94ffd2ac2e53e4"
           },
           {
             "key": "5dcde437229eff00091b6c30",
-            "before_fingerprint": "bf4386c2139b662f",
-            "after_fingerprint": "8899ee96ee018b08"
+            "before_fingerprint": "8899ee96ee018b08",
+            "after_fingerprint": "931ba2eb084528f8"
           },
           {
             "key": "5dd6d935d000120009bc1132",
-            "before_fingerprint": "02714f65223e400e",
-            "after_fingerprint": "9097292c0f8a52da"
+            "before_fingerprint": "9097292c0f8a52da",
+            "after_fingerprint": "4ba15611c75a455f"
           },
           {
             "key": "5dd6dae8ce788b0009eaf77b",
-            "before_fingerprint": "e0f3e5bd4e6d065d",
-            "after_fingerprint": "6cef59d0026b9475"
+            "before_fingerprint": "6cef59d0026b9475",
+            "after_fingerprint": "13bae10e5d9b6f03"
           },
           {
             "key": "5dd6dc7480e3550009133d4a",
-            "before_fingerprint": "70b6755822ead847",
-            "after_fingerprint": "1b874ffb43be5086"
+            "before_fingerprint": "1b874ffb43be5086",
+            "after_fingerprint": "f565cc53a80f800a"
           },
           {
             "key": "5dd6ddb30a1d8a000908ed4c",
-            "before_fingerprint": "a9b250ffa08ed30f",
-            "after_fingerprint": "487bb3f5f32944df"
+            "before_fingerprint": "487bb3f5f32944df",
+            "after_fingerprint": "526f4b32b9f4e546"
           },
           {
             "key": "5dd6ed41526c77000941411c",
-            "before_fingerprint": "8248d27cdca82851",
-            "after_fingerprint": "ffa5c342ee56aea6"
+            "before_fingerprint": "ffa5c342ee56aea6",
+            "after_fingerprint": "a8f85b1ab362c2e0"
           },
           {
             "key": "5dd7ea2aeab5230009986735",
-            "before_fingerprint": "4bc1faec7ee5d787",
-            "after_fingerprint": "53e64293741e5857"
+            "before_fingerprint": "53e64293741e5857",
+            "after_fingerprint": "60ee3caf54998d0d"
           },
           {
             "key": "5dd837642c6e9300098ad484",
-            "before_fingerprint": "a19543d100c7f79a",
-            "after_fingerprint": "9009358778101785"
+            "before_fingerprint": "9009358778101785",
+            "after_fingerprint": "7c0ae0cc86cf49eb"
           },
           {
             "key": "5dd85eac039bba0009e86d1d",
-            "before_fingerprint": "885ed77370358c21",
-            "after_fingerprint": "f298e3581a9d2b21"
+            "before_fingerprint": "f298e3581a9d2b21",
+            "after_fingerprint": "fa0cb62cd273352f"
           },
           {
             "key": "5ddc266f80e3550009136843",
-            "before_fingerprint": "890f3f8b18d618d3",
-            "after_fingerprint": "26d72f19ce6b786c"
+            "before_fingerprint": "26d72f19ce6b786c",
+            "after_fingerprint": "6be0dc1376da0e29"
           },
           {
             "key": "5ddc4e8bcbb9010009b4e84f",
-            "before_fingerprint": "dedba8fabd4bb1b2",
-            "after_fingerprint": "2db08ee3bcc36548"
+            "before_fingerprint": "2db08ee3bcc36548",
+            "after_fingerprint": "e28e33a01f5f08fa"
           },
           {
             "key": "5ddc503ac7ef120009b101a2",
-            "before_fingerprint": "307d340a1663e6a7",
-            "after_fingerprint": "7535ca8d705949bf"
+            "before_fingerprint": "7535ca8d705949bf",
+            "after_fingerprint": "ad26f997cf960501"
           },
           {
             "key": "5ddd7c348520b40009c347e2",
-            "before_fingerprint": "b23dab6346f4ea5e",
-            "after_fingerprint": "98d0b70b905e2ee2"
+            "before_fingerprint": "98d0b70b905e2ee2",
+            "after_fingerprint": "175f47440484d6f8"
           },
           {
             "key": "5ddd7cb2cbb9010009b4fe32",
-            "before_fingerprint": "cfc5f492f43a3457",
-            "after_fingerprint": "ea8cfe896a744a6d"
+            "before_fingerprint": "ea8cfe896a744a6d",
+            "after_fingerprint": "34d2ce14b63ee460"
           },
           {
             "key": "5de5758e1a30dc00094fcd6c",
-            "before_fingerprint": "8fd10c851d4acf41",
-            "after_fingerprint": "826a4dc68206c525"
+            "before_fingerprint": "826a4dc68206c525",
+            "after_fingerprint": "28e916471ca2710f"
           },
           {
             "key": "5de802659167b10009e7deba",
-            "before_fingerprint": "bceb8c8609903237",
-            "after_fingerprint": "1b4c754222ea0f96"
+            "before_fingerprint": "1b4c754222ea0f96",
+            "after_fingerprint": "ececcbcd68d74c90"
           },
           {
             "key": "5de91b7ea86ee60009d89e75",
-            "before_fingerprint": "dfa1dc3a416aedac",
-            "after_fingerprint": "b834b11336b26c01"
+            "before_fingerprint": "b834b11336b26c01",
+            "after_fingerprint": "018bba70a0d3b389"
           }
         ],
         "categories": []
@@ -858,153 +874,153 @@
         "stream_urls": [
           {
             "key": "5f1aa7aab66c76000790ee7e",
-            "before_fingerprint": "41f7ad963e435795",
-            "after_fingerprint": "6463d54ac59688d0"
+            "before_fingerprint": "6463d54ac59688d0",
+            "after_fingerprint": "98dcaa21080b40de"
           },
           {
             "key": "5f1aa9bcd8160700076d45d1",
-            "before_fingerprint": "704c8ad3a50dc732",
-            "after_fingerprint": "8fbfa090f4ba5b79"
+            "before_fingerprint": "8fbfa090f4ba5b79",
+            "after_fingerprint": "8f9278381a64324e"
           },
           {
             "key": "5f1aab1d29b39600073e243f",
-            "before_fingerprint": "63bee997afa3b77e",
-            "after_fingerprint": "ce311b2e3902591e"
+            "before_fingerprint": "ce311b2e3902591e",
+            "after_fingerprint": "e99d0ac16009c3a8"
           },
           {
             "key": "5f1aadf373bed3000794d1d7",
-            "before_fingerprint": "2187a7be6f98003b",
-            "after_fingerprint": "94d108120fc09106"
+            "before_fingerprint": "94d108120fc09106",
+            "after_fingerprint": "0a2bc25cb9c8e6c3"
           },
           {
             "key": "5f1ab3c7778230000735cf41",
-            "before_fingerprint": "0adcbf13dd38209a",
-            "after_fingerprint": "02e6334f51a76479"
+            "before_fingerprint": "02e6334f51a76479",
+            "after_fingerprint": "9a7797cd602341fa"
           },
           {
             "key": "5f1abce155a03d0007718834",
-            "before_fingerprint": "49896c1e5c2d4f10",
-            "after_fingerprint": "d22dd80d0aed7c21"
+            "before_fingerprint": "d22dd80d0aed7c21",
+            "after_fingerprint": "79453561f284ca90"
           },
           {
             "key": "5f1abf5fafb5ee0007d4d0ca",
-            "before_fingerprint": "b6602961bdfc3943",
-            "after_fingerprint": "7e224ddb0fc04659"
+            "before_fingerprint": "7e224ddb0fc04659",
+            "after_fingerprint": "1478e59f317b2633"
           },
           {
             "key": "5f1ac1f1b66c76000790ef27",
-            "before_fingerprint": "3d8f7c9478e94644",
-            "after_fingerprint": "9a4213403348dad2"
+            "before_fingerprint": "9a4213403348dad2",
+            "after_fingerprint": "592d80ac4c96299d"
           },
           {
             "key": "5f1ac2591dd8880007bb7d6d",
-            "before_fingerprint": "4ef18922803d7e6d",
-            "after_fingerprint": "63596a42fe12b5e5"
+            "before_fingerprint": "63596a42fe12b5e5",
+            "after_fingerprint": "a4e461e5042b418c"
           },
           {
             "key": "5f1ac8099c49f600076579b2",
-            "before_fingerprint": "b374c7c9c819cc39",
-            "after_fingerprint": "aa608a39baf79775"
+            "before_fingerprint": "aa608a39baf79775",
+            "after_fingerprint": "ab331b2df980bf0a"
           },
           {
             "key": "5f1ac8a87cd38d000745d7cf",
-            "before_fingerprint": "241c5f6c2cb5bad9",
-            "after_fingerprint": "0cf632094cb48434"
+            "before_fingerprint": "0cf632094cb48434",
+            "after_fingerprint": "c2333522fd6416d3"
           },
           {
             "key": "5f1ac947dcd00d0007937c08",
-            "before_fingerprint": "db8e75a072527d62",
-            "after_fingerprint": "e1198b25bb41a4e3"
+            "before_fingerprint": "e1198b25bb41a4e3",
+            "after_fingerprint": "3b968ad89f951f3d"
           },
           {
             "key": "5f1ac9a2d3611d0007a844bb",
-            "before_fingerprint": "0d960de29870b33a",
-            "after_fingerprint": "ec8e38a94ed0aa85"
+            "before_fingerprint": "ec8e38a94ed0aa85",
+            "after_fingerprint": "6a413d231c53df78"
           },
           {
             "key": "5f1aca0b4e448e00075e7c5e",
-            "before_fingerprint": "ea4a3a009617a4a9",
-            "after_fingerprint": "c482b880730593d6"
+            "before_fingerprint": "c482b880730593d6",
+            "after_fingerprint": "0107243bcd73e09e"
           },
           {
             "key": "5f1aca8310a30e00074fab92",
-            "before_fingerprint": "94f0c70c2ac0d637",
-            "after_fingerprint": "e48852fb64c52e21"
+            "before_fingerprint": "e48852fb64c52e21",
+            "after_fingerprint": "173718421d4ea7dc"
           },
           {
             "key": "5f1acba0d1f6340007db8843",
-            "before_fingerprint": "bf698be25ebe7b8f",
-            "after_fingerprint": "2503cb761829cebe"
+            "before_fingerprint": "2503cb761829cebe",
+            "after_fingerprint": "50b11eaf143d6161"
           },
           {
             "key": "5f1acbed25948a0007ffbe65",
-            "before_fingerprint": "612ce841f306764e",
-            "after_fingerprint": "e5d7b8ded1d2f89a"
+            "before_fingerprint": "e5d7b8ded1d2f89a",
+            "after_fingerprint": "32422c3bf9a8b0bb"
           },
           {
             "key": "5f1acce7f17797000718f9be",
-            "before_fingerprint": "12384a214593bf14",
-            "after_fingerprint": "fdcbd9c92305891a"
+            "before_fingerprint": "fdcbd9c92305891a",
+            "after_fingerprint": "6b7ccf07040c822e"
           },
           {
             "key": "5f1acd36779de70007a680d1",
-            "before_fingerprint": "a030beb1d2b78873",
-            "after_fingerprint": "5844e32b5e297323"
+            "before_fingerprint": "5844e32b5e297323",
+            "after_fingerprint": "b06580f5e318be12"
           },
           {
             "key": "5f1acdaa8ba90f0007d5e760",
-            "before_fingerprint": "0cfc36ef96ccaf0e",
-            "after_fingerprint": "5329f79be8b6c170"
+            "before_fingerprint": "5329f79be8b6c170",
+            "after_fingerprint": "f4569c2b0814b909"
           },
           {
             "key": "5f28009b150b2500077766b8",
-            "before_fingerprint": "055225bd06755999",
-            "after_fingerprint": "b38ce55b1e6e20fb"
+            "before_fingerprint": "b38ce55b1e6e20fb",
+            "after_fingerprint": "e0e4101932b7c816"
           },
           {
             "key": "5f6a38eaa5b68b0007a00e7a",
-            "before_fingerprint": "32e3e2367a67e822",
-            "after_fingerprint": "7a5ef1f706228a9d"
+            "before_fingerprint": "7a5ef1f706228a9d",
+            "after_fingerprint": "122b4064c740fcc4"
           },
           {
             "key": "5f984b18dfe75800070e8645",
-            "before_fingerprint": "5f8f2502aba145f8",
-            "after_fingerprint": "67e5fa8c7a23370a"
+            "before_fingerprint": "67e5fa8c7a23370a",
+            "after_fingerprint": "ad29101e8e21cc74"
           },
           {
             "key": "5f984f4a09e92d0007d74647",
-            "before_fingerprint": "e12b720dfd73c4c1",
-            "after_fingerprint": "76e91582405e952b"
+            "before_fingerprint": "76e91582405e952b",
+            "after_fingerprint": "0e5976508852f745"
           },
           {
             "key": "5f98537a5a4341000733aefe",
-            "before_fingerprint": "cc54ea9a7b15e3ed",
-            "after_fingerprint": "bfc8237a84e80bea"
+            "before_fingerprint": "bfc8237a84e80bea",
+            "after_fingerprint": "a5455e3dff2a9991"
           },
           {
             "key": "600169ec77e6f70008fa9cf0",
-            "before_fingerprint": "cf1b2ae7b99a64e3",
-            "after_fingerprint": "19fd3a03820513bc"
+            "before_fingerprint": "19fd3a03820513bc",
+            "after_fingerprint": "ac51cdbf14795adb"
           },
           {
             "key": "600ae6a78d801e0007117d21",
-            "before_fingerprint": "f9eda7a44d800b1e",
-            "after_fingerprint": "0cd2bb236a13f0c8"
+            "before_fingerprint": "0cd2bb236a13f0c8",
+            "after_fingerprint": "d411b71726a1407c"
           },
           {
             "key": "60218baa464ef900073168c1",
-            "before_fingerprint": "2bd2599f46ff69bc",
-            "after_fingerprint": "9c933502e9c258ba"
+            "before_fingerprint": "9c933502e9c258ba",
+            "after_fingerprint": "41a74b318375345d"
           },
           {
             "key": "604f8125c6669b00077f7699",
-            "before_fingerprint": "1851ff7353dc1594",
-            "after_fingerprint": "1542bfe1be5c3b36"
+            "before_fingerprint": "1542bfe1be5c3b36",
+            "after_fingerprint": "7641f96cef59a4f0"
           },
           {
             "key": "604f81a49ef73300070e554f",
-            "before_fingerprint": "324fa6b5431bc77f",
-            "after_fingerprint": "b509b6d4dc9b09a1"
+            "before_fingerprint": "b509b6d4dc9b09a1",
+            "after_fingerprint": "f19268c3f1fef9c6"
           }
         ],
         "categories": []
@@ -1019,10 +1035,10 @@
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_latam.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_latam.m3u",
-      "added_channels": 1,
+      "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 218,
+      "changed_stream_urls": 219,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1034,163 +1050,161 @@
         "url_changed": []
       },
       "content_hash_changed": true,
-      "channel_order_changed": true,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "670ed8dfc7626f000884c3a8"
-        ],
+        "added": [],
         "removed": [],
         "renamed": [],
         "stream_urls": [
           {
             "key": "5dcb62e63d4d8f0009f36881",
-            "before_fingerprint": "a40e8bf9d3f028f1",
-            "after_fingerprint": "604e57d4b64115ec"
+            "before_fingerprint": "604e57d4b64115ec",
+            "after_fingerprint": "4f5ecc537ea00b37"
           },
           {
             "key": "5dcdde78f080d900098550e4",
-            "before_fingerprint": "8e3e367dce68c0db",
-            "after_fingerprint": "da8adc6230585b8a"
+            "before_fingerprint": "da8adc6230585b8a",
+            "after_fingerprint": "fdd12738163e7d2a"
           },
           {
             "key": "5dcddf1ed95e740009fef7ab",
-            "before_fingerprint": "cca05a0d7a0d5dbe",
-            "after_fingerprint": "c9e9a3476762f9f3"
+            "before_fingerprint": "c9e9a3476762f9f3",
+            "after_fingerprint": "1efe53fe206fab02"
           },
           {
             "key": "5dcddfcb229eff00091b6bdf",
-            "before_fingerprint": "c19533c68b488c0e",
-            "after_fingerprint": "128bc88fd3359a0f"
+            "before_fingerprint": "128bc88fd3359a0f",
+            "after_fingerprint": "19689652388faf13"
           },
           {
             "key": "5dcde0657444a40009cd2422",
-            "before_fingerprint": "7930aaa57c727b4b",
-            "after_fingerprint": "f2c98b41ee53f452"
+            "before_fingerprint": "f2c98b41ee53f452",
+            "after_fingerprint": "18e1f9d4495d2264"
           },
           {
             "key": "5dcde07af1c85b0009b18651",
-            "before_fingerprint": "6c6495e08e10a05f",
-            "after_fingerprint": "fbc0b48a005283f6"
+            "before_fingerprint": "fbc0b48a005283f6",
+            "after_fingerprint": "a24f8e19fa1e1640"
           },
           {
             "key": "5dcde0cc2efd2700090b7ff4",
-            "before_fingerprint": "8d9d63fe72125d63",
-            "after_fingerprint": "67f8d9a131c654f1"
+            "before_fingerprint": "67f8d9a131c654f1",
+            "after_fingerprint": "42c88f617627c27e"
           },
           {
             "key": "5dcde1317578340009b751d0",
-            "before_fingerprint": "dba94f49fcb3bb39",
-            "after_fingerprint": "1158bae6e1568a72"
+            "before_fingerprint": "1158bae6e1568a72",
+            "after_fingerprint": "72b8bab501a5e3fd"
           },
           {
             "key": "5dcde17bf6591d0009839e02",
-            "before_fingerprint": "bd56707b1b6679d8",
-            "after_fingerprint": "f73594d8a8755ec0"
+            "before_fingerprint": "f73594d8a8755ec0",
+            "after_fingerprint": "685ab8b79898b35e"
           },
           {
             "key": "5dcde197f6591d0009839e04",
-            "before_fingerprint": "ea250908c91376da",
-            "after_fingerprint": "3faef6fcae598878"
+            "before_fingerprint": "3faef6fcae598878",
+            "after_fingerprint": "c1e367cc3a89b435"
           },
           {
             "key": "5dcde27ffae9520009c0c75a",
-            "before_fingerprint": "45d65aadbeb1e198",
-            "after_fingerprint": "314b8e08c1210fb7"
+            "before_fingerprint": "314b8e08c1210fb7",
+            "after_fingerprint": "f4a7baffcda8bb93"
           },
           {
             "key": "5dcde2ac4bc6c500094ab45b",
-            "before_fingerprint": "411ef6192f8c18d4",
-            "after_fingerprint": "addf21dc4874dca8"
+            "before_fingerprint": "addf21dc4874dca8",
+            "after_fingerprint": "e0896d45af190d9e"
           },
           {
             "key": "5dcde2f53449c50009b2b4dc",
-            "before_fingerprint": "312e6350750c58d5",
-            "after_fingerprint": "bb354bec1dbe11ab"
+            "before_fingerprint": "bb354bec1dbe11ab",
+            "after_fingerprint": "1c5c05ae78457be4"
           },
           {
             "key": "5dcde437229eff00091b6c30",
-            "before_fingerprint": "a287108ed30ef210",
-            "after_fingerprint": "95dc8111919f12a5"
+            "before_fingerprint": "95dc8111919f12a5",
+            "after_fingerprint": "6ba3aa3c9f08c78a"
           },
           {
             "key": "5dd6d935d000120009bc1132",
-            "before_fingerprint": "caa928eff37863f5",
-            "after_fingerprint": "4c2510b2bc4e5348"
+            "before_fingerprint": "4c2510b2bc4e5348",
+            "after_fingerprint": "00cf7dc96064903a"
           },
           {
             "key": "5dd6dae8ce788b0009eaf77b",
-            "before_fingerprint": "7cf3bcc94bc4c89c",
-            "after_fingerprint": "8c1f73bb17668fbc"
+            "before_fingerprint": "8c1f73bb17668fbc",
+            "after_fingerprint": "6675f854abf65953"
           },
           {
             "key": "5dd6dc7480e3550009133d4a",
-            "before_fingerprint": "c970c1d348fd1f23",
-            "after_fingerprint": "d7fd1ba2b2fd03de"
+            "before_fingerprint": "d7fd1ba2b2fd03de",
+            "after_fingerprint": "3af5a7ae2cd9afd7"
           },
           {
             "key": "5dd6ddb30a1d8a000908ed4c",
-            "before_fingerprint": "ea9c94c1955ad2be",
-            "after_fingerprint": "4f684c9df994c46f"
+            "before_fingerprint": "4f684c9df994c46f",
+            "after_fingerprint": "61618958d0187ece"
           },
           {
             "key": "5dd6ed41526c77000941411c",
-            "before_fingerprint": "0160350ea9c6e394",
-            "after_fingerprint": "e9012a3ffe0303d2"
+            "before_fingerprint": "e9012a3ffe0303d2",
+            "after_fingerprint": "217852fdf65cd7b5"
           },
           {
             "key": "5dd7ea2aeab5230009986735",
-            "before_fingerprint": "751d2240534e2e07",
-            "after_fingerprint": "63500ac74c2ee7d3"
+            "before_fingerprint": "63500ac74c2ee7d3",
+            "after_fingerprint": "5ddbd77717fcf1c7"
           },
           {
             "key": "5dd837642c6e9300098ad484",
-            "before_fingerprint": "8da3a56a83475b2a",
-            "after_fingerprint": "539c87e5fb8cec86"
+            "before_fingerprint": "539c87e5fb8cec86",
+            "after_fingerprint": "ea94f901296332b5"
           },
           {
             "key": "5dd85eac039bba0009e86d1d",
-            "before_fingerprint": "6e791fe92c91791a",
-            "after_fingerprint": "93502a49823c27ef"
+            "before_fingerprint": "93502a49823c27ef",
+            "after_fingerprint": "e41897b980c06244"
           },
           {
             "key": "5ddc266f80e3550009136843",
-            "before_fingerprint": "ace913482481d374",
-            "after_fingerprint": "ef1c8877f0272b07"
+            "before_fingerprint": "ef1c8877f0272b07",
+            "after_fingerprint": "1dd73dfd997230ac"
           },
           {
             "key": "5ddc4e8bcbb9010009b4e84f",
-            "before_fingerprint": "9cc6462d1493c39a",
-            "after_fingerprint": "761c390e0022cc66"
+            "before_fingerprint": "761c390e0022cc66",
+            "after_fingerprint": "617617714747f0ea"
           },
           {
             "key": "5ddc503ac7ef120009b101a2",
-            "before_fingerprint": "83bdde5a179d6c07",
-            "after_fingerprint": "1ab05c3fe9070d73"
+            "before_fingerprint": "1ab05c3fe9070d73",
+            "after_fingerprint": "7f3f935db26a41aa"
           },
           {
             "key": "5ddd7c348520b40009c347e2",
-            "before_fingerprint": "ff0dec1ff9e59eee",
-            "after_fingerprint": "84764f30cbcd1fcc"
+            "before_fingerprint": "84764f30cbcd1fcc",
+            "after_fingerprint": "e5d08fe7d0417b53"
           },
           {
             "key": "5ddd7cb2cbb9010009b4fe32",
-            "before_fingerprint": "cc700377d2a3a1cc",
-            "after_fingerprint": "46716aa6cf6b983c"
+            "before_fingerprint": "46716aa6cf6b983c",
+            "after_fingerprint": "e5571549a63c3ed5"
           },
           {
             "key": "5de5758e1a30dc00094fcd6c",
-            "before_fingerprint": "c4378f73c379434d",
-            "after_fingerprint": "b5554af97986ad98"
+            "before_fingerprint": "b5554af97986ad98",
+            "after_fingerprint": "3e92c10fc9c3bf06"
           },
           {
             "key": "5de802659167b10009e7deba",
-            "before_fingerprint": "0025e8f96e13cb3b",
-            "after_fingerprint": "f0bf8e4e73b60216"
+            "before_fingerprint": "f0bf8e4e73b60216",
+            "after_fingerprint": "1311af62cf37cc0c"
           },
           {
             "key": "5de91b7ea86ee60009d89e75",
-            "before_fingerprint": "175d1b62408d639c",
-            "after_fingerprint": "407c40eadd7962b8"
+            "before_fingerprint": "407c40eadd7962b8",
+            "after_fingerprint": "52b48ac11bcee8a6"
           }
         ],
         "categories": []
@@ -1205,10 +1219,10 @@
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_mx.m3u",
       "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/refs/heads/main/pluto/output/playlists/pluto_mx.m3u",
-      "added_channels": 1,
+      "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 216,
+      "changed_stream_urls": 217,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1220,163 +1234,161 @@
         "url_changed": []
       },
       "content_hash_changed": true,
-      "channel_order_changed": true,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "670ed8dfc7626f000884c3a8"
-        ],
+        "added": [],
         "removed": [],
         "renamed": [],
         "stream_urls": [
           {
             "key": "5dcb62e63d4d8f0009f36881",
-            "before_fingerprint": "a40e8bf9d3f028f1",
-            "after_fingerprint": "604e57d4b64115ec"
+            "before_fingerprint": "604e57d4b64115ec",
+            "after_fingerprint": "4f5ecc537ea00b37"
           },
           {
             "key": "5dcdde78f080d900098550e4",
-            "before_fingerprint": "8e3e367dce68c0db",
-            "after_fingerprint": "da8adc6230585b8a"
+            "before_fingerprint": "da8adc6230585b8a",
+            "after_fingerprint": "fdd12738163e7d2a"
           },
           {
             "key": "5dcddf1ed95e740009fef7ab",
-            "before_fingerprint": "cca05a0d7a0d5dbe",
-            "after_fingerprint": "c9e9a3476762f9f3"
+            "before_fingerprint": "c9e9a3476762f9f3",
+            "after_fingerprint": "1efe53fe206fab02"
           },
           {
             "key": "5dcddfcb229eff00091b6bdf",
-            "before_fingerprint": "c19533c68b488c0e",
-            "after_fingerprint": "128bc88fd3359a0f"
+            "before_fingerprint": "128bc88fd3359a0f",
+            "after_fingerprint": "19689652388faf13"
           },
           {
             "key": "5dcde0657444a40009cd2422",
-            "before_fingerprint": "7930aaa57c727b4b",
-            "after_fingerprint": "f2c98b41ee53f452"
+            "before_fingerprint": "f2c98b41ee53f452",
+            "after_fingerprint": "18e1f9d4495d2264"
           },
           {
             "key": "5dcde07af1c85b0009b18651",
-            "before_fingerprint": "6c6495e08e10a05f",
-            "after_fingerprint": "fbc0b48a005283f6"
+            "before_fingerprint": "fbc0b48a005283f6",
+            "after_fingerprint": "a24f8e19fa1e1640"
           },
           {
             "key": "5dcde0cc2efd2700090b7ff4",
-            "before_fingerprint": "8d9d63fe72125d63",
-            "after_fingerprint": "67f8d9a131c654f1"
+            "before_fingerprint": "67f8d9a131c654f1",
+            "after_fingerprint": "42c88f617627c27e"
           },
           {
             "key": "5dcde1317578340009b751d0",
-            "before_fingerprint": "dba94f49fcb3bb39",
-            "after_fingerprint": "1158bae6e1568a72"
+            "before_fingerprint": "1158bae6e1568a72",
+            "after_fingerprint": "72b8bab501a5e3fd"
           },
           {
             "key": "5dcde17bf6591d0009839e02",
-            "before_fingerprint": "bd56707b1b6679d8",
-            "after_fingerprint": "f73594d8a8755ec0"
+            "before_fingerprint": "f73594d8a8755ec0",
+            "after_fingerprint": "685ab8b79898b35e"
           },
           {
             "key": "5dcde197f6591d0009839e04",
-            "before_fingerprint": "ea250908c91376da",
-            "after_fingerprint": "3faef6fcae598878"
+            "before_fingerprint": "3faef6fcae598878",
+            "after_fingerprint": "c1e367cc3a89b435"
           },
           {
             "key": "5dcde27ffae9520009c0c75a",
-            "before_fingerprint": "45d65aadbeb1e198",
-            "after_fingerprint": "314b8e08c1210fb7"
+            "before_fingerprint": "314b8e08c1210fb7",
+            "after_fingerprint": "f4a7baffcda8bb93"
           },
           {
             "key": "5dcde2ac4bc6c500094ab45b",
-            "before_fingerprint": "411ef6192f8c18d4",
-            "after_fingerprint": "addf21dc4874dca8"
+            "before_fingerprint": "addf21dc4874dca8",
+            "after_fingerprint": "e0896d45af190d9e"
           },
           {
             "key": "5dcde2f53449c50009b2b4dc",
-            "before_fingerprint": "312e6350750c58d5",
-            "after_fingerprint": "bb354bec1dbe11ab"
+            "before_fingerprint": "bb354bec1dbe11ab",
+            "after_fingerprint": "1c5c05ae78457be4"
           },
           {
             "key": "5dcde437229eff00091b6c30",
-            "before_fingerprint": "a287108ed30ef210",
-            "after_fingerprint": "95dc8111919f12a5"
+            "before_fingerprint": "95dc8111919f12a5",
+            "after_fingerprint": "6ba3aa3c9f08c78a"
           },
           {
             "key": "5dd6d935d000120009bc1132",
-            "before_fingerprint": "caa928eff37863f5",
-            "after_fingerprint": "4c2510b2bc4e5348"
+            "before_fingerprint": "4c2510b2bc4e5348",
+            "after_fingerprint": "00cf7dc96064903a"
           },
           {
             "key": "5dd6dae8ce788b0009eaf77b",
-            "before_fingerprint": "7cf3bcc94bc4c89c",
-            "after_fingerprint": "8c1f73bb17668fbc"
+            "before_fingerprint": "8c1f73bb17668fbc",
+            "after_fingerprint": "6675f854abf65953"
           },
           {
             "key": "5dd6dc7480e3550009133d4a",
-            "before_fingerprint": "c970c1d348fd1f23",
-            "after_fingerprint": "d7fd1ba2b2fd03de"
+            "before_fingerprint": "d7fd1ba2b2fd03de",
+            "after_fingerprint": "3af5a7ae2cd9afd7"
           },
           {
             "key": "5dd6ddb30a1d8a000908ed4c",
-            "before_fingerprint": "ea9c94c1955ad2be",
-            "after_fingerprint": "4f684c9df994c46f"
+            "before_fingerprint": "4f684c9df994c46f",
+            "after_fingerprint": "61618958d0187ece"
           },
           {
             "key": "5dd6ed41526c77000941411c",
-            "before_fingerprint": "0160350ea9c6e394",
-            "after_fingerprint": "e9012a3ffe0303d2"
+            "before_fingerprint": "e9012a3ffe0303d2",
+            "after_fingerprint": "217852fdf65cd7b5"
           },
           {
             "key": "5dd7ea2aeab5230009986735",
-            "before_fingerprint": "751d2240534e2e07",
-            "after_fingerprint": "63500ac74c2ee7d3"
+            "before_fingerprint": "63500ac74c2ee7d3",
+            "after_fingerprint": "5ddbd77717fcf1c7"
           },
           {
             "key": "5dd837642c6e9300098ad484",
-            "before_fingerprint": "8da3a56a83475b2a",
-            "after_fingerprint": "539c87e5fb8cec86"
+            "before_fingerprint": "539c87e5fb8cec86",
+            "after_fingerprint": "ea94f901296332b5"
           },
           {
             "key": "5dd85eac039bba0009e86d1d",
-            "before_fingerprint": "6e791fe92c91791a",
-            "after_fingerprint": "93502a49823c27ef"
+            "before_fingerprint": "93502a49823c27ef",
+            "after_fingerprint": "e41897b980c06244"
           },
           {
             "key": "5ddc266f80e3550009136843",
-            "before_fingerprint": "ace913482481d374",
-            "after_fingerprint": "ef1c8877f0272b07"
+            "before_fingerprint": "ef1c8877f0272b07",
+            "after_fingerprint": "1dd73dfd997230ac"
           },
           {
             "key": "5ddc4e8bcbb9010009b4e84f",
-            "before_fingerprint": "9cc6462d1493c39a",
-            "after_fingerprint": "761c390e0022cc66"
+            "before_fingerprint": "761c390e0022cc66",
+            "after_fingerprint": "617617714747f0ea"
           },
           {
             "key": "5ddc503ac7ef120009b101a2",
-            "before_fingerprint": "83bdde5a179d6c07",
-            "after_fingerprint": "1ab05c3fe9070d73"
+            "before_fingerprint": "1ab05c3fe9070d73",
+            "after_fingerprint": "7f3f935db26a41aa"
           },
           {
             "key": "5ddd7c348520b40009c347e2",
-            "before_fingerprint": "ff0dec1ff9e59eee",
-            "after_fingerprint": "84764f30cbcd1fcc"
+            "before_fingerprint": "84764f30cbcd1fcc",
+            "after_fingerprint": "e5d08fe7d0417b53"
           },
           {
             "key": "5ddd7cb2cbb9010009b4fe32",
-            "before_fingerprint": "cc700377d2a3a1cc",
-            "after_fingerprint": "46716aa6cf6b983c"
+            "before_fingerprint": "46716aa6cf6b983c",
+            "after_fingerprint": "e5571549a63c3ed5"
           },
           {
             "key": "5de5758e1a30dc00094fcd6c",
-            "before_fingerprint": "c4378f73c379434d",
-            "after_fingerprint": "b5554af97986ad98"
+            "before_fingerprint": "b5554af97986ad98",
+            "after_fingerprint": "3e92c10fc9c3bf06"
           },
           {
             "key": "5de802659167b10009e7deba",
-            "before_fingerprint": "0025e8f96e13cb3b",
-            "after_fingerprint": "f0bf8e4e73b60216"
+            "before_fingerprint": "f0bf8e4e73b60216",
+            "after_fingerprint": "1311af62cf37cc0c"
           },
           {
             "key": "5de91b7ea86ee60009d89e75",
-            "before_fingerprint": "175d1b62408d639c",
-            "after_fingerprint": "407c40eadd7962b8"
+            "before_fingerprint": "407c40eadd7962b8",
+            "after_fingerprint": "52b48ac11bcee8a6"
           }
         ],
         "categories": []
@@ -1414,153 +1426,153 @@
         "stream_urls": [
           {
             "key": "51c75f7bb6f26ba1cd00002f",
-            "before_fingerprint": "341b1af3e8086748",
-            "after_fingerprint": "3a95427754c919aa"
+            "before_fingerprint": "3a95427754c919aa",
+            "after_fingerprint": "c3698ec463516941"
           },
           {
             "key": "5421f71da6af422839419cb3",
-            "before_fingerprint": "58076399b4f8d721",
-            "after_fingerprint": "f79152bda51871d1"
+            "before_fingerprint": "f79152bda51871d1",
+            "after_fingerprint": "88d65017e0042d43"
           },
           {
             "key": "545943f1c9f133a519bbac92",
-            "before_fingerprint": "45ce4da5c87a5268",
-            "after_fingerprint": "7358995582eb400a"
+            "before_fingerprint": "7358995582eb400a",
+            "after_fingerprint": "8eb33eb5ec2f982a"
           },
           {
             "key": "5459795fc9f133a519bc0bef",
-            "before_fingerprint": "a4886f9accc06705",
-            "after_fingerprint": "c365bd30321739a0"
+            "before_fingerprint": "c365bd30321739a0",
+            "after_fingerprint": "2fa22fe920a2b9cd"
           },
           {
             "key": "54ff7ba69222cb1c2624c584",
-            "before_fingerprint": "98d41f8fabd3cf18",
-            "after_fingerprint": "5c83c6373f6ad042"
+            "before_fingerprint": "5c83c6373f6ad042",
+            "after_fingerprint": "347c83d93e07b556"
           },
           {
             "key": "554158e864526b29254ff105",
-            "before_fingerprint": "51fb789ea9e30698",
-            "after_fingerprint": "b83cd6949d4b29bd"
+            "before_fingerprint": "b83cd6949d4b29bd",
+            "after_fingerprint": "6c10e2b7cc539b48"
           },
           {
             "key": "55b179af994403942f3061d6",
-            "before_fingerprint": "fc2498677f43aca6",
-            "after_fingerprint": "be3ceb6f68a24171"
+            "before_fingerprint": "be3ceb6f68a24171",
+            "after_fingerprint": "3d29125589c614d3"
           },
           {
             "key": "55b285cd2665de274553d66f",
-            "before_fingerprint": "e448a3c23cd100c6",
-            "after_fingerprint": "5df5e8d8afd035b4"
+            "before_fingerprint": "5df5e8d8afd035b4",
+            "after_fingerprint": "ac920a556c5468d9"
           },
           {
             "key": "5616f9c0ada51f8004c4b091",
-            "before_fingerprint": "4d504bafde9e1a94",
-            "after_fingerprint": "3758413171fd2a61"
+            "before_fingerprint": "3758413171fd2a61",
+            "after_fingerprint": "04ee8e138d154dc1"
           },
           {
             "key": "56171fafada51f8004c4b40f",
-            "before_fingerprint": "a4686143e6424aa9",
-            "after_fingerprint": "9ec8d607c80d7762"
+            "before_fingerprint": "9ec8d607c80d7762",
+            "after_fingerprint": "903cc17d3e98429f"
           },
           {
             "key": "561c5b0dada51f8004c4d855",
-            "before_fingerprint": "c82b566c1d287d5e",
-            "after_fingerprint": "195d1da1e6c9813d"
+            "before_fingerprint": "195d1da1e6c9813d",
+            "after_fingerprint": "46eaec6f7ca902c8"
           },
           {
             "key": "561d7d484dc7c8770484914a",
-            "before_fingerprint": "8ce98951e9639f8a",
-            "after_fingerprint": "b21d97e9f3746b9f"
+            "before_fingerprint": "b21d97e9f3746b9f",
+            "after_fingerprint": "abc00f85f894334c"
           },
           {
             "key": "563a970aa1a1f7fe7c9daad7",
-            "before_fingerprint": "f499139c4e617b53",
-            "after_fingerprint": "3bba2c8461f72815"
+            "before_fingerprint": "3bba2c8461f72815",
+            "after_fingerprint": "828e5a386f40f581"
           },
           {
             "key": "569546031a619b8f07ce6e25",
-            "before_fingerprint": "0c74d79dd1411bb6",
-            "after_fingerprint": "8c55a76b2ff9613f"
+            "before_fingerprint": "8c55a76b2ff9613f",
+            "after_fingerprint": "5eb1fc6b567b66a2"
           },
           {
             "key": "580e87ff497c73ba2f321dd3",
-            "before_fingerprint": "dc1ab334fd3e1263",
-            "after_fingerprint": "7bccd9780803bff4"
+            "before_fingerprint": "7bccd9780803bff4",
+            "after_fingerprint": "48d26fcbc9cd5922"
           },
           {
             "key": "5812b3a4249444e05d09cc46",
-            "before_fingerprint": "af1e22c579ffecd4",
-            "after_fingerprint": "f0e90846c66367b5"
+            "before_fingerprint": "f0e90846c66367b5",
+            "after_fingerprint": "9a8457340edc8377"
           },
           {
             "key": "5812b7d3249444e05d09cc49",
-            "before_fingerprint": "05ab477d261b0159",
-            "after_fingerprint": "27b8f288eb34858a"
+            "before_fingerprint": "27b8f288eb34858a",
+            "after_fingerprint": "910f1553d9fffc7a"
           },
           {
             "key": "5812bcc8237a6ff45d16c407",
-            "before_fingerprint": "ed8eff2728099789",
-            "after_fingerprint": "8f81018f38b6e08f"
+            "before_fingerprint": "8f81018f38b6e08f",
+            "after_fingerprint": "7d41612e481cd8d7"
           },
           {
             "key": "5812bd9f249444e05d09cc4e",
-            "before_fingerprint": "a9e4b28510cfde24",
-            "after_fingerprint": "a947b5ab52a22716"
+            "before_fingerprint": "a947b5ab52a22716",
+            "after_fingerprint": "9b0d9593559437fb"
           },
           {
             "key": "5812be1c249444e05d09cc50",
-            "before_fingerprint": "64febd853dc8b297",
-            "after_fingerprint": "a4e750d7928deaeb"
+            "before_fingerprint": "a4e750d7928deaeb",
+            "after_fingerprint": "553afcd76b1ba89f"
           },
           {
             "key": "5812bfbe4ced4f7b601b12e6",
-            "before_fingerprint": "67ba8875be21836d",
-            "after_fingerprint": "9a3aaa01429ad15d"
+            "before_fingerprint": "9a3aaa01429ad15d",
+            "after_fingerprint": "006b191c2745e1fa"
           },
           {
             "key": "5873fc21cad696fb37aa9054",
-            "before_fingerprint": "61e2624e28409281",
-            "after_fingerprint": "1619109b6df6e70a"
+            "before_fingerprint": "1619109b6df6e70a",
+            "after_fingerprint": "38ab99785a88c775"
           },
           {
             "key": "5877ac8cb791f4eb4a140d81",
-            "before_fingerprint": "a09fbb7752c7d5fc",
-            "after_fingerprint": "b08078b9b593bd9c"
+            "before_fingerprint": "b08078b9b593bd9c",
+            "after_fingerprint": "c921f190041ed61c"
           },
           {
             "key": "58af4c093a41ca9d4ecabe96",
-            "before_fingerprint": "b14b9494d06a640d",
-            "after_fingerprint": "2492b8fc767792fe"
+            "before_fingerprint": "2492b8fc767792fe",
+            "after_fingerprint": "81aa93877d9a097f"
           },
           {
             "key": "58d947b9e420d8656ee101ab",
-            "before_fingerprint": "60c05b5250c47f59",
-            "after_fingerprint": "0dfc377a08637b14"
+            "before_fingerprint": "0dfc377a08637b14",
+            "after_fingerprint": "14159a88a13fb1d0"
           },
           {
             "key": "58e55b14ad8e9c364d55f717",
-            "before_fingerprint": "6e2bc4a2edb091bc",
-            "after_fingerprint": "720bade1a2f0c224"
+            "before_fingerprint": "720bade1a2f0c224",
+            "after_fingerprint": "0a2818b1f9df6ba3"
           },
           {
             "key": "59b722526996084038c01e1b",
-            "before_fingerprint": "d85261b6f4937dc7",
-            "after_fingerprint": "fbe2501f5483081a"
+            "before_fingerprint": "fbe2501f5483081a",
+            "after_fingerprint": "04ffb77bea7f1ced"
           },
           {
             "key": "5a4d35dfa5c02e717a234f86",
-            "before_fingerprint": "18d3fb83ebe52ce7",
-            "after_fingerprint": "0a43edd3a7eaf955"
+            "before_fingerprint": "0a43edd3a7eaf955",
+            "after_fingerprint": "32058abe2e8da5ec"
           },
           {
             "key": "5a4d3a00ad95e4718ae8d8db",
-            "before_fingerprint": "a1214ff0bc9c2f7c",
-            "after_fingerprint": "5e42395d544815de"
+            "before_fingerprint": "5e42395d544815de",
+            "after_fingerprint": "f2154dc0cbb58cef"
           },
           {
             "key": "5a66795ef91fef2c7031c599",
-            "before_fingerprint": "c902304cd676b4fa",
-            "after_fingerprint": "16e30467415a1b11"
+            "before_fingerprint": "16e30467415a1b11",
+            "after_fingerprint": "39fd80a69e184236"
           }
         ],
         "categories": []
@@ -1729,369 +1741,6 @@
         "renamed": [],
         "stream_urls": [],
         "categories": []
-      },
-      "readonly": false
-    },
-    {
-      "source": "GENERADOR/NUESTRA-MAESTRA-CORREGIDO",
-      "status": "changed",
-      "source_complete": true,
-      "partial_warnings": [],
-      "source_url_changed": false,
-      "old_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/IPTV-CHILE-MAESTRA_CORREGIDO.m3u",
-      "new_source_url": "https://raw.githubusercontent.com/ByD4rking/Iptv-Chile-Master-CL/main/IPTV-CHILE-MAESTRA_CORREGIDO.m3u",
-      "added_channels": 34,
-      "removed_channels": 226,
-      "renamed_channels": 6,
-      "changed_stream_urls": 113,
-      "changed_categories": 17,
-      "unassociated_endpoints": 0,
-      "unassociated_endpoints_added": 0,
-      "unassociated_endpoints_removed": 0,
-      "unassociated_endpoints_url_changed": 0,
-      "unassociated_endpoint_samples": {
-        "added": [],
-        "removed": [],
-        "url_changed": []
-      },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
-      "samples": {
-        "added": [
-          "5ced7d5df64be98e07ed47b6",
-          "5d93b635b43dd1a399b39eee",
-          "5da0d75e84830900098a1ea0",
-          "5da0d83f66c9700009b96d0e",
-          "5e66968a70f34c0007d050be",
-          "5f32f26bcd8aea00071240e5",
-          "5f760c3d41aa2d0007bfde19",
-          "5fd7b8bf927e090007685853",
-          "5fd7bb1f86d94a000796e2c2",
-          "5fd7bca3e0a4ee0007a38e8c",
-          "61d4b38226b8a50007fe03a6",
-          "61d4c2817a823d00070ba53e",
-          "62ea4dadce395f0007086df2",
-          "6334a3ffdc283500076acf92",
-          "64d161c93c785e0008df575e",
-          "64dab5fe35425100080e2991",
-          "64f6180130ab3300083d896b",
-          "6660b636cb3ea10008429c6a#2",
-          "677d672ef090ab00085b8e9b",
-          "6792c30abc03978b9b8bb832",
-          "68ac51dede4a734954b5a67a",
-          "68ac52b05190a45dc990ee39",
-          "68c820525ec82769fdfcd104",
-          "696e024a7e92438c27a425a8",
-          "696e0fe49ba4ac18057433ac",
-          "6a03782f2c1c785c1161756c",
-          "6a30478d0be0264f4a4e227c#3",
-          "6a30478d0be0264f4a4e227c#4",
-          "6a4eb535269be3853419f4c7",
-          "6a6772af1b1c90d8bf8609a7"
-        ],
-        "removed": [
-          "5ee92e72fb286e0007285fec#3",
-          "5f1aca0b4e448e00075e7c5e#2",
-          "5fceaab478f2af00080ff51f#3",
-          "66c79221b1a34600087e264d#3",
-          "6870072ca9d5c45c3e9466f1#3",
-          "68a3a97fd8f7693ae3f8575f#3",
-          "6a31544f2c1c785c1138dbb1#2",
-          "DiscoveryChannel.sv#5",
-          "ESPN.sv#6",
-          "ESPN2.sv#5",
-          "ESPN3.gt#7",
-          "TyCSports.gt#5",
-          "a24|argentina",
-          "a3 series|espana",
-          "alf|infantiles",
-          "america|argentina",
-          "animal planet hd|documentales#5",
-          "animaniacs|infantiles",
-          "antena 3|espana#3",
-          "baby tv|infantiles#3",
-          "beyblade|anime",
-          "breaking bad|entretenimiento",
-          "c5n|argentina",
-          "caballeros del zodiaco|anime",
-          "calabozos y dragones|infantiles",
-          "cantinflas|entretenimiento",
-          "cartoon network|infantiles#4",
-          "cartoonito|infantiles#2",
-          "caso cerrado|entretenimiento",
-          "cbeebies|infantiles"
-        ],
-        "renamed": [
-          {
-            "key": "66997d18a1b69e00082ee85f",
-            "before_fingerprint": "4aa00f7997ea4f6a",
-            "after_fingerprint": "5042c549c008a8cb"
-          },
-          {
-            "key": "66997d18a1b69e00082ee85f#2",
-            "before_fingerprint": "5042c549c008a8cb",
-            "after_fingerprint": "4aa00f7997ea4f6a"
-          },
-          {
-            "key": "67a52cd4ec91870008a62164",
-            "before_fingerprint": "99e5092a0370e092",
-            "after_fingerprint": "5fb447b5582161b8"
-          },
-          {
-            "key": "67a52cd4ec91870008a62164#2",
-            "before_fingerprint": "5fb447b5582161b8",
-            "after_fingerprint": "99e5092a0370e092"
-          },
-          {
-            "key": "ESPN.sv#5",
-            "before_fingerprint": "7437112a4b992980",
-            "after_fingerprint": "7ecccb69dfc82e62"
-          },
-          {
-            "key": "ESPN3.gt#5",
-            "before_fingerprint": "ed0ed0370e182f10",
-            "after_fingerprint": "534db5f4b635756f"
-          }
-        ],
-        "stream_urls": [
-          {
-            "key": "5f1aca0b4e448e00075e7c5e",
-            "before_fingerprint": "19c1f256b1ba5473",
-            "after_fingerprint": "ea4a3a009617a4a9"
-          },
-          {
-            "key": "6080345ebb49b90007ce0baf",
-            "before_fingerprint": "ac8a3ef9a58c927a",
-            "after_fingerprint": "adc0770d8c70ec60"
-          },
-          {
-            "key": "6660b636cb3ea10008429c6a",
-            "before_fingerprint": "f016be18ae9a6a0c",
-            "after_fingerprint": "b16b60262c8c4794"
-          },
-          {
-            "key": "66997d18a1b69e00082ee85f",
-            "before_fingerprint": "92ef4849a79d31a3",
-            "after_fingerprint": "3d7fac7b905e5e8e"
-          },
-          {
-            "key": "66997d18a1b69e00082ee85f#2",
-            "before_fingerprint": "3d7fac7b905e5e8e",
-            "after_fingerprint": "92ef4849a79d31a3"
-          },
-          {
-            "key": "67a52cd4ec91870008a62164",
-            "before_fingerprint": "2cccc39b72e3aca3",
-            "after_fingerprint": "9cf3700300b1bbd7"
-          },
-          {
-            "key": "67a52cd4ec91870008a62164#2",
-            "before_fingerprint": "9cf3700300b1bbd7",
-            "after_fingerprint": "2cccc39b72e3aca3"
-          },
-          {
-            "key": "6a31544f2c1c785c1138dbb1",
-            "before_fingerprint": "0af6c0ad79f26575",
-            "after_fingerprint": "35fe53cc3d9eb377"
-          },
-          {
-            "key": "DiscoveryChannel.sv",
-            "before_fingerprint": "4f8b50896ef225cc",
-            "after_fingerprint": "0dd7d7fb03ce93ba"
-          },
-          {
-            "key": "DiscoveryChannel.sv#2",
-            "before_fingerprint": "0dd7d7fb03ce93ba",
-            "after_fingerprint": "6d36dce1ba79d1e8"
-          },
-          {
-            "key": "DiscoveryChannel.sv#3",
-            "before_fingerprint": "6d36dce1ba79d1e8",
-            "after_fingerprint": "9c46b38260796c18"
-          },
-          {
-            "key": "DiscoveryChannel.sv#4",
-            "before_fingerprint": "9c46b38260796c18",
-            "after_fingerprint": "68ae7a175ae0c8f9"
-          },
-          {
-            "key": "ESPN.sv",
-            "before_fingerprint": "6dff70687c4d9c4e",
-            "after_fingerprint": "710bd5dff9228bcf"
-          },
-          {
-            "key": "ESPN.sv#2",
-            "before_fingerprint": "710bd5dff9228bcf",
-            "after_fingerprint": "5d34a627fca50615"
-          },
-          {
-            "key": "ESPN.sv#3",
-            "before_fingerprint": "5d34a627fca50615",
-            "after_fingerprint": "441d6d2c48718bb7"
-          },
-          {
-            "key": "ESPN.sv#4",
-            "before_fingerprint": "441d6d2c48718bb7",
-            "after_fingerprint": "aee97039d81c3773"
-          },
-          {
-            "key": "ESPN.sv#5",
-            "before_fingerprint": "aee97039d81c3773",
-            "after_fingerprint": "7a4355a7ef5a379a"
-          },
-          {
-            "key": "ESPN2.sv",
-            "before_fingerprint": "400d25b23f045822",
-            "after_fingerprint": "120b7b25dd896098"
-          },
-          {
-            "key": "ESPN2.sv#2",
-            "before_fingerprint": "120b7b25dd896098",
-            "after_fingerprint": "3c21b88e3e92dbb6"
-          },
-          {
-            "key": "ESPN2.sv#3",
-            "before_fingerprint": "3c21b88e3e92dbb6",
-            "after_fingerprint": "42261edb46b18d46"
-          },
-          {
-            "key": "ESPN2.sv#4",
-            "before_fingerprint": "42261edb46b18d46",
-            "after_fingerprint": "98ad4287f2e09fba"
-          },
-          {
-            "key": "ESPN3.gt",
-            "before_fingerprint": "0a1746fcf5484053",
-            "after_fingerprint": "43ee4e867198f629"
-          },
-          {
-            "key": "ESPN3.gt#2",
-            "before_fingerprint": "43ee4e867198f629",
-            "after_fingerprint": "d981185442f432d2"
-          },
-          {
-            "key": "ESPN3.gt#3",
-            "before_fingerprint": "d981185442f432d2",
-            "after_fingerprint": "7f5b53264a2cff10"
-          },
-          {
-            "key": "ESPN3.gt#4",
-            "before_fingerprint": "7f5b53264a2cff10",
-            "after_fingerprint": "9341500b1c215481"
-          },
-          {
-            "key": "ESPN3.gt#5",
-            "before_fingerprint": "9341500b1c215481",
-            "after_fingerprint": "ffd3340f7c042f76"
-          },
-          {
-            "key": "ESPN3.gt#6",
-            "before_fingerprint": "ffd3340f7c042f76",
-            "after_fingerprint": "8c1d2da2233ad8f2"
-          },
-          {
-            "key": "TyCSports.gt",
-            "before_fingerprint": "1c936f458e060e1f",
-            "after_fingerprint": "4b8575ce5838069b"
-          },
-          {
-            "key": "TyCSports.gt#2",
-            "before_fingerprint": "4b8575ce5838069b",
-            "after_fingerprint": "3bc36d149554e86c"
-          },
-          {
-            "key": "TyCSports.gt#3",
-            "before_fingerprint": "3bc36d149554e86c",
-            "after_fingerprint": "7712e243c5b45c3a"
-          }
-        ],
-        "categories": [
-          {
-            "key": "5e3ddbd27091820009f86dd9",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "5e3ddbd27091820009f86dd9#2",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "5f1aca0b4e448e00075e7c5e",
-            "before_fingerprint": "32af4f882eaa2ac3",
-            "after_fingerprint": "f85c9fe36948469b"
-          },
-          {
-            "key": "5f9992c685a2a80007fa414a",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "5f9992c685a2a80007fa414a#2",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "6080345ebb49b90007ce0baf",
-            "before_fingerprint": "82f4e859f708573a",
-            "after_fingerprint": "a4b401d15ec6ec22"
-          },
-          {
-            "key": "6095ad97351eb0000754c1e6",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "6095ad97351eb0000754c1e6#2",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "6660b636cb3ea10008429c6a",
-            "before_fingerprint": "6641c5a7ff9f56ef",
-            "after_fingerprint": "a4b401d15ec6ec22"
-          },
-          {
-            "key": "678aa0b3680721c77c5035dd",
-            "before_fingerprint": "a8295e08ff7a961c",
-            "after_fingerprint": "82f4e859f708573a"
-          },
-          {
-            "key": "678aa0b3680721c77c5035dd#2",
-            "before_fingerprint": "a8295e08ff7a961c",
-            "after_fingerprint": "82f4e859f708573a"
-          },
-          {
-            "key": "69fca9dd14a5dfae8875a3be",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "69fca9dd14a5dfae8875a3be#2",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "69fcaa71ea95ffff0987f555",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "69fcaa71ea95ffff0987f555#2",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "69fcaa88e022927e1c94c533",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          },
-          {
-            "key": "69fcaa88e022927e1c94c533#2",
-            "before_fingerprint": "ff60b80fa25f7558",
-            "after_fingerprint": "4a598c1567981e72"
-          }
-        ]
       },
       "readonly": false
     }
