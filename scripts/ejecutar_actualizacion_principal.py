@@ -301,6 +301,12 @@ def main():
     # cubre alternativas reincorporadas por las reconciliaciones terminales.
     ordered_lines, urls_duplicadas_eliminadas = alimentador.deduplicar_urls_exactas(ordered_lines)
     print(f"[ORQUESTADOR] URLs exactas duplicadas eliminadas: {urls_duplicadas_eliminadas}")
+    ordered_lines, zoom_reubicados = alimentador.ordenar_zoom_despues_de_west(ordered_lines)
+    if zoom_reubicados:
+        print(
+            "[ORQUESTADOR] Orden especial WEST/Zoom restaurado: "
+            f"{zoom_reubicados} bloques de Zoom Tecnológico reubicados."
+        )
     inventario_pluto_final = alimentador.auditar_urls_pluto(ordered_lines)
     if inventario_pluto_final["urls_exactas_duplicadas"]:
         raise RuntimeError(
