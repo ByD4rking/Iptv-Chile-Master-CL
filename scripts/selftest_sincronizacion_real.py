@@ -411,10 +411,21 @@ def main(args: argparse.Namespace) -> None:
     if any(norm(item["category"]) in forbidden_categories for item in after):
         raise AssertionError("La principal conserva una carpeta prohibida o la carpeta Chichicasteca.")
 
-    urls = [item["url"] for item in after if item["url"]]
-    duplicates = [url for url, count in Counter(urls).items() if count > 1]
+    # Una URL puede repetirse de forma autorizada en carpetas distintas;
+    # solo es un duplicado inválido si aparece más de una vez en la misma.
+    urls_por_categoria = [
+        (norm(item["category"]), item["url"])
+        for item in after if item["url"]
+    ]
+    duplicates = [
+        clave for clave, count in Counter(urls_por_categoria).items()
+        if count > 1
+    ]
     if duplicates:
-        raise AssertionError(f"Hay URLs duplicadas en la principal: {duplicates[:10]!r}")
+        raise AssertionError(
+            "Hay URLs duplicadas dentro de la misma categoría: "
+            f"{duplicates[:10]!r}"
+        )
 
     allowed_cleanup_categories = {
         "total", "otros", "telemundo noticias", "sky sports",
