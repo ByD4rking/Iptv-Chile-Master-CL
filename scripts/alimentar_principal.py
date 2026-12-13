@@ -5633,7 +5633,7 @@ def ordenar_zoom_despues_de_west(lineas):
         categoria, nombre = datos(bloque)
         # WEST 1080p y WEST TV son las dos señales solicitadas.
         # Cine Western es una franquicia distinta y no debe contarse.
-        return categoria == normalizar("Entretenimiento") and bool(re.match(r"^west(?:\\s|$)", nombre))
+        return categoria == normalizar("Entretenimiento") and bool(re.match(r"^west(?:\s|$)", nombre))
 
     zoom_posiciones = [i for i, bloque in enumerate(bloques) if es_zoom(bloque)]
     west_posiciones = [i for i, bloque in enumerate(bloques) if es_west(bloque)]
