@@ -62,7 +62,7 @@ class CategoryOrderTests(unittest.TestCase):
         desordenada = sample_playlist(zoom_before_west=True).splitlines()
         corregida, movidos = ordenar_zoom_despues_de_west(desordenada)
         self.assertEqual(movidos, 2)
-        self.assertEqual(validate_special_placements("\\n".join(corregida)), [])
+        self.assertEqual(validate_special_placements("\n".join(corregida)), [])
 
     def test_cine_western_no_cuenta_como_senal_west(self):
         sample = sample_playlist().replace(
