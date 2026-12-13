@@ -122,6 +122,9 @@ jobs:
       - name: Probar blindaje M3U y duplicados por categoría
         run: python -m unittest scripts.test_guard -v
 
+      - name: Probar orden editorial WEST y Zoom
+        run: python -m unittest scripts.test_orden_carpetas -v
+
       - name: Blindaje canónico de GOD
         run: |
           set -euo pipefail
