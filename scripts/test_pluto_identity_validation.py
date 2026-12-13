@@ -87,6 +87,23 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertEqual(stats["reemplazados"], 1)
         self.assertEqual(stats["ya_propios"], 0)
 
+    def test_incomplete_pluto_catalog_blocks_publication(self):
+        old_url = (
+            "https://service.pluto.tv/channel/0123456789abcdef01234567/"
+            "master.m3u8?country=MX&jwt=old-valid-token"
+        )
+        extinf = '#EXTINF:-1 tvg-id="epg.alias" group-title="Infantiles",Canal'
+        incomplete_catalog = ({}, {}, {}, 1, False)
+        with patch(
+            "alimentar_principal.cargar_catalogo_pluto_propio",
+            return_value=incomplete_catalog,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "RENOVACIÓN PLUTO BLOQUEADA"):
+                reemplazar_pluto_tercero_por_propio(
+                    ["#EXTM3U", extinf, old_url],
+                    session=None,
+                )
+
     def test_expired_mx_tagged_url_prefers_latam_catalog_over_mx(self):
         old_url = (
             "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/channel/0123456789abcdef01234567/"
