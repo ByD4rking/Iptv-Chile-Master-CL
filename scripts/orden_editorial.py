@@ -19,11 +19,11 @@ def _datos_bloque(bloque):
 
 
 def ordenar_zoom_despues_de_west(lineas):
-    """Mueve todos los bloques Zoom Tecnológico tras WEST 1080p y WEST TV.
+    """Mueve Zoom Tecnológico tras las anclas WEST/Cine Western de Entretenimiento.
 
     Se mueven bloques completos (EXTINF, opciones, metadatos y URL), sin
-    reconstruir atributos ni tocar otras categorías. Cine Western no cuenta
-    como señal WEST.
+    reconstruir atributos ni tocar otras categorías. Se conserva el criterio
+    editorial existente: WEST y las señales Cine Western son anclas de orden.
     """
     prefijo = []
     bloques = []
