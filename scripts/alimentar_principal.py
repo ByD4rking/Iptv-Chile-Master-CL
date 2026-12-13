@@ -18,6 +18,11 @@ PRINCIPAL = BASE / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
 
 # Todas las fuentes editables se administran en config/playlist_sources.json.
 # Las reglas de importación y categorización permanecen en este script.
+try:
+    from scripts.orden_editorial import ordenar_zoom_despues_de_west
+except ImportError:
+    from orden_editorial import ordenar_zoom_despues_de_west
+
 from playlist_sources import load_principal_settings
 
 _SOURCE_SETTINGS = load_principal_settings()
@@ -4628,20 +4633,14 @@ def reordenar_canales_especiales(lineas):
         restantes[primera:primera] = base + alternativas
         bloques = restantes
 
-    # Los dos WEST deben preceder a todas las señales Zoom Tecnológico.
-    west = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
-    zoom = [b for b in bloques if categoria_bloque(b) == "entretenimiento" and "zoom tecnologico" in clave_bloque(b)]
-    if west and zoom:
-        ids = {id(b) for b in zoom}
-        restantes = [b for b in bloques if id(b) not in ids]
-        anclas = [i for i, b in enumerate(restantes) if categoria_bloque(b) == "entretenimiento" and (clave_bloque(b) == "west" or "cine western" in clave_bloque(b))]
-        if anclas:
-            restantes[anclas[-1] + 1:anclas[-1] + 1] = zoom
-            bloques = restantes
-
     salida = list(prefijo)
     for bloque in bloques:
         salida.extend(bloque)
+
+    # Aplicar la misma regla antes de la validación inicial y al final del
+    # orquestador: WEST 1080p y WEST TV deben preceder a toda la familia Zoom.
+    # Cine Western no se considera una señal WEST.
+    salida, _ = ordenar_zoom_despues_de_west(salida)
     return salida
 
 
@@ -5596,6 +5595,8 @@ def main():
     print("  - CHILE de fuentes normales -> CHILE.")
     print("  - LATAM.m3u NO crea carpeta LATAM: sus canales se redistribuyen por país/temática; los no clasificables se omiten.")
     print("=" * 72)
+
+
 
 if __name__ == "__main__":
     main()

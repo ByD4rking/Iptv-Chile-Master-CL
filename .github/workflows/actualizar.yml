@@ -97,6 +97,7 @@ jobs:
             scripts/test_m3ucl_resilience.py \
             scripts/test_history_documentales.py \
             scripts/validar_orden_carpetas.py \
+            scripts/orden_editorial.py \
             scripts/test_orden_carpetas.py \
             scripts/test_guard.py \
             IPTV-CHILE-GENERADOR/scripts/guard.py
@@ -121,6 +122,9 @@ jobs:
 
       - name: Probar blindaje M3U y duplicados por categoría
         run: python -m unittest scripts.test_guard -v
+
+      - name: Probar orden editorial WEST y Zoom
+        run: python -m unittest scripts.test_orden_carpetas -v
 
       - name: Blindaje canónico de GOD
         run: |

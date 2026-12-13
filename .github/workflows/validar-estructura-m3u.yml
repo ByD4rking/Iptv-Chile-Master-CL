@@ -11,6 +11,7 @@ on:
       - "scripts/test_auditar_fuentes.py"
       - "scripts/validar_orden_carpetas.py"
       - "scripts/test_orden_carpetas.py"
+      - "scripts/orden_editorial.py"
       - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
       - ".github/workflows/validar-estructura-m3u.yml"
 
@@ -29,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validar sintaxis
-        run: python -m py_compile scripts/m3u_structure.py scripts/auditar_fuentes.py scripts/test_m3u_structure.py scripts/validar_orden_carpetas.py scripts/test_orden_carpetas.py
+        run: python -m py_compile scripts/m3u_structure.py scripts/auditar_fuentes.py scripts/test_m3u_structure.py scripts/validar_orden_carpetas.py scripts/test_orden_carpetas.py scripts/orden_editorial.py
       - name: Pruebas de estructura M3U
         run: python -m unittest discover -s scripts -p 'test_m3u_structure.py' -v
       - name: Pruebas de orden editorial de carpetas
