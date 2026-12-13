@@ -923,11 +923,15 @@ def deduplicar_pluto_existente(lineas):
             j += 1
 
             if es_url_pluto(url):
-                if url in urls_vistos:
+                # Una misma señal puede estar autorizada en carpetas distintas
+                # (por ejemplo, WWE NXT en Competencia y Deportes). Solo se
+                # elimina una repetición dentro de la misma categoría.
+                clave = (url, normalizar(extraer_categoria(extinf)))
+                if clave in urls_vistos:
                     eliminados += 1
                     i = j
                     continue
-                urls_vistos.add(url)
+                urls_vistos.add(clave)
 
         salida.extend(bloque)
         i = j
@@ -962,7 +966,9 @@ def auditar_urls_pluto(lineas, ahora=None):
         if not url_es_valida(url):
             i = j + 1
             continue
-        urls.append(url)
+        # La identidad duplicada se evalúa dentro de cada carpeta. Una
+        # URL compartida entre categorías distintas puede ser intencional.
+        urls.append((url, normalizar(extraer_categoria(extinf))))
         if es_url_pluto(url):
             total_pluto += 1
             country = re.search(r"(?:[?&])country=([A-Za-z]{2})", url, re.I)
@@ -1006,11 +1012,11 @@ def auditar_urls_pluto(lineas, ahora=None):
 
 
 def deduplicar_urls_exactas(lineas):
-    """Elimina bloques repetidos por URL exacta, conservando la primera aparición.
+    """Elimina URL exactas repetidas dentro de una misma categoría.
 
-    No compara nombres, IDs, logos ni categorías: solo evita que una misma
-    URL de reproducción quede publicada más de una vez. Conserva íntegro el
-    primer bloque y su posición histórica, incluidos sus metadatos y opciones.
+    Conserva una URL compartida entre carpetas diferentes cuando la
+    clasificación es intencional. Mantiene íntegro el primer bloque de cada
+    combinación URL/categoría, incluidos sus metadatos y opciones.
     """
     salida = []
     urls_vistas = set()
@@ -1033,11 +1039,12 @@ def deduplicar_urls_exactas(lineas):
         if url:
             bloque.append(lineas[j])
             j += 1
-            if url in urls_vistas:
+            clave = (url, normalizar(extraer_categoria(bloque[0])))
+            if clave in urls_vistas:
                 eliminados += 1
                 i = j
                 continue
-            urls_vistas.add(url)
+            urls_vistas.add(clave)
 
         salida.extend(bloque)
         i = j
