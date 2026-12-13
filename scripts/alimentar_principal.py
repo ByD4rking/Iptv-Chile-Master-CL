@@ -5597,5 +5597,75 @@ def main():
     print("  - LATAM.m3u NO crea carpeta LATAM: sus canales se redistribuyen por país/temática; los no clasificables se omiten.")
     print("=" * 72)
 
+
+def ordenar_zoom_despues_de_west(lineas):
+    """Mueve Zoom Tecnológico detrás de las señales WEST, sin alterar otros bloques."""
+    prefijo = []
+    bloques = []
+    actual = None
+
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual is not None:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual is not None:
+            actual.append(linea)
+        elif not bloques:
+            prefijo.append(linea)
+        else:
+            bloques[-1].append(linea)
+
+    if actual is not None:
+        bloques.append(actual)
+
+    def datos(bloque):
+        extinf = next((linea for linea in bloque if linea.startswith("#EXTINF")), "")
+        if not extinf:
+            return "", ""
+        return normalizar(extraer_categoria(extinf)), normalizar(extraer_nombre(extinf))
+
+    zoom = []
+    resto = []
+    for bloque in bloques:
+        categoria, nombre = datos(bloque)
+        if categoria == normalizar("Entretenimiento") and nombre.startswith("zoom tecnologico"):
+            zoom.append(bloque)
+        else:
+            resto.append(bloque)
+
+    if not zoom:
+        return lineas, 0
+
+    west_indices = [
+        indice
+        for indice, bloque in enumerate(resto)
+        if (
+            datos(bloque)[0] == normalizar("Entretenimiento")
+            and re.match(r"^west(?:\\s|$)", datos(bloque)[1])
+        )
+    ]
+    if not west_indices:
+        # No inventar ni mover canales cuando no existe una señal WEST verificable.
+        return lineas, 0
+
+    last_west = max(west_indices)
+    zoom_before_west = any(
+        datos(bloque)[0] == normalizar("Entretenimiento")
+        and datos(bloque)[1].startswith("zoom tecnologico")
+        for bloque in bloques[:last_west + 1]
+    )
+    if not zoom_before_west:
+        return lineas, 0
+
+    insert_at = last_west + 1
+    resultado = prefijo[:]
+    for indice, bloque in enumerate(resto):
+        resultado.extend(bloque)
+        if indice + 1 == insert_at:
+            for zoom_bloque in zoom:
+                resultado.extend(zoom_bloque)
+    return resultado, len(zoom)
+
 if __name__ == "__main__":
     main()
