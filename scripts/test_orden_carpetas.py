@@ -1,4 +1,5 @@
 import unittest
+from scripts.alimentar_principal import ordenar_zoom_despues_de_west
 from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
     validate_groups, validate_special_placements
@@ -13,7 +14,7 @@ def sample_playlist(zoom_before_west=False):
         ("CHILE", "TV+"),
         ("Entretenimiento", "¿Le temes a la oscuridad?"),
     ]
-    west_items = [("Entretenimiento", "Cine Western"), ("Entretenimiento", "WEST")]
+    west_items = [("Entretenimiento", "Cine Western"), ("Entretenimiento", "WEST (1080p)"), ("Entretenimiento", "WEST TV")]
     zoom_items = [("Entretenimiento", "Zoom Tecnologico Plus"), ("Entretenimiento", "Zoom Tecnologico Plus [Opción 2]")]
     items += zoom_items + west_items if zoom_before_west else west_items + zoom_items
     items += [
@@ -55,6 +56,21 @@ class CategoryOrderTests(unittest.TestCase):
 
     def test_valida_ubicaciones_especiales_aprobadas(self):
         self.assertEqual(validate_special_placements(sample_playlist()), [])
+
+
+    def test_reubica_zoom_despues_de_las_dos_senales_west(self):
+        desordenada = sample_playlist(zoom_before_west=True).splitlines()
+        corregida, movidos = ordenar_zoom_despues_de_west(desordenada)
+        self.assertEqual(movidos, 2)
+        self.assertEqual(validate_special_placements("\\n".join(corregida)), [])
+
+    def test_cine_western_no_cuenta_como_senal_west(self):
+        sample = sample_playlist().replace(
+            'group-title="Entretenimiento",WEST TV',
+            'group-title="Entretenimiento",Canal de prueba',
+        )
+        errors = validate_special_placements(sample)
+        self.assertTrue(any("Deben existir los dos canales WEST" in error for error in errors))
 
     def test_rechaza_zoom_antes_de_west(self):
         self.assertTrue(any("después de los dos canales WEST" in e for e in validate_special_placements(sample_playlist(zoom_before_west=True))))
