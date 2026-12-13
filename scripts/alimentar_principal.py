@@ -18,6 +18,11 @@ PRINCIPAL = BASE / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
 
 # Todas las fuentes editables se administran en config/playlist_sources.json.
 # Las reglas de importación y categorización permanecen en este script.
+try:
+    from scripts.orden_editorial import ordenar_zoom_despues_de_west
+except ImportError:
+    from orden_editorial import ordenar_zoom_despues_de_west
+
 from playlist_sources import load_principal_settings
 
 _SOURCE_SETTINGS = load_principal_settings()
@@ -5597,65 +5602,6 @@ def main():
     print("  - LATAM.m3u NO crea carpeta LATAM: sus canales se redistribuyen por país/temática; los no clasificables se omiten.")
     print("=" * 72)
 
-
-def ordenar_zoom_despues_de_west(lineas):
-    """Mueve Zoom Tecnológico detrás de las señales WEST, sin alterar otros bloques."""
-    prefijo = []
-    bloques = []
-    actual = None
-
-    for linea in lineas:
-        if linea.startswith("#EXTINF"):
-            if actual is not None:
-                bloques.append(actual)
-            actual = [linea]
-        elif actual is not None:
-            actual.append(linea)
-        elif not bloques:
-            prefijo.append(linea)
-        else:
-            bloques[-1].append(linea)
-
-    if actual is not None:
-        bloques.append(actual)
-
-    def datos(bloque):
-        extinf = next((linea for linea in bloque if linea.startswith("#EXTINF")), "")
-        if not extinf:
-            return "", ""
-        return normalizar(extraer_categoria(extinf)), normalizar(extraer_nombre(extinf))
-
-    def es_zoom(bloque):
-        categoria, nombre = datos(bloque)
-        return categoria == normalizar("Entretenimiento") and nombre.startswith("zoom tecnologico")
-
-    def es_west(bloque):
-        categoria, nombre = datos(bloque)
-        # WEST 1080p y WEST TV son las dos señales solicitadas.
-        # Cine Western es una franquicia distinta y no debe contarse.
-        return categoria == normalizar("Entretenimiento") and bool(re.match(r"^west(?:\s|$)", nombre))
-
-    zoom_posiciones = [i for i, bloque in enumerate(bloques) if es_zoom(bloque)]
-    west_posiciones = [i for i, bloque in enumerate(bloques) if es_west(bloque)]
-    if not zoom_posiciones or not west_posiciones:
-        return lineas, 0
-    if min(zoom_posiciones) > max(west_posiciones):
-        return lineas, 0
-
-    zoom = [bloques[i] for i in zoom_posiciones]
-    resto = [bloque for i, bloque in enumerate(bloques) if i not in set(zoom_posiciones)]
-    west_indices = [i for i, bloque in enumerate(resto) if es_west(bloque)]
-    if not west_indices:
-        return lineas, 0
-
-    insert_at = max(west_indices) + 1
-    resultado = prefijo[:]
-    for indice, bloque in enumerate(resto):
-        resultado.extend(bloque)
-        if indice + 1 == insert_at:
-            for zoom_bloque in zoom:
-                resultado.extend(zoom_bloque)
-    return resultado, len(zoom)
 
 
 if __name__ == "__main__":
