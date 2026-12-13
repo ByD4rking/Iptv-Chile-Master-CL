@@ -1368,6 +1368,15 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
     por_id, por_nombre, por_region, errores_catalogo, catalogo_completo = (
         cargar_catalogo_pluto_propio(session)
     )
+    # Fallar cerrado: si cualquier catálogo requerido no se pudo cargar
+    # completo, no se permite publicar la principal como si Pluto se hubiera
+    # renovado. El workflow conserva la última versión válida de la maestra.
+    if not catalogo_completo:
+        raise RuntimeError(
+            "RENOVACIÓN PLUTO BLOQUEADA: catálogo incompleto o con errores "
+            f"({errores_catalogo}). No se publicará la principal con URLs "
+            "Pluto potencialmente antiguas."
+        )
     propias = {canal["url"].strip() for canal in por_id.values()}
     salida = []
     reemplazados = 0
