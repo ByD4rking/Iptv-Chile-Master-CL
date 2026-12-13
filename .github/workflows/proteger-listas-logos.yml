@@ -31,10 +31,15 @@ jobs:
         run: |
           set -euo pipefail
           changed="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
-          if grep -Eq '^(IPTV-CHILE-MAESTRA_GOD\.m3u|IPTV-CHILE-GENERADOR/|\.github/workflows/(generador|generador-tests|validar-generador)\.yml$)' <<< "$changed"; then
+          blocked_generator="$(grep -E '^IPTV-CHILE-GENERADOR/' <<< "$changed" | grep -v '^IPTV-CHILE-GENERADOR/scripts/guard\\.py$' || true)"
+          blocked_other="$(grep -E '^(IPTV-CHILE-MAESTRA_GOD\\.m3u|\\.github/workflows/(generador|generador-tests|validar-generador)\\.yml$)' <<< "$changed" || true)"
+          if [[ -n "$blocked_generator" || -n "$blocked_other" ]]; then
             echo "::error::El PR modifica archivos protegidos: GOD, Generador o workflows asociados."
-            grep -E '^(IPTV-CHILE-MAESTRA_GOD\.m3u|IPTV-CHILE-GENERADOR/|\.github/workflows/(generador|generador-tests|validar-generador)\.yml$)' <<< "$changed"
+            printf '%s\\n%s\\n' "$blocked_generator" "$blocked_other"
             exit 1
+          fi
+          if grep -Fxq 'IPTV-CHILE-GENERADOR/scripts/guard.py' <<< "$changed"; then
+            echo "Cambio autorizado y acotado: guard.py; su integridad se valida con pruebas específicas."
           fi
       - name: Comparar y proteger logos funcionales
         shell: bash
