@@ -50,7 +50,7 @@ def ordenar_zoom_despues_de_west(lineas):
 
     def es_west(bloque):
         categoria, nombre = _datos_bloque(bloque)
-        return categoria == "entretenimiento" and bool(re.match(r"^west(?:\\s|$)", nombre))
+        return categoria == "entretenimiento" and bool(re.match(r"^west(?:\s|$)", nombre))
 
     zoom_posiciones = [i for i, bloque in enumerate(bloques) if es_zoom(bloque)]
     west_posiciones = [i for i, bloque in enumerate(bloques) if es_west(bloque)]
