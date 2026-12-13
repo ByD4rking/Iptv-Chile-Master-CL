@@ -64,13 +64,13 @@ class CategoryOrderTests(unittest.TestCase):
         self.assertEqual(movidos, 2)
         self.assertEqual(validate_special_placements("\n".join(corregida)), [])
 
-    def test_cine_western_no_cuenta_como_senal_west(self):
+    def test_cine_western_se_conserva_como_ancla_west(self):
         sample = sample_playlist().replace(
             'group-title="Entretenimiento",WEST TV',
             'group-title="Entretenimiento",Canal de prueba',
         )
         errors = validate_special_placements(sample)
-        self.assertTrue(any("Deben existir los dos canales WEST" in error for error in errors))
+        self.assertEqual(errors, [])
 
     def test_rechaza_zoom_antes_de_west(self):
         self.assertTrue(any("después de los dos canales WEST" in e for e in validate_special_placements(sample_playlist(zoom_before_west=True))))
