@@ -33,15 +33,15 @@ def god_normalized_sha256(path):
     # The only permitted post-hardening change to GOD is the two reconnect
     # directives applied by aplicar_reconexion_god.py. Everything else must
     # remain byte-for-byte identical to the canonical historical file.
-    raw = re.sub(rb"^#EXTVLCOPT:http-reconnect=true\\r?\\n", b"", raw, flags=re.MULTILINE)
-    raw = re.sub(rb"^#EXTVLCOPT:network-caching=(?:1500|5000)\\r?\\n", b"", raw, flags=re.MULTILINE)
+    raw = re.sub(rb"^#EXTVLCOPT:http-reconnect=true\r?\n", b"", raw, flags=re.MULTILINE)
+    raw = re.sub(rb"^#EXTVLCOPT:network-caching=(?:1500|5000)\r?\n", b"", raw, flags=re.MULTILINE)
     return hashlib.sha256(raw).hexdigest()
 
 
 def _category(extinf):
-    match = re.search(r'\\bgroup-title\\s*=\\s*"([^"]*)"', extinf, re.IGNORECASE)
+    match = re.search(r'\bgroup-title\s*=\s*"([^"]*)"', extinf, re.IGNORECASE)
     if not match:
-        match = re.search(r"\\bgroup-title\\s*=\\s*([^,\\s]+)", extinf, re.IGNORECASE)
+        match = re.search(r"\bgroup-title\s*=\s*([^,\s]+)", extinf, re.IGNORECASE)
     value = match.group(1) if match else ""
     return " ".join(value.split()).casefold()
 
