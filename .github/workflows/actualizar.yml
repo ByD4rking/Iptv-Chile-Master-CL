@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "scripts/**"
+      - "IPTV-CHILE-GENERADOR/scripts/guard.py"
       - "config/**"
       - ".github/workflows/actualizar.yml"
   # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
@@ -96,7 +97,9 @@ jobs:
             scripts/test_m3ucl_resilience.py \
             scripts/test_history_documentales.py \
             scripts/validar_orden_carpetas.py \
-            scripts/test_orden_carpetas.py
+            scripts/test_orden_carpetas.py \
+            scripts/test_guard.py \
+            IPTV-CHILE-GENERADOR/scripts/guard.py
 
       - name: Probar detector de cambios de fuentes
         run: python -m unittest scripts.test_auditar_fuentes
@@ -115,6 +118,9 @@ jobs:
 
       - name: Pruebas unitarias de sincronización complementaria
         run: python -m unittest discover -s scripts -p 'test_sincronizar_complementos.py' -v
+
+      - name: Probar blindaje M3U y duplicados por categoría
+        run: python -m unittest scripts.test_guard -v
 
       - name: Blindaje canónico de GOD
         run: |
