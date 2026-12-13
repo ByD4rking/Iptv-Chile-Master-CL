@@ -5625,40 +5625,30 @@ def ordenar_zoom_despues_de_west(lineas):
             return "", ""
         return normalizar(extraer_categoria(extinf)), normalizar(extraer_nombre(extinf))
 
-    zoom = []
-    resto = []
-    for bloque in bloques:
+    def es_zoom(bloque):
         categoria, nombre = datos(bloque)
-        if categoria == normalizar("Entretenimiento") and nombre.startswith("zoom tecnologico"):
-            zoom.append(bloque)
-        else:
-            resto.append(bloque)
+        return categoria == normalizar("Entretenimiento") and nombre.startswith("zoom tecnologico")
 
-    if not zoom:
+    def es_west(bloque):
+        categoria, nombre = datos(bloque)
+        # WEST 1080p y WEST TV son las dos señales solicitadas.
+        # Cine Western es una franquicia distinta y no debe contarse.
+        return categoria == normalizar("Entretenimiento") and bool(re.match(r"^west(?:\\s|$)", nombre))
+
+    zoom_posiciones = [i for i, bloque in enumerate(bloques) if es_zoom(bloque)]
+    west_posiciones = [i for i, bloque in enumerate(bloques) if es_west(bloque)]
+    if not zoom_posiciones or not west_posiciones:
+        return lineas, 0
+    if min(zoom_posiciones) > max(west_posiciones):
         return lineas, 0
 
-    west_indices = [
-        indice
-        for indice, bloque in enumerate(resto)
-        if (
-            datos(bloque)[0] == normalizar("Entretenimiento")
-            and re.match(r"^west(?:\\s|$)", datos(bloque)[1])
-        )
-    ]
+    zoom = [bloques[i] for i in zoom_posiciones]
+    resto = [bloque for i, bloque in enumerate(bloques) if i not in set(zoom_posiciones)]
+    west_indices = [i for i, bloque in enumerate(resto) if es_west(bloque)]
     if not west_indices:
-        # No inventar ni mover canales cuando no existe una señal WEST verificable.
         return lineas, 0
 
-    last_west = max(west_indices)
-    zoom_before_west = any(
-        datos(bloque)[0] == normalizar("Entretenimiento")
-        and datos(bloque)[1].startswith("zoom tecnologico")
-        for bloque in bloques[:last_west + 1]
-    )
-    if not zoom_before_west:
-        return lineas, 0
-
-    insert_at = last_west + 1
+    insert_at = max(west_indices) + 1
     resultado = prefijo[:]
     for indice, bloque in enumerate(resto):
         resultado.extend(bloque)
@@ -5666,6 +5656,7 @@ def ordenar_zoom_despues_de_west(lineas):
             for zoom_bloque in zoom:
                 resultado.extend(zoom_bloque)
     return resultado, len(zoom)
+
 
 if __name__ == "__main__":
     main()
