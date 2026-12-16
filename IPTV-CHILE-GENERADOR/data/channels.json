@@ -218,6 +218,13 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:1084d90b4cf5458fcb62"
+      },
+      {
+        "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:1084d90b4cf5458fcb62"
       }
     ]
   },
@@ -441,13 +448,6 @@
         "priority": 90,
         "match": "catalogo",
         "channel_key": "cl:945df91a0df765e447b6"
-      },
-      {
-        "url": "https://trun.suyaitv.cl/memfs/d0835165-7fb4-4982-8336-84a7f4522908.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
-        "channel_key": "cl:945df91a0df765e447b6"
       }
     ]
   },
@@ -585,7 +585,8 @@
     "group": "Education",
     "logo": "https://i.imgur.com/jUPHG21.png",
     "aliases": [
-      "GVision (720p)"
+      "GVision (720p)",
+      "GVision (240p)"
     ],
     "channel_key": "cl:a05dfbf57fd3e92f27f3",
     "sources": [
@@ -1080,6 +1081,13 @@
         "priority": 100,
         "match": "catalogo",
         "channel_key": "cl:61ddedfeaac565763257"
+      },
+      {
+        "url": "http://186.33.57.100:8000/play/a1yh/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:61ddedfeaac565763257"
       }
     ]
   },
@@ -1106,7 +1114,8 @@
     "group": "General",
     "logo": "https://i.imgur.com/pLobTRW.png",
     "aliases": [
-      "Canal 5 Puerto Montt (720p)"
+      "Canal 5 Puerto Montt (720p)",
+      "Canal 5 Puerto Montt (240p)"
     ],
     "channel_key": "cl:84fbf4eb4b892aa81c27",
     "sources": [
@@ -1482,6 +1491,13 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:86c947085bf2ac5c0f2b"
+      },
+      {
+        "url": "https://v4.tustreaming.cl/edusauriotv/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:86c947085bf2ac5c0f2b"
       }
     ]
   },
@@ -1560,7 +1576,9 @@
     "name": "Iquique TV (1080p)",
     "group": "General",
     "logo": "https://i.imgur.com/ZpXXLox.png",
-    "aliases": [],
+    "aliases": [
+      "Iquique TV (240p)"
+    ],
     "channel_key": "cl:eb90b200fb82bcfb3908",
     "sources": [
       {
@@ -2999,7 +3017,7 @@
     "group": "Music",
     "logo": "https://i.imgur.com/oFuWBZO.png",
     "aliases": [
-      "Patagonia Radio TV (480p)"
+      "Patagonia Radio TV (1080p)"
     ],
     "channel_key": "cl:fdb0dea1ca4cb670b20d",
     "sources": [
@@ -3282,13 +3300,6 @@
         "source": "CATALOGO",
         "priority": 100,
         "match": "catalogo",
-        "channel_key": "cl:c553beedbc2a043fb60c"
-      },
-      {
-        "url": "https://5ff3d9babae13.streamlock.net/8016/8016/playlist.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
         "channel_key": "cl:c553beedbc2a043fb60c"
       }
     ]
@@ -4476,21 +4487,21 @@
         "channel_key": "cl:b0f5858d8b833d63defb"
       },
       {
-        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6Ijc5M2JiZThjLTI3YjMtNDU4Mi05ZjAzLTQ0MzAwZmExMjNjOCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIyNzhlNzYwZi1mOTI2LTExZjEtYWRlMi0wMmZjMzFkYjUxZmYiLCJjbGllbnRJUCI6IjE2MS4yMzguMC4wIiwiY2l0eSI6IlNhbnRpYWdvIiwicG9zdGFsQ29kZSI6IjgzMjAwMDAiLCJjb3VudHJ5IjoiQ0wiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjotMzMuNDUwMDAwNzYyOTM5NDUsImRldmljZUxvbiI6LTcwLjY1MDAwMTUyNTg3ODksInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiI0NTlhN2M1Mi1iMzYyLTRkZmEtYWI0Yi1hZGIyODk3NzRmNzYiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9TYW50aWFnbyIsInNlcnZlclNpZGVBZHMiOmZhbHNlLCJlMmVCZWFjb25zIjpmYWxzZSwiZmVhdHVyZXMiOnsibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVyRGFzaE5nIjp7ImppdFBhY2siOiJyZXBhY2tKaXQsZGVjcnlwdCJ9LCJzdGl0Y2hlckhsc05nIjp7ImRlbXV4ZWRBdWRpbyI6ImppdCJ9fSwiZm1zUGFyYW1zIjp7ImZ3VmNJRDIiOiI0NTlhN2M1Mi1iMzYyLTRkZmEtYWI0Yi1hZGIyODk3NzRmNzYiLCJmd1ZjSUQyQ29wcGEiOiI0NTlhN2M1Mi1iMzYyLTRkZmEtYWI0Yi1hZGIyODk3NzRmNzYiLCJjdXN0b21QYXJhbXMiOnsiZm1zX2xpdmVyYW1wX2lkbCI6IiIsImZtc19lbWFpbGhhc2giOiIiLCJmbXNfc3Vic2NyaWJlcmlkIjoiIiwiZm1zX2lmYSI6IiIsImZtc19pZGZ2IjoiIiwiZm1zX3VzZXJpZCI6IjQ1OWE3YzUyLWIzNjItNGRmYS1hYjRiLWFkYjI4OTc3NGY3NiIsImZtc192Y2lkMnR5cGUiOiJ1c2VyaWQiLCJmbXNfcmFtcF9pZCI6IiIsImZtc19oaF9yYW1wX2lkIjoiIiwiZm1zX2JpZGlkdHlwZSI6IiIsIl9md18zUF9VSUQiOiIiLCJmbXNfcnVsZWlkIjoiMTAwMDksMTAwMTQsMTAwMTYsMTAwMjIsMTAwMDAsMTAwMTMsMTAwMTUsMTAwMjAsMTAwMjEifX0sImRybSI6eyJuYW1lIjoid2lkZXZpbmUiLCJsZXZlbCI6IkwzIn0sInNlc3Npb25TdGFydFRpbWUiOjE3OTc0MDc3NjkyOTEsImlzcyI6ImJvb3QucGx1dG8udHYiLCJzdWIiOiJwcmk6djE6cGx1dG86ZGV2aWNlczpWRTpORFU1WVRkak5USXRZak0yTWkwMFpHWmhMV0ZpTkdJdFlXUmlNamc1TnpjMFpqYzIiLCJhdWQiOiIqLnBsdXRvLnR2IiwiZXhwIjoxNzk3NDk0MTY5LCJpYXQiOjE3OTc0MDc3NjksImp0aSI6ImMxMzFlNjkzLWMzMmEtNDM5MS1hMDRkLWZlM2U0NzYwZTI1MCJ9.xiovNqC8f3KlmVloIR_553_KvD2L3eEWHo8FmQ7QW7w&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=459a7c52-b362-4dfa-ab4b-adb289774f76&clientModelNumber=1.0.0&country=CL&deviceDNT=false&deviceId=459a7c52-b362-4dfa-ab4b-adb289774f76&deviceLat=-33.4500&deviceLon=-70.6500&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=278e760f-f926-11f1-ade2-02fc31db51ff&sid=278e760f-f926-11f1-ade2-02fc31db51ff&userId=&country=CL&marketingRegion=CL&preferredLanguage=es-CL",
+        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6Ijc5M2JiZThjLTI3YjMtNDU4Mi05ZjAzLTQ0MzAwZmExMjNjOCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIyNmM3YThmMC1mOTgxLTExZjEtYWI3YS1kMjcyYWY3OGFkODEiLCJjbGllbnRJUCI6IjE2MS4yMzguMC4wIiwiY2l0eSI6IlNhbnRpYWdvIiwicG9zdGFsQ29kZSI6IjgzMjAwMDAiLCJjb3VudHJ5IjoiQ0wiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjotMzMuNDUwMDAwNzYyOTM5NDUsImRldmljZUxvbiI6LTcwLjY1MDAwMTUyNTg3ODksInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiIxZmE4ZTdmYS1jYTE4LTRlNDctOWM0Ny0zYjJjODk5ZTk0ZTQiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9TYW50aWFnbyIsInNlcnZlclNpZGVBZHMiOmZhbHNlLCJlMmVCZWFjb25zIjpmYWxzZSwiZmVhdHVyZXMiOnsibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVyQWRTZXNzaW9uRXZlbnQiOnsiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVyRGFzaE5nIjp7ImppdFBhY2siOiJyZXBhY2tKaXQsZGVjcnlwdCJ9LCJzdGl0Y2hlckhsc05nIjp7ImRlbXV4ZWRBdWRpbyI6ImppdCJ9fSwiZm1zUGFyYW1zIjp7ImZ3VmNJRDIiOiIxZmE4ZTdmYS1jYTE4LTRlNDctOWM0Ny0zYjJjODk5ZTk0ZTQiLCJmd1ZjSUQyQ29wcGEiOiIxZmE4ZTdmYS1jYTE4LTRlNDctOWM0Ny0zYjJjODk5ZTk0ZTQiLCJjdXN0b21QYXJhbXMiOnsiZm1zX2xpdmVyYW1wX2lkbCI6IiIsImZtc19lbWFpbGhhc2giOiIiLCJmbXNfc3Vic2NyaWJlcmlkIjoiIiwiZm1zX2lmYSI6IiIsImZtc19pZGZ2IjoiIiwiZm1zX3VzZXJpZCI6IjFmYThlN2ZhLWNhMTgtNGU0Ny05YzQ3LTNiMmM4OTllOTRlNCIsImZtc192Y2lkMnR5cGUiOiJ1c2VyaWQiLCJmbXNfcmFtcF9pZCI6IiIsImZtc19oaF9yYW1wX2lkIjoiIiwiZm1zX2JpZGlkdHlwZSI6IiIsIl9md18zUF9VSUQiOiIiLCJmbXNfcnVsZWlkIjoiMTAwMjIsMTAwMDksMTAwMTMsMTAwMTQsMTAwMjEsMTAwMDAsMTAwMTYsMTAwMTUsMTAwMjAifX0sImRybSI6eyJuYW1lIjoid2lkZXZpbmUiLCJsZXZlbCI6IkwzIn0sInNlc3Npb25TdGFydFRpbWUiOjE3OTc0NDY4NTIxOTEsImlzcyI6ImJvb3QucGx1dG8udHYiLCJzdWIiOiJwcmk6djE6cGx1dG86ZGV2aWNlczpWRTpNV1poT0dVM1ptRXRZMkV4T0MwMFpUUTNMVGxqTkRjdE0ySXlZemc1T1dVNU5HVTAiLCJhdWQiOiIqLnBsdXRvLnR2IiwiZXhwIjoxNzk3NTMzMjUyLCJpYXQiOjE3OTc0NDY4NTIsImp0aSI6ImU0MmVhYzU4LTZkZTUtNGYzMy04ZWUwLTdkNWY3NTQzNDdkZCJ9.VTyPQRONdqb-hpWD8ZLmiIHRcgrKltNoNfWQhK9dpiM&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=1fa8e7fa-ca18-4e47-9c47-3b2c899e94e4&clientModelNumber=1.0.0&country=CL&deviceDNT=false&deviceId=1fa8e7fa-ca18-4e47-9c47-3b2c899e94e4&deviceLat=-33.4500&deviceLon=-70.6500&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=26c7a8f0-f981-11f1-ab7a-d272af78ad81&sid=26c7a8f0-f981-11f1-ab7a-d272af78ad81&userId=&country=CL&marketingRegion=CL&preferredLanguage=es-CL",
         "source": "LOCAL-PLUTO-CL",
         "priority": 60,
         "match": "nombre_exacto_fallback",
         "channel_key": "cl:b0f5858d8b833d63defb"
       },
       {
-        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6Ijc5M2JiZThjLTI3YjMtNDU4Mi05ZjAzLTQ0MzAwZmExMjNjOCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIyODg4NzkwOS1mOTI2LTExZjEtYjcxZi01NmY5NDE2NzcwMTUiLCJjbGllbnRJUCI6IjIwMC42OC4xMjguODMiLCJjaXR5IjoiTWV4aWNvIENpdHkiLCJwb3N0YWxDb2RlIjoiMDQ1MzAiLCJjb3VudHJ5IjoiTVgiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjoxOS4zMDk5OTk0NjU5NDIzODMsImRldmljZUxvbiI6LTk5LjE5MDAwMjQ0MTQwNjI1LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVzIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiMGVhNjA4MjYtZWQ2My00NTQyLWE2NjgtOTE3YWU5MzYyMDIyIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTWV4aWNvX0NpdHkiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7Im11bHRpUG9kQWRzIjp7ImNvaG9ydCI6IiIsImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckFkU2Vzc2lvbkV2ZW50Ijp7ImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckRhc2hOZyI6eyJqaXRQYWNrIjoicmVwYWNrSml0LGRlY3J5cHQifSwic3RpdGNoZXJIbHNOZyI6eyJkZW11eGVkQXVkaW8iOiJqaXQifX0sImZtc1BhcmFtcyI6eyJmd1ZjSUQyIjoiMGVhNjA4MjYtZWQ2My00NTQyLWE2NjgtOTE3YWU5MzYyMDIyIiwiZndWY0lEMkNvcHBhIjoiMGVhNjA4MjYtZWQ2My00NTQyLWE2NjgtOTE3YWU5MzYyMDIyIiwiY3VzdG9tUGFyYW1zIjp7ImZtc19saXZlcmFtcF9pZGwiOiIiLCJmbXNfZW1haWxoYXNoIjoiIiwiZm1zX3N1YnNjcmliZXJpZCI6IiIsImZtc19pZmEiOiIiLCJmbXNfaWRmdiI6IiIsImZtc191c2VyaWQiOiIwZWE2MDgyNi1lZDYzLTQ1NDItYTY2OC05MTdhZTkzNjIwMjIiLCJmbXNfdmNpZDJ0eXBlIjoidXNlcmlkIiwiZm1zX3JhbXBfaWQiOiIiLCJmbXNfaGhfcmFtcF9pZCI6IiIsImZtc19iaWRpZHR5cGUiOiIxMDQ1IiwiX2Z3XzNQX1VJRCI6IklETDpBbWkxZmJ4eVZHYVc3eDVZUTk4OXp3UUVybUtvbUhuRXkzTjlFWTRUZVZ4SVdjcGd3LWtUanVWSHZEMlg1cVNHY0RVN2d4cGEyVFlnMnk5LThrcVdseU1ZdzNnUzdYMVB4cjV2dkhlQTVmZF94dFBEa0pxRHUzTlBYbEVaTkdzN2E2MVFsR05tODVFaU1sOUczYUEzM2RqNXZtZWowb1ZnN2R1THRZRFp1ZkhvUmtDcmJ4UHNTQnE4ZzV6ZVI4Mkg1TVdLWnBmS3VqMUNjS1FHUU9Jd3JrYU5vY1ItYWJQZk5WR3lLdFZ3ckJQRlkxWWMzbEZFVlkyRkJvUHBLYmhRdThTUWhsQ3pPdllDQjJ1TEFBaVhkVUU0cVo2TlljUTJrZmh3U0ViYkE0Y0MyY2pIQkVpS1dRYTkwTE5DbFdPQWdtRTM1OWthUjNCek1ISzF5ZUdJWTJTSnh0c1FKMXNBMGFON2ZLMThHUSIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAxMywxMDAxNCwxMDAxNiwxMDAxNSwxMDAyMiwxMDAwOSwxMDAyMCwxMDAyMSwxMDAyMyJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NzQwNzc3MDkzMCwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOk1HVmhOakE0TWpZdFpXUTJNeTAwTlRReUxXRTJOamd0T1RFM1lXVTVNell5TURJeSIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTc0OTQxNzAsImlhdCI6MTc5NzQwNzc3MCwianRpIjoiYjcxNGI4MWQtOGFmNS00NGUwLTllZmYtMTUwNjllMjA2YWNhIn0.0WfBR-XdUhC8XGzV6TKSZj3CQoLnk1D88A5-ZOxgCB4&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=0ea60826-ed63-4542-a668-917ae9362022&clientModelNumber=1.0.0&country=MX&deviceDNT=false&deviceId=0ea60826-ed63-4542-a668-917ae9362022&deviceLat=19.3100&deviceLon=-99.1900&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=28887909-f926-11f1-b71f-56f941677015&sid=28887909-f926-11f1-b71f-56f941677015&userId=&country=MX&marketingRegion=MX&preferredLanguage=es-MX",
+        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6Ijc5M2JiZThjLTI3YjMtNDU4Mi05ZjAzLTQ0MzAwZmExMjNjOCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIyOWExNWI1YS1mOTgxLTExZjEtYTk3MS0yNjMyZmQzZjdiZTciLCJjbGllbnRJUCI6IjIwMC42OC4xMjguODMiLCJjaXR5IjoiTWV4aWNvIENpdHkiLCJwb3N0YWxDb2RlIjoiMDQ1MzAiLCJjb3VudHJ5IjoiTVgiLCJkbWEiOjAsImFjdGl2ZVJlZ2lvbiI6IlZFIiwiZGV2aWNlTGF0IjoxOS4zMDk5OTk0NjU5NDIzODMsImRldmljZUxvbiI6LTk5LjE5MDAwMjQ0MTQwNjI1LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVzIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiMTBiYmZhZTQtYTVkNC00YTM1LWI1YmMtNWRkZDNjZTlkMGQwIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTWV4aWNvX0NpdHkiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7Im11bHRpUG9kQWRzIjp7ImNvaG9ydCI6IiIsImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckRhc2hOZyI6eyJqaXRQYWNrIjoicmVwYWNrSml0LGRlY3J5cHQifSwic3RpdGNoZXJIbHNOZyI6eyJkZW11eGVkQXVkaW8iOiJqaXQifX0sImZtc1BhcmFtcyI6eyJmd1ZjSUQyIjoiMTBiYmZhZTQtYTVkNC00YTM1LWI1YmMtNWRkZDNjZTlkMGQwIiwiZndWY0lEMkNvcHBhIjoiMTBiYmZhZTQtYTVkNC00YTM1LWI1YmMtNWRkZDNjZTlkMGQwIiwiY3VzdG9tUGFyYW1zIjp7ImZtc19saXZlcmFtcF9pZGwiOiIiLCJmbXNfZW1haWxoYXNoIjoiIiwiZm1zX3N1YnNjcmliZXJpZCI6IiIsImZtc19pZmEiOiIiLCJmbXNfaWRmdiI6IiIsImZtc191c2VyaWQiOiIxMGJiZmFlNC1hNWQ0LTRhMzUtYjViYy01ZGRkM2NlOWQwZDAiLCJmbXNfdmNpZDJ0eXBlIjoidXNlcmlkIiwiZm1zX3JhbXBfaWQiOiIiLCJmbXNfaGhfcmFtcF9pZCI6IiIsImZtc19iaWRpZHR5cGUiOiIxMDQ1IiwiX2Z3XzNQX1VJRCI6IklETDpBbWkxZmJ4eVZHYVc3eDVZUTk4OXp3UUVybUtvbUhuRXkzTjlFWTRUZVZ4SVdjcGd3LWtUanVWSHZEMlg1cVNHY0RVN2d4cGEyVFlnMnk5LThrcVdseU1ZdzNnUzdYMVB4cjV2dkhlQTVmZF94dFBEa0pxRHUzTlBYbEVaTkdzN2E2MVFsR05tODVFaU1sOUczYUEzM2RqNXZtZWowb1ZnN2R1THRZRFp1ZkhvUmtDcmJ4UHNTQnE4ZzV6ZVI4Mkg1TVdLWnBmS3VqMUNjS1FHUU9Jd3JrYU5vY1ItYWJQZk5WR3lLdFZ3ckJQRlkxWWMzbEZFVlkyRkJvUHBLYmhRdThTUWhsQ3pPdllDQjJ1TEFBaVhkVUU0cVo2TlljUTJrZmh3U0ViYkE0Y0MyY2pIQkVpS1dRYTkwTE5DbFdPQWdtRTM1OWthUjNCek1ISzF5ZUdJWTJTSnh0c1FKMXNBMGFON2ZLMThHUSIsImZtc19ydWxlaWQiOiIxMDAyMiwxMDAwMCwxMDAxNCwxMDAxNiwxMDAyMSwxMDAyMywxMDAwOSwxMDAxMywxMDAxNSwxMDAyMCJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NzQ0Njg1Njk3MywiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOk1UQmlZbVpoWlRRdFlUVmtOQzAwWVRNMUxXSTFZbU10TldSa1pETmpaVGxrTUdRdyIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTc1MzMyNTcsImlhdCI6MTc5NzQ0Njg1NywianRpIjoiOGZlZmNhNjMtMzFhOC00OWI5LTkyYTgtMzhiMjRhZjNjMWJhIn0.Tb7NgOuY5xRzKBNg7655Ou_BaY8aEMLMDSrPtc4MgxQ&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=10bbfae4-a5d4-4a35-b5bc-5ddd3ce9d0d0&clientModelNumber=1.0.0&country=MX&deviceDNT=false&deviceId=10bbfae4-a5d4-4a35-b5bc-5ddd3ce9d0d0&deviceLat=19.3100&deviceLon=-99.1900&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=29a15b5a-f981-11f1-a971-2632fd3f7be7&sid=29a15b5a-f981-11f1-a971-2632fd3f7be7&userId=&country=MX&marketingRegion=MX&preferredLanguage=es-MX",
         "source": "LOCAL-PLUTO-MX",
         "priority": 60,
         "match": "nombre_exacto_fallback",
         "channel_key": "cl:b0f5858d8b833d63defb"
       },
       {
-        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6Ijc5M2JiZThjLTI3YjMtNDU4Mi05ZjAzLTQ0MzAwZmExMjNjOCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIyOTdmYjkyZi1mOTI2LTExZjEtOGZkZi02YWNjYzQ5MDliYjciLCJjbGllbnRJUCI6IjEwNC4xMDMuMjM4LjAiLCJjaXR5IjoiQnVlbm9zIEFpcmVzIiwicG9zdGFsQ29kZSI6ImMxMjA2IGFiZSIsImNvdW50cnkiOiJBUiIsImRtYSI6MCwiYWN0aXZlUmVnaW9uIjoiVkUiLCJkZXZpY2VMYXQiOi0zNC42MTAwMDA2MTAzNTE1NiwiZGV2aWNlTG9uIjotNTguNDE5OTk4MTY4OTQ1MzEsInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiIwYjY0YWM0YS0zYTIwLTRiZjUtOTRiZi00MGZiMjE2NDk4ZDciLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9BcmdlbnRpbmEvQnVlbm9zX0FpcmVzIiwic2VydmVyU2lkZUFkcyI6ZmFsc2UsImUyZUJlYWNvbnMiOmZhbHNlLCJmZWF0dXJlcyI6eyJtdWx0aVBvZEFkcyI6eyJjb2hvcnQiOiIiLCJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6IjBiNjRhYzRhLTNhMjAtNGJmNS05NGJmLTQwZmIyMTY0OThkNyIsImZ3VmNJRDJDb3BwYSI6IjBiNjRhYzRhLTNhMjAtNGJmNS05NGJmLTQwZmIyMTY0OThkNyIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiMGI2NGFjNGEtM2EyMC00YmY1LTk0YmYtNDBmYjIxNjQ5OGQ3IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwOSwxMDAxMywxMDAxNCwxMDAxNiwxMDAyMCwxMDAyMSwxMDAwMCwxMDAxNSwxMDAyMiJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NzQwNzc3MjU1MCwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOk1HSTJOR0ZqTkdFdE0yRXlNQzAwWW1ZMUxUazBZbVl0TkRCbVlqSXhOalE1T0dRMyIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTc0OTQxNzIsImlhdCI6MTc5NzQwNzc3MiwianRpIjoiMGI5Y2VjMjgtNmFiNS00MWU0LTgzY2QtNTk4MTYyYzI3NDBiIn0.APfP63-D8fWyP-nPNNAcYrM1cJZKY3cMnZZE2TwdFqE&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=0b64ac4a-3a20-4bf5-94bf-40fb216498d7&clientModelNumber=1.0.0&country=AR&deviceDNT=false&deviceId=0b64ac4a-3a20-4bf5-94bf-40fb216498d7&deviceLat=-34.6100&deviceLon=-58.4200&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=297fb92f-f926-11f1-8fdf-6accc4909bb7&sid=297fb92f-f926-11f1-8fdf-6accc4909bb7&userId=&country=AR&marketingRegion=AR&preferredLanguage=es-AR",
+        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/68224482c5d53e1351aaf2f2/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6Ijc5M2JiZThjLTI3YjMtNDU4Mi05ZjAzLTQ0MzAwZmExMjNjOCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIyYzEyOTcxMS1mOTgxLTExZjEtYTFlOC04YTcwMzAxODg5MjAiLCJjbGllbnRJUCI6IjEwNC4xMDMuMjM4LjAiLCJjaXR5IjoiQnVlbm9zIEFpcmVzIiwicG9zdGFsQ29kZSI6ImMxMjA2IGFiZSIsImNvdW50cnkiOiJBUiIsImRtYSI6MCwiYWN0aXZlUmVnaW9uIjoiVkUiLCJkZXZpY2VMYXQiOi0zNC42MTAwMDA2MTAzNTE1NiwiZGV2aWNlTG9uIjotNTguNDE5OTk4MTY4OTQ1MzEsInByZWZlcnJlZExhbmd1YWdlIjoiZXMiLCJkZXZpY2VUeXBlIjoid2ViIiwiZGV2aWNlVmVyc2lvbiI6IjEzMy4wLjAiLCJkZXZpY2VNYWtlIjoiY2hyb21lIiwiZGV2aWNlTW9kZWwiOiJ3ZWIiLCJhcHBOYW1lIjoid2ViIiwiYXBwVmVyc2lvbiI6IjguMS4wIiwiY2xpZW50SUQiOiIxYzk4ZDc4OC1kYWY4LTRmZDgtYmI4NS0wODZhYWE2NzgxNTgiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9BcmdlbnRpbmEvQnVlbm9zX0FpcmVzIiwic2VydmVyU2lkZUFkcyI6ZmFsc2UsImUyZUJlYWNvbnMiOmZhbHNlLCJmZWF0dXJlcyI6eyJtdWx0aVBvZEFkcyI6eyJjb2hvcnQiOiIiLCJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6IjFjOThkNzg4LWRhZjgtNGZkOC1iYjg1LTA4NmFhYTY3ODE1OCIsImZ3VmNJRDJDb3BwYSI6IjFjOThkNzg4LWRhZjgtNGZkOC1iYjg1LTA4NmFhYTY3ODE1OCIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiMWM5OGQ3ODgtZGFmOC00ZmQ4LWJiODUtMDg2YWFhNjc4MTU4IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAxNCwxMDAxNiwxMDAxNSwxMDAyMCwxMDAyMiwxMDAwMCwxMDAwOSwxMDAyMSwxMDAxMyJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NzQ0Njg2MTA3MCwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlZFOk1XTTVPR1EzT0RndFpHRm1PQzAwWm1RNExXSmlPRFV0TURnMllXRmhOamM0TVRVNCIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTc1MzMyNjEsImlhdCI6MTc5NzQ0Njg2MSwianRpIjoiNTMwNTYwMDMtMGVlNC00ZmFmLWI4YWQtZDk3MGIyMTQ4ZDA2In0.HGMbJQqQRM94pWzgaZ_jsuLD_tbsvN72mOV8V3SfPMA&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=1c98d788-daf8-4fd8-bb85-086aaa678158&clientModelNumber=1.0.0&country=AR&deviceDNT=false&deviceId=1c98d788-daf8-4fd8-bb85-086aaa678158&deviceLat=-34.6100&deviceLon=-58.4200&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=2c129711-f981-11f1-a1e8-8a7030188920&sid=2c129711-f981-11f1-a1e8-8a7030188920&userId=&country=AR&marketingRegion=AR&preferredLanguage=es-AR",
         "source": "LOCAL-PLUTO-AR",
         "priority": 60,
         "match": "nombre_exacto_fallback",
@@ -4670,13 +4681,6 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
-        "channel_key": "cl:55a3f16404afea8da664"
-      },
-      {
-        "url": "https://v2.tustreaming.cl/radioamericatv/index.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
         "channel_key": "cl:55a3f16404afea8da664"
       }
     ]
@@ -5219,6 +5223,13 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
+        "channel_key": "cl:807c57a519855c5ed5a5"
+      },
+      {
+        "url": "https://unlimited6-cl.dps.live/vtv/vtv.smil/playlist.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:807c57a519855c5ed5a5"
       }
     ]
