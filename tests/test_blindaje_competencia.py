@@ -90,6 +90,25 @@ class BlindajeCompetenciaTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "BLINDAJE COMPETENCIA FALLIDO"):
             ap.validar_categoria_competencia_protegida(lines)
 
+    def test_reparacion_automatica_mueve_las_siete_franquicias_sin_tocar_urls(self):
+        lines = []
+        for index, name in enumerate(CANALES_PROTEGIDOS):
+            lines.extend([
+                f'#EXTINF:-1 group-title="Reality",{name}',
+                f"https://stream.test/channel-{index}.m3u8",
+            ])
+        repaired, moved = ap.forzar_categoria_competencia_protegida(lines)
+        self.assertEqual(moved, len(CANALES_PROTEGIDOS))
+        self.assertTrue(ap.validar_categoria_competencia_protegida(repaired))
+        self.assertEqual(
+            [line for line in repaired if line.startswith("https://")],
+            [line for line in lines if line.startswith("https://")],
+        )
+        self.assertTrue(all(
+            'group-title="Competencia"' in line
+            for line in repaired if line.startswith("#EXTINF")
+        ))
+
     def test_barrera_final_acepta_las_siete_franquicias_en_competencia(self):
         lines = []
         for index, name in enumerate(CANALES_PROTEGIDOS):
