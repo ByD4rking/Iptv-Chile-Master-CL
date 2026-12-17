@@ -651,25 +651,27 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
     # categoría. La regla se aplica en cada sincronización para impedir que
     # las fuentes regionales reviertan los movimientos editoriales.
     nombre_norm = ap.normalizar(name)
+    # Comparar por clave compacta para tolerar prefijos de marca (Sony One,
+    # CW Presents), puntuación y variantes como "Hell's Kitchen".
+    nombre_clave = re.sub(r"[^a-z0-9]+", "", nombre_norm)
     nombres_competencia = (
-        "american ninja warrior",
-        "fear factor",
-        "pluto tv competencias",
-        "wipe out",
+        "americanninjawarrior",
+        "fearfactor",
+        "plutotvcompetencias",
         "wipeout",
-        "survivor mexico",
-        "desafio super humanos",
-        "american gladiators",
-        "shark tank mexico",
-        "minuto para ganar",
-        "escape perfecto",
-        "monster jam",
-        "wwe nxt",
-        "dog el cazarrecompensas",
+        "survivormexico",
+        "desafiosuperhumanos",
+        "americangladiators",
+        "sharktankmexico",
+        "minutoparaganar",
+        "escaperfecto",
+        "monsterjam",
+        "ww nxt".replace(" ", ""),
+        "dogelcazarrecompensas",
         "masterchef",
-        "hells kitchen",
+        "hellskitchen",
     )
-    if any(nombre_norm.startswith(nombre) for nombre in nombres_competencia):
+    if any(nombre in nombre_clave for nombre in nombres_competencia):
         return "Competencia"
 
     # Estos tres canales van al comienzo de la categoría infantil aunque
