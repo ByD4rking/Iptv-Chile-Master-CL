@@ -646,9 +646,34 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
     name = channel.get("nombre", "")
     category_norm = ap.normalizar(category)
     canonical_name = _canonical_channel_name(channel)
+    # Clasificación editorial protegida: estas franquicias pertenecen a
+    # Competencia aunque Pluto las publique bajo Reality, Comedia u otra
+    # categoría. La regla se aplica en cada sincronización para impedir que
+    # las fuentes regionales reviertan los movimientos editoriales.
+    nombre_norm = ap.normalizar(name)
+    nombres_competencia = (
+        "american ninja warrior",
+        "fear factor",
+        "pluto tv competencias",
+        "wipe out",
+        "wipeout",
+        "survivor mexico",
+        "desafio super humanos",
+        "american gladiators",
+        "shark tank mexico",
+        "minuto para ganar",
+        "escape perfecto",
+        "monster jam",
+        "wwe nxt",
+        "dog el cazarrecompensas",
+        "masterchef",
+        "hells kitchen",
+    )
+    if any(nombre_norm.startswith(nombre) for nombre in nombres_competencia):
+        return "Competencia"
+
     # Estos tres canales van al comienzo de la categoría infantil aunque
     # Pluto LATAM los publique bajo Retro o Pluto MX no incluya group-title.
-    nombre_norm = ap.normalizar(name)
     url_norm = (channel.get("url") or "").lower()
     rtve_24h = (
         ("rtve" in nombre_norm and re.search(r"\b(24\s*horas|24h)\b", nombre_norm))
