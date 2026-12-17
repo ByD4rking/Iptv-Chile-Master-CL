@@ -1252,6 +1252,19 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
         self.assertNotEqual(identity_key(original, name_to_ids), identity_key(alternative, name_to_ids))
 
 class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
+    def test_principal_classifier_locks_editorial_competition_franchises(self):
+        for name in (
+            "Survivor México",
+            "Dog el cazarrecompensas",
+            "MasterChef México",
+            "MasterChef Colombia",
+            "MasterChef Argentina",
+            "Hell's Kitchen",
+            "Robot Wars by MECH+ – Pluto TV",
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(ap.categoria_forzada_por_nombre(name), "Competencia")
+
     def test_competition_franchises_override_pluto_reality_category(self):
         categories = ["Competencia", "Reality", "Comedia"]
         cases = [
@@ -1260,6 +1273,8 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
             ("MasterChef México", "Reality"),
             ("MasterChef Colombia", "Reality"),
             ("Hell's Kitchen", "Reality"),
+            ("MasterChef Argentina", "Reality"),
+            ("Robot Wars by MECH+ – Pluto TV", "Italia"),
             ("Wipeout", "Comedia"),
         ]
         for name, source_category in cases:
