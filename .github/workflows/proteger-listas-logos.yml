@@ -77,6 +77,9 @@ jobs:
               ("name:el chavo tv", "logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
+              ("tvg-id:fearfactor.us@us|group:competencia#3", "tvg_logo",
+               "https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack",
+               "https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png"),
           }
           observed = {
               (item.get("identity", ""), item.get("field", ""),
@@ -92,7 +95,7 @@ jobs:
                                 "chavo_changes": sorted(chavo_changes)},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas de Robot Wars y El Chavo TV.")
+          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas existentes y la sustitución de logo de Fear Factor opción 3 por el logo Pluto correspondiente.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
 
