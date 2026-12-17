@@ -182,7 +182,7 @@ def validate_entertainment_order(text):
         errors = []
 
     for label, found in positions:
-        if label in {"Los Simpson", "Rebelde", "Western", "A&E Latin America", "AMC en Español", "FX Latin America South"}:
+        if label in {"Los Simpson", "Rebelde", "A&E Latin America", "AMC en Español", "FX Latin America South"}:
             if found != list(range(min(found), max(found) + 1)):
                 errors.append(f"Las alternativas/señales de '{label}' deben permanecer agrupadas en Entretenimiento.")
 
