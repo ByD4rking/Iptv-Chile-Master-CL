@@ -72,3 +72,119 @@ def ordenar_zoom_despues_de_west(lineas):
             for zoom_bloque in zoom:
                 resultado.extend(zoom_bloque)
     return resultado, len(zoom)
+
+def ordenar_entretenimiento(lineas):
+    """Restaura el orden editorial de Entretenimiento y mueve Pluto TV Motor a Deportes.
+
+    Opera sobre bloques completos para conservar URLs, logos, metadatos y opciones.
+    Las señales no incluidas en el orden prioritario conservan su orden relativo.
+    """
+    prefijo = []
+    bloques = []
+    actual = None
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual is not None:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual is not None:
+            actual.append(linea)
+        elif not bloques:
+            prefijo.append(linea)
+        else:
+            bloques[-1].append(linea)
+    if actual is not None:
+        bloques.append(actual)
+
+    def datos(bloque):
+        return _datos_bloque(bloque)
+
+    def es_motor(bloque):
+        categoria, nombre = datos(bloque)
+        return categoria == "entretenimiento" and nombre.startswith("pluto tv motor")
+
+    def prioridad(nombre):
+        reglas = [
+            r"^los simpson",
+            r"^el chavo",
+            r"^chespirito",
+            r"^retro tv",
+            r"^mr\.?\s*bean",
+            r"^la ninera",
+            r"^the king of queens",
+            r"^the walking dead",
+            r"^rebelde",
+            r"^(?:west(?:\s|$)|.*western)",
+            r"^a&e latin america",
+            r"^amc en espanol",
+            r"^fx latin america south",
+        ]
+        for indice, patron in enumerate(reglas):
+            if re.search(patron, nombre, re.I):
+                return indice
+        return None
+
+    entertainment = [b for b in bloques if datos(b)[0] == "entretenimiento"]
+    sports = [b for b in bloques if datos(b)[0] == "deportes"]
+    seleccionados = []
+    restantes = []
+    motores = []
+    for bloque in entertainment:
+        categoria, nombre = datos(bloque)
+        if es_motor(bloque):
+            motores.append(bloque)
+            continue
+        rank = prioridad(nombre)
+        if rank is None:
+            restantes.append(bloque)
+        else:
+            seleccionados.append((rank, bloque))
+
+    # Si no existe Deportes, no se crea una categoría nueva ni se pierde el canal.
+    if motores and sports:
+        for bloque in motores:
+            for indice, linea in enumerate(bloque):
+                if linea.startswith("#EXTINF"):
+                    bloque[indice] = re.sub(
+                        r'group-title="[^"]*"',
+                        'group-title="Deportes"',
+                        linea,
+                        count=1,
+                        flags=re.I,
+                    )
+                    break
+        motorvision = [
+            i for i, bloque in enumerate(sports)
+            if datos(bloque)[1].startswith("motorvision tv")
+        ]
+        insert_at = max(motorvision) + 1 if motorvision else 0
+        sports[insert_at:insert_at] = motores
+    else:
+        restantes.extend(motores)
+
+    seleccionados.sort(key=lambda item: item[0])
+    entertainment_ordenado = [bloque for _, bloque in seleccionados] + restantes
+
+    resultado = list(prefijo)
+    inserted_entertainment = False
+    inserted_sports = False
+    for bloque in bloques:
+        categoria, _ = datos(bloque)
+        if categoria == "entretenimiento":
+            if not inserted_entertainment:
+                for item in entertainment_ordenado:
+                    resultado.extend(item)
+                inserted_entertainment = True
+        elif categoria == "deportes":
+            if not inserted_sports:
+                for item in sports:
+                    resultado.extend(item)
+                inserted_sports = True
+        else:
+            resultado.extend(bloque)
+
+    return resultado, {
+        "reordenados": len(seleccionados),
+        "pluto_motor_movidos": len(motores) if sports else 0,
+    }
+
