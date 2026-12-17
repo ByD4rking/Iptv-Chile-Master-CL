@@ -1345,9 +1345,11 @@ def synchronize_once() -> dict:
         manifest = {}
 
     updated, changes = reconcile_lines(original, candidates, manifest)
-    # Validación bloqueante antes de preparar cualquier escritura: protege
-    # también los canales existentes aunque la fuente los publique en Reality.
+    # Repara ubicaciones históricas y luego valida antes de preparar cualquier
+    # escritura. Una fuente externa nunca puede imponer Reality u otra carpeta.
+    updated, competencia_reparados = ap.forzar_categoria_competencia_protegida(updated)
     ap.validar_categoria_competencia_protegida(updated)
+    changes["competencia_ubicaciones_reparadas"] = competencia_reparados
     text = "\n".join(updated).rstrip("\n") + "\n"
     if not text.startswith("#EXTM3U\n") or not any(line.startswith("#EXTINF:") for line in updated):
         raise RuntimeError("La sincronización produjo una M3U inválida; se conserva el archivo original.")
