@@ -1292,7 +1292,14 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
     def test_pluto_sync_moves_existing_competition_channel_out_of_reality(self):
         channel_id = "5f9992c685a2a80007fa414a"
         name = "Dog el cazarrecompensas"
+        # La maestra real ya contiene Competencia; el fixture debe reflejarlo
+        # para probar una reclasificación, no la creación de una carpeta.
         base = ["#EXTM3U"] + entry(
+            "competition.seed",
+            "Competencia",
+            "Canal de competencia existente",
+            "https://existing.example/competition.m3u8",
+        ) + entry(
             channel_id,
             "Reality",
             name,
