@@ -154,13 +154,13 @@ jobs:
               ],
           ]
           expected_after = [list(block) for block in expected_before]
-          expected_after[2][0] = '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (Tubi señal 1)'
-          expected_after[2][3] = "https://aegis-cloudfront-1.tubi.video/2a9fb8e7-51c2-40d0-9cc0-6eb963199568/playlist.m3u8"
+          expected_after[2][0] = '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (Tubi USA señal 2)'
+          expected_after[2][3] = "https://live-manifest.production-public.tubi.io/live/dde54a14-3364-49f8-a1f2-4a56c7e9ebb2/playlist.m3u8"
 
           if before == after:
               print("Fear Factor: sus tres bloques permanecen intactos.")
           elif before == expected_before and after == expected_after:
-              print("Fear Factor: única transición autorizada, opción 3 sustituida por Tubi señal 1")
+              print("Fear Factor: única transición autorizada, opción 3 sustituida por Tubi USA señal 2")
           else:
               print("::error::Se modificó, movió, eliminó o reordenó una entrada/URL protegida de Fear Factor.")
               print({"before": before, "after": after})
