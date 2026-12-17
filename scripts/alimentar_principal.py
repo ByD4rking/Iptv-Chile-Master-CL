@@ -5101,6 +5101,15 @@ def main():
     lineas, orden_entretenimiento_stats = ordenar_entretenimiento(lineas)
     print("[EDITORIAL] Entretenimiento restaurado:", orden_entretenimiento_stats)
 
+    # Al mover Pluto TV Motor a Deportes, la categoría puede aparecer antes
+    # por la posición de la fuente importada. Reaplicar el orden global de
+    # carpetas sin alterar el orden interno de los canales.
+    try:
+        from scripts.blindajes_principal import ordenar_categorias_definitivo
+    except ImportError:
+        from blindajes_principal import ordenar_categorias_definitivo
+    lineas = ordenar_categorias_definitivo(lineas)
+
     texto_final = "\n".join(lineas)
     errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
     if errores_estructura:
