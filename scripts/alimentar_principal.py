@@ -581,9 +581,67 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 
     return salida, movidos, conflictos
 
+# Identidades editoriales protegidas. Esta lista es la única fuente de verdad
+# para los clasificadores del alimentador y la sincronización incremental.
+CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
+    "survivormexico",
+    "dogelcazarrecompensas",
+    "masterchef",
+    "hellskitchen",
+    "robotwars",
+)
+
+
+def es_canal_competencia_protegido(nombre):
+    """Reconoce variantes de nombre/opción sin depender de la categoría fuente."""
+    nombre_clave = re.sub(r"[^a-z0-9]+", "", normalizar(nombre or ""))
+    return bool(nombre_clave) and any(
+        clave in nombre_clave for clave in CLAVES_CANALES_COMPETENCIA_PROTEGIDOS
+    )
+
+
+def forzar_categoria_competencia_protegida(lineas):
+    """Corrige group-title de todas las entradas protegidas sin tocar URL/logo."""
+    salida = list(lineas)
+    movidos = 0
+    for indice, extinf in enumerate(salida):
+        if not extinf.startswith("#EXTINF"):
+            continue
+        if es_canal_competencia_protegido(extraer_nombre(extinf)):
+            if normalizar(extraer_categoria(extinf)) != "competencia":
+                salida[indice] = reemplazar_categoria(extinf, "Competencia")
+                movidos += 1
+    return salida, movidos
+
+
+def validar_categoria_competencia_protegida(lineas):
+    """Falla cerrado si un canal editorial protegido sale de Competencia."""
+    errores = []
+    for indice, extinf in enumerate(lineas):
+        if not extinf.startswith("#EXTINF"):
+            continue
+        nombre = extraer_nombre(extinf)
+        if es_canal_competencia_protegido(nombre):
+            categoria = extraer_categoria(extinf)
+            if normalizar(categoria) != "competencia":
+                errores.append((indice + 1, nombre, categoria))
+    if errores:
+        detalle = "; ".join(
+            f"línea {linea}: {nombre!r} quedó en {categoria or '[sin categoría]'}"
+            for linea, nombre, categoria in errores
+        )
+        raise RuntimeError(
+            "BLINDAJE COMPETENCIA FALLIDO: canales protegidos fuera de Competencia: "
+            + detalle
+        )
+    return True
+
+
 def categoria_forzada_por_nombre(nombre):
-    """Categorías editoriales fijas para canales que no deben volver a CHILE."""
+    """Categorías editoriales fijas para canales que no deben cambiar de carpeta."""
     nombre_norm = normalizar(nombre or "")
+    if es_canal_competencia_protegido(nombre):
+        return "Competencia"
     if nombre_norm.startswith("pauta"):
         return "Noticieros"
     if re.match(r"^chocolate\s*fm\b", nombre_norm):
@@ -714,6 +772,9 @@ def determinar_destino_pluto(categoria, nombre, categorias):
     nombre = (nombre or "").strip()
     texto = normalizar(f"{categoria} {nombre}")
     categoria_norm = normalizar(categoria)
+    categoria_forzada = categoria_forzada_por_nombre(nombre)
+    if categoria_forzada:
+        return buscar_categoria_existente(categoria_forzada, categorias)
     if categoria_norm == "informativos":
         return buscar_categoria_existente("Noticieros", categorias)
     if categoria_norm == "tecnologia":
@@ -878,7 +939,13 @@ def reclasificar_pluto_existente(lineas, session):
             i = j
             continue
 
-        destino = buscar_categoria_existente(categoria_fuente, categorias_actuales)
+        nombre_canal = extraer_nombre(extinf)
+        categoria_forzada = categoria_forzada_por_nombre(nombre_canal)
+        destino = (
+            buscar_categoria_existente(categoria_forzada, categorias_actuales)
+            if categoria_forzada
+            else buscar_categoria_existente(categoria_fuente, categorias_actuales)
+        )
         if not destino:
             salida.extend(bloque)
             i = j
@@ -1561,6 +1628,9 @@ def limpiar_pluto_antiguo(lineas, session):
 
 def destino_especial_total_otros(nombre, categoria, categorias):
     """Clasifica entradas heredadas de TOTAL/OTROS y evita recrear esas carpetas."""
+    categoria_forzada = categoria_forzada_por_nombre(nombre)
+    if categoria_forzada:
+        return buscar_categoria_existente(categoria_forzada, categorias)
     texto = normalizar(f"{categoria or ''} {nombre or ''}")
     # Una marca explícita de país tiene prioridad sobre la temática.
     if re.search(r"\b(españa|espana|spain)\b", texto):
@@ -4660,6 +4730,14 @@ def main():
         encoding="utf-8",
         errors="replace",
     ).splitlines()
+    # Reparación temprana: recuperar cualquier entrada protegida que una
+    # ejecución anterior haya dejado en Reality, país u otra carpeta.
+    lineas, competencia_reparados_inicio = forzar_categoria_competencia_protegida(lineas)
+    if competencia_reparados_inicio:
+        print(
+            "[BLINDAJE COMPETENCIA] "
+            f"{competencia_reparados_inicio} entradas corregidas al iniciar."
+        )
     lineas_iniciales = list(lineas)
 
     total_inicial = sum(1 for x in lineas if x.startswith("#EXTINF"))
@@ -5495,6 +5573,16 @@ def main():
         ids_pluto_omitidos=ids_pluto_orden_protegidos,
     )
     print(f"Reconexión/caché aplicados en salida final: {reconexiones_agregadas}")
+
+    # Reparación y barrera final antes de escribir: ninguna etapa de
+    # ordenación, importación o reclasificación puede dejar estos canales fuera.
+    lineas, competencia_reparados_final = forzar_categoria_competencia_protegida(lineas)
+    if competencia_reparados_final:
+        print(
+            "[BLINDAJE COMPETENCIA] "
+            f"{competencia_reparados_final} entradas corregidas al finalizar."
+        )
+    validar_categoria_competencia_protegida(lineas)
 
     texto_final = "\n".join(lineas)
     if not texto_final.endswith("\n"):

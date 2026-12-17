@@ -644,6 +644,11 @@ def _source_label(source: str) -> str:
 def _destination(source_url: str, channel: dict, categories: list[str]) -> str | None:
     category = (channel.get("categoria") or "").strip()
     name = channel.get("nombre", "")
+    # Prioridad absoluta: la fuente nunca puede sobreescribir la carpeta
+    # editorial fijada para estas franquicias, sea cual sea su región o grupo.
+    forced_category = ap.categoria_forzada_por_nombre(name)
+    if forced_category:
+        return ap.buscar_categoria_existente(forced_category, categories)
     category_norm = ap.normalizar(category)
     canonical_name = _canonical_channel_name(channel)
     # Clasificación editorial protegida: estas franquicias pertenecen a
@@ -670,6 +675,7 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
         "dogelcazarrecompensas",
         "masterchef",
         "hellskitchen",
+        "robotwars",
     )
     if any(nombre in nombre_clave for nombre in nombres_competencia):
         return "Competencia"
@@ -1339,6 +1345,11 @@ def synchronize_once() -> dict:
         manifest = {}
 
     updated, changes = reconcile_lines(original, candidates, manifest)
+    # Repara ubicaciones históricas y luego valida antes de preparar cualquier
+    # escritura. Una fuente externa nunca puede imponer Reality u otra carpeta.
+    updated, competencia_reparados = ap.forzar_categoria_competencia_protegida(updated)
+    ap.validar_categoria_competencia_protegida(updated)
+    changes["competencia_ubicaciones_reparadas"] = competencia_reparados
     text = "\n".join(updated).rstrip("\n") + "\n"
     if not text.startswith("#EXTM3U\n") or not any(line.startswith("#EXTINF:") for line in updated):
         raise RuntimeError("La sincronización produjo una M3U inválida; se conserva el archivo original.")

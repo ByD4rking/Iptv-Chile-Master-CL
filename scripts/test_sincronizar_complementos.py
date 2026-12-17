@@ -1252,6 +1252,19 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
         self.assertNotEqual(identity_key(original, name_to_ids), identity_key(alternative, name_to_ids))
 
 class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
+    def test_principal_classifier_locks_editorial_competition_franchises(self):
+        for name in (
+            "Survivor México",
+            "Dog el cazarrecompensas",
+            "MasterChef México",
+            "MasterChef Colombia",
+            "MasterChef Argentina",
+            "Hell's Kitchen",
+            "Robot Wars by MECH+ – Pluto TV",
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(ap.categoria_forzada_por_nombre(name), "Competencia")
+
     def test_competition_franchises_override_pluto_reality_category(self):
         categories = ["Competencia", "Reality", "Comedia"]
         cases = [
@@ -1260,6 +1273,8 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
             ("MasterChef México", "Reality"),
             ("MasterChef Colombia", "Reality"),
             ("Hell's Kitchen", "Reality"),
+            ("MasterChef Argentina", "Reality"),
+            ("Robot Wars by MECH+ – Pluto TV", "Italia"),
             ("Wipeout", "Comedia"),
         ]
         for name, source_category in cases:
@@ -1277,7 +1292,14 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
     def test_pluto_sync_moves_existing_competition_channel_out_of_reality(self):
         channel_id = "5f9992c685a2a80007fa414a"
         name = "Dog el cazarrecompensas"
+        # La maestra real ya contiene Competencia; el fixture debe reflejarlo
+        # para probar una reclasificación, no la creación de una carpeta.
         base = ["#EXTM3U"] + entry(
+            "competition.seed",
+            "Competencia",
+            "Canal de competencia existente",
+            "https://existing.example/competition.m3u8",
+        ) + entry(
             channel_id,
             "Reality",
             name,
@@ -1585,3 +1607,83 @@ class AuthorizedLogoOverrideTests(unittest.TestCase):
         self.assertIn(blindajes.LOGOS_AUTORIZADOS_POR_NOMBRE["TV Chile (1080p) [Geo-blocked]"], tvchile)
         self.assertIn(f'tvg-logo="{other}"', other_line)
         self.assertEqual(stats["logos_autorizados"], 2)
+
+
+class ProtectedCompetitionPlacementTests(unittest.TestCase):
+    CHANNELS = (
+        "Survivor México",
+        "Dog el cazarrecompensas",
+        "MasterChef México",
+        "MasterChef Colombia",
+        "MasterChef Argentina",
+        "Hell's Kitchen",
+        "Robot Wars by MECH+",
+    )
+
+    CATEGORIES = [
+        "CHILE", "Competencia", "Reality", "Entretenimiento",
+        "México", "Colombia", "Argentina",
+    ]
+
+    def test_all_seven_franchises_have_a_fixed_competition_destination(self):
+        for name in self.CHANNELS:
+            with self.subTest(name=name):
+                self.assertEqual(ap.categoria_forzada_por_nombre(name), "Competencia")
+                self.assertEqual(
+                    ap.determinar_destino("Reality", name, "mexico", self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    ap.determinar_destino_pluto("Reality", name, self.CATEGORIES),
+                    "Competencia",
+                )
+                channel = {
+                    "nombre": name,
+                    "categoria": "Reality",
+                    "url": "https://stream.test/live.m3u8",
+                }
+                self.assertEqual(
+                    _destination(ap.FUENTES_PLUTO[0], channel, self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    _destination(ap.FUENTE_IPTVSV, channel, self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    ap.destino_especial_total_otros(name, "OTROS", self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    ap.destino_especial_total_otros(name, "Pluto TV", self.CATEGORIES),
+                    "Competencia",
+                )
+
+    def test_legacy_reality_entries_are_repaired_without_changing_urls(self):
+        lines = []
+        for index, name in enumerate(self.CHANNELS):
+            lines.extend([
+                f'#EXTINF:-1 group-title="Reality",{name}',
+                f"https://stream.test/channel-{index}.m3u8",
+            ])
+        repaired, moved = ap.forzar_categoria_competencia_protegida(lines)
+        self.assertEqual(moved, len(self.CHANNELS))
+        self.assertTrue(ap.validar_categoria_competencia_protegida(repaired))
+        self.assertEqual(
+            [line for line in repaired if line.startswith("https://")],
+            [line for line in lines if line.startswith("https://")],
+        )
+        self.assertTrue(all(
+            'group-title="Competencia"' in line
+            for line in repaired if line.startswith("#EXTINF")
+        ))
+
+    def test_final_guard_rejects_a_protected_channel_outside_competencia(self):
+        lines = [
+            '#EXTINF:-1 group-title="Competencia",Survivor México',
+            "https://stream.test/survivor.m3u8",
+            '#EXTINF:-1 group-title="Reality",MasterChef Colombia',
+            "https://stream.test/masterchef.m3u8",
+        ]
+        with self.assertRaisesRegex(RuntimeError, "BLINDAJE COMPETENCIA FALLIDO"):
+            ap.validar_categoria_competencia_protegida(lines)
