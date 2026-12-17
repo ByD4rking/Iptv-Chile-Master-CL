@@ -521,6 +521,20 @@ class TestAlternativasPrincipal(unittest.TestCase):
         self.assertEqual(selected["nombre"], "Fear Factor")
         self.assertEqual(selected["url"], "https://source.example/fear-factor.m3u8")
 
+    def test_fear_factor_is_protected_in_competencia_and_keeps_stream_url(self):
+        url = "https://lnc-fear-factor.tubi.video/playlist.m3u8"
+        lines = [
+            "#EXTM3U",
+            '#EXTINF:-1 group-title="Reality",Fear Factor [Opción 3] (Tubi)',
+            "#EXTVLCOPT:http-reconnect=true",
+            url,
+        ]
+        self.assertTrue(ap.es_canal_competencia_protegido("Fear Factor [Opción 3] (Tubi)"))
+        updated, moved = ap.forzar_categoria_competencia_protegida(lines)
+        self.assertEqual(moved, 1)
+        self.assertIn('group-title="Competencia"', updated[1])
+        self.assertEqual(updated[-1], url)
+
     def test_restore_order_prefers_exact_url_when_tvg_id_or_name_changes(self):
         before = ["#EXTM3U"] + (
             block("", "España", "12TV Alicante", "https://order.example/12tv.m3u8")
