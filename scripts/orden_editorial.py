@@ -114,7 +114,7 @@ def ordenar_entretenimiento(lineas):
             r"^the king of queens",
             r"^the walking dead",
             r"^rebelde",
-            r"^(?:west(?:\s|$)|.*western)",
+            r"^(?:west(?:\s|$)|cine western)",
             r"^a&e latin america",
             r"^amc en espanol",
             r"^fx latin america south",
