@@ -639,6 +639,7 @@ def validar_categoria_competencia_protegida(lineas):
 
 def categoria_forzada_por_nombre(nombre):
     """Categorías editoriales fijas para canales que no deben cambiar de carpeta."""
+    nombre_norm = normalizar(nombre or "")
     if es_canal_competencia_protegido(nombre):
         return "Competencia"
     if nombre_norm.startswith("pauta"):
