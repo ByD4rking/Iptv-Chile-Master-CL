@@ -255,12 +255,10 @@ def main():
         url = linea.strip()
         if "jwt=" not in url.lower() or not alimentador.es_url_pluto(url):
             continue
-        country_match = re.search(r"(?:[?&])country=([A-Za-z]{2})", url, re.I)
-        # Bloquear JWT vencidos o próximos a vencer en mercados cubiertos
-        # por los catálogos: LATAM (MX/CL), España y Brasil. Mercados ajenos
-        # al catálogo se preservan para no borrar canales históricos.
-        if country_match and country_match.group(1).lower() not in {"mx", "cl", "es", "br"}:
-            continue
+        # La renovación consulta también los catálogos regionales extra
+        # (US, GB, DK, NO, SE, CA, IT, AT, BR y demás mercados configurados).
+        # No se excluye por country: un JWT vencido, próximo a vencer o
+        # estructuralmente inválido en CUALQUIER mercado bloquea la publicación.
         if alimentador.jwt_necesita_renovacion_en_url(url):
             jwt_pendientes.append(url)
     if jwt_pendientes:
