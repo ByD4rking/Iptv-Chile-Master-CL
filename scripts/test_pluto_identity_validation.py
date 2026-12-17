@@ -163,6 +163,33 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertEqual(result[-1], external_url)
         self.assertEqual(stats["sin_jwt_conservados"], 1)
 
+    def test_malformed_jwt_is_always_marked_for_refresh(self):
+        urls = [
+            "https://service.pluto.tv/master.m3u8?jwt=broken",
+            "https://service.pluto.tv/master.m3u8?jwt=a.b",
+            "https://service.pluto.tv/master.m3u8?jwt=a.e30.c",
+            "https://service.pluto.tv/master.m3u8?jwt=a.b.c",
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertTrue(jwt_necesita_renovacion_en_url(url, ahora=1000))
+
+    def test_jwt_without_exp_is_not_treated_as_valid(self):
+        payload = base64.urlsafe_b64encode(
+            json.dumps({"sub": "channel"}).encode("utf-8")
+        ).decode("ascii").rstrip("=")
+        url = f"https://service.pluto.tv/master.m3u8?jwt=a.{payload}.c"
+        self.assertTrue(jwt_necesita_renovacion_en_url(url, ahora=1000))
+
+    def test_stable_pluto_url_without_jwt_does_not_require_token_refresh(self):
+        url = "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8"
+        self.assertFalse(jwt_necesita_renovacion_en_url(url, ahora=1000))
+
+    def test_final_refresh_barrier_covers_every_pluto_country(self):
+        orchestrator = (ROOT / "scripts" / "ejecutar_actualizacion_principal.py").read_text(encoding="utf-8")
+        self.assertNotIn('not in {"mx", "cl", "es", "br"}', orchestrator)
+        self.assertIn("en CUALQUIER mercado", orchestrator)
+
     def test_jwt_with_less_than_five_hours_is_marked_for_early_refresh(self):
         payload = base64.urlsafe_b64encode(
             json.dumps({"exp": 1000}).encode("utf-8")
