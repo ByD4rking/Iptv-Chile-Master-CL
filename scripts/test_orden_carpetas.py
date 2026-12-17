@@ -2,7 +2,7 @@ import unittest
 from scripts.orden_editorial import ordenar_zoom_despues_de_west
 from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
-    validate_groups, validate_special_placements
+    validate_groups, validate_special_placements, validate_entertainment_order
 )
 
 def sample_playlist(zoom_before_west=False):
@@ -57,6 +57,37 @@ class CategoryOrderTests(unittest.TestCase):
     def test_valida_ubicaciones_especiales_aprobadas(self):
         self.assertEqual(validate_special_placements(sample_playlist()), [])
 
+
+
+    def test_valida_orden_interno_de_entretenimiento_y_motor_en_deportes(self):
+        names = [
+            "Los Simpson Latino", "Los Simpson Latino Opc. 2", "El Chavo TV",
+            "Chespirito TV", "Retro TV", "Mr. Bean [Opción 2]", "La Niñera",
+            "The King of Queens", "The Walking Dead en español", "Rebelde",
+            "Rebelde [Opción 2]", "Cine Western", "WEST", "Cine Western (Spain)",
+            "WEST TV", "A&E Latin America", "AMC en Español", "FX Latin America South",
+        ]
+        content = "#EXTM3U\\n" + "\\n".join(
+            f'#EXTINF:-1 group-title="Entretenimiento",{name}\\nhttps://example.test/ent/{i}'
+            for i, name in enumerate(names)
+        ) + '\\n#EXTINF:-1 group-title="Deportes",Pluto TV Motor\\nhttps://example.test/motor\\n'
+        self.assertEqual(validate_entertainment_order(content), [])
+
+    def test_rechaza_orden_incorrecto_y_motor_en_entretenimiento(self):
+        names = [
+            "Los Simpson Latino", "El Chavo TV", "Chespirito TV", "Retro TV",
+            "La Niñera", "Mr. Bean [Opción 2]", "The King of Queens",
+            "The Walking Dead", "Rebelde", "Cine Western", "WEST",
+            "A&E Latin America", "AMC en Español", "FX Latin America South",
+            "Pluto TV Motor",
+        ]
+        content = "#EXTM3U\\n" + "\\n".join(
+            f'#EXTINF:-1 group-title="Entretenimiento",{name}\\nhttps://example.test/{i}'
+            for i, name in enumerate(names)
+        ) + '\\n'
+        errors = validate_entertainment_order(content)
+        self.assertTrue(any("Orden interno incorrecto" in error for error in errors))
+        self.assertTrue(any("Pluto TV Motor no debe estar" in error for error in errors))
 
     def test_reubica_zoom_despues_de_las_dos_senales_west(self):
         desordenada = sample_playlist(zoom_before_west=True).splitlines()
