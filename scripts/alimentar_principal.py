@@ -1337,25 +1337,35 @@ def jwt_expirado_en_url(url, ahora=None):
         return False
 
 def jwt_necesita_renovacion_en_url(url, margen_segundos=5 * 60 * 60, ahora=None):
-    """True si el JWT vence ahora o dentro del margen preventivo configurado."""
-    m = re.search(r"(?:[?&])jwt=([^&]+)", url or "", re.I)
+    """True si el JWT vence pronto o no se puede validar estructuralmente.
+
+    Un enlace Pluto con JWT malformado, payload ilegible o sin exp nunca se
+    considera vigente: la renovación debe sustituirlo o la barrera final debe
+    detener la publicación. Las URLs Pluto estables sin parámetro jwt no se
+    modifican.
+    """
+    m = re.search(r"(?:[?&])jwt=([^&]*)", url or "", re.I)
     if not m:
         return False
     partes = m.group(1).split(".")
-    if len(partes) < 2:
-        return False
+    if len(partes) != 3 or not all(partes):
+        return True
     payload = partes[1]
     payload += "=" * ((4 - len(payload) % 4) % 4)
     try:
         datos = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")).decode("utf-8"))
+        if not isinstance(datos, dict):
+            return True
         exp = datos.get("exp")
         if isinstance(exp, str) and exp.isdigit():
             exp = int(exp)
-        if not isinstance(exp, (int, float)):
-            return False
+        if isinstance(exp, bool) or not isinstance(exp, (int, float)):
+            return True
+        if not math.isfinite(exp):
+            return True
         return exp <= (ahora if ahora is not None else time.time()) + max(0, margen_segundos)
     except Exception:
-        return False
+        return True
 
 
 def reemplazar_pluto_tercero_por_propio(lineas, session):
