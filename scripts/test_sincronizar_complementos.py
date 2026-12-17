@@ -1251,6 +1251,30 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
         self.assertEqual(identity_key(original, name_to_ids), identity_key(updated, name_to_ids))
         self.assertNotEqual(identity_key(original, name_to_ids), identity_key(alternative, name_to_ids))
 
+class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
+    def test_competition_franchises_override_pluto_reality_category(self):
+        categories = ["Competencia", "Reality", "Comedia"]
+        cases = [
+            ("Survivor México", "Reality"),
+            ("Dog el cazarrecompensas", "Reality"),
+            ("MasterChef México", "Reality"),
+            ("MasterChef Colombia", "Reality"),
+            ("Hell's Kitchen", "Reality"),
+            ("Wipeout", "Comedia"),
+        ]
+        for name, source_category in cases:
+            with self.subTest(name=name):
+                channel = {
+                    "categoria": source_category,
+                    "nombre": name,
+                    "url": "https://example.pluto.tv/channel/master.m3u8",
+                }
+                self.assertEqual(
+                    _destination(ap.FUENTES_PLUTO[0], channel, categories),
+                    "Competencia",
+                )
+
+
 class RTVEInformativosDestinationTests(unittest.TestCase):
     def test_rtve_24_horas_stays_in_informativos_even_when_source_says_spain(self):
         categories = ["Noticieros", "España"]
