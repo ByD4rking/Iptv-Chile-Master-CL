@@ -589,6 +589,7 @@ CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
     "masterchef",
     "hellskitchen",
     "robotwars",
+    "fearfactor",
 )
 
 
