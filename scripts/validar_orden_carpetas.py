@@ -162,7 +162,7 @@ def validate_entertainment_order(text):
         ("The King of Queens", lambda key: key.startswith("the king of queens")),
         ("The Walking Dead", lambda key: key.startswith("the walking dead")),
         ("Rebelde", lambda key: key.startswith("rebelde")),
-        ("Western", lambda key: "western" in key or key.startswith("west")),
+        ("Western", lambda key: "western" in key or bool(re.match(r"^west(?:\\s|$)", key))),
         ("A&E Latin America", lambda key: key.startswith("a e latin america")),
         ("AMC en Español", lambda key: key.startswith("amc en espanol")),
         ("FX Latin America South", lambda key: key.startswith("fx latin america south")),
