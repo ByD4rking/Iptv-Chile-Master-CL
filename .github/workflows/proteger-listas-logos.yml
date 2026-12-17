@@ -147,10 +147,10 @@ jobs:
                   "https://amg00627-banijaygroup-fearfactor-samsungnz-zhrro.amagi.tv/playlist/amg00627-banijaygroup-fearfactor-samsungnz/playlist.m3u8",
               ],
               [
-                  '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (1080p)',
+                  '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (Tubi)',
                   "#EXTVLCOPT:http-reconnect=true",
                   "#EXTVLCOPT:network-caching=5000",
-                  "https://d2y1l0qikd751h.cloudfront.net/Fear_Factor.m3u8",
+                  "https://lnc-fear-factor.tubi.video/playlist.m3u8",
               ],
           ]
           expected_after = [list(block) for block in expected_before]
