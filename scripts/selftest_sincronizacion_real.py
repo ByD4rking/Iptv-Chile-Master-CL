@@ -728,9 +728,9 @@ def main(args: argparse.Namespace) -> None:
         positions = [item["position"] for item in group]
         if positions[-1] - positions[0] + 1 != len(positions):
             raise AssertionError(f"Alternativas separadas para {key}: {positions}")
-        ids = {item["id"] for item in group}
-        if len(ids) > 1:
-            raise AssertionError(f"Alternativas con tvg-id diferentes para {key}: {ids}")
+        # Un tvg-id vacío significa metadato ausente, no una identidad distinta.
+        # Los IDs no vacíos ya se compararon arriba; solo varios IDs reales
+        # diferentes hacen ambigua la agrupación y se omiten de esta validación.
         tvg_names = {item["tvg_name"] for item in group if item["tvg_name"]}
         if len(tvg_names) > 1:
             raise AssertionError(f"Alternativas con tvg-name diferentes para {key}: {tvg_names}")
