@@ -584,6 +584,17 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 def categoria_forzada_por_nombre(nombre):
     """Categorías editoriales fijas para canales que no deben volver a CHILE."""
     nombre_norm = normalizar(nombre or "")
+    # Bloqueo editorial permanente: estas franquicias pertenecen a Competencia,
+    # aunque una fuente las publique como Reality, Entretenimiento o por país.
+    nombre_clave = re.sub(r"[^a-z0-9]+", "", nombre_norm)
+    if any(clave in nombre_clave for clave in (
+        "survivormexico",
+        "dogelcazarrecompensas",
+        "masterchef",
+        "hellskitchen",
+        "robotwars",
+    )):
+        return "Competencia"
     if nombre_norm.startswith("pauta"):
         return "Noticieros"
     if re.match(r"^chocolate\s*fm\b", nombre_norm):
