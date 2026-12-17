@@ -1630,12 +1630,25 @@ class ProtectedCompetitionPlacementTests(unittest.TestCase):
                     ap.determinar_destino_pluto("Reality", name, self.CATEGORIES),
                     "Competencia",
                 )
+                channel = {
+                    "nombre": name,
+                    "categoria": "Reality",
+                    "url": "https://stream.test/live.m3u8",
+                }
                 self.assertEqual(
-                    _destination(ap.FUENTES_PLUTO[0], {
-                        "nombre": name,
-                        "categoria": "Reality",
-                        "url": "https://stream.test/live.m3u8",
-                    }, self.CATEGORIES),
+                    _destination(ap.FUENTES_PLUTO[0], channel, self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    _destination(ap.FUENTE_IPTVSV, channel, self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    ap.destino_especial_total_otros(name, "OTROS", self.CATEGORIES),
+                    "Competencia",
+                )
+                self.assertEqual(
+                    ap.destino_especial_total_otros(name, "Pluto TV", self.CATEGORIES),
                     "Competencia",
                 )
 
