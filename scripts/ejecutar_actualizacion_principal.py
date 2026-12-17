@@ -302,6 +302,8 @@ def main():
     ordered_lines, urls_duplicadas_eliminadas = alimentador.deduplicar_urls_exactas(ordered_lines)
     print(f"[ORQUESTADOR] URLs exactas duplicadas eliminadas: {urls_duplicadas_eliminadas}")
     ordered_lines, zoom_reubicados = alimentador.ordenar_zoom_despues_de_west(ordered_lines)
+    ordered_lines, orden_entretenimiento_stats = alimentador.ordenar_entretenimiento(ordered_lines)
+    print("[ORQUESTADOR] Orden editorial de Entretenimiento:", orden_entretenimiento_stats)
     if zoom_reubicados:
         print(
             "[ORQUESTADOR] Orden especial WEST/Zoom restaurado: "
