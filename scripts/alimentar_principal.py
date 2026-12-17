@@ -600,6 +600,20 @@ def es_canal_competencia_protegido(nombre):
     )
 
 
+def forzar_categoria_competencia_protegida(lineas):
+    """Corrige group-title de todas las entradas protegidas sin tocar URL/logo."""
+    salida = list(lineas)
+    movidos = 0
+    for indice, extinf in enumerate(salida):
+        if not extinf.startswith("#EXTINF"):
+            continue
+        if es_canal_competencia_protegido(extraer_nombre(extinf)):
+            if normalizar(extraer_categoria(extinf)) != "competencia":
+                salida[indice] = reemplazar_categoria(extinf, "Competencia")
+                movidos += 1
+    return salida, movidos
+
+
 def validar_categoria_competencia_protegida(lineas):
     """Falla cerrado si un canal editorial protegido sale de Competencia."""
     errores = []
@@ -924,7 +938,13 @@ def reclasificar_pluto_existente(lineas, session):
             i = j
             continue
 
-        destino = buscar_categoria_existente(categoria_fuente, categorias_actuales)
+        nombre_canal = extraer_nombre(extinf)
+        categoria_forzada = categoria_forzada_por_nombre(nombre_canal)
+        destino = (
+            buscar_categoria_existente(categoria_forzada, categorias_actuales)
+            if categoria_forzada
+            else buscar_categoria_existente(categoria_fuente, categorias_actuales)
+        )
         if not destino:
             salida.extend(bloque)
             i = j
@@ -4709,6 +4729,14 @@ def main():
         encoding="utf-8",
         errors="replace",
     ).splitlines()
+    # Reparación temprana: recuperar cualquier entrada protegida que una
+    # ejecución anterior haya dejado en Reality, país u otra carpeta.
+    lineas, competencia_reparados_inicio = forzar_categoria_competencia_protegida(lineas)
+    if competencia_reparados_inicio:
+        print(
+            "[BLINDAJE COMPETENCIA] "
+            f"{competencia_reparados_inicio} entradas corregidas al iniciar."
+        )
     lineas_iniciales = list(lineas)
 
     total_inicial = sum(1 for x in lineas if x.startswith("#EXTINF"))
@@ -5545,8 +5573,14 @@ def main():
     )
     print(f"Reconexión/caché aplicados en salida final: {reconexiones_agregadas}")
 
-    # Última barrera antes de escribir: ninguna etapa de ordenación,
-    # importación o reclasificación puede dejar estos canales fuera de Competencia.
+    # Reparación y barrera final antes de escribir: ninguna etapa de
+    # ordenación, importación o reclasificación puede dejar estos canales fuera.
+    lineas, competencia_reparados_final = forzar_categoria_competencia_protegida(lineas)
+    if competencia_reparados_final:
+        print(
+            "[BLINDAJE COMPETENCIA] "
+            f"{competencia_reparados_final} entradas corregidas al finalizar."
+        )
     validar_categoria_competencia_protegida(lineas)
 
     texto_final = "\n".join(lineas)
