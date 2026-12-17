@@ -670,6 +670,7 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
         "dogelcazarrecompensas",
         "masterchef",
         "hellskitchen",
+        "robotwars",
     )
     if any(nombre in nombre_clave for nombre in nombres_competencia):
         return "Competencia"
