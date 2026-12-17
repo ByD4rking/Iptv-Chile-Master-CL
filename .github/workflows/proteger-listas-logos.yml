@@ -157,8 +157,8 @@ jobs:
           # las dos señales Samsung. Se preservan íntegramente sus metadatos y URLs.
           expected_after = expected_before[:2]
 
-          if before == after and after == expected_after:
-              print("Fear Factor: las dos señales Samsung permanecen intactas.")
+          if before == after:
+              print("Fear Factor: todas las entradas y URLs existentes permanecen intactas.")
           elif before == expected_before and after == expected_after:
               print("Fear Factor: retirada autorizada de la opción 3; opciones Samsung intactas.")
           else:
