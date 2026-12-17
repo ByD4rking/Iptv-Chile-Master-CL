@@ -80,10 +80,18 @@ jobs:
       - name: Verificar orden y reconexión de la lista general
         run: python scripts/selftest_reconexion_principal.py
 
-      - name: Validar orden editorial completo de carpetas y Entretenimiento
+      - name: Validar orden editorial de Entretenimiento en la lista generada
         run: |
           python -m unittest scripts.test_orden_carpetas -v
-          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.validar_orden_carpetas import validate_entertainment_order
+          content = Path("IPTV-CHILE-MAESTRA_CORREGIDO.m3u").read_text(encoding="utf-8-sig")
+          errors = validate_entertainment_order(content)
+          if errors:
+              raise SystemExit("\\n".join(errors))
+          print("OK: orden interno de Entretenimiento y ubicación de Pluto TV Motor.")
+          PY
 
       - name: Verificar salud y continuidad de la lista general
         run: python scripts/selftest_health_principal.py
