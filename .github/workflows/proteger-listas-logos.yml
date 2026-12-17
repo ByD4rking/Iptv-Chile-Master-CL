@@ -62,15 +62,6 @@ jobs:
 
           changes = report.get("existing_logo_changes", [])
           allowed = {
-              ("name:robot wars by mech+ – samsung tv plus (reino unido)", "tvg_logo",
-               "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD500005ZG_20250107T030744SQUARE.png",
-               "https://i.imgur.com/vGqha3k.png"),
-              ("name:robot wars by mech+ – plex espana", "tvg_logo",
-               "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD500005ZG_20250107T030744SQUARE.png",
-               "https://i.imgur.com/vGqha3k.png"),
-              ("name:robot wars by mech+ – plex francia", "tvg_logo",
-               "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD500005ZG_20250107T030744SQUARE.png",
-               "https://i.imgur.com/vGqha3k.png"),
               ("name:el chavo tv", "tvg_logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
@@ -92,8 +83,62 @@ jobs:
                                 "chavo_changes": sorted(chavo_changes)},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas de Robot Wars y El Chavo TV.")
+          print("Cambios de logos validados: Robot Wars queda bloqueado; solo se permiten las transiciones exactas autorizadas de El Chavo TV.")
           print("Todos los demás logos existentes permanecen protegidos.")
+          PY
+
+      - name: Fijar logos y bloques de Robot Wars by MECH+
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import subprocess
+
+          path = "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+          base = subprocess.check_output(
+              ["git", "show", f"{os.environ['BASE_SHA']}:{path}"], text=True
+          ).splitlines()
+          head = subprocess.check_output(
+              ["git", "show", f"{os.environ['HEAD_SHA']}:{path}"], text=True
+          ).splitlines()
+
+          def robot_wars_blocks(lines):
+              blocks = []
+              i = 0
+              while i < len(lines):
+                  if lines[i].startswith("#EXTINF:") and "robot wars by mech+" in lines[i].lower():
+                      block = [lines[i]]
+                      i += 1
+                      while i < len(lines) and not lines[i].startswith("#EXTINF:"):
+                          if lines[i].strip():
+                              block.append(lines[i])
+                          i += 1
+                      blocks.append(block)
+                      continue
+                  i += 1
+              return blocks
+
+          expected = [
+              [
+                  '#EXTINF:-1 tvg-name="Robot Wars by MECH+ – Samsung TV Plus (Reino Unido)" tvg-logo="https://i.imgur.com/vGqha3k.png" group-title="Competencia",Robot Wars by MECH+ [Opción 1]',
+                  "https://0a644b20819046a0935afa1cf6debf23.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/Samsung-gb_MechPlus/playlist.m3u8?ads.wurl_channel=1413&ads.wurl_name=MechPlus&ads.coppa=0",
+              ],
+              [
+                  '#EXTINF:-1 tvg-name="Robot Wars by MECH+ – Plex España" tvg-logo="https://i.imgur.com/vGqha3k.png" group-title="Competencia",Robot Wars by MECH+ [Opción 2]',
+                  "https://jmp2.uk/plex-643054b1fc3be59477853717-6470477fe536e0faaf10be9d.m3u8",
+              ],
+              [
+                  '#EXTINF:-1 tvg-name="Robot Wars by MECH+ – Plex Francia" tvg-logo="https://i.imgur.com/vGqha3k.png" group-title="Competencia",Robot Wars by MECH+ [Opción 3]',
+                  "https://jmp2.uk/plex-6430aa45fc3be5947780904e-6470477fe536e0faaf10be9d.m3u8",
+              ],
+          ]
+          before = robot_wars_blocks(base)
+          after = robot_wars_blocks(head)
+          if before != expected or after != expected:
+              print("::error::Robot Wars debe conservar exactamente sus tres entradas, logos originales, URLs, categoría y orden.")
+              raise SystemExit(1)
+          print("Robot Wars: tres entradas originales y logo Imgur fijados; sin cambios permitidos.")
           PY
 
       - name: Blindar entradas y URLs de Fear Factor
@@ -153,14 +198,14 @@ jobs:
           expected_after = [list(block) for block in expected_before]
           expected_after[2][0] = expected_after[2][0].replace(
               "Fear Factor [Opción 3] (1080p)",
-              "Fear Factor [Opción 3] (Tubi)",
+              "Fear Factor [Opción 3] (Pluto TV EE.UU.)",
           )
-          expected_after[2][3] = "https://lnc-fear-factor.tubi.video/playlist.m3u8"
+          expected_after[2][3] = "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/588128d17d64bc0d0f385c34/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=6c28ca62-30d3-11ef-9cf5-e9ddff8ff496&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=e31f1ad3-d53a-4c8d-9e63-079c41a20d98"
 
           if before == after:
               print("Fear Factor: sus tres bloques permanecen intactos.")
           elif before == expected_before and after == expected_after:
-              print("Fear Factor: única transición autorizada, opción 3 sustituida por endpoint alternativo Tubi.")
+              print("Fear Factor: única transición autorizada, opción 3 sustituida por Pluto TV EE.UU.")
           else:
               print("::error::Se modificó, movió, eliminó o reordenó una entrada/URL protegida de Fear Factor.")
               print({"before": before, "after": after})
