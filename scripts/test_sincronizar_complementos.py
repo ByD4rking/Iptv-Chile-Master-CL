@@ -1251,6 +1251,61 @@ class AlternativeGroupingRegressionTests(unittest.TestCase):
         self.assertEqual(identity_key(original, name_to_ids), identity_key(updated, name_to_ids))
         self.assertNotEqual(identity_key(original, name_to_ids), identity_key(alternative, name_to_ids))
 
+class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
+    def test_competition_franchises_override_pluto_reality_category(self):
+        categories = ["Competencia", "Reality", "Comedia"]
+        cases = [
+            ("Survivor México", "Reality"),
+            ("Dog el cazarrecompensas", "Reality"),
+            ("MasterChef México", "Reality"),
+            ("MasterChef Colombia", "Reality"),
+            ("Hell's Kitchen", "Reality"),
+            ("Wipeout", "Comedia"),
+        ]
+        for name, source_category in cases:
+            with self.subTest(name=name):
+                channel = {
+                    "categoria": source_category,
+                    "nombre": name,
+                    "url": "https://example.pluto.tv/channel/master.m3u8",
+                }
+                self.assertEqual(
+                    _destination(ap.FUENTES_PLUTO[0], channel, categories),
+                    "Competencia",
+                )
+
+    def test_pluto_sync_moves_existing_competition_channel_out_of_reality(self):
+        channel_id = "5f9992c685a2a80007fa414a"
+        name = "Dog el cazarrecompensas"
+        base = ["#EXTM3U"] + entry(
+            channel_id,
+            "Reality",
+            name,
+            f"https://old.example/channel/{channel_id}/master.m3u8",
+        )
+        source = [
+            candidate(
+                channel_id,
+                "Reality",
+                name,
+                f"https://new.example/channel/{channel_id}/master.m3u8",
+                source=ap.FUENTES_PLUTO[0],
+            )
+        ]
+        output, stats = reconcile_lines(base, source)
+        matching = [
+            line for line in output
+            if line.startswith("#EXTINF") and f'tvg-id="{channel_id}"' in line
+        ]
+        self.assertEqual(len(matching), 1)
+        self.assertIn('group-title="Competencia"', matching[0])
+        self.assertIn(
+            f"https://new.example/channel/{channel_id}/master.m3u8",
+            output,
+        )
+        self.assertEqual(stats["categorias_movidas"], 1)
+
+
 class RTVEInformativosDestinationTests(unittest.TestCase):
     def test_rtve_24_horas_stays_in_informativos_even_when_source_says_spain(self):
         categories = ["Noticieros", "España"]
