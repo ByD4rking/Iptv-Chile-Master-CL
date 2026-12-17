@@ -146,6 +146,54 @@ def validate_special_placements(text):
             errors.append(f"{name} debe estar en la carpeta España.")
     return errors
 
+def validate_entertainment_order(text):
+    """Comprueba el orden editorial interno de Entretenimiento y la ubicación de Pluto TV Motor."""
+    entries = extract_entries(text)
+    entertainment = [channel_key(name) for group, name in entries if normalize(group).strip() == "entretenimiento"]
+    sports = [channel_key(name) for group, name in entries if normalize(group).strip() == "deportes"]
+
+    anchors = [
+        ("Los Simpson", lambda key: key.startswith("los simpson")),
+        ("El Chavo", lambda key: key.startswith("el chavo")),
+        ("Chespirito", lambda key: key.startswith("chespirito")),
+        ("Retro TV", lambda key: key.startswith("retro tv")),
+        ("Mr. Bean", lambda key: key.startswith("mr bean")),
+        ("La Niñera", lambda key: key.startswith("la ninera")),
+        ("The King of Queens", lambda key: key.startswith("the king of queens")),
+        ("The Walking Dead", lambda key: key.startswith("the walking dead")),
+        ("Rebelde", lambda key: key.startswith("rebelde")),
+        ("Western", lambda key: "western" in key or key == "west"),
+        ("A&E Latin America", lambda key: key.startswith("a e latin america")),
+        ("AMC en Español", lambda key: key.startswith("amc en espanol")),
+        ("FX Latin America South", lambda key: key.startswith("fx latin america south")),
+    ]
+    positions = []
+    for label, predicate in anchors:
+        found = [i for i, key in enumerate(entertainment) if predicate(key)]
+        if not found:
+            errors = f"Falta '{label}' en Entretenimiento."
+            return [errors]
+        positions.append((label, found))
+
+    first_positions = [found[0] for _, found in positions]
+    if first_positions != sorted(first_positions):
+        errors = ["Orden interno incorrecto en Entretenimiento: Simpson → Chavo → Chespirito → Retro → Mr. Bean → La Niñera → King of Queens → Walking Dead → Rebelde → Western → A&E → AMC → FX."]
+    else:
+        errors = []
+
+    for label, found in positions:
+        if label in {"Los Simpson", "Rebelde", "Western", "A&E Latin America", "AMC en Español", "FX Latin America South"}:
+            if found != list(range(min(found), max(found) + 1)):
+                errors.append(f"Las alternativas/señales de '{label}' deben permanecer agrupadas en Entretenimiento.")
+
+    motor_ent = [name for group, name in entries if normalize(group).strip() == "entretenimiento" and "pluto tv motor" in channel_key(name)]
+    motor_sports = [name for group, name in entries if normalize(group).strip() == "deportes" and "pluto tv motor" in channel_key(name)]
+    if motor_ent:
+        errors.append(f"Pluto TV Motor no debe estar en Entretenimiento: {motor_ent}")
+    if not motor_sports:
+        errors.append("Pluto TV Motor debe estar en Deportes.")
+    return errors
+
 def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
@@ -174,7 +222,7 @@ def main():
     parser=argparse.ArgumentParser(); parser.add_argument("playlist",type=Path); path=parser.parse_args().playlist
     try:
         content = path.read_text(encoding="utf-8-sig")
-        errors = validate_groups(extract_groups(content)) + validate_special_placements(content)
+        errors = validate_groups(extract_groups(content)) + validate_special_placements(content) + validate_entertainment_order(content)
     except (OSError,UnicodeError,ValueError) as exc: print(f"ERROR: {exc}",file=sys.stderr); return 1
     if errors:
         for error in errors: print(f"::error::{error}",file=sys.stderr)
