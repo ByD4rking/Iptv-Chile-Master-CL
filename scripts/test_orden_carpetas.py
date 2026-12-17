@@ -1,8 +1,9 @@
+import re
 import unittest
-from scripts.orden_editorial import ordenar_zoom_despues_de_west
+from scripts.orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
 from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
-    validate_groups, validate_special_placements
+    validate_groups, validate_special_placements, validate_entertainment_order
 )
 
 def sample_playlist(zoom_before_west=False):
@@ -57,6 +58,82 @@ class CategoryOrderTests(unittest.TestCase):
     def test_valida_ubicaciones_especiales_aprobadas(self):
         self.assertEqual(validate_special_placements(sample_playlist()), [])
 
+
+
+    def test_aplica_orden_entretenimiento_y_mueve_pluto_motor_sin_perder_urls(self):
+        nombres = [
+            ("The Walking Dead en español", "ent/walking"),
+            ("Los Simpson Latino", "ent/simpson"),
+            ("El Chavo TV", "ent/chavo"),
+            ("Chespirito TV", "ent/chespirito"),
+            ("Retro TV", "ent/retro"),
+            ("Mr. Bean [Opción 2]", "ent/bean"),
+            ("La Niñera", "ent/ninera"),
+            ("The King of Queens", "ent/king"),
+            ("Rebelde", "ent/rebelde"),
+            ("Cine Western", "ent/cine-western"),
+            ("WEST TV", "ent/west"),
+            ("FX Latin America South", "ent/fx"),
+            ("AMC en Español", "ent/amc"),
+            ("A&E Latin America", "ent/ae"),
+            ("Pluto TV Motor", "ent/motor"),
+        ]
+        lineas = ["#EXTM3U"]
+        for nombre, url in nombres:
+            lineas.extend([f'#EXTINF:-1 group-title="Entretenimiento",{nombre}', f"https://example.test/{url}"])
+        lineas.extend([
+            '#EXTINF:-1 group-title="Deportes",Motorvision TV',
+            "https://example.test/motorvision",
+            '#EXTINF:-1 group-title="Deportes",Rally TV',
+            "https://example.test/rally",
+        ])
+        corregidas, stats = ordenar_entretenimiento(lineas)
+        entradas = [
+            (re.search(r'group-title="([^"]*)"', linea).group(1), linea.split(",", 1)[1])
+            for linea in corregidas if linea.startswith("#EXTINF")
+        ]
+        entretenimiento = [nombre for grupo, nombre in entradas if grupo == "Entretenimiento"]
+        deportes = [nombre for grupo, nombre in entradas if grupo == "Deportes"]
+        self.assertEqual(entretenimiento[:14], [
+            "Los Simpson Latino", "El Chavo TV", "Chespirito TV", "Retro TV",
+            "Mr. Bean [Opción 2]", "La Niñera", "The King of Queens",
+            "The Walking Dead en español", "Rebelde", "Cine Western", "WEST TV",
+            "A&E Latin America", "AMC en Español", "FX Latin America South",
+        ])
+        self.assertNotIn("Pluto TV Motor", entretenimiento)
+        self.assertEqual(deportes[:2], ["Motorvision TV", "Pluto TV Motor"])
+        self.assertIn("https://example.test/ent/motor", corregidas)
+        self.assertEqual(stats["pluto_motor_movidos"], 1)
+
+    def test_valida_orden_interno_de_entretenimiento_y_motor_en_deportes(self):
+        names = [
+            "Los Simpson Latino", "Los Simpson Latino Opc. 2", "El Chavo TV",
+            "Chespirito TV", "Retro TV", "Mr. Bean [Opción 2]", "La Niñera",
+            "The King of Queens", "The Walking Dead en español", "Rebelde",
+            "Rebelde [Opción 2]", "Cine Western", "WEST", "Cine Western (Spain)",
+            "WEST TV", "A&E Latin America", "AMC en Español", "FX Latin America South",
+        ]
+        content = "#EXTM3U\n" + "\n".join(
+            f'#EXTINF:-1 group-title="Entretenimiento",{name}\nhttps://example.test/ent/{i}'
+            for i, name in enumerate(names)
+        ) + '\n#EXTINF:-1 group-title="Deportes",Pluto TV Motor\nhttps://example.test/motor\n'
+        self.assertEqual(validate_entertainment_order(content), [])
+
+    def test_rechaza_orden_incorrecto_y_motor_en_entretenimiento(self):
+        names = [
+            "Los Simpson Latino", "El Chavo TV", "Chespirito TV", "Retro TV",
+            "La Niñera", "Mr. Bean [Opción 2]", "The King of Queens",
+            "The Walking Dead", "Rebelde", "Cine Western", "WEST",
+            "A&E Latin America", "AMC en Español", "FX Latin America South",
+            "Pluto TV Motor",
+        ]
+        content = "#EXTM3U\n" + "\n".join(
+            f'#EXTINF:-1 group-title="Entretenimiento",{name}\nhttps://example.test/{i}'
+            for i, name in enumerate(names)
+        ) + '\n'
+        errors = validate_entertainment_order(content)
+        self.assertTrue(any("Orden interno incorrecto" in error for error in errors))
+        self.assertTrue(any("Pluto TV Motor no debe estar" in error for error in errors))
 
     def test_reubica_zoom_despues_de_las_dos_senales_west(self):
         desordenada = sample_playlist(zoom_before_west=True).splitlines()
