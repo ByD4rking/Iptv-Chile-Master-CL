@@ -67,10 +67,10 @@ class CategoryOrderTests(unittest.TestCase):
             "Rebelde [Opción 2]", "Cine Western", "WEST", "Cine Western (Spain)",
             "WEST TV", "A&E Latin America", "AMC en Español", "FX Latin America South",
         ]
-        content = "#EXTM3U\\n" + "\\n".join(
-            f'#EXTINF:-1 group-title="Entretenimiento",{name}\\nhttps://example.test/ent/{i}'
+        content = "#EXTM3U\n" + "\n".join(
+            f'#EXTINF:-1 group-title="Entretenimiento",{name}\nhttps://example.test/ent/{i}'
             for i, name in enumerate(names)
-        ) + '\\n#EXTINF:-1 group-title="Deportes",Pluto TV Motor\\nhttps://example.test/motor\\n'
+        ) + '\n#EXTINF:-1 group-title="Deportes",Pluto TV Motor\nhttps://example.test/motor\n'
         self.assertEqual(validate_entertainment_order(content), [])
 
     def test_rechaza_orden_incorrecto_y_motor_en_entretenimiento(self):
@@ -81,10 +81,10 @@ class CategoryOrderTests(unittest.TestCase):
             "A&E Latin America", "AMC en Español", "FX Latin America South",
             "Pluto TV Motor",
         ]
-        content = "#EXTM3U\\n" + "\\n".join(
-            f'#EXTINF:-1 group-title="Entretenimiento",{name}\\nhttps://example.test/{i}'
+        content = "#EXTM3U\n" + "\n".join(
+            f'#EXTINF:-1 group-title="Entretenimiento",{name}\nhttps://example.test/{i}'
             for i, name in enumerate(names)
-        ) + '\\n'
+        ) + '\n'
         errors = validate_entertainment_order(content)
         self.assertTrue(any("Orden interno incorrecto" in error for error in errors))
         self.assertTrue(any("Pluto TV Motor no debe estar" in error for error in errors))
