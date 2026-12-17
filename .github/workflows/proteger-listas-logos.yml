@@ -77,9 +77,9 @@ jobs:
               ("name:el chavo tv", "logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
-              ("tvg-id:fearfactor.us@us|group:competencia#3", "tvg_logo",
-               "https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack",
-               "https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png"),
+              ("tvg-id:588128d17d64bc0d0f385c34", "tvg_logo",
+               "https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png",
+               "https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack"),
           }
           observed = {
               (item.get("identity", ""), item.get("field", ""),
@@ -95,7 +95,7 @@ jobs:
                                 "chavo_changes": sorted(chavo_changes)},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas existentes y la sustitución de logo de Fear Factor opción 3 por el logo Pluto correspondiente.")
+          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas existentes y la restauración del logo Xumo de Fear Factor opción 3.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
 
@@ -147,20 +147,20 @@ jobs:
                   "https://amg00627-banijaygroup-fearfactor-samsungnz-zhrro.amagi.tv/playlist/amg00627-banijaygroup-fearfactor-samsungnz/playlist.m3u8",
               ],
               [
-                  '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (Tubi)',
+                  '#EXTINF:-1 tvg-id="588128d17d64bc0d0f385c34" tvg-name="Fear Factor" tvg-logo="https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png" group-title="Competencia",Fear Factor [Opción 3] (Pluto TV EE.UU.)',
                   "#EXTVLCOPT:http-reconnect=true",
                   "#EXTVLCOPT:network-caching=5000",
-                  "https://lnc-fear-factor.tubi.video/playlist.m3u8",
+                  "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/588128d17d64bc0d0f385c34/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=6c28ca62-30d3-11ef-9cf5-e9ddff8ff496&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=e31f1ad3-d53a-4c8d-9e63-079c41a20d98",
               ],
           ]
           expected_after = [list(block) for block in expected_before]
-          expected_after[2][0] = '#EXTINF:-1 tvg-id="588128d17d64bc0d0f385c34" tvg-name="Fear Factor" tvg-logo="https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png" group-title="Competencia",Fear Factor [Opción 3] (Pluto TV EE.UU.)'
-          expected_after[2][3] = "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/588128d17d64bc0d0f385c34/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=6c28ca62-30d3-11ef-9cf5-e9ddff8ff496&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=e31f1ad3-d53a-4c8d-9e63-079c41a20d98"
+          expected_after[2][0] = '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (Tubi USA señal 2)'
+          expected_after[2][3] = "https://live-manifest.production-public.tubi.io/live/dde54a14-3364-49f8-a1f2-4a56c7e9ebb2/playlist.m3u8"
 
           if before == after:
               print("Fear Factor: sus tres bloques permanecen intactos.")
           elif before == expected_before and after == expected_after:
-              print("Fear Factor: única transición autorizada, opción 3 sustituida por Pluto TV EE.UU.")
+              print("Fear Factor: única transición autorizada, opción 3 sustituida por Tubi USA señal 2")
           else:
               print("::error::Se modificó, movió, eliminó o reordenó una entrada/URL protegida de Fear Factor.")
               print({"before": before, "after": after})
