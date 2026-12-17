@@ -19,9 +19,9 @@ PRINCIPAL = BASE / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
 # Todas las fuentes editables se administran en config/playlist_sources.json.
 # Las reglas de importación y categorización permanecen en este script.
 try:
-    from scripts.orden_editorial import ordenar_zoom_despues_de_west
+    from scripts.orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
 except ImportError:
-    from orden_editorial import ordenar_zoom_despues_de_west
+    from orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
 
 from playlist_sources import load_principal_settings
 
@@ -5098,6 +5098,9 @@ def main():
     # Validar después del reordenamiento editorial final: antes se validaba
     # el orden previo y el propio script reordenaba WEST/Zoom recién después.
     lineas = reordenar_canales_especiales(lineas)
+    lineas, orden_entretenimiento_stats = ordenar_entretenimiento(lineas)
+    print("[EDITORIAL] Entretenimiento restaurado:", orden_entretenimiento_stats)
+
     texto_final = "\n".join(lineas)
     errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
     if errores_estructura:
