@@ -153,14 +153,14 @@ jobs:
                   "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/588128d17d64bc0d0f385c34/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=6c28ca62-30d3-11ef-9cf5-e9ddff8ff496&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=e31f1ad3-d53a-4c8d-9e63-079c41a20d98",
               ],
           ]
-          expected_after = [list(block) for block in expected_before]
-          expected_after[2][0] = '#EXTINF:-1 tvg-id="FearFactor.us@US" tvg-name="Fear Factor" tvg-logo="https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack" group-title="Competencia",Fear Factor [Opción 3] (Tubi USA señal 2)'
-          expected_after[2][3] = "https://live-manifest.production-public.tubi.io/live/dde54a14-3364-49f8-a1f2-4a56c7e9ebb2/playlist.m3u8"
+          # La tercera opción fue retirada por decisión editorial: solo deben quedar
+          # las dos señales Samsung. Se preservan íntegramente sus metadatos y URLs.
+          expected_after = expected_before[:2]
 
-          if before == after:
-              print("Fear Factor: sus tres bloques permanecen intactos.")
+          if before == after and after == expected_after:
+              print("Fear Factor: las dos señales Samsung permanecen intactas.")
           elif before == expected_before and after == expected_after:
-              print("Fear Factor: única transición autorizada, opción 3 sustituida por Tubi USA señal 2")
+              print("Fear Factor: retirada autorizada de la opción 3; opciones Samsung intactas.")
           else:
               print("::error::Se modificó, movió, eliminó o reordenó una entrada/URL protegida de Fear Factor.")
               print({"before": before, "after": after})
