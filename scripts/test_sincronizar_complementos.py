@@ -1274,6 +1274,37 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
                     "Competencia",
                 )
 
+    def test_pluto_sync_moves_existing_competition_channel_out_of_reality(self):
+        channel_id = "5f9992c685a2a80007fa414a"
+        name = "Dog el cazarrecompensas"
+        base = ["#EXTM3U"] + entry(
+            channel_id,
+            "Reality",
+            name,
+            f"https://old.example/channel/{channel_id}/master.m3u8",
+        )
+        source = [
+            candidate(
+                channel_id,
+                "Reality",
+                name,
+                f"https://new.example/channel/{channel_id}/master.m3u8",
+                source=ap.FUENTES_PLUTO[0],
+            )
+        ]
+        output, stats = reconcile_lines(base, source)
+        matching = [
+            line for line in output
+            if line.startswith("#EXTINF") and f'tvg-id="{channel_id}"' in line
+        ]
+        self.assertEqual(len(matching), 1)
+        self.assertIn('group-title="Competencia"', matching[0])
+        self.assertIn(
+            f"https://new.example/channel/{channel_id}/master.m3u8",
+            output,
+        )
+        self.assertEqual(stats["categorias_movidas"], 1)
+
 
 class RTVEInformativosDestinationTests(unittest.TestCase):
     def test_rtve_24_horas_stays_in_informativos_even_when_source_says_spain(self):
