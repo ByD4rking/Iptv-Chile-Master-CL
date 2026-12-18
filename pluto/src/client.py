@@ -46,6 +46,8 @@ USER_AGENT = (
 
 REQUEST_TIMEOUT = (10, 45)
 MAX_RETRIES = 3
+# Renovar antes de la expiración para que la generación/publicación no use JWT al límite.
+TOKEN_REFRESH_MARGIN_SECONDS = 5 * 60
 
 
 class PlutoClient:
@@ -233,7 +235,7 @@ class PlutoClient:
             not force
             and self.session_token
             and self.stitcher_url
-            and self.token_expiry > int(time.time())
+            and self.token_expiry > int(time.time()) + TOKEN_REFRESH_MARGIN_SECONDS
         ):
             return
 
