@@ -2209,8 +2209,8 @@ CATEGORIAS_CANONICAS = {
 }
 
 
-def limpiar_pluto_categorias_canonicas(lineas, session):
-    """Alinea Retro/Paranormal con LATAM y Competencia con la fuente curada."""
+def limpiar_pluto_categorias_canonicas(lineas, session, identidades_protegidas=None):
+    """Alinea categorías canónicas sin borrar señales históricas protegidas."""
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
         r.raise_for_status()
@@ -2219,6 +2219,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
         print(f"  -> AVISO: no se pudo consultar Pluto LATAM para la limpieza canónica: {e}")
         return lineas, 0, 0
 
+    identidades_protegidas = set(identidades_protegidas or ())
     canonicos = {}
     for canal in fuente:
         cat = normalizar(canal.get("categoria", ""))
@@ -2277,11 +2278,15 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
             identidad = identidad_pluto(extinf, lineas[j].strip())
             destino = canonicos.get(identidad)
             if not destino:
-                # La ausencia temporal en el catálogo no autoriza una baja.
-                # Se conserva la señal histórica; solo se reclasifica cuando
-                # una fuente canónica válida confirma su identidad y destino.
-                preservados_sin_catalogo += 1
-                salida.extend(bloque)
+                if identidad in identidades_protegidas:
+                    # Una fuente canónica incompleta no puede borrar una entrada
+                    # que ya estaba publicada en la maestra de referencia.
+                    preservados_sin_catalogo += 1
+                    salida.extend(bloque)
+                else:
+                    # Las altas nuevas no autorizadas siguen sujetas a la
+                    # limpieza canónica; no se relaja el filtro general.
+                    eliminados += 1
                 i = j + 1
                 continue
             if normalizar(extraer_categoria(extinf)) != normalizar(destino):
@@ -4789,7 +4794,15 @@ def main():
         lineas,
         pluto_canonicos_eliminados,
         pluto_canonicos_movidos,
-    ) = limpiar_pluto_categorias_canonicas(lineas, session)
+    ) = limpiar_pluto_categorias_canonicas(
+        lineas,
+        session,
+        identidades_protegidas={
+            identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
+            for canal in parsear_m3u("\n".join(lineas))
+            if es_url_pluto(canal.get("url", ""))
+        },
+    )
 
     # 6) Limpieza de TOTAL, OTROS y categoría vacía.
     lineas, limpieza = limpiar_total_otros_y_sin_nombre(lineas)
