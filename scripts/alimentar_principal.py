@@ -194,26 +194,13 @@ def extraer_categoria(linea):
     return m.group(1).strip() if m else ""
 
 def normalizar_extinf_linea(linea):
-    """Corrige una coma omitida antes del nombre si el límite es inequívoco."""
+    """Corrige una coma omitida antes del nombre solo si el límite es inequívoco."""
     linea = str(linea or "").strip()
     if linea.upper().startswith("#EXTINF:") and "," not in linea:
-        match = re.match(r'^(#EXTINF:.*")\s*(\S.*)
-            actual = {
-                "extinf": linea,
-                "nombre": extraer_nombre(linea),
-                "categoria": extraer_categoria(linea),
-                "extras": [],
-            }
-        elif linea.startswith("#") and actual:
-            # Conserva metadatos del canal fuente, por ejemplo
-            # #EXTVLCOPT, #KODIPROP, #EXTGRP u otras directivas.
-            actual["extras"].append(linea)
-        elif not linea.startswith("#") and url_es_valida(linea) and actual:
-            actual["url"] = linea
-            resultado.append(actual)
-            actual = None
-    return resultado
-
+        match = re.match(r'^(#EXTINF:.*")\s*(\S.*)$', linea)
+        if match and match.group(2).strip():
+            linea = f"{match.group(1)},{match.group(2).strip()}"
+    return linea
 def reemplazar_categoria(extinf, destino):
     if re.search(r'group-title="[^"]*"', extinf, re.I):
         return re.sub(
