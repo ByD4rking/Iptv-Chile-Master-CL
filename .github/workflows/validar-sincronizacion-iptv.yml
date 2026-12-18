@@ -53,7 +53,7 @@ jobs:
       - name: Validar sintaxis
         run: |
           python -m py_compile scripts/auditar_fuentes.py scripts/test_auditar_fuentes.py scripts/sincronizar_complementos.py scripts/ejecutar_actualizacion_principal.py
-          python -m py_compile scripts/alimentar_principal.py scripts/orden_editorial.py scripts/blindajes_principal.py scripts/test_history_documentales.py scripts/test_m3ucl_resilience.py scripts/m3ucl_html_fallback.py scripts/test_m3ucl_html_fallback.py
+          python -m py_compile scripts/alimentar_principal.py scripts/orden_editorial.py scripts/blindajes_principal.py scripts/validar_orden_carpetas.py scripts/test_robotwars_logos.py scripts/test_history_documentales.py scripts/test_m3ucl_resilience.py scripts/m3ucl_html_fallback.py scripts/test_m3ucl_html_fallback.py
       - name: Probar reintentos seguros M3U.CL
         run: python -m unittest scripts.test_m3ucl_resilience -v
       - name: Probar fallback oficial de M3U.CL LATAM
@@ -68,6 +68,10 @@ jobs:
         run: python -m unittest scripts.test_orden_carpetas -v
       - name: Probar orden History en Documentales y Cultura
         run: python -m unittest scripts.test_history_documentales -v
+      - name: Probar blindaje de logos Robot Wars y orden de Competencia
+        run: python -m unittest scripts.test_robotwars_logos -v
+      - name: Validar orden editorial de la lista principal
+        run: python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
       - name: Auditar fuentes publicables y GOD de solo lectura por separado
         run: python scripts/auditar_fuentes.py --scope principal
       - name: Ejecutar reconciliación real y auditar la playlist resultante
