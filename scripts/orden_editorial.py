@@ -215,10 +215,10 @@ def ordenar_competencia(lineas):
 
     def nombre_base(nombre):
         # _datos_bloque ya normaliza acentos y mayúsculas.
-        nombre = re.sub(r"\\s*\\[\\s*opci[oó]n\\s*\\d+\\s*\\]", "", nombre, flags=re.I)
-        nombre = re.sub(r"\\s+opci[oó]n\\s*\\d+\\b", "", nombre, flags=re.I)
-        nombre = re.sub(r"\\s*\\(\\s*\\d{3,4}p\\s*\\)", "", nombre, flags=re.I)
-        return re.sub(r"\\s+", " ", nombre).strip()
+        nombre = re.sub(r"\s*\[\s*opci[oó]n\s*\d+\s*\]", "", nombre, flags=re.I)
+        nombre = re.sub(r"\s+opci[oó]n\s*\d+\b", "", nombre, flags=re.I)
+        nombre = re.sub(r"\s*\(\s*\d{3,4}p\s*\)", "", nombre, flags=re.I)
+        return re.sub(r"\s+", " ", nombre).strip()
 
     def familia(nombre):
         n = nombre_base(nombre)
