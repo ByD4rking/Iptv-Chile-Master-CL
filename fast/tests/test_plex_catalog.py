@@ -26,6 +26,23 @@ class PlexCatalogTests(unittest.TestCase):
         self.assertEqual(result[0]["playback_url"], "")
         self.assertEqual(result[0]["playback_status"], "not_exposed_by_catalog")
 
+    def test_filters_by_country_and_uses_localized_title(self):
+        catalog = {"channel": [
+            {"id": "cl-1", "countries": ["CL", "US"],
+             "titles": [{"country": "US", "title": "News US"},
+                        {"country": "CL", "title": "Noticias CL"}]},
+            {"id": "us-1", "countries": ["US"],
+             "titles": [{"country": "US", "title": "Only US"}]}
+        ]}
+        result = plex.normalize_catalog(catalog, country="cl")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["provider_channel_id"], "cl-1")
+        self.assertEqual(result[0]["name"], "Noticias CL")
+
+    def test_rejects_invalid_country_code(self):
+        with self.assertRaises(ValueError):
+            plex.normalize_catalog({"channel": []}, country="CHILE")
+
     def test_rejects_invalid_schema(self):
         with self.assertRaises(ValueError):
             plex.normalize_catalog({"channels": []})
