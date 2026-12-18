@@ -358,6 +358,12 @@ def main():
     )
     print("[ORQUESTADOR] Restauración de categorías históricas:", category_restore_stats)
 
+    # La restauración anterior puede devolver a su carpeta histórica señales
+    # regionales que habían sido movidas durante una reconciliación. Aplicar
+    # el orden de países después de esa restauración, como última operación
+    # estructural antes del guard editorial.
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+
     # Barrera fail-closed: solo se permiten altas y rotación de URLs.
     # Ningún canal histórico puede desaparecer, cambiar de categoría/logo
     # ni alterar su orden relativo. Si falla, no se escribe la nueva maestra.
