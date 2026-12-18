@@ -62,7 +62,8 @@ def _parsear(lineas):
         name = _REGION_SUFFIX_RE.sub("", name).strip()
         category_match = _GROUP_RE.search(extinf)
         id_match = _ID_RE.search(extinf)
-        category = _normalizar(category_match.group(1) if category_match else "")
+        category_raw = category_match.group(1).strip() if category_match else ""
+        category = _normalizar(category_raw)
         channel_id = (id_match.group(1).strip().casefold() if id_match else "")
         if channel_id in _INVALID_IDS:
             channel_id = ""
