@@ -13,6 +13,22 @@ class M3UStructureTests(unittest.TestCase):
         self.assertIn(b"https://stream.example/uno.m3u8\n", normalized)
         self.assertNotIn(b"\r", normalized)
 
+    def test_repara_coma_omitida_antes_del_nombre_de_canal(self):
+        raw = (
+            b"#EXTM3U\\n"
+            b'#EXTINF:-1 tvg-logo="https://logo.example/a.png" group-title="Republica Dominicana"Canalda 26 HD\\n'
+            b"https://canalda.example/live.m3u8\\n"
+        )
+        normalized = normalize_m3u_bytes(raw)
+        self.assertIn(b'group-title="Republica Dominicana",Canalda 26 HD', normalized)
+        self.assertEqual(validate_m3u_bytes(normalized), 1)
+
+    def test_no_inventa_nombre_si_extinf_termina_en_atributo(self):
+        raw = b'#EXTM3U\\n#EXTINF:-1 group-title="Test"\\nhttps://x.test/live\\n'
+        normalized = normalize_m3u_bytes(raw)
+        with self.assertRaisesRegex(ValueError, "sin nombre"):
+            validate_m3u_bytes(normalized)
+
     def test_rechaza_bytes_utf8_corruptos(self):
         with self.assertRaisesRegex(ValueError, "UTF-8 válido"):
             normalize_m3u_bytes(b"#EXTM3U\n#EXTINF:-1,Canal\nhttps://x.test/\xff\n")
