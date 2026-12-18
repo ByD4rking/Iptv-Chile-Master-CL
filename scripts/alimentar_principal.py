@@ -584,7 +584,18 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 # Identidades editoriales protegidas. Esta lista es la única fuente de verdad
 # para los clasificadores del alimentador y la sincronización incremental.
 CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
+    "americanninjawarrior",
+    "ninjawarrior",
+    "plutotvcompetencias",
+    "wipeout",
     "survivormexico",
+    "desafiosuperhumanos",
+    "americangladiators",
+    "sharktankmexico",
+    "minutoparaganar",
+    "escaperfecto",
+    "monsterjam",
+    "wwenxt",
     "dogelcazarrecompensas",
     "masterchef",
     "hellskitchen",
