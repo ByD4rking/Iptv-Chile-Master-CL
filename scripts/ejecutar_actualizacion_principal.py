@@ -18,7 +18,10 @@ from blindajes_principal import (
     validar_logos_tvn_autorizados,
     validar_logos_chile_tv,
 )
-from proteger_estado_editorial import validar_estado_editorial
+from proteger_estado_editorial import (
+    restaurar_categorias_historicas_por_url,
+    validar_estado_editorial,
+)
 
 from sincronizar_complementos import (
     _group_and_label_alternatives,
@@ -341,6 +344,14 @@ def main():
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
+
+    # Restaurar la categoría histórica cuando una URL existente fue movida
+    # accidentalmente por una fuente o por la reconciliación. Las URLs que
+    # aparecen históricamente en más de una carpeta se dejan intactas.
+    ordered_lines, category_restore_stats = restaurar_categorias_historicas_por_url(
+        original_lines, ordered_lines
+    )
+    print("[ORQUESTADOR] Restauración de categorías históricas:", category_restore_stats)
 
     # Barrera fail-closed: solo se permiten altas y rotación de URLs.
     # Ningún canal histórico puede desaparecer, cambiar de categoría/logo
