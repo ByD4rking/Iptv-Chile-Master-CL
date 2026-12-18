@@ -4551,6 +4551,63 @@ def ordenar_anime_alfabeticamente(lineas):
         salida.extend(elegido["lineas"])
     return salida
 
+def ordenar_musica(lineas):
+    """Ordena Música por bloques MTV -> TotalMusic -> Vevo y conserva el resto."""
+    indices = [i for i, line in enumerate(lineas) if line.startswith("#EXTINF")]
+    if not indices:
+        return list(lineas)
+
+    prefijo = list(lineas[:indices[0]])
+    bloques = []
+    for position, start in enumerate(indices):
+        end = indices[position + 1] if position + 1 < len(indices) else len(lineas)
+        bloque = list(lineas[start:end])
+        extinf = bloque[0]
+        categoria = normalizar(extraer_categoria(extinf))
+        nombre = normalizar(extraer_nombre(extinf))
+        if categoria == normalizar("Música"):
+            if nombre == "mtv" or nombre.startswith("mtv "):
+                prioridad = 0
+            elif nombre.startswith(("totalmusic", "total music")):
+                prioridad = 1
+            elif nombre.startswith("vevo"):
+                prioridad = 2
+            else:
+                prioridad = 3
+        else:
+            prioridad = None
+        bloques.append({
+            "categoria": categoria,
+            "prioridad": prioridad,
+            "nombre": nombre,
+            "lineas": bloque,
+        })
+
+    indices_musica = [
+        index for index, bloque in enumerate(bloques)
+        if bloque["categoria"] == normalizar("Música")
+    ]
+    if len(indices_musica) < 2:
+        return list(lineas)
+
+    musica = [bloques[index] for index in indices_musica]
+    musica.sort(key=lambda bloque: (bloque["prioridad"], indices_musica.index(bloques.index(bloque)) if False else 0))
+    # El sort es estable: conserva el orden original dentro de cada prioridad.
+    musica.sort(key=lambda bloque: bloque["prioridad"])
+
+    salida = list(prefijo)
+    insertado = False
+    for bloque in bloques:
+        if bloque["categoria"] == normalizar("Música"):
+            if not insertado:
+                for item in musica:
+                    salida.extend(item["lineas"])
+                insertado = True
+            continue
+        salida.extend(bloque["lineas"])
+    return salida
+
+
 def mover_paises_al_final(lineas):
     """Deja CHILE primero y todas las carpetas-país al final.
 
