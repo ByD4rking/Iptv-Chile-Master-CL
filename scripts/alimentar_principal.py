@@ -593,7 +593,7 @@ CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
     "americangladiators",
     "sharktankmexico",
     "minutoparaganar",
-    "escaperfecto",
+    "escapeperfecto",
     "monsterjam",
     "wwenxt",
     "dogelcazarrecompensas",
