@@ -53,7 +53,7 @@ def _playlist_uri_candidates(body: str, base_url: str) -> list[str]:
 
 
 def _variant_uri_candidates(body: str, base_url: str) -> list[str]:
-    """Return every declared video variant, not only the first rendition."""
+    """Return video variants ordered by bandwidth, retaining fallbacks."""
     variants = []
     lines = str(body or "").splitlines()
     for index, raw in enumerate(lines):
@@ -62,12 +62,14 @@ def _variant_uri_candidates(body: str, base_url: str) -> list[str]:
             continue
         candidate = lines[index + 1].strip()
         if candidate and not candidate.startswith("#"):
-            variants.append(urljoin(base_url, candidate))
-    # Try higher-bandwidth variants first, while retaining lower renditions as
-    # fallbacks when a provider publishes a broken first variant.
-    def bandwidth(url: str) -> int:
-        return 0
-    return list(dict.fromkeys(variants))
+            attrs = _parse_hls_attributes(line.split(":", 1)[1])
+            try:
+                bandwidth = int(attrs.get("AVERAGE-BANDWIDTH") or attrs.get("BANDWIDTH") or 0)
+            except (TypeError, ValueError):
+                bandwidth = 0
+            variants.append((bandwidth, urljoin(base_url, candidate)))
+    variants.sort(key=lambda item: item[0], reverse=True)
+    return list(dict.fromkeys(url for _, url in variants))
 
 
 def _collect_media_candidates(
