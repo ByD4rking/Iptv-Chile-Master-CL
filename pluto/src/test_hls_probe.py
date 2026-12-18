@@ -1,7 +1,8 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import health
+from client import PlutoClient, TOKEN_REFRESH_MARGIN_SECONDS
 
 
 class FakeResponse:
@@ -99,6 +100,31 @@ class HlsProbeFallbackTests(unittest.TestCase):
             ["https://cdn.example/high.m3u8", "https://cdn.example/low.m3u8"],
         )
 
+
+
+
+class PlutoSessionRefreshTests(unittest.TestCase):
+    def make_client(self, expiry):
+        client = object.__new__(PlutoClient)
+        client.session_token = "fresh-token"
+        client.stitcher_url = "https://stitcher.example"
+        client.token_expiry = expiry
+        client.boot = Mock()
+        return client
+
+    def test_refreshes_token_before_five_minute_expiry_margin(self):
+        now = 1_800_000_000
+        client = self.make_client(now + TOKEN_REFRESH_MARGIN_SECONDS - 1)
+        with patch("client.time.time", return_value=now):
+            client.ensure_session()
+        client.boot.assert_called_once_with()
+
+    def test_reuses_token_when_more_than_five_minutes_remain(self):
+        now = 1_800_000_000
+        client = self.make_client(now + TOKEN_REFRESH_MARGIN_SECONDS + 1)
+        with patch("client.time.time", return_value=now):
+            client.ensure_session()
+        client.boot.assert_not_called()
 
 
 class PublicationGuardTests(unittest.TestCase):
