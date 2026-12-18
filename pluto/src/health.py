@@ -9,6 +9,7 @@ erase the catalog.
 
 import json
 import math
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -18,7 +19,9 @@ from urllib.parse import urljoin
 import requests
 
 
-OUTPUT = Path(__file__).resolve().parent.parent / "output" / "health"
+BASE_DIR = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = Path(os.environ.get("PLUTO_OUTPUT_DIR", str(BASE_DIR / "output"))).resolve()
+OUTPUT = OUTPUT_DIR / "health"
 HISTORY = OUTPUT / "streams.json"
 TIMEOUT = (8, 15)
 ATTEMPTS = 3
