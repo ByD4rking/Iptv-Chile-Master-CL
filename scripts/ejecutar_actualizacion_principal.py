@@ -358,6 +358,11 @@ def main():
     )
     print("[ORQUESTADOR] Restauración de categorías históricas:", category_restore_stats)
 
+    # Al devolver alternativas a sus carpetas históricas, algunas numeraciones
+    # globales pueden quedar discontinuas (p. ej. opción 1 y opción 4). Reagrupar
+    # por categoría vuelve a numerarlas localmente sin tocar URL ni logos.
+    ordered_lines = alimentador.agrupar_alternativas_por_identidad(ordered_lines)
+
     # La restauración anterior puede devolver a su carpeta histórica señales
     # regionales que habían sido movidas durante una reconciliación. Aplicar
     # el orden de países después de esa restauración, como última operación
