@@ -1428,11 +1428,11 @@ def jwt_necesita_renovacion_en_url(url, margen_segundos=5 * 60 * 60, ahora=None)
 
 def reemplazar_pluto_tercero_por_propio(lineas, session):
     """
-    Renueva las URLs Pluto con LATAM > ES > MX.
-    Renueva tokens con prioridad LATAM > ES > MX.
-    Si un JWT está vencido o dentro de la ventana preventiva y no existe un
-    reemplazo vigente, aborta la actualización: nunca publica ni conserva en
-    la nueva lista un enlace Pluto que vaya a cortarse.
+    Renueva TODAS las URLs Pluto con JWT en cada ejecución, aunque el token
+    actual todavía tenga vigencia. Prioridad LATAM > ES > MX.
+    Si no se obtiene un JWT nuevo y vigente para cualquier señal tokenizada,
+    aborta la actualización completa: no publica tokens antiguos ni elimina
+    canales por ausencia temporal en el catálogo.
     Todo lo que no sea Pluto se conserva exactamente.
     """
     por_id, por_nombre, por_region, errores_catalogo, catalogo_completo = (
@@ -1486,10 +1486,9 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             i = j
             continue
 
-        # No conservar un JWT propio solo porque aún no está próximo a vencer.
-        # Cada ejecución de Pluto obtiene un catálogo recién generado con una
-        # sesión nueva; reemplazar también las URLs propias fuerza la rotación
-        # preventiva y evita depender del siguiente ciclo para evitar cortes.
+        # Rotación obligatoria en CADA Action: no se conserva ningún JWT,
+        # aunque todavía esté vigente. Se exige una URL recién obtenida del
+        # catálogo actual para evitar cortes y no depender de su expiración.
 
         m_id = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
         tvg_id = m_id.group(1).strip().lower() if m_id else ""
@@ -1525,21 +1524,16 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             reemplazo = None
 
         if reemplazo is None:
-            # No se borra el canal ni se publica su JWT antiguo. Esto aplica a
-            # todos los mercados, incluidos BR/US y catálogos incompletos.
-            # La publicación completa se cancela y la última M3U válida queda
-            # intacta hasta disponer de un reemplazo realmente vigente.
-            if jwt_necesita_renovacion_en_url(url):
-                raise RuntimeError(
-                    "Renovación Pluto bloqueada: "
-                    f"{nombre!r} ({region or 'mercado sin country'}) no tiene "
-                    "un reemplazo vigente. Se aborta la publicación para "
-                    "evitar un enlace vencido o próximo a vencer."
-                )
-            conservados_sin_reemplazo += 1
-            salida.extend(bloque)
-            i = j
-            continue
+            # Regla fail-closed global: ninguna Action conserva JWT antiguos,
+            # ni siquiera si aún no vencen. Tampoco se elimina el canal.
+            # Se cancela la publicación completa y permanece intacta la última
+            # M3U válida hasta recuperar un token nuevo para esa identidad.
+            raise RuntimeError(
+                "Renovación Pluto bloqueada: "
+                f"{nombre!r} ({region or 'mercado sin country'}) no tiene "
+                "un token nuevo y vigente en el catálogo actual. "
+                "Se conserva el canal y se aborta la publicación completa."
+            )
 
         salida.extend(bloque[:-1])
         salida.append(reemplazo["url"].strip())
