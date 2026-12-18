@@ -18,7 +18,7 @@ _PLUTO_SUFFIX_RE = re.compile(
     r'\(\s*pluto(?:\s*tv)?(?:\s*(?:latam|mx|es))?\s*\))\s*$',
     re.I,
 )
-_REGION_SUFFIX_RE = re.compile(r'\s*\|\s*(?:cl|co|do|mx|es|us|br|ar|pe|bo|ve|ec|cr|pa|uy|py|gt|hn|sv|ni|cu|pr|chile|mexico|espana|spain)\s*
+_REGION_SUFFIX_RE = re.compile(r'\s*\|\s*(?:cl|co|do|mx|es|us|br|ar|pe|bo|ve|ec|cr|pa|uy|py|gt|hn|sv|ni|cu|pr|chile|mexico|espana|spain)\s*$', re.I)
 _INVALID_IDS = {"", "-1", "0", "none", "null", "na", "n/a", "undefined"}
 _CATEGORIAS_CON_ORDEN_AUTOMATICO = {
     "entretenimiento",
