@@ -255,12 +255,9 @@ def main():
         url = linea.strip()
         if "jwt=" not in url.lower() or not alimentador.es_url_pluto(url):
             continue
-        country_match = re.search(r"(?:[?&])country=([A-Za-z]{2})", url, re.I)
-        # Bloquear JWT vencidos o próximos a vencer en mercados cubiertos
-        # por los catálogos: LATAM (MX/CL), España y Brasil. Mercados ajenos
-        # al catálogo se preservan para no borrar canales históricos.
-        if country_match and country_match.group(1).lower() not in {"mx", "cl", "es", "br"}:
-            continue
+        # La barrera es global: ningún mercado puede publicar un JWT
+        # vencido o dentro de las 5 horas preventivas, aunque su catálogo
+        # regional no esté disponible.
         if alimentador.jwt_necesita_renovacion_en_url(url):
             jwt_pendientes.append(url)
     if jwt_pendientes:
@@ -314,6 +311,20 @@ def main():
         raise RuntimeError(
             "La principal conserva "
             f"{inventario_pluto_final['urls_exactas_duplicadas']} URLs exactas duplicadas tras la limpieza."
+        )
+    jwt_bloqueantes = (
+        inventario_pluto_final["jwt_expirados"]
+        + inventario_pluto_final["jwt_por_vencer_5h"]
+        + inventario_pluto_final["jwt_no_decodificables"]
+    )
+    if jwt_bloqueantes:
+        raise RuntimeError(
+            "La principal no se publica: la auditoría final detectó "
+            f"{inventario_pluto_final['jwt_expirados']} JWT vencidos, "
+            f"{inventario_pluto_final['jwt_por_vencer_5h']} por vencer en menos "
+            "de 5 horas y "
+            f"{inventario_pluto_final['jwt_no_decodificables']} JWT inválidos "
+            "o no decodificables. Se conserva la última lista válida."
         )
     print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
 
