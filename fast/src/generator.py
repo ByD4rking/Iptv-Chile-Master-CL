@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generador FAST aislado: consume catálogos JSON verificados y emite M3U."""
+"""Generador FAST aislado: valida catálogos JSON y emite listas M3U."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,8 @@ import json
 import os
 import re
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -15,29 +17,45 @@ SOURCES = ROOT / "sources"
 OUTPUT = ROOT / "output"
 PROVIDERS_FILE = ROOT / "config" / "providers.json"
 SAFE_ID = re.compile(r"^[a-z0-9_-]+$")
+USER_AGENT = "IPTV-FAST-Generator/1.0 (manifest validation)"
 
 
-def load_providers() -> list[dict]:
-    data = json.loads(PROVIDERS_FILE.read_text(encoding="utf-8"))
-    providers = data.get("providers", [])
-    if not isinstance(providers, list):
-        raise ValueError("providers debe ser una lista")
-    return [p for p in providers if p.get("enabled") is True]
+def clean_attr(value: object) -> str:
+    """Sanitize M3U metadata: no quote/newline injection."""
+    text = str(value or "")
+    return text.replace("\r", " ").replace("\n", " ").replace('"', "'").strip()
 
 
 def valid_https(value: str) -> bool:
     parsed = urlparse(value or "")
-    return parsed.scheme == "https" and bool(parsed.netloc)
+    return parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password
 
 
 def valid_hls_url(value: str) -> bool:
     if not valid_https(value):
         return False
-    return ".m3u8" in urlparse(value).path.lower()
+    return urlparse(value).path.lower().endswith(".m3u8")
 
 
-def clean_attr(value: str) -> str:
-    return str(value or "").replace('"', "'").replace("\\r", " ").replace("\\n", " ").strip()
+def load_providers() -> list[dict]:
+    data = json.loads(PROVIDERS_FILE.read_text(encoding="utf-8"))
+    providers = data.get("providers")
+    if not isinstance(providers, list):
+        raise ValueError("providers debe ser una lista")
+    seen = set()
+    enabled = []
+    for provider in providers:
+        if not isinstance(provider, dict):
+            raise ValueError("cada proveedor debe ser un objeto")
+        provider_id = provider.get("id", "")
+        if not SAFE_ID.fullmatch(provider_id):
+            raise ValueError(f"ID de proveedor no válido: {provider_id!r}")
+        if provider_id in seen:
+            raise ValueError(f"ID de proveedor duplicado: {provider_id}")
+        seen.add(provider_id)
+        if provider.get("enabled") is True:
+            enabled.append(provider)
+    return enabled
 
 
 def load_catalog(provider_id: str) -> list[dict]:
@@ -49,9 +67,10 @@ def load_catalog(provider_id: str) -> list[dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
         raise ValueError(f"{path}: el catálogo debe ser un arreglo JSON")
+
     valid = []
     seen = set()
-    for item in data:
+    for index, item in enumerate(data, start=1):
         if not isinstance(item, dict):
             continue
         name = clean_attr(item.get("name"))
@@ -61,6 +80,7 @@ def load_catalog(provider_id: str) -> list[dict]:
         logo = str(item.get("logo") or "").strip()
         if logo and not valid_https(logo):
             logo = ""
+        # Same exact stream is a duplicate; different URLs remain alternatives.
         key = url.split("#", 1)[0]
         if key in seen:
             continue
@@ -77,16 +97,39 @@ def load_catalog(provider_id: str) -> list[dict]:
     return valid
 
 
+def probe_hls(url: str, timeout: int = 12) -> tuple[bool, str]:
+    """Fetch a small prefix and require an HLS playlist signature."""
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": USER_AGENT, "Range": "bytes=0-4095", "Accept": "application/vnd.apple.mpegurl,*/*"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            final_url = response.geturl()
+            if not valid_https(final_url):
+                return False, "redirected_to_non_https"
+            body = response.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n")
+            if response.status not in (200, 206):
+                return False, f"http_{response.status}"
+            if not body.startswith(b"#EXTM3U"):
+                return False, "not_an_hls_manifest"
+            return True, "ok"
+    except urllib.error.HTTPError as exc:
+        return False, f"http_{exc.code}"
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return False, f"network_error:{type(exc).__name__}"
+
+
 def render_m3u(channels: list[dict]) -> str:
     lines = ["#EXTM3U"]
     for channel in channels:
-        attrs = [f'tvg-name="{channel["name"]}"']
+        attrs = [f'tvg-name="{clean_attr(channel["name"])}"']
         if channel["tvg_id"]:
-            attrs.append(f'tvg-id="{channel["tvg_id"]}"')
+            attrs.append(f'tvg-id="{clean_attr(channel["tvg_id"])}"')
         if channel["logo"]:
             attrs.append(f'tvg-logo="{channel["logo"]}"')
-        attrs.append(f'group-title="{channel["group_title"]}"')
-        lines.append("#EXTINF:-1 " + " ".join(attrs) + "," + channel["name"])
+        attrs.append(f'group-title="{clean_attr(channel["group_title"])}"')
+        lines.append("#EXTINF:-1 " + " ".join(attrs) + "," + clean_attr(channel["name"]))
         lines.append(channel["url"])
     return "\n".join(lines) + "\n"
 
@@ -103,29 +146,50 @@ def atomic_write(path: Path, content: str) -> None:
             os.unlink(temp_name)
 
 
-def run(check_only: bool = False) -> int:
+def run(check_only: bool = False, probe: bool = False) -> int:
     providers = load_providers()
     all_channels = []
     provider_results = []
+    report = {"providers": {}, "valid_channels": 0, "probe_enabled": probe}
+
     for provider in providers:
-        provider_id = provider.get("id", "")
+        provider_id = provider["id"]
         channels = load_catalog(provider_id)
+        rejected = 0
+        if probe:
+            accepted = []
+            for channel in channels:
+                ok, reason = probe_hls(channel["url"])
+                if ok:
+                    accepted.append(channel)
+                else:
+                    rejected += 1
+                    print(f"FAST probe: {provider_id}/{channel['name']}: {reason}")
+            channels = accepted
         provider_results.append((provider_id, channels))
         all_channels.extend(channels)
+        report["providers"][provider_id] = {
+            "name": provider.get("name", provider_id),
+            "valid_channels": len(channels),
+            "probe_rejected": rejected
+        }
 
+    report["valid_channels"] = len(all_channels)
     if check_only:
-        print(f"FAST: configuración y catálogos válidos; {len(providers)} proveedores habilitados, {len(all_channels)} canales válidos.")
+        print(f"FAST: {len(providers)} proveedores habilitados; {len(all_channels)} canales válidos.")
         return 0
 
-    # Fail closed: nunca sobrescribir salidas existentes con una lista vacía.
+    # Fail closed: if no channel survives validation, do not touch published files.
     if not all_channels:
-        print("FAST: no hay canales válidos; se conservan intactas las listas existentes.")
+        print("FAST: cero canales válidos; se conservan intactas todas las salidas existentes.")
         return 0
 
     for provider_id, channels in provider_results:
+        # Never replace a previously generated provider list with an empty file.
         if channels:
             atomic_write(OUTPUT / f"{provider_id}.m3u", render_m3u(channels))
     atomic_write(OUTPUT / "fast_all.m3u", render_m3u(all_channels))
+    atomic_write(OUTPUT / "fast_report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(f"FAST: publicadas {len(all_channels)} entradas válidas.")
     return 0
 
@@ -133,5 +197,8 @@ def run(check_only: bool = False) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="validar sin escribir listas")
+    parser.add_argument("--probe", action="store_true", help="comprobar manifiestos HLS por HTTPS")
     args = parser.parse_args()
-    raise SystemExit(run(check_only=args.check))
+    if args.check and args.probe:
+        parser.error("--check y --probe no se pueden combinar")
+    raise SystemExit(run(check_only=args.check, probe=args.probe))
