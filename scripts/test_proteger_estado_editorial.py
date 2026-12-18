@@ -1,6 +1,9 @@
 import unittest
 
-from proteger_estado_editorial import validar_estado_editorial
+from proteger_estado_editorial import (
+    restaurar_categorias_historicas_por_url,
+    validar_estado_editorial,
+)
 from alimentar_principal import es_canal_competencia_protegido
 
 
@@ -34,8 +37,8 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
 
     def test_rejects_category_change(self):
         moved = self.b.replace('group-title="CHILE"', 'group-title="Anime"')
-        with self.assertRaisesRegex(RuntimeError, "eliminaron o cambiaron de categoría"):
-            validar_estado_editorial(m3u((self.b, "u2")), m3u((moved, "u2")))
+        with self.assertRaisesRegex(RuntimeError, "cambió de categoría"):
+            validar_estado_editorial(m3u((self.b, "https://old/b.m3u8")), m3u((moved, "https://new/b.m3u8")))
 
     def test_rejects_folder_reordering(self):
         anime = '#EXTINF:-1 tvg-id="anime" group-title="Anime" tvg-logo="anime.png",Anime'
@@ -47,13 +50,15 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
 
     def test_rejects_reordering(self):
         with self.assertRaisesRegex(RuntimeError, "alteró el orden"):
-            validar_estado_editorial(m3u((self.a, "u1"), (self.b, "u2")), m3u((self.b, "u2"), (self.a, "u1")))
+            validar_estado_editorial(
+                m3u((self.a, "u1"), (self.b, "u2")),
+                m3u((self.b, "u2"), (self.a, "u1")),
+            )
 
     def test_rejects_logo_change(self):
         changed = self.a.replace("logo-a.png", "wrong.png")
         with self.assertRaisesRegex(RuntimeError, "modificó el logo"):
             validar_estado_editorial(m3u((self.a, "u1")), m3u((changed, "u2")))
-
 
     def test_option_suffix_with_and_without_accent_is_same_identity(self):
         before = m3u((
@@ -66,17 +71,62 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         ))
         validar_estado_editorial(before, after)
 
-    def test_region_suffix_is_not_a_different_channel_identity(self):
+    def test_region_suffix_and_decorative_symbol_do_not_change_identity(self):
         before = m3u((
-            '#EXTINF:-1 tvg-id="zoom" group-title="Entretenimiento" tvg-logo="zoom.png",Zoom Tecnológico Plus | CL',
+            '#EXTINF:-1 tvg-id="zoom" group-title="Entretenimiento" tvg-logo="zoom.png",Zoom Tecnologico Plus | CL',
             "https://old/zoom.m3u8",
         ))
         after = m3u((
-            '#EXTINF:-1 tvg-id="zoom" group-title="Entretenimiento" tvg-logo="zoom.png",Zoom Tecnológico Plus',
+            '#EXTINF:-1 tvg-id="zoom" group-title="Entretenimiento" tvg-logo="zoom.png",Zoom Tecnologico Plus ✪ | CL',
             "https://fresh/zoom.m3u8",
         ))
         validar_estado_editorial(before, after)
 
+    def test_id_enrichment_and_name_format_change_are_not_false_deletions(self):
+        before = m3u((
+            '#EXTINF:-1 group-title="Entretenimiento" tvg-logo="latele.png",LA TELE HD',
+            "https://old/latele.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="latele.py" group-title="Entretenimiento" tvg-logo="latele.png",LA TELE HD',
+            "https://new/latele.m3u8",
+        ))
+        validar_estado_editorial(before, after)
+
+    def test_same_id_allows_display_name_update(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="channel-1" group-title="Entretenimiento" tvg-logo="logo.png",Nombre Antiguo',
+            "https://old/channel.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="channel-1" group-title="Entretenimiento" tvg-logo="logo.png",Nombre Nuevo',
+            "https://new/channel.m3u8",
+        ))
+        validar_estado_editorial(before, after)
+
+    def test_distinct_tvg_id_option_is_not_hidden_by_same_display_name(self):
+        base = '#EXTINF:-1 tvg-id="wipeout-a" group-title="Competencia" tvg-logo="wipe.png",Wipe Out'
+        third = '#EXTINF:-1 tvg-id="wipeout-b" group-title="Competencia" tvg-logo="wipe.png",Wipe Out [Opción 3]'
+        with self.assertRaisesRegex(RuntimeError, "Wipe Out|wipe out"):
+            validar_estado_editorial(
+                m3u((base, "https://old/a.m3u8"), (third, "https://old/b.m3u8")),
+                m3u((base, "https://new/a.m3u8")),
+            )
+
+    def test_restores_historical_category_for_unchanged_url(self):
+        old = m3u((
+            '#EXTINF:-1 tvg-id="latele.py" group-title="Paraguay",Latele HD',
+            "https://stream.example/latele.m3u8",
+        ))
+        moved = m3u((
+            '#EXTINF:-1 tvg-id="latele.py" group-title="Entretenimiento",Latele HD',
+            "https://stream.example/latele.m3u8",
+        ))
+        restored, stats = restaurar_categorias_historicas_por_url(old, moved)
+        extinf = next(line for line in restored if line.startswith("#EXTINF"))
+        self.assertIn('group-title="Paraguay"', extinf)
+        self.assertEqual(stats["categorias_restauradas_por_url"], 1)
+        validar_estado_editorial(old, restored)
 
     def test_brazilian_masterchef_remains_outside_forced_competition(self):
         self.assertFalse(es_canal_competencia_protegido("MasterChef Brasil Profissionais"))
