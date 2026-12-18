@@ -5,6 +5,8 @@ from pathlib import Path
 from scripts.blindajes_principal import _buscar_logo_autorizado, _cargar_logos_autorizados
 
 
+# Logo confirmado para las tres opciones de Robot Wars; mantener la prueba alineada
+# con el registro autorizado para evitar regresiones al artwork anterior.
 ROBOT_WARS_LOGO = "https://i.imgur.com/vGqha3k.png"
 ROBOT_WARS_OPTIONS = (
     "Robot Wars by MECH+ [Opción 1]",
@@ -38,7 +40,7 @@ class RobotWarsLogoTests(unittest.TestCase):
         playlist = Path(__file__).resolve().parents[1] / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
         entries = []
         for line in playlist.read_text(encoding="utf-8").splitlines():
-            if line.startswith("#EXTINF") and "group-title=\"Competencia\"" in line:
+            if line.startswith("#EXTINF") and "group-title=\\"Competencia\\"" in line:
                 if any(name in line for name in ROBOT_WARS_OPTIONS):
                     import re
                     match = re.search(r'tvg-logo="([^"]*)"', line)
