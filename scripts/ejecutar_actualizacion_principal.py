@@ -18,6 +18,8 @@ from blindajes_principal import (
     validar_logos_tvn_autorizados,
     validar_logos_chile_tv,
 )
+from proteger_estado_editorial import validar_estado_editorial
+
 from sincronizar_complementos import (
     _group_and_label_alternatives,
     _prioritize_infantiles,
@@ -339,6 +341,12 @@ def main():
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
+
+    # Barrera fail-closed: solo se permiten altas y rotación de URLs.
+    # Ningún canal histórico puede desaparecer, cambiar de categoría/logo
+    # ni alterar su orden relativo. Si falla, no se escribe la nueva maestra.
+    editorial_stats = validar_estado_editorial(original_lines, ordered_lines)
+    print("[ORQUESTADOR] Blindaje editorial integral validado:", editorial_stats)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
