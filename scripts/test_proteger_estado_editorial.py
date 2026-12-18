@@ -54,5 +54,28 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
             validar_estado_editorial(m3u((self.a, "u1")), m3u((changed, "u2")))
 
 
+    def test_option_suffix_with_and_without_accent_is_same_identity(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="wipeout" group-title="Competencia" tvg-logo="wipe.png",Wipe Out [Opción 3]',
+            "https://old/wipe.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="wipeout" group-title="Competencia" tvg-logo="wipe.png",Wipe Out [OPCION 3]',
+            "https://fresh/wipe.m3u8",
+        ))
+        validar_estado_editorial(before, after)
+
+    def test_region_suffix_is_not_a_different_channel_identity(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="zoom" group-title="Entretenimiento" tvg-logo="zoom.png",Zoom Tecnológico Plus | CL',
+            "https://old/zoom.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="zoom" group-title="Entretenimiento" tvg-logo="zoom.png",Zoom Tecnológico Plus',
+            "https://fresh/zoom.m3u8",
+        ))
+        validar_estado_editorial(before, after)
+
+
 if __name__ == "__main__":
     unittest.main()
