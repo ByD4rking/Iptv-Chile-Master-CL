@@ -128,6 +128,23 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         self.assertEqual(stats["categorias_restauradas_por_url"], 1)
         validar_estado_editorial(old, restored)
 
+    def test_competition_franchises_remain_in_competencia(self):
+        for name in (
+            "Wipe Out",
+            "American Ninja Warrior",
+            "Ninja Warrior",
+            "Desafío Super Humanos",
+            "American Gladiators",
+            "Shark Tank México",
+            "Minuto Para Ganar",
+            "Escape Perfecto",
+            "Monster Jam",
+            "WWE NXT",
+            "Robot Wars",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(es_canal_competencia_protegido(name))
+
     def test_brazilian_masterchef_remains_outside_forced_competition(self):
         self.assertFalse(es_canal_competencia_protegido("MasterChef Brasil Profissionais"))
         self.assertFalse(es_canal_competencia_protegido("Mais MasterChef Brasil"))
