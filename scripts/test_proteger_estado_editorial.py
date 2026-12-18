@@ -136,6 +136,29 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
                 m3u((base, "https://new/a.m3u8")),
             )
 
+    def test_shared_tvg_id_does_not_mix_distinct_channel_names(self):
+        before = m3u(
+            ('#EXTINF:-1 tvg-id="latele.py" group-title="Entretenimiento" tvg-logo="a.png",LA TELE HD', "https://old/la-tele.m3u8"),
+            ('#EXTINF:-1 tvg-id="latele.py" group-title="Paraguay" tvg-logo="b.png",Latele HD', "https://old/latele.m3u8"),
+        )
+        after = m3u(
+            ('#EXTINF:-1 tvg-id="latele.py" group-title="Entretenimiento" tvg-logo="a.png",LA TELE HD', "https://new/la-tele.m3u8"),
+            ('#EXTINF:-1 tvg-id="latele.py" group-title="Paraguay" tvg-logo="b.png",Latele HD', "https://new/latele.m3u8"),
+        )
+        result = validar_estado_editorial(before, after)
+        self.assertEqual(result["canales_existentes"], 2)
+
+    def test_mexico_region_suffix_does_not_change_channel_identity(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="wipeout" group-title="Competencia" tvg-logo="wipe.png",Wipe Out | MX',
+            "https://old/wipeout.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="wipeout" group-title="Competencia" tvg-logo="wipe.png",Wipe Out',
+            "https://new/wipeout.m3u8",
+        ))
+        validar_estado_editorial(before, after)
+
     def test_authorized_category_alias_informativos_to_noticieros_is_preserved(self):
         before = m3u((
             '#EXTINF:-1 tvg-id="news-1" group-title="Informativos" tvg-logo="news.png",Canal Noticias',
