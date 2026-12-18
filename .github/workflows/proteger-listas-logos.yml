@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+      - "config/logos_autorizados.json"
+      - "scripts/blindajes_principal.py"
+      - "scripts/alimentar_principal.py"
+      - "scripts/orden_editorial.py"
+      - "scripts/validar_orden_carpetas.py"
+      - "scripts/test_robotwars_logos.py"
       - "IPTV-CHILE-MAESTRA_GOD.m3u"
       - "IPTV-CHILE-GENERADOR/**"
       - ".github/workflows/proteger-listas-logos.yml"
@@ -100,6 +106,13 @@ jobs:
           print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas, incluida la restauración del logo funcional confirmado de Robot Wars.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
+
+      - name: Validar orden editorial y regresiones de Robot Wars
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest scripts.test_robotwars_logos -v
+          python scripts/validar_orden_carpetas.py IPTV-CHILE-MAESTRA_CORREGIDO.m3u
 
       - name: Blindar entradas y URLs de Fear Factor
         shell: bash
