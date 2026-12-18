@@ -1,0 +1,85 @@
+name: Vigilar actualización automática de Pluto TV
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: pluto-update-watchdog
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Detectar actualizaciones Pluto atrasadas y recuperar ejecución
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from datetime import datetime, timedelta, timezone
+
+          repo = os.environ["GH_REPO"]
+          endpoint = f"repos/{repo}/actions/workflows/pluto.yml/runs?branch=main&per_page=20"
+          raw = subprocess.check_output(["gh", "api", endpoint], text=True)
+          runs = json.loads(raw).get("workflow_runs", [])
+          runs.sort(key=lambda item: item.get("created_at", ""), reverse=True)
+
+          now = datetime.now(timezone.utc)
+
+          def age_of(run):
+              stamp = run.get("run_started_at") or run.get("created_at")
+              return now - datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+          active = [
+              run for run in runs
+              if run.get("status") in {"queued", "in_progress"}
+          ]
+          if active:
+              newest = active[0]
+              print(
+                  "Pluto ya tiene una ejecución activa; no se duplica. "
+                  f"Run={newest.get('id')} estado={newest.get('status')}."
+              )
+              raise SystemExit(0)
+
+          latest = runs[0] if runs else None
+          if latest:
+              age = age_of(latest)
+              conclusion = latest.get("conclusion")
+              if conclusion == "success" and age < timedelta(hours=2):
+                  print(
+                      "Actualización Pluto reciente y exitosa: "
+                      f"run={latest.get('id')}, antigüedad={age}."
+                  )
+                  raise SystemExit(0)
+              if conclusion != "success" and age < timedelta(hours=1):
+                  print(
+                      "La última ejecución no fue exitosa, pero aún está dentro "
+                      f"del margen de recuperación: run={latest.get('id')}, antigüedad={age}."
+                  )
+                  raise SystemExit(0)
+
+          print("WATCHDOG: Pluto no tiene una actualización exitosa reciente; se solicita una ejecución manual.")
+          subprocess.run(
+              [
+                  "gh", "api", "--method", "POST",
+                  f"repos/{repo}/actions/workflows/pluto.yml/dispatches",
+                  "-f", "ref=main",
+              ],
+              check=True,
+          )
+          print("WATCHDOG: solicitud workflow_dispatch enviada correctamente.")
+          PY
