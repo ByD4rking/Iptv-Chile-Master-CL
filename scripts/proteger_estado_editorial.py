@@ -24,6 +24,7 @@ _CATEGORIAS_CON_ORDEN_AUTOMATICO = {
     "entretenimiento",
     "anime",
     "noticieros",
+    "musica",
 }
 _CATEGORY_ALIASES = {
     "informativos": "noticieros",
