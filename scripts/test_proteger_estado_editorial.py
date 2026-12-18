@@ -1,6 +1,7 @@
 import unittest
 
 from proteger_estado_editorial import validar_estado_editorial
+from alimentar_principal import es_canal_competencia_protegido
 
 
 def m3u(*entries):
@@ -75,6 +76,12 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
             "https://fresh/zoom.m3u8",
         ))
         validar_estado_editorial(before, after)
+
+
+    def test_brazilian_masterchef_remains_outside_forced_competition(self):
+        self.assertFalse(es_canal_competencia_protegido("MasterChef Brasil Profissionais"))
+        self.assertFalse(es_canal_competencia_protegido("Mais MasterChef Brasil"))
+        self.assertTrue(es_canal_competencia_protegido("MasterChef"))
 
 
 if __name__ == "__main__":
