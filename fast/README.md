@@ -1,60 +1,58 @@
 # FAST Generator
 
-Módulo independiente para integrar servicios FAST en el repositorio IPTV, siguiendo el aislamiento arquitectónico de `pluto/`.
+Módulo FAST independiente dentro del repositorio IPTV. Sigue el aislamiento de `pluto/`: configuración, catálogos, pruebas, salidas y workflow propios.
 
-## Límites de seguridad y alcance
+## Estado real
+
+La base técnica está creada, pero **no hay canales ni conectores de extracción activos todavía**. No se deben presentar las plataformas enumeradas como fuentes operativas hasta comprobar catálogo, disponibilidad en Chile, derechos de acceso y reproducción HLS.
+
+## Límites de seguridad
 
 - No modifica Pluto TV, el generador existente ni las listas maestras.
-- No incorpora canales ni URLs inventadas: los catálogos se agregan solo después de verificar la fuente y la disponibilidad regional.
-- Solo admite enlaces HTTPS HLS directos (`.m3u8`) y recursos de logo HTTPS.
-- No intenta eludir DRM, autenticación, geobloqueos, paywalls ni controles de acceso.
-- Si una fuente está vacía o falla, no reemplaza una lista publicada por una salida vacía.
-- Cada proveedor se procesa por separado y la lista combinada se genera únicamente con entradas válidas.
+- No extrae streams de aplicaciones, sesiones privadas, cookies ni tokens personales.
+- No elude DRM, geobloqueos, autenticación, paywalls ni controles de acceso.
+- Solo admite manifiestos HLS HTTPS directos y logos HTTPS.
+- Nunca reemplaza listas existentes con una salida vacía.
+- Las comprobaciones de red son opcionales y se ejecutan bajo demanda; no se realizan sondeos masivos de plataformas.
 
-## Estructura
+## Proveedores investigados
 
-```
-fast/
-├── config/providers.json
-├── sources/<proveedor>/channels.json
-├── src/generator.py
-├── tests/test_generator.py
-└── output/                 # listas generadas
-```
+Consulta [RESEARCH.md](RESEARCH.md) para el estado por plataforma y las fuentes consultadas. En resumen:
+- Samsung TV Plus: Samsung Chile confirma disponibilidad del servicio en televisores compatibles; no se encontró un feed público oficial de reproducción para exportar a M3U.
+- Plex: Plex indica que su Live TV gratuito está disponible en la mayoría de países, incluido Chile según la documentación regional; no publica un endpoint abierto y estable de streams directos para M3U.
+- LG Channels: LG confirma disponibilidad en Chile; falta verificar un catálogo público de reproducción exportable.
+- Roku, Xumo, Vizio, TCL, Whale TV+, STIRR y Tubi: no habilitar hasta confirmar territorio y fuente legal de reproducción.
 
-## Proveedores previstos
+## Formato de catálogo
 
-Samsung TV Plus, Plex, Roku Channel, Xumo Play, LG Channels, Vizio WatchFree+, TCL TV+, Whale TV+, STIRR y Tubi. La inclusión en la configuración es solo una reserva arquitectónica; **no significa que sus streams estén conectados o verificados**.
-
-## Catálogo de entrada
-
-Cada proveedor puede tener `fast/sources/<id>/channels.json` con un arreglo JSON:
+Cada plataforma puede tener `fast/sources/<id>/channels.json`:
 
 ```json
 [
   {
     "name": "Nombre del canal",
-    "url": "https://servidor/stream/master.m3u8",
-    "logo": "https://servidor/logo.png",
+    "url": "https://cdn.example/live/master.m3u8",
+    "logo": "https://cdn.example/logo.png",
     "group_title": "FAST | Películas",
     "language": "spa",
-    "region": "LATAM",
+    "region": "CL",
     "tvg_id": "identificador.opcional"
   }
 ]
 ```
 
-No se deben agregar datos hasta comprobar que la reproducción es legalmente accesible y estable en la región indicada.
+No se agregan URLs de ejemplo al catálogo real. Las entradas deben proceder de una fuente autorizada, pública y reproducible.
 
-## Uso local
+## Uso
 
 ```bash
 python fast/src/generator.py --check
-python fast/src/generator.py
+python fast/src/generator.py --probe
+python -m unittest discover -s fast/tests -v
 ```
 
-La primera orden valida los catálogos sin publicar. La segunda genera `fast/output/<proveedor>.m3u` y `fast/output/fast_all.m3u` cuando existen canales válidos.
+- `--check`: valida configuración y catálogos sin escribir.
+- `--probe`: además solicita cada manifiesto HLS y comprueba que responde como playlist. No se ejecuta en GitHub Actions por defecto.
+- Sin canales válidos, conserva las listas existentes.
 
-## Estado inicial
-
-Base técnica y pruebas. No hay todavía conectores activos ni listas de canales: primero se investigará cada plataforma y se implementarán adaptadores verificables, empezando por Samsung TV Plus y Plex.
+Las salidas se escriben en `fast/output/<proveedor>.m3u`, `fast/output/fast_all.m3u` y `fast/output/fast_report.json`.
