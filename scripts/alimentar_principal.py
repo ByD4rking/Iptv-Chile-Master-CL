@@ -4591,7 +4591,6 @@ def ordenar_musica(lineas):
         return list(lineas)
 
     musica = [bloques[index] for index in indices_musica]
-    musica.sort(key=lambda bloque: (bloque["prioridad"], indices_musica.index(bloques.index(bloque)) if False else 0))
     # El sort es estable: conserva el orden original dentro de cada prioridad.
     musica.sort(key=lambda bloque: bloque["prioridad"])
 
