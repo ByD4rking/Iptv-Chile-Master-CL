@@ -83,6 +83,42 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "modificó el logo"):
             validar_estado_editorial(m3u((self.a, "u1")), m3u((changed, "u2")))
 
+    def test_allows_adding_missing_logo_to_robot_channel_in_competencia(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="robot-channel" group-title="Competencia",Robot Combat',
+            "https://old/robot.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="robot-channel" tvg-logo="robot.png" group-title="Competencia",Robot Combat',
+            "https://new/robot.m3u8",
+        ))
+        result = validar_estado_editorial(before, after)
+        self.assertEqual(result["canales_existentes"], 1)
+
+    def test_rejects_replacing_existing_robot_logo(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="robot-channel" group-title="Competencia" tvg-logo="original.png",Robot Combat',
+            "https://old/robot.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="robot-channel" group-title="Competencia" tvg-logo="changed.png",Robot Combat',
+            "https://new/robot.m3u8",
+        ))
+        with self.assertRaisesRegex(RuntimeError, "modificó el logo"):
+            validar_estado_editorial(before, after)
+
+    def test_does_not_allow_adding_missing_logo_to_non_robot_channel(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="channel" group-title="Competencia",Fear Factor',
+            "https://old/channel.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="channel" group-title="Competencia" tvg-logo="logo.png",Fear Factor',
+            "https://new/channel.m3u8",
+        ))
+        with self.assertRaisesRegex(RuntimeError, "modificó el logo"):
+            validar_estado_editorial(before, after)
+
     def test_option_suffix_with_and_without_accent_is_same_identity(self):
         before = m3u((
             '#EXTINF:-1 tvg-id="wipeout" group-title="Competencia" tvg-logo="wipe.png",Wipe Out [Opción 3]',
