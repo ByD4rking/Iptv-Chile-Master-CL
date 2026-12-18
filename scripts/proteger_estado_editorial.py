@@ -26,6 +26,11 @@ _CATEGORIAS_CON_ORDEN_AUTOMATICO = {
     "noticieros",
     "musica",
 }
+_CATEGORIAS_PAIS = {
+    "espana", "argentina", "peru", "bolivia", "venezuela", "ecuador",
+    "costa rica", "colombia", "mexico", "brasil", "republica dominicana",
+    "paraguay", "honduras", "guatemala", "el salvador", "panama", "uruguay",
+}
 _CATEGORY_ALIASES = {
     "informativos": "noticieros",
     "noticias": "noticieros",
@@ -242,7 +247,7 @@ def validar_estado_editorial(lineas_anteriores, lineas_nuevas):
         # orquestador (Entretenimiento, Anime alfabético y Noticieros).
         # El guard sigue exigiendo presencia, categoría y logo; solo deja
         # que sus reglas específicas determinen la secuencia interna.
-        if category in _CATEGORIAS_CON_ORDEN_AUTOMATICO:
+        if category in _CATEGORIAS_CON_ORDEN_AUTOMATICO or category in _CATEGORIAS_PAIS:
             continue
         current_positions = [new_index for _, new_index in pairs]
         if current_positions != sorted(current_positions):
