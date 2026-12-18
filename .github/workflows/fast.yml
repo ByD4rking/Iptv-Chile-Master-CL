@@ -1,0 +1,38 @@
+name: FAST - validación y generador
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**"]
+    paths:
+      - "fast/**"
+      - ".github/workflows/fast.yml"
+  pull_request:
+    paths:
+      - "fast/**"
+      - ".github/workflows/fast.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-generator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxis Python
+        run: python -m compileall -q fast/src fast/tests
+      - name: Ejecutar pruebas FAST
+        run: python -m unittest discover -s fast/tests -v
+      - name: Validar catálogos sin publicar
+        run: python fast/src/generator.py --check
