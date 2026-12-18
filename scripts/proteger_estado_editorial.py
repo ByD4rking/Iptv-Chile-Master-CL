@@ -73,6 +73,7 @@ def _parsear(lineas):
         }
         bloques.append({
             "category": category,
+            "category_raw": category_raw,
             "id": channel_id,
             "name_key": normalized_name,
             "logos": logos,
@@ -90,7 +91,7 @@ def restaurar_categorias_historicas_por_url(lineas_anteriores, lineas_nuevas):
     categorias_por_url = defaultdict(set)
     for item in anteriores:
         if item["url"] and item["category"]:
-            categorias_por_url[item["url"]].add(item["category"])
+            categorias_por_url[item["url"]].add(item["category_raw"])
 
     salida = list(lineas_nuevas)
     restauradas = 0
@@ -113,7 +114,7 @@ def restaurar_categorias_historicas_por_url(lineas_anteriores, lineas_nuevas):
             categoria = next(iter(categorias))
             match = _GROUP_RE.search(extinf)
             actual = _normalizar(match.group(1) if match else "")
-            if actual != categoria:
+            if actual != _normalizar(categoria):
                 if match:
                     salida[i] = _GROUP_RE.sub(
                         lambda _: f'group-title="{categoria}"', extinf, count=1
