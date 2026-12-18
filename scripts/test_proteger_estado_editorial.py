@@ -6,6 +6,7 @@ from proteger_estado_editorial import (
     validar_estado_editorial,
 )
 from alimentar_principal import (
+    agrupar_alternativas_por_identidad,
     agrupar_familias_por_categoria,
     clave_familia_canal,
     es_canal_competencia_protegido,
@@ -202,6 +203,19 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
                 ("Brasil", "Canal BR"),
             ],
         )
+
+    def test_options_are_renumbered_locally_after_category_restore(self):
+        source = m3u(
+            ('#EXTINF:-1 tvg-id="latele.py" group-title="Entretenimiento",LA TELE HD', "https://x/latele-1.m3u8"),
+            ('#EXTINF:-1 tvg-id="latele.py" group-title="Entretenimiento",LA TELE HD [Opción 4]', "https://x/latele-2.m3u8"),
+        )
+        result = agrupar_alternativas_por_identidad(source)
+        names = [
+            line.split(",", 1)[1]
+            for line in result
+            if line.startswith("#EXTINF")
+        ]
+        self.assertEqual(names, ["LA TELE HD", "LA TELE HD [Opción 2]"])
 
     def test_music_order_is_mtv_then_totalmusic_then_vevo(self):
         source = m3u(
