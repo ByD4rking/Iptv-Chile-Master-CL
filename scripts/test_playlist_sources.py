@@ -181,7 +181,9 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
                 f"https://jmp2.uk/plu-{channel_id}.m3u8",
             ]
             result, removed, moved = ap.limpiar_pluto_categorias_canonicas(
-                original, Session()
+                original,
+                Session(),
+                identidades_protegidas={"id:" + channel_id},
             )
             self.assertIn(f"https://jmp2.uk/plu-{channel_id}.m3u8", result)
             self.assertEqual(removed, 0)
