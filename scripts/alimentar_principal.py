@@ -197,7 +197,7 @@ def normalizar_extinf_linea(linea):
     """Corrige una coma omitida antes del nombre solo si el límite es inequívoco."""
     linea = str(linea or "").strip()
     if linea.upper().startswith("#EXTINF:") and "," not in linea:
-        match = re.match(r"^(#EXTINF:.*?\"[^\"]*\")\s*(\S.*)$", line)
+        match = re.match(r"^(#EXTINF:.*?\"[^\"]*\")\s*(\S.*)$", linea)
         if match and match.group(2).strip():
             linea = f"{match.group(1)},{match.group(2).strip()}"
     return linea
@@ -5827,13 +5827,6 @@ def main():
     print("=" * 72)
 
 
-
-if __name__ == "__main__":
-    main()
-, linea)
-        if match and match.group(2).strip():
-            linea = f"{match.group(1)},{match.group(2).strip()}"
-    return linea
 def reemplazar_categoria(extinf, destino):
     if re.search(r'group-title="[^"]*"', extinf, re.I):
         return re.sub(
