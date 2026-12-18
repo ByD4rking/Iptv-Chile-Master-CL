@@ -594,8 +594,12 @@ CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
 
 
 def es_canal_competencia_protegido(nombre):
-    """Reconoce variantes de nombre/opción sin depender de la categoría fuente."""
+    """Reconoce franquicias de Competencia sin absorber señales regionales de Brasil."""
     nombre_clave = re.sub(r"[^a-z0-9]+", "", normalizar(nombre or ""))
+    # MasterChef Brasil Profissionais y Mais MasterChef Brasil son señales
+    # regionales brasileñas: su carpeta Brasil se conserva, no se reclasifican.
+    if "masterchef" in nombre_clave and ("brasil" in nombre_clave or "brazil" in nombre_clave):
+        return False
     return bool(nombre_clave) and any(
         clave in nombre_clave for clave in CLAVES_CANALES_COMPETENCIA_PROTEGIDOS
     )
