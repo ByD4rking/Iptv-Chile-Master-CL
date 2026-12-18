@@ -1,6 +1,10 @@
 import re
 import unittest
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from scripts.blindajes_principal import _buscar_logo_autorizado, _cargar_logos_autorizados
 from scripts.orden_editorial import ordenar_competencia
