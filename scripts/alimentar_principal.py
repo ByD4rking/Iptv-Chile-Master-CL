@@ -3260,9 +3260,9 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Entretenimiento"),
         normalizar("Anime"),
         normalizar("Noticieros"),
-        normalizar("Competencia"),
-        # Estas dos carpetas tienen orden editorial manual por franquicias.
-        # No restaurar su secuencia histórica al regenerar la lista.
+        # Las carpetas premium tienen orden editorial manual por franquicias.
+        # Competencia usa el orden histórico de familias de la maestra y agrega
+        # las familias nuevas al final, sin reordenar opciones de una familia.
         normalizar("Entretenimiento Premium"),
         normalizar("Películas Premium"),
     }
