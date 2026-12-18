@@ -370,6 +370,18 @@ def main():
         ordered_lines, original_lines
     )
     ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+    ordered_lines = alimentador.ordenar_anime_alfabeticamente(ordered_lines)
+    ordered_lines, zoom_final_reubicados = alimentador.ordenar_zoom_despues_de_west(
+        ordered_lines
+    )
+    ordered_lines, entretenimiento_final_stats = alimentador.ordenar_entretenimiento(
+        ordered_lines
+    )
+    print(
+        "[ORQUESTADOR] Orden editorial final tras restaurar categorías:",
+        {"zoom_reubicados": zoom_final_reubicados, **entretenimiento_final_stats},
+    )
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
     ordered_lines = alimentador.ordenar_musica(ordered_lines)
 
     # Barrera fail-closed: solo se permiten altas y rotación de URLs.
