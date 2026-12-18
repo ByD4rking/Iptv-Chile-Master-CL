@@ -174,6 +174,34 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         self.assertEqual(stats["categorias_restauradas_por_url"], 1)
         validar_estado_editorial(old, restored)
 
+    def test_family_grouping_consolidates_split_country_category_and_appends_new_family(self):
+        original = m3u(
+            ('#EXTINF:-1 group-title="Argentina",Canal A', "https://x/a.m3u8"),
+            ('#EXTINF:-1 group-title="Argentina",Canal B', "https://x/b.m3u8"),
+            ('#EXTINF:-1 group-title="Brasil",Canal BR', "https://x/br.m3u8"),
+        )
+        current = m3u(
+            ('#EXTINF:-1 group-title="Argentina",Canal Nuevo', "https://x/new.m3u8"),
+            ('#EXTINF:-1 group-title="Brasil",Canal BR', "https://x/br.m3u8"),
+            ('#EXTINF:-1 group-title="Argentina",Canal A', "https://x/a.m3u8"),
+            ('#EXTINF:-1 group-title="Argentina",Canal B', "https://x/b.m3u8"),
+        )
+        result = agrupar_familias_por_categoria(current, original)
+        entries = [
+            (re.search(r'group-title="([^"]+)"', line).group(1), line.split(",", 1)[1])
+            for line in result
+            if line.startswith("#EXTINF")
+        ]
+        self.assertEqual(
+            entries,
+            [
+                ("Argentina", "Canal A"),
+                ("Argentina", "Canal B"),
+                ("Argentina", "Canal Nuevo"),
+                ("Brasil", "Canal BR"),
+            ],
+        )
+
     def test_music_order_is_mtv_then_totalmusic_then_vevo(self):
         source = m3u(
             ('#EXTINF:-1 group-title="Música",Vevo Pop', "https://x/vevo-pop.m3u8"),
