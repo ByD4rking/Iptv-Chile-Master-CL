@@ -221,7 +221,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertNotIn("https://old.example/one.m3u8", output)
         self.assertEqual(stats["url_actualizadas"], 1)
 
-    def test_changed_category_moves_existing_channel(self):
+    def test_changed_category_preserves_existing_channel_category(self):
         source = [candidate("sports.one", "Infantiles", "Canal Uno", "https://old.example/one.m3u8")]
         output, stats = reconcile_lines(self.base, source)
         index = output.index(
@@ -230,8 +230,8 @@ class ComplementSyncTests(unittest.TestCase):
                 if line.startswith("#EXTINF") and 'tvg-id="sports.one"' in line
             )
         )
-        self.assertIn('group-title="Infantiles"', output[index])
-        self.assertEqual(stats["categorias_movidas"], 1)
+        self.assertIn('group-title="Deportes"', output[index])
+        self.assertEqual(stats["categorias_movidas"], 0)
 
     def test_changed_tvg_id_can_match_by_unique_name(self):
         source = [
@@ -248,7 +248,7 @@ class ComplementSyncTests(unittest.TestCase):
         self.assertNotIn("https://old.example/one.m3u8", output)
         self.assertEqual(stats["url_actualizadas"], 1)
 
-    def test_all_existing_alternatives_move_with_channel_category(self):
+    def test_all_existing_alternatives_keep_their_historical_categories(self):
         base = (
             ["#EXTM3U"]
             + entry("sports.one", "Deportes", "Canal Uno", "https://old.example/one.m3u8")
@@ -264,10 +264,13 @@ class ComplementSyncTests(unittest.TestCase):
             if line.startswith("#EXTINF") and 'tvg-id="sports.one"' in line
         ]
         self.assertEqual(len(matching), 2)
-        self.assertTrue(all('group-title="Infantiles"' in line for line in matching))
+        self.assertEqual(
+            {line.split('group-title="', 1)[1].split('"', 1)[0] for line in matching},
+            {"Deportes", "General"},
+        )
         self.assertIn("https://new.example/one.m3u8", output)
         self.assertIn("https://alt.example/one.m3u8", output)
-        self.assertEqual(stats["categorias_movidas"], 2)
+        self.assertEqual(stats["categorias_movidas"], 0)
 
     def test_url_update_preserves_existing_option_label(self):
         base = [
@@ -1289,7 +1292,7 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
                     "Competencia",
                 )
 
-    def test_pluto_sync_moves_existing_competition_channel_out_of_reality(self):
+    def test_pluto_sync_preserves_existing_reality_category(self):
         channel_id = "5f9992c685a2a80007fa414a"
         name = "Dog el cazarrecompensas"
         # La maestra real ya contiene Competencia; el fixture debe reflejarlo
@@ -1320,12 +1323,12 @@ class PlutoCompetitionEditorialDestinationTests(unittest.TestCase):
             if line.startswith("#EXTINF") and f'tvg-id="{channel_id}"' in line
         ]
         self.assertEqual(len(matching), 1)
-        self.assertIn('group-title="Competencia"', matching[0])
+        self.assertIn('group-title="Reality"', matching[0])
         self.assertIn(
             f"https://new.example/channel/{channel_id}/master.m3u8",
             output,
         )
-        self.assertEqual(stats["categorias_movidas"], 1)
+        self.assertEqual(stats["categorias_movidas"], 0)
 
 
 class RTVEInformativosDestinationTests(unittest.TestCase):
