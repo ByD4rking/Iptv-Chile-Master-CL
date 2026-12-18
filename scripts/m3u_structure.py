@@ -23,7 +23,7 @@ def normalize_m3u_bytes(data: bytes) -> bytes:
     for raw in text.split("\n"):
         line = raw.strip()
         if line.upper().startswith("#EXTINF:") and "," not in line:
-            match = re.match(r'^(#EXTINF:.*"[^"]*")\s*(\S.*), line)
+            match = re.match(r'^(#EXTINF:.*"[^"]*")\s*(\S.*)$', line)
             if match and match.group(2).strip():
                 line = f"{match.group(1)},{match.group(2).strip()}"
         repaired.append(line)
