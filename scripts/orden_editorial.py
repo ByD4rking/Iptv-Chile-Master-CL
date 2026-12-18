@@ -188,3 +188,106 @@ def ordenar_entretenimiento(lineas):
         "pluto_motor_movidos": len(motores) if sports else 0,
     }
 
+
+
+def ordenar_competencia(lineas):
+    """Aplica el orden editorial fijo de Competencia moviendo bloques M3U completos.
+
+    Conserva cada EXTINF, metadatos, opciones y URL. Las familias no reconocidas
+    mantienen su orden de primera aparición; sus alternativas quedan agrupadas.
+    """
+    prefijo = []
+    bloques = []
+    actual = None
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual is not None:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual is not None:
+            actual.append(linea)
+        elif not bloques:
+            prefijo.append(linea)
+        else:
+            bloques[-1].append(linea)
+    if actual is not None:
+        bloques.append(actual)
+
+    def nombre_de(bloque):
+        _, nombre = _datos_bloque(bloque)
+        # Los sufijos de opción/calidad no forman parte de la identidad editorial.
+        nombre = re.sub(r"\\s*\\[\\s*opci[oó]n\\s*\\d+\\s*\\]", "", nombre, flags=re.I)
+        nombre = re.sub(r"\\s+opci[oó]n\\s*\\d+\\b", "", nombre, flags=re.I)
+        nombre = re.sub(r"\\s*\\(\\s*\\d{3,4}p\\s*\\)", "", nombre, flags=re.I)
+        return re.sub(r"\\s+", " ", nombre).strip()
+
+    def familia(nombre):
+        n = nombre_de([f"#EXTINF:-1 group-title=\\"Competencia\\",{nombre}"])
+        # _datos_bloque normaliza acentos y mayúsculas.
+        if n.startswith("american ninja warrior"):
+            return (0, "american ninja warrior")
+        if n.startswith("robot wars"):
+            return (1, "robot wars")
+        if n.startswith("fear factor"):
+            return (2, "fear factor")
+        if n.startswith("pluto tv competencias"):
+            return (3, "pluto tv competencias")
+        if n.startswith("wipe out") or n.startswith("wipeout"):
+            return (4, "wipe out")
+        if n.startswith("survivor mexico"):
+            return (5, "survivor mexico")
+        if n.startswith("desafio super humanos"):
+            return (6, "desafio super humanos")
+        if n.startswith("american gladiators"):
+            return (7, "american gladiators")
+        if "shark tank" in n:
+            return (8, "shark tank mexico")
+        if n.startswith("minuto para ganar"):
+            return (9, "minuto para ganar")
+        if "escape perfecto" in n:
+            return (10, "escape perfecto")
+        if n.startswith("monster jam"):
+            return (11, "monster jam")
+        if "wwe nxt" in n:
+            return (12, "wwe nxt")
+        if n.startswith("dog el cazarrecompensas"):
+            return (13, "dog el cazarrecompensas")
+        if n.startswith("masterchef mexico"):
+            return (14, "masterchef mexico")
+        if n.startswith("masterchef colombia"):
+            return (15, "masterchef colombia")
+        if n.startswith("masterchef argentina"):
+            return (16, "masterchef argentina")
+        if n.startswith("masterchef"):
+            return (14, "masterchef")
+        if n.startswith("hells kitchen") or n.startswith("hell's kitchen"):
+            return (17, "hells kitchen")
+        return (100, n)
+
+    competencia = []
+    for index, bloque in enumerate(bloques):
+        categoria, nombre = _datos_bloque(bloque)
+        if categoria == "competencia":
+            prioridad, clave = familia(nombre)
+            competencia.append((prioridad, clave, index, bloque))
+
+    if not competencia:
+        return list(lineas)
+
+    primera_aparicion = {}
+    for _, clave, _, _ in competencia:
+        if clave not in primera_aparicion:
+            primera_aparicion[clave] = len(primera_aparicion)
+
+    competencia.sort(key=lambda item: (
+        item[0], primera_aparicion[item[1]], item[2]
+    ))
+    ordenados = iter(item[3] for item in competencia)
+    resultado = list(prefijo)
+    for bloque in bloques:
+        categoria, _ = _datos_bloque(bloque)
+        if categoria == "competencia":
+            resultado.extend(next(ordenados))
+        else:
+            resultado.extend(bloque)
+    return resultado
