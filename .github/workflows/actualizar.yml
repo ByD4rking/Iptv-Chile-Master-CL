@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/principal-terminal-category-order-20261218
     paths:
       - "scripts/**"
       - "IPTV-CHILE-GENERADOR/scripts/guard.py"
@@ -19,6 +20,14 @@ on:
       - completed
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - "IPTV-CHILE-GENERADOR/scripts/guard.py"
+      - "config/**"
+      - ".github/workflows/actualizar.yml"
   workflow_dispatch:
 
 permissions:
@@ -35,8 +44,10 @@ jobs:
   actualizar:
     # Este workflow publica en main; no ejecutar desde ramas de trabajo.
     if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]')
+      github.event_name == 'pull_request' ||
+      (github.ref == 'refs/heads/fix/principal-terminal-category-order-20261218' && github.event_name == 'push') ||
+      (github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -45,8 +56,8 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
-          # workflow_run puede traer un SHA anterior; reconstruir sobre main al iniciar.
-          ref: main
+          # En PR se valida exactamente el código propuesto; en producción se reconstruye sobre main.
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
       - name: Configurar Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
@@ -113,6 +124,9 @@ jobs:
 
       - name: Probar logos compartidos de TVN
         run: python -m unittest scripts.test_tvn_logos -v
+
+      - name: Probar logos de Robot Wars by MECH+
+        run: python -m unittest scripts.test_robotwars_logos -v
 
       - name: Probar prioridad History en Documentales y Cultura
         run: python -m unittest scripts.test_history_documentales -v
@@ -289,6 +303,7 @@ jobs:
           echo "OK: GOD, GENERADOR y Pluto permanecen íntegros; solo la principal y artefactos autorizados pueden publicarse."
 
       - name: Guardar cambios
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -354,9 +369,14 @@ jobs:
       - name: Resumen final
         run: |
           echo "=========================================="
-          echo " ACTUALIZACIÓN IPTV COMPLETADA"
-          echo "=========================================="
-          echo "La lista principal fue generada y verificada."
-          echo "El resultado fue guardado en GitHub."
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo " VALIDACIÓN IPTV DE RAMA COMPLETADA"
+            echo "=========================================="
+            echo "La generación y las validaciones finalizaron sin publicar cambios."
+          else
+            echo " ACTUALIZACIÓN IPTV COMPLETADA"
+            echo "=========================================="
+            echo "La lista principal fue generada, verificada y guardada en GitHub."
+          fi
 
 
