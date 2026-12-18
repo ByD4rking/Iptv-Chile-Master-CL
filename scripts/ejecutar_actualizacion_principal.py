@@ -363,6 +363,13 @@ def main():
     # el orden de países después de esa restauración, como última operación
     # estructural antes del guard editorial.
     ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+    # La restauración por URL puede volver a unir bloques de una misma carpeta.
+    # Reagrupar una última vez garantiza que las familias nuevas queden al final
+    # y que las carpetas país no se fragmenten después de la sincronización.
+    ordered_lines = alimentador.agrupar_familias_por_categoria(
+        ordered_lines, original_lines
+    )
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
     ordered_lines = alimentador.ordenar_musica(ordered_lines)
 
     # Barrera fail-closed: solo se permiten altas y rotación de URLs.
