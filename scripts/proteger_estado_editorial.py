@@ -20,6 +20,16 @@ _PLUTO_SUFFIX_RE = re.compile(
 )
 _REGION_SUFFIX_RE = re.compile(r'\s*\|\s*(?:cl|co|do|chile)\s*$', re.I)
 _INVALID_IDS = {"", "-1", "0", "none", "null", "na", "n/a", "undefined"}
+_CATEGORY_ALIASES = {
+    "informativos": "noticieros",
+    "noticias": "noticieros",
+    "infantil": "infantiles",
+    "teen": "infantiles",
+    "documentales y cultura": "documentales",
+    "el salvador tcs": "el salvador",
+    "spain": "espana",
+    "brazil": "brasil",
+}
 
 
 def _normalizar(value):
@@ -38,6 +48,11 @@ def _normalizar(value):
         for char in value
     )
     return " ".join(value.split())
+
+
+def _categoria_canonica(value):
+    key = _normalizar(value)
+    return _CATEGORY_ALIASES.get(key, key)
 
 
 def _parsear(lineas):
@@ -63,7 +78,7 @@ def _parsear(lineas):
         category_match = _GROUP_RE.search(extinf)
         id_match = _ID_RE.search(extinf)
         category_raw = category_match.group(1).strip() if category_match else ""
-        category = _normalizar(category_raw)
+        category = _categoria_canonica(category_raw)
         channel_id = (id_match.group(1).strip().casefold() if id_match else "")
         if channel_id in _INVALID_IDS:
             channel_id = ""
@@ -115,7 +130,7 @@ def restaurar_categorias_historicas_por_url(lineas_anteriores, lineas_nuevas):
             categoria = next(iter(categorias))
             match = _GROUP_RE.search(extinf)
             actual = _normalizar(match.group(1) if match else "")
-            if actual != _normalizar(categoria):
+            if actual != _categoria_canonica(categoria):
                 if match:
                     salida[i] = _GROUP_RE.sub(
                         lambda _: f'group-title="{categoria}"', extinf, count=1
@@ -190,7 +205,7 @@ def validar_estado_editorial(lineas_anteriores, lineas_nuevas):
     # Verifica categoría y logos en cada pareja individual.
     for old_index, new_index in emparejados.items():
         old, new = anteriores[old_index], actuales[new_index]
-        if old["category"] != new["category"]:
+        if _categoria_canonica(old["category"]) != _categoria_canonica(new["category"]):
             raise RuntimeError(
                 "BLINDAJE EDITORIAL: se eliminó o cambió de categoría un canal existente: "
                 f"{old['name']} ({old['category']} -> {new['category']})."
