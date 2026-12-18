@@ -3266,11 +3266,18 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
             familias_originales[categoria].append(familia)
         identidades_originales[categoria].add(bloque["identidad"])
 
-    segmentos = []
+    # Consolidar cada categoría en un único bloque antes de ordenar familias.
+    # Una fuente puede insertar señales de un país entre dos segmentos del
+    # mismo país; procesar segmentos por separado adelanta esas altas y rompe
+    # el orden histórico de familias.
+    bloques_por_categoria = defaultdict(list)
+    orden_categorias = []
     for bloque in bloques:
-        if not segmentos or segmentos[-1][0]["categoria"] != bloque["categoria"]:
-            segmentos.append([])
-        segmentos[-1].append(bloque)
+        categoria = bloque["categoria"]
+        if categoria not in bloques_por_categoria:
+            orden_categorias.append(categoria)
+        bloques_por_categoria[categoria].append(bloque)
+    segmentos = [bloques_por_categoria[categoria] for categoria in orden_categorias]
 
     # Estas carpetas tienen un orden específico aplicado por otras reglas;
     # el agrupador debe respetarlo en vez de restaurar su orden histórico.
