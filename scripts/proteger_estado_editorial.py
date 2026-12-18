@@ -14,7 +14,8 @@ _ID_RE = re.compile(r'tvg-id="([^"]*)"', re.I)
 _GROUP_RE = re.compile(r'group-title="([^"]*)"', re.I)
 _OPTION_SUFFIX_RE = re.compile(
     r'\s*(?:\[\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\]|'
-    r'\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))
+    r'\(\s*(?:opc(?:i[oó]n)?\.?|option)\s*\d+\s*\))'
+)
 
 
 def _normalizar(value):
