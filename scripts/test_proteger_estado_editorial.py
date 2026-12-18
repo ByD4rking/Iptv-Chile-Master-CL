@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from proteger_estado_editorial import (
