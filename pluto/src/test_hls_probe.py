@@ -127,6 +127,32 @@ class PlutoSessionRefreshTests(unittest.TestCase):
         client.boot.assert_not_called()
 
 
+    def test_boot_rejects_a_token_with_less_than_the_safety_margin(self):
+        client = object.__new__(PlutoClient)
+        client.session_token = None
+        client.token_expiry = 0
+        client.stitcher_url = None
+        client.stitcher_params = ""
+        client.region = type("RegionStub", (), {
+            "country": "MX", "marketing_region": "MX", "language": "es-MX",
+            "forwarded_ip": "127.0.0.1", "code": "mx"
+        })()
+        client.client_id = "test-client"
+        client.session = type("SessionStub", (), {
+            "get": lambda self, *args, **kwargs: type("ResponseStub", (), {
+                "raise_for_status": lambda self: None,
+                "json": lambda self: {
+                    "sessionToken": "header.eyJleHAiOjE4MDAwMDAxMDB9.signature",
+                    "servers": {"stitcher": "https://stitcher.example"},
+                    "stitcherParams": ""
+                }
+            })()
+        })()
+        with patch("client.time.time", return_value=1_800_000_000):
+            with self.assertRaisesRegex(RuntimeError, "menos de"):
+                client.boot()
+
+
 class PublicationGuardTests(unittest.TestCase):
     def test_allows_preexisting_failures_without_new_regressions(self):
         result = health.publication_guard({
