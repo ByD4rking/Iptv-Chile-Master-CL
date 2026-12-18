@@ -274,7 +274,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             [*ap.FUENTES_PLUTO_REGIONALES[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO_REGIONALES[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
         )
 
-    def test_pluto_refresh_prefers_stable_mx_and_removes_only_expired_orphans(self):
+    def test_pluto_refresh_requires_fresh_tokens_and_never_drops_orphans(self):
         class Response:
             def __init__(self, text):
                 self.text = text
@@ -362,28 +362,19 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         original_minimos = ap.PLUTO_CATALOGO_MINIMOS
         ap.PLUTO_CATALOGO_MINIMOS = {fuente: 1 for fuente in sources}
         try:
-            result, stats = ap.reemplazar_pluto_tercero_por_propio(
-                lineas, Session(contents)
-            )
-            joined = "\n".join(result)
-            self.assertTrue(stats["catalogo_completo"])
-            self.assertEqual(stats["expirados_eliminados"], 2)
-            self.assertIn(f"https://jmp2.uk/plu-{latam_id}.m3u8", joined)
-            self.assertIn(f"https://jmp2.uk/plu-{mx_id}.m3u8", joined)
-            self.assertIn(f"https://jmp2.uk/plu-{br_id}.m3u8", joined)
-            self.assertNotIn("Canal retirado", joined)
-            self.assertNotIn("Canal MX solo interno", joined)
-            self.assertIn("Canal temporal aún vigente", joined)
-            self.assertIn("https://example.com/live.m3u8", joined)
-    
-            # Si falla una fuente, no se retiran canales sin reemplazo aunque su
-            # token esté vencido: se prioriza conservarlos hasta recuperar catálogo.
-            partial, partial_stats = ap.reemplazar_pluto_tercero_por_propio(
-                lineas, Session(contents, failing=sources[-1])
-            )
-            self.assertFalse(partial_stats["catalogo_completo"])
-            self.assertIn("Canal retirado", "\n".join(partial))
-            self.assertIn("Canal MX solo interno", "\n".join(partial))
+            # Aunque el catálogo esté completo, un canal sin identidad de
+            # reemplazo no se elimina ni conserva con su JWT anterior: se
+            # aborta la publicación y permanece intacta la última maestra.
+            with self.assertRaisesRegex(RuntimeError, "token nuevo y vigente"):
+                ap.reemplazar_pluto_tercero_por_propio(
+                    lineas, Session(contents)
+                )
+
+            # Con catálogo parcial se aplica la misma protección fail-closed.
+            with self.assertRaisesRegex(RuntimeError, "token nuevo y vigente"):
+                ap.reemplazar_pluto_tercero_por_propio(
+                    lineas, Session(contents, failing=sources[-1])
+                )
         finally:
             ap.PLUTO_CATALOGO_MINIMOS = original_minimos
 
