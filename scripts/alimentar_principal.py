@@ -197,7 +197,7 @@ def normalizar_extinf_linea(linea):
     """Corrige una coma omitida antes del nombre solo si el límite es inequívoco."""
     linea = str(linea or "").strip()
     if linea.upper().startswith("#EXTINF:") and "," not in linea:
-        match = re.match(r'^(#EXTINF:.*?"[^"]*")\s*(\S.*), linea)
+        match = re.match(r"^(#EXTINF:.*?\"[^\"]*\")\s*(\S.*)$", line)
         if match and match.group(2).strip():
             linea = f"{match.group(1)},{match.group(2).strip()}"
     return linea
