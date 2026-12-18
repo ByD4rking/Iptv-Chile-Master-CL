@@ -146,6 +146,50 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             ap.FUENTES_PLUTO = old_sources
             ap.FUENTE_PLUTO_COMPETENCIA = old_curated
 
+    def test_canonical_catalog_absence_never_deletes_historical_pluto_option(self):
+        canonical = "https://example.test/pluto_latam.m3u"
+        curated = "https://example.test/00_competencia.m3u"
+        channel_id = "604f8125c6669b00077f7699"
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def get(self, url, timeout=30):
+                if url == canonical:
+                    return Response(
+                        "#EXTM3U\\n"
+                        '#EXTINF:-1 tvg-id="aaaaaaaaaaaaaaaaaaaaaaaa" group-title="Competencia",Otro canal\\n'
+                        "https://jmp2.uk/plu-aaaaaaaaaaaaaaaaaaaaaaaa.m3u8\\n"
+                    )
+                if url == curated:
+                    return Response("#EXTM3U\\n")
+                raise AssertionError(url)
+
+        old_canonical = ap.FUENTE_PLUTO_CANONICA
+        old_curated = ap.FUENTE_PLUTO_COMPETENCIA
+        try:
+            ap.FUENTE_PLUTO_CANONICA = canonical
+            ap.FUENTE_PLUTO_COMPETENCIA = curated
+            original = [
+                "#EXTM3U",
+                f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Competencia",Wipe Out [Opción 3]',
+                f"https://jmp2.uk/plu-{channel_id}.m3u8",
+            ]
+            result, removed, moved = ap.limpiar_pluto_categorias_canonicas(
+                original, Session()
+            )
+            self.assertIn(f"https://jmp2.uk/plu-{channel_id}.m3u8", result)
+            self.assertEqual(removed, 0)
+            self.assertEqual(moved, 0)
+        finally:
+            ap.FUENTE_PLUTO_CANONICA = old_canonical
+            ap.FUENTE_PLUTO_COMPETENCIA = old_curated
+
     def test_curated_competition_ids_survive_latam_canonical_cleanup(self):
         channel_id = "6a30478d0be0264f4a4e227c"
         latam = "https://example.test/pluto_latam.m3u"
