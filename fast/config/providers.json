@@ -1,14 +1,16 @@
 {
+  "schema_version": 1,
+  "default_region": "CL",
   "providers": [
-    {"id": "samsung", "name": "Samsung TV Plus", "enabled": false},
-    {"id": "plex", "name": "Plex", "enabled": false},
-    {"id": "roku", "name": "Roku Channel", "enabled": false},
-    {"id": "xumo", "name": "Xumo Play", "enabled": false},
-    {"id": "lg", "name": "LG Channels", "enabled": false},
-    {"id": "vizio", "name": "Vizio WatchFree+", "enabled": false},
-    {"id": "tcl", "name": "TCL TV+", "enabled": false},
-    {"id": "whale", "name": "Whale TV+", "enabled": false},
-    {"id": "stirr", "name": "STIRR", "enabled": false},
-    {"id": "tubi", "name": "Tubi", "enabled": false}
+    {"id": "samsung", "name": "Samsung TV Plus", "enabled": false, "status": "research", "regions": ["CL"]},
+    {"id": "plex", "name": "Plex Free Live TV", "enabled": false, "status": "catalog_only", "regions": ["CL"]},
+    {"id": "roku", "name": "The Roku Channel", "enabled": false, "status": "region_unverified", "regions": []},
+    {"id": "xumo", "name": "Xumo Play", "enabled": false, "status": "region_unverified", "regions": []},
+    {"id": "lg", "name": "LG Channels", "enabled": false, "status": "region_confirmed_catalog_unverified", "regions": ["CL"]},
+    {"id": "vizio", "name": "Vizio WatchFree+", "enabled": false, "status": "region_unverified", "regions": []},
+    {"id": "tcl", "name": "TCL TV+", "enabled": false, "status": "region_unverified", "regions": []},
+    {"id": "whale", "name": "Whale TV+", "enabled": false, "status": "region_unverified", "regions": []},
+    {"id": "stirr", "name": "STIRR", "enabled": false, "status": "region_unverified", "regions": []},
+    {"id": "tubi", "name": "Tubi", "enabled": false, "status": "region_unverified", "regions": []}
   ]
 }
