@@ -31,6 +31,10 @@ jobs:
           python-version: "3.12"
       - name: Validar sintaxis
         run: python -m py_compile scripts/m3u_structure.py scripts/auditar_fuentes.py scripts/test_m3u_structure.py scripts/validar_orden_carpetas.py scripts/test_orden_carpetas.py scripts/orden_editorial.py
+      - name: Instalar dependencias de pruebas
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install requests
       - name: Pruebas de estructura M3U
         run: python -m unittest discover -s scripts -p 'test_m3u_structure.py' -v
       - name: Pruebas de orden editorial de carpetas
