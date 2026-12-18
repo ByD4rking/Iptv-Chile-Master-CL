@@ -11,7 +11,7 @@ ALLOWED_STREAM_SCHEMES = {
 
 
 def normalize_m3u_bytes(data: bytes) -> bytes:
-    """Normaliza solo BOM, saltos de línea y espacios periféricos; no inventa datos."""
+    """Normaliza BOM y saltos; repara solo EXTINF con límite inequívoco."""
     if not data:
         return data
     try:
@@ -19,14 +19,21 @@ def normalize_m3u_bytes(data: bytes) -> bytes:
     except UnicodeDecodeError as exc:
         raise ValueError("la fuente no contiene UTF-8 válido") from exc
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    lines = [line.strip() for line in text.split("\n")]
-    while lines and not lines[0]:
-        lines.pop(0)
-    while lines and not lines[-1]:
-        lines.pop()
-    if not lines:
+    repaired = []
+    for raw in text.split("\n"):
+        line = raw.strip()
+        if line.upper().startswith("#EXTINF:") and "," not in line:
+            match = re.match(r'^(#EXTINF:.*"[^"]*")\s*(\S.*)$', line)
+            if match and match.group(2).strip():
+                line = f"{match.group(1)},{match.group(2).strip()}"
+        repaired.append(line)
+    while repaired and not repaired[0]:
+        repaired.pop(0)
+    while repaired and not repaired[-1]:
+        repaired.pop()
+    if not repaired:
         return b""
-    return ("\n".join(lines) + "\n").encode("utf-8")
+    return ("\n".join(repaired) + "\n").encode("utf-8")
 
 
 def _safe_source_label(source: str) -> str:
@@ -39,16 +46,16 @@ def _safe_source_label(source: str) -> str:
         pass
     return str(source).rsplit("/", 1)[-1][:80] or "fuente"
 
-def validate_m3u_bytes(data: bytes, source: str = "fuente") -> int:
-    """Valida cabecera y pares EXTINF/URI; devuelve el número de canales válidos.
 
-    No intenta reparar HTML, respuestas parciales ni URLs. Ante ambigüedad falla
-    de forma cerrada para impedir que una fuente inválida alimente una playlist.
-    """
+def validate_m3u_bytes(data: bytes, source: str = "fuente") -> int:
+    """Valida cabecera y pares EXTINF/URI; devuelve el número de canales válidos."""
     source_label = _safe_source_label(source)
     if not data or not data.strip():
         raise ValueError(f"{source_label}: respuesta vacía")
-    text = data.decode("utf-8-sig", errors="replace")
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{source_label}: la fuente no contiene UTF-8 válido") from exc
     lowered = text[:4096].casefold()
     if "<!doctype html" in lowered or "<html" in lowered or "<body" in lowered:
         raise ValueError(f"{source_label}: el servidor devolvió HTML, no una playlist M3U")
@@ -79,8 +86,7 @@ def validate_m3u_bytes(data: bytes, source: str = "fuente") -> int:
             raise ValueError(f"{source_label}: contenido suelto no asociado a #EXTINF: {line[:120]}")
         uri = re.match(r"^([a-z][a-z0-9+.-]*)://([^\s]+)$", line, re.I)
         try:
-            parsed_uri = urlsplit(line)
-            valid_authority = bool(parsed_uri.hostname)
+            valid_authority = bool(urlsplit(line).hostname)
         except ValueError:
             valid_authority = False
         if not uri or uri.group(1).casefold() not in ALLOWED_STREAM_SCHEMES or not valid_authority:

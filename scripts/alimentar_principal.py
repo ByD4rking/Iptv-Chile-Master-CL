@@ -193,33 +193,14 @@ def extraer_categoria(linea):
     m = re.search(r'group-title="([^"]*)"', linea, re.I)
     return m.group(1).strip() if m else ""
 
-def extraer_nombre(linea):
-    return linea.split(",", 1)[1].strip() if "," in linea else ""
-
-def parsear_m3u(texto):
-    resultado = []
-    actual = None
-    for linea in texto.splitlines():
-        linea = linea.strip()
-        if not linea:
-            continue
-        if linea.startswith("#EXTINF"):
-            actual = {
-                "extinf": linea,
-                "nombre": extraer_nombre(linea),
-                "categoria": extraer_categoria(linea),
-                "extras": [],
-            }
-        elif linea.startswith("#") and actual:
-            # Conserva metadatos del canal fuente, por ejemplo
-            # #EXTVLCOPT, #KODIPROP, #EXTGRP u otras directivas.
-            actual["extras"].append(linea)
-        elif not linea.startswith("#") and url_es_valida(linea) and actual:
-            actual["url"] = linea
-            resultado.append(actual)
-            actual = None
-    return resultado
-
+def normalizar_extinf_linea(linea):
+    """Corrige una coma omitida antes del nombre solo si el límite es inequívoco."""
+    linea = str(linea or "").strip()
+    if linea.upper().startswith("#EXTINF:") and "," not in linea:
+        match = re.match(r'^(#EXTINF:.*"[^"]*")\s*(\S.*)$', linea)
+        if match and match.group(2).strip():
+            linea = f"{match.group(1)},{match.group(2).strip()}"
+    return linea
 def reemplazar_categoria(extinf, destino):
     if re.search(r'group-title="[^"]*"', extinf, re.I):
         return re.sub(
@@ -584,7 +565,18 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
 # Identidades editoriales protegidas. Esta lista es la única fuente de verdad
 # para los clasificadores del alimentador y la sincronización incremental.
 CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
+    "americanninjawarrior",
+    "ninjawarrior",
+    "plutotvcompetencias",
+    "wipeout",
     "survivormexico",
+    "desafiosuperhumanos",
+    "americangladiators",
+    "sharktankmexico",
+    "minutoparaganar",
+    "escapeperfecto",
+    "monsterjam",
+    "wwenxt",
     "dogelcazarrecompensas",
     "masterchef",
     "hellskitchen",
@@ -594,8 +586,12 @@ CLAVES_CANALES_COMPETENCIA_PROTEGIDOS = (
 
 
 def es_canal_competencia_protegido(nombre):
-    """Reconoce variantes de nombre/opción sin depender de la categoría fuente."""
+    """Reconoce franquicias de Competencia sin absorber señales regionales de Brasil."""
     nombre_clave = re.sub(r"[^a-z0-9]+", "", normalizar(nombre or ""))
+    # MasterChef Brasil Profissionais y Mais MasterChef Brasil son señales
+    # regionales brasileñas: su carpeta Brasil se conserva, no se reclasifican.
+    if "masterchef" in nombre_clave and ("brasil" in nombre_clave or "brazil" in nombre_clave):
+        return False
     return bool(nombre_clave) and any(
         clave in nombre_clave for clave in CLAVES_CANALES_COMPETENCIA_PROTEGIDOS
     )
@@ -1428,9 +1424,11 @@ def jwt_necesita_renovacion_en_url(url, margen_segundos=5 * 60 * 60, ahora=None)
 
 def reemplazar_pluto_tercero_por_propio(lineas, session):
     """
-    Renueva las URLs Pluto con LATAM > ES > MX.
-    Si un JWT expiró y no existe en ningún catálogo completo, retira ese canal
-    obsoleto. Si alguna fuente falla, conserva los canales sin correspondencia.
+    Renueva TODAS las URLs Pluto con JWT en cada ejecución, aunque el token
+    actual todavía tenga vigencia. Prioridad LATAM > ES > MX.
+    Si no se obtiene un JWT nuevo y vigente para cualquier señal tokenizada,
+    aborta la actualización completa: no publica tokens antiguos ni elimina
+    canales por ausencia temporal en el catálogo.
     Todo lo que no sea Pluto se conserva exactamente.
     """
     por_id, por_nombre, por_region, errores_catalogo, catalogo_completo = (
@@ -1484,10 +1482,9 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             i = j
             continue
 
-        # No conservar un JWT propio solo porque aún no está próximo a vencer.
-        # Cada ejecución de Pluto obtiene un catálogo recién generado con una
-        # sesión nueva; reemplazar también las URLs propias fuerza la rotación
-        # preventiva y evita depender del siguiente ciclo para evitar cortes.
+        # Rotación obligatoria en CADA Action: no se conserva ningún JWT,
+        # aunque todavía esté vigente. Se exige una URL recién obtenida del
+        # catálogo actual para evitar cortes y no depender de su expiración.
 
         m_id = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
         tvg_id = m_id.group(1).strip().lower() if m_id else ""
@@ -1523,21 +1520,16 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             reemplazo = None
 
         if reemplazo is None:
-            # Solo se retiran canales expirados de regiones efectivamente
-            # cubiertas por los catálogos cargados. BR/US u otras regiones no
-            # incluidas nunca se consideran ausentes por una falsa cobertura.
-            if (
-                catalogo_completo
-                and region in por_region
-                and jwt_expirado_en_url(url)
-            ):
-                expirados_eliminados += 1
-                i = j
-                continue
-            conservados_sin_reemplazo += 1
-            salida.extend(bloque)
-            i = j
-            continue
+            # Regla fail-closed global: ninguna Action conserva JWT antiguos,
+            # ni siquiera si aún no vencen. Tampoco se elimina el canal.
+            # Se cancela la publicación completa y permanece intacta la última
+            # M3U válida hasta recuperar un token nuevo para esa identidad.
+            raise RuntimeError(
+                "Renovación Pluto bloqueada: "
+                f"{nombre!r} ({region or 'mercado sin country'}) no tiene "
+                "un token nuevo y vigente en el catálogo actual. "
+                "Se conserva el canal y se aborta la publicación completa."
+            )
 
         salida.extend(bloque[:-1])
         salida.append(reemplazo["url"].strip())
@@ -2209,8 +2201,8 @@ CATEGORIAS_CANONICAS = {
 }
 
 
-def limpiar_pluto_categorias_canonicas(lineas, session):
-    """Alinea Retro/Paranormal con LATAM y Competencia con la fuente curada."""
+def limpiar_pluto_categorias_canonicas(lineas, session, identidades_protegidas=None):
+    """Alinea categorías canónicas sin borrar señales históricas protegidas."""
     try:
         r = session.get(FUENTE_PLUTO_CANONICA, timeout=30)
         r.raise_for_status()
@@ -2219,6 +2211,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
         print(f"  -> AVISO: no se pudo consultar Pluto LATAM para la limpieza canónica: {e}")
         return lineas, 0, 0
 
+    identidades_protegidas = set(identidades_protegidas or ())
     canonicos = {}
     for canal in fuente:
         cat = normalizar(canal.get("categoria", ""))
@@ -2251,6 +2244,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
     salida = []
     eliminados = 0
     movidos = 0
+    preservados_sin_catalogo = 0
     i = 0
 
     while i < len(lineas):
@@ -2276,7 +2270,15 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
             identidad = identidad_pluto(extinf, lineas[j].strip())
             destino = canonicos.get(identidad)
             if not destino:
-                eliminados += 1
+                if identidad in identidades_protegidas:
+                    # Una fuente canónica incompleta no puede borrar una entrada
+                    # que ya estaba publicada en la maestra de referencia.
+                    preservados_sin_catalogo += 1
+                    salida.extend(bloque)
+                else:
+                    # Las altas nuevas no autorizadas siguen sujetas a la
+                    # limpieza canónica; no se relaja el filtro general.
+                    eliminados += 1
                 i = j + 1
                 continue
             if normalizar(extraer_categoria(extinf)) != normalizar(destino):
@@ -2286,6 +2288,11 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
         salida.extend(bloque)
         i = j + 1
 
+    if preservados_sin_catalogo:
+        print(
+            "[PLUTO CANÓNICO] Señales históricas conservadas por ausencia "
+            f"en el catálogo actual: {preservados_sin_catalogo}."
+        )
     return salida, eliminados, movidos
 
 
@@ -3077,10 +3084,21 @@ def restaurar_orden_original_por_categoria(lineas, lineas_anteriores, categorias
 def clave_familia_canal(nombre):
     """Identifica familias conocidas sin fusionar canales por prefijos genéricos."""
     texto = normalizar(nombre)
-    texto = re.sub(r"\s*(?:\[|\()\s*(?:opc(?:ion)?|option)\.?\s*\d+\s*(?:\]|\))$", "", texto)
-    texto = re.sub(r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p|geo)$", "", texto)
-    # Las etiquetas regionales son metadatos del nombre, no una familia distinta.
-    texto = re.sub(r"\s*\|\s*(?:cl|co|do|chile)$", "", texto)
+    anterior = None
+    while texto != anterior:
+        anterior = texto
+        # Acepta OPCIÓN 3 con o sin corchetes y también cuando la resolución
+        # aparece después: "Monster Jam [OPCIÓN 3] (720p)".
+        texto = re.sub(
+            r"\s*(?:\[|\()?\s*(?:opc(?:ion)?|option)\.?\s*\d+\s*(?:\]|\))?\s*$",
+            "",
+            texto,
+        )
+        texto = re.sub(r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p|geo)$", "", texto)
+        texto = re.sub(r"\s*\|\s*(?:cl|co|do|chile)$", "", texto)
+    # "Wipeout" y "Wipe Out" son variantes del mismo programa.
+    if texto.replace(" ", "") == "wipeout":
+        return "familia:wipe out"
     if not texto:
         return ""
 
@@ -3184,8 +3202,15 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 # "Opción" queden fuera de la identidad y se ordenen antes
                 # de la señal base al insertar alternativas nuevas.
                 nombre_opcion = normalizar(nombre)
+                # Quitar resolución antes de leer el número de opción.
+                nombre_opcion = re.sub(
+                    r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p)$",
+                    "",
+                    nombre_opcion,
+                    flags=re.I,
+                )
                 m_opcion = re.search(
-                    r"(?:\[|\()\s*(?:opcion|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
+                    r"(?:\[|\()?\s*(?:opcion|opc|option)\.?\s*(\d+)\s*(?:\]|\))?\s*$",
                     nombre_opcion,
                     re.I,
                 )
@@ -3222,11 +3247,18 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
             familias_originales[categoria].append(familia)
         identidades_originales[categoria].add(bloque["identidad"])
 
-    segmentos = []
+    # Consolidar cada categoría en un único bloque antes de ordenar familias.
+    # Una fuente puede insertar señales de un país entre dos segmentos del
+    # mismo país; procesar segmentos por separado adelanta esas altas y rompe
+    # el orden histórico de familias.
+    bloques_por_categoria = defaultdict(list)
+    orden_categorias = []
     for bloque in bloques:
-        if not segmentos or segmentos[-1][0]["categoria"] != bloque["categoria"]:
-            segmentos.append([])
-        segmentos[-1].append(bloque)
+        categoria = bloque["categoria"]
+        if categoria not in bloques_por_categoria:
+            orden_categorias.append(categoria)
+        bloques_por_categoria[categoria].append(bloque)
+    segmentos = [bloques_por_categoria[categoria] for categoria in orden_categorias]
 
     # Estas carpetas tienen un orden específico aplicado por otras reglas;
     # el agrupador debe respetarlo en vez de restaurar su orden histórico.
@@ -3234,9 +3266,9 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
         normalizar("Entretenimiento"),
         normalizar("Anime"),
         normalizar("Noticieros"),
-        normalizar("Competencia"),
-        # Estas dos carpetas tienen orden editorial manual por franquicias.
-        # No restaurar su secuencia histórica al regenerar la lista.
+        # Las carpetas premium tienen orden editorial manual por franquicias.
+        # Competencia usa el orden histórico de familias de la maestra y agrega
+        # las familias nuevas al final, sin reordenar opciones de una familia.
         normalizar("Entretenimiento Premium"),
         normalizar("Películas Premium"),
     }
@@ -4507,6 +4539,62 @@ def ordenar_anime_alfabeticamente(lineas):
         salida.extend(elegido["lineas"])
     return salida
 
+def ordenar_musica(lineas):
+    """Ordena Música por bloques MTV -> TotalMusic -> Vevo y conserva el resto."""
+    indices = [i for i, line in enumerate(lineas) if line.startswith("#EXTINF")]
+    if not indices:
+        return list(lineas)
+
+    prefijo = list(lineas[:indices[0]])
+    bloques = []
+    for position, start in enumerate(indices):
+        end = indices[position + 1] if position + 1 < len(indices) else len(lineas)
+        bloque = list(lineas[start:end])
+        extinf = bloque[0]
+        categoria = normalizar(extraer_categoria(extinf))
+        nombre = normalizar(extraer_nombre(extinf))
+        if categoria == normalizar("Música"):
+            if nombre == "mtv" or nombre.startswith("mtv "):
+                prioridad = 0
+            elif nombre.startswith(("totalmusic", "total music")):
+                prioridad = 1
+            elif nombre.startswith("vevo"):
+                prioridad = 2
+            else:
+                prioridad = 3
+        else:
+            prioridad = None
+        bloques.append({
+            "categoria": categoria,
+            "prioridad": prioridad,
+            "nombre": nombre,
+            "lineas": bloque,
+        })
+
+    indices_musica = [
+        index for index, bloque in enumerate(bloques)
+        if bloque["categoria"] == normalizar("Música")
+    ]
+    if len(indices_musica) < 2:
+        return list(lineas)
+
+    musica = [bloques[index] for index in indices_musica]
+    # El sort es estable: conserva el orden original dentro de cada prioridad.
+    musica.sort(key=lambda bloque: bloque["prioridad"])
+
+    salida = list(prefijo)
+    insertado = False
+    for bloque in bloques:
+        if bloque["categoria"] == normalizar("Música"):
+            if not insertado:
+                for item in musica:
+                    salida.extend(item["lineas"])
+                insertado = True
+            continue
+        salida.extend(bloque["lineas"])
+    return salida
+
+
 def mover_paises_al_final(lineas):
     """Deja CHILE primero y todas las carpetas-país al final.
 
@@ -4715,6 +4803,39 @@ def reordenar_canales_especiales(lineas):
     return salida
 
 
+def extraer_nombre(linea):
+    """Obtiene el nombre del canal desde una línea EXTINF normalizada."""
+    linea = normalizar_extinf_linea(linea)
+    return linea.split(",", 1)[1].strip() if "," in linea else ""
+
+
+def parsear_m3u(texto):
+    """Parsea entradas M3U y conserva directivas asociadas a cada canal."""
+    resultado = []
+    actual = None
+    for linea in str(texto or "").splitlines():
+        linea = linea.strip()
+        if not linea:
+            continue
+        if linea.upper().startswith("#EXTINF"):
+            if actual and actual.get("url"):
+                resultado.append(actual)
+            linea = normalizar_extinf_linea(linea)
+            actual = {
+                "extinf": linea,
+                "nombre": extraer_nombre(linea),
+                "categoria": extraer_categoria(linea),
+                "extras": [],
+            }
+        elif linea.startswith("#") and actual:
+            actual["extras"].append(linea)
+        elif not linea.startswith("#") and url_es_valida(linea) and actual:
+            actual["url"] = linea
+            resultado.append(actual)
+            actual = None
+    return resultado
+
+
 def main():
     print("=" * 72)
     print("        ALIMENTADOR / COMPLEMENTADOR DE LA PRINCIPAL")
@@ -4779,7 +4900,15 @@ def main():
         lineas,
         pluto_canonicos_eliminados,
         pluto_canonicos_movidos,
-    ) = limpiar_pluto_categorias_canonicas(lineas, session)
+    ) = limpiar_pluto_categorias_canonicas(
+        lineas,
+        session,
+        identidades_protegidas={
+            identidad_pluto(canal.get("extinf", ""), canal.get("url", ""))
+            for canal in parsear_m3u("\n".join(lineas))
+            if es_url_pluto(canal.get("url", ""))
+        },
+    )
 
     # 6) Limpieza de TOTAL, OTROS y categoría vacía.
     lineas, limpieza = limpiar_total_otros_y_sin_nombre(lineas)

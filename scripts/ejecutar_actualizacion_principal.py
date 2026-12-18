@@ -18,6 +18,11 @@ from blindajes_principal import (
     validar_logos_tvn_autorizados,
     validar_logos_chile_tv,
 )
+from proteger_estado_editorial import (
+    restaurar_categorias_historicas_por_url,
+    validar_estado_editorial,
+)
+
 from sincronizar_complementos import (
     _group_and_label_alternatives,
     _prioritize_infantiles,
@@ -255,12 +260,9 @@ def main():
         url = linea.strip()
         if "jwt=" not in url.lower() or not alimentador.es_url_pluto(url):
             continue
-        country_match = re.search(r"(?:[?&])country=([A-Za-z]{2})", url, re.I)
-        # Bloquear JWT vencidos o próximos a vencer en mercados cubiertos
-        # por los catálogos: LATAM (MX/CL), España y Brasil. Mercados ajenos
-        # al catálogo se preservan para no borrar canales históricos.
-        if country_match and country_match.group(1).lower() not in {"mx", "cl", "es", "br"}:
-            continue
+        # La barrera es global: ningún mercado puede publicar un JWT
+        # vencido o dentro de las 5 horas preventivas, aunque su catálogo
+        # regional no esté disponible.
         if alimentador.jwt_necesita_renovacion_en_url(url):
             jwt_pendientes.append(url)
     if jwt_pendientes:
@@ -309,11 +311,30 @@ def main():
             "[ORQUESTADOR] Orden especial WEST/Zoom restaurado: "
             f"{zoom_reubicados} bloques de Zoom Tecnológico reubicados."
         )
+    # La renovación Pluto terminal puede reincorporar canales regionales
+    # después del primer ordenamiento de países. Reaplicar aquí el bloque
+    # de países para que España y el resto permanezcan al final de la maestra.
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+
     inventario_pluto_final = alimentador.auditar_urls_pluto(ordered_lines)
     if inventario_pluto_final["urls_exactas_duplicadas"]:
         raise RuntimeError(
             "La principal conserva "
             f"{inventario_pluto_final['urls_exactas_duplicadas']} URLs exactas duplicadas tras la limpieza."
+        )
+    jwt_bloqueantes = (
+        inventario_pluto_final["jwt_expirados"]
+        + inventario_pluto_final["jwt_por_vencer_5h"]
+        + inventario_pluto_final["jwt_no_decodificables"]
+    )
+    if jwt_bloqueantes:
+        raise RuntimeError(
+            "La principal no se publica: la auditoría final detectó "
+            f"{inventario_pluto_final['jwt_expirados']} JWT vencidos, "
+            f"{inventario_pluto_final['jwt_por_vencer_5h']} por vencer en menos "
+            "de 5 horas y "
+            f"{inventario_pluto_final['jwt_no_decodificables']} JWT inválidos "
+            "o no decodificables. Se conserva la última lista válida."
         )
     print("[ORQUESTADOR] Inventario Pluto final validado:", inventario_pluto_final)
 
@@ -328,6 +349,51 @@ def main():
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
+
+    # Restaurar la categoría histórica cuando una URL existente fue movida
+    # accidentalmente por una fuente o por la reconciliación. Las URLs que
+    # aparecen históricamente en más de una carpeta se dejan intactas.
+    ordered_lines, category_restore_stats = restaurar_categorias_historicas_por_url(
+        original_lines, ordered_lines
+    )
+    print("[ORQUESTADOR] Restauración de categorías históricas:", category_restore_stats)
+
+    # Al devolver alternativas a sus carpetas históricas, algunas numeraciones
+    # globales pueden quedar discontinuas (p. ej. opción 1 y opción 4). Reagrupar
+    # por categoría vuelve a numerarlas localmente sin tocar URL ni logos.
+    ordered_lines = alimentador.agrupar_alternativas_por_identidad(ordered_lines)
+
+    # La restauración anterior puede devolver a su carpeta histórica señales
+    # regionales que habían sido movidas durante una reconciliación. Aplicar
+    # el orden de países después de esa restauración, como última operación
+    # estructural antes del guard editorial.
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+    # La restauración por URL puede volver a unir bloques de una misma carpeta.
+    # Reagrupar una última vez garantiza que las familias nuevas queden al final
+    # y que las carpetas país no se fragmenten después de la sincronización.
+    ordered_lines = alimentador.agrupar_familias_por_categoria(
+        ordered_lines, original_lines
+    )
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+    ordered_lines = alimentador.ordenar_anime_alfabeticamente(ordered_lines)
+    ordered_lines, zoom_final_reubicados = alimentador.ordenar_zoom_despues_de_west(
+        ordered_lines
+    )
+    ordered_lines, entretenimiento_final_stats = alimentador.ordenar_entretenimiento(
+        ordered_lines
+    )
+    print(
+        "[ORQUESTADOR] Orden editorial final tras restaurar categorías:",
+        {"zoom_reubicados": zoom_final_reubicados, **entretenimiento_final_stats},
+    )
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+    ordered_lines = alimentador.ordenar_musica(ordered_lines)
+
+    # Barrera fail-closed: solo se permiten altas y rotación de URLs.
+    # Ningún canal histórico puede desaparecer, cambiar de categoría/logo
+    # ni alterar su orden relativo. Si falla, no se escribe la nueva maestra.
+    editorial_stats = validar_estado_editorial(original_lines, ordered_lines)
+    print("[ORQUESTADOR] Blindaje editorial integral validado:", editorial_stats)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
