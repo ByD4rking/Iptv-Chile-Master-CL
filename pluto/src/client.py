@@ -204,9 +204,10 @@ class PlutoClient:
             )
 
         expiry = self._token_expiry(token)
-        if expiry <= int(time.time()):
+        if expiry <= int(time.time()) + TOKEN_REFRESH_MARGIN_SECONDS:
             raise RuntimeError(
-                "Pluto devolvió un JWT sin exp verificable o ya vencido; "
+                "Pluto devolvió un JWT sin exp verificable o con menos de "
+                f"{TOKEN_REFRESH_MARGIN_SECONDS} segundos de vigencia; "
                 "se rechaza la sesión y no se publicarán URLs con ese token."
             )
 
