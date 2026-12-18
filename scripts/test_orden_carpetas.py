@@ -84,7 +84,7 @@ class CategoryOrderTests(unittest.TestCase):
             ])
 
         corrected = ordenar_categorias_definitivo(lines)
-        corrected_groups = list(dict.fromkeys(extract_groups("\\n".join(corrected))))
+        corrected_groups = list(dict.fromkeys(extract_groups("\n".join(corrected))))
         self.assertLess(corrected_groups.index("Películas"), corrected_groups.index("Deportes"))
         self.assertEqual(validate_groups(corrected_groups), [])
 
