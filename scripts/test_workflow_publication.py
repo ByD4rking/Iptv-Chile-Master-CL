@@ -17,9 +17,18 @@ class WorkflowPublicationTests(unittest.TestCase):
             self.assertIn("  queue: max", workflow)
             self.assertIn("  cancel-in-progress: false", workflow)
 
-    def test_both_workflows_checkout_current_main(self):
-        for workflow in (self.updater, self.pluto):
-            self.assertIn("          ref: main", workflow)
+    def test_production_pluto_checkout_remains_on_main_and_principal_tests_proposed_ref(self):
+        self.assertIn("          ref: main", self.pluto)
+        self.assertIn(
+            "          ref: ${{ github.event.pull_request.head.sha || github.ref }}",
+            self.updater,
+        )
+
+    def test_branch_validation_never_publishes_to_main(self):
+        self.assertIn(
+            "if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'",
+            self.updater,
+        )
 
     def test_pluto_hourly_schedule_is_preserved(self):
         self.assertIn('    - cron: "0 * * * *"', self.pluto)
