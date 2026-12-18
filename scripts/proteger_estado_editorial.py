@@ -20,6 +20,11 @@ _PLUTO_SUFFIX_RE = re.compile(
 )
 _REGION_SUFFIX_RE = re.compile(r'\s*\|\s*(?:cl|co|do|chile)\s*$', re.I)
 _INVALID_IDS = {"", "-1", "0", "none", "null", "na", "n/a", "undefined"}
+_CATEGORIAS_CON_ORDEN_AUTOMATICO = {
+    "entretenimiento",
+    "anime",
+    "noticieros",
+}
 _CATEGORY_ALIASES = {
     "informativos": "noticieros",
     "noticias": "noticieros",
@@ -232,6 +237,12 @@ def validar_estado_editorial(lineas_anteriores, lineas_nuevas):
     for old_index, old in enumerate(anteriores):
         old_by_category[old["category"]].append((old_index, emparejados[old_index]))
     for category, pairs in old_by_category.items():
+        # Estas carpetas tienen orden editorial propio aplicado por el
+        # orquestador (Entretenimiento, Anime alfabético y Noticieros).
+        # El guard sigue exigiendo presencia, categoría y logo; solo deja
+        # que sus reglas específicas determinen la secuencia interna.
+        if category in _CATEGORIAS_CON_ORDEN_AUTOMATICO:
+            continue
         current_positions = [new_index for _, new_index in pairs]
         if current_positions != sorted(current_positions):
             raise RuntimeError(
