@@ -6,6 +6,7 @@ from proteger_estado_editorial import (
 )
 from alimentar_principal import (
     agrupar_familias_por_categoria,
+    clave_familia_canal,
     es_canal_competencia_protegido,
 )
 
@@ -155,6 +156,20 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         self.assertIn('group-title="Paraguay"', extinf)
         self.assertEqual(stats["categorias_restauradas_por_url"], 1)
         validar_estado_editorial(old, restored)
+
+    def test_competencia_family_key_normalizes_option_resolution_and_wipeout_alias(self):
+        self.assertEqual(
+            clave_familia_canal("Monster Jam [OPCIÓN 3] (720p)"),
+            clave_familia_canal("Monster Jam"),
+        )
+        self.assertEqual(
+            clave_familia_canal("American Gladiators OPCIÓN 3"),
+            clave_familia_canal("American Gladiators"),
+        )
+        self.assertEqual(
+            clave_familia_canal("Wipeout [Opción 3]"),
+            clave_familia_canal("Wipe Out"),
+        )
 
     def test_competencia_restores_historical_family_order(self):
         original = m3u(
