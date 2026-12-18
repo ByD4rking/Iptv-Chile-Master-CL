@@ -5589,6 +5589,9 @@ def main():
             f"{competencia_reparados_final} entradas corregidas al finalizar."
         )
     validar_categoria_competencia_protegida(lineas)
+    errores_orden_competencia = validate_competition_order("\n".join(lineas))
+    if errores_orden_competencia:
+        raise RuntimeError("BLINDAJE DE ORDEN COMPETENCIA FALLIDO: " + " | ".join(errores_orden_competencia))
 
     texto_final = "\n".join(lineas)
     if not texto_final.endswith("\n"):
