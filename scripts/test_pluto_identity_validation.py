@@ -131,16 +131,16 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         extinf = '#EXTINF:-1 tvg-id="br.channel" group-title="Brasil",Canal Brasil'
         catalog = ({}, {}, {"latam": {}, "es": {}, "mx": {}}, 0, True)
         with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog), \
-             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True):
-            with self.assertRaisesRegex(RuntimeError, "no tiene un reemplazo vigente"):
+             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "token nuevo y vigente"):
                 reemplazar_pluto_tercero_por_propio(
                     ["#EXTM3U", extinf, old_url],
                     session=None,
                 )
 
-    def test_expiring_url_without_replacement_aborts_even_when_catalog_is_incomplete(self):
+    def test_valid_jwt_without_fresh_replacement_also_aborts_when_catalog_is_incomplete(self):
         old_url = (
-            "https://service.example/channel/abcdef0123456789abcdef0123/"
+            "https://service.pluto.tv/channel/abcdef0123456789abcdef0123/"
             "master.m3u8?country=US&jwt=old"
         )
         extinf = '#EXTINF:-1 tvg-id="us.channel" group-title="Entretenimiento",Canal USA'
@@ -269,7 +269,7 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertIn(channel_id, por_id)
         self.assertIn(channel_id, por_region["cl"])
 
-    def test_expired_chile_jwt_orphan_is_removed_only_with_complete_coverage(self):
+    def test_expired_chile_jwt_orphan_is_preserved_and_publication_aborts(self):
         old_url = (
             "https://service.pluto.tv/channel/"
             "abcdef0123456789abcdef0123/master.m3u8?country=CL&jwt=old"
@@ -284,12 +284,11 @@ class PlutoIdentityValidationTests(unittest.TestCase):
             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True),
             patch("alimentar_principal.jwt_expirado_en_url", return_value=True),
         ):
-            result, stats = reemplazar_pluto_tercero_por_propio(
-                ["#EXTM3U", extinf, old_url],
-                session=None,
-            )
-        self.assertNotIn(old_url, result)
-        self.assertEqual(stats["expirados_eliminados"], 1)
+            with self.assertRaisesRegex(RuntimeError, "conserva el canal"):
+                reemplazar_pluto_tercero_por_propio(
+                    ["#EXTM3U", extinf, old_url],
+                    session=None,
+                )
 
 
 
