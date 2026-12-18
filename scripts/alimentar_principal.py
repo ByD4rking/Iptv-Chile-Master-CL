@@ -2251,6 +2251,7 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
     salida = []
     eliminados = 0
     movidos = 0
+    preservados_sin_catalogo = 0
     i = 0
 
     while i < len(lineas):
@@ -2276,7 +2277,11 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
             identidad = identidad_pluto(extinf, lineas[j].strip())
             destino = canonicos.get(identidad)
             if not destino:
-                eliminados += 1
+                # La ausencia temporal en el catálogo no autoriza una baja.
+                # Se conserva la señal histórica; solo se reclasifica cuando
+                # una fuente canónica válida confirma su identidad y destino.
+                preservados_sin_catalogo += 1
+                salida.extend(bloque)
                 i = j + 1
                 continue
             if normalizar(extraer_categoria(extinf)) != normalizar(destino):
@@ -2286,6 +2291,11 @@ def limpiar_pluto_categorias_canonicas(lineas, session):
         salida.extend(bloque)
         i = j + 1
 
+    if preservados_sin_catalogo:
+        print(
+            "[PLUTO CANÓNICO] Señales históricas conservadas por ausencia "
+            f"en el catálogo actual: {preservados_sin_catalogo}."
+        )
     return salida, eliminados, movidos
 
 
