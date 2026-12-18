@@ -148,9 +148,9 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
 
     def test_iptvsv_extinf_missing_comma_is_repaired_without_losing_channel(self):
         source = (
-            "#EXTM3U\\n"
-            '#EXTINF:-1 tvg-logo="https://canaldahd.com/logo.png" group-title="República Dominicana"Canalda 26 HD\\n'
-            "https://canalda.rgradio.net:3084/live/canaldalive.m3u8\\n"
+            "#EXTM3U\n"
+            '#EXTINF:-1 tvg-logo="https://canaldahd.com/logo.png" group-title="República Dominicana"Canalda 26 HD\n'
+            "https://canalda.rgradio.net:3084/live/canaldalive.m3u8\n"
         )
         parsed = ap.parsear_m3u(source)
         self.assertEqual(len(parsed), 1)
@@ -174,12 +174,12 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             def get(self, url, timeout=30):
                 if url == canonical:
                     return Response(
-                        "#EXTM3U\\n"
-                        '#EXTINF:-1 tvg-id="aaaaaaaaaaaaaaaaaaaaaaaa" group-title="Competencia",Otro canal\\n'
-                        "https://jmp2.uk/plu-aaaaaaaaaaaaaaaaaaaaaaaa.m3u8\\n"
+                        "#EXTM3U\n"
+                        '#EXTINF:-1 tvg-id="aaaaaaaaaaaaaaaaaaaaaaaa" group-title="Competencia",Otro canal\n'
+                        "https://jmp2.uk/plu-aaaaaaaaaaaaaaaaaaaaaaaa.m3u8\n"
                     )
                 if url == curated:
-                    return Response("#EXTM3U\\n")
+                    return Response("#EXTM3U\n")
                 raise AssertionError(url)
 
         old_canonical = ap.FUENTE_PLUTO_CANONICA
