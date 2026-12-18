@@ -207,7 +207,7 @@ def _es_completado_logo_robotico(old, new):
     """Permite completar un logo ausente solo en señales robóticas de Competencia."""
     if old["category"] != "competencia" or new["category"] != "competencia":
         return False
-    if not re.search(r"\\b(?:robot|robots|robotica|mech|battlebots)\\b", old["name_key"]):
+    if not re.search(r"\b(?:robot|robots|robotica|mech|battlebots)\b", old["name_key"]):
         return False
     old_logos = old["logos"]
     new_logos = new["logos"]
