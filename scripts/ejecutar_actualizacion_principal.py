@@ -363,6 +363,7 @@ def main():
     # el orden de países después de esa restauración, como última operación
     # estructural antes del guard editorial.
     ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+    ordered_lines = alimentador.ordenar_musica(ordered_lines)
 
     # Barrera fail-closed: solo se permiten altas y rotación de URLs.
     # Ningún canal histórico puede desaparecer, cambiar de categoría/logo
