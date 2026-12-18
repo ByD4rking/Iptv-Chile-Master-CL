@@ -113,6 +113,31 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
                 m3u((base, "https://new/a.m3u8")),
             )
 
+    def test_authorized_category_alias_informativos_to_noticieros_is_preserved(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="news-1" group-title="Informativos" tvg-logo="news.png",Canal Noticias',
+            "https://old/news.m3u8",
+        ))
+        after = m3u((
+            '#EXTINF:-1 tvg-id="news-1" group-title="Noticieros" tvg-logo="news.png",Canal Noticias',
+            "https://new/news.m3u8",
+        ))
+        validar_estado_editorial(before, after)
+
+    def test_url_category_restorer_does_not_undo_authorized_folder_rename(self):
+        before = m3u((
+            '#EXTINF:-1 tvg-id="news-1" group-title="Informativos",Canal Noticias',
+            "https://stream.example/news.m3u8",
+        ))
+        current = m3u((
+            '#EXTINF:-1 tvg-id="news-1" group-title="Noticieros",Canal Noticias',
+            "https://stream.example/news.m3u8",
+        ))
+        restored, stats = restaurar_categorias_historicas_por_url(before, current)
+        extinf = next(line for line in restored if line.startswith("#EXTINF"))
+        self.assertIn('group-title="Noticieros"', extinf)
+        self.assertEqual(stats["categorias_restauradas_por_url"], 0)
+
     def test_restores_historical_category_for_unchanged_url(self):
         old = m3u((
             '#EXTINF:-1 tvg-id="latele.py" group-title="Paraguay",Latele HD',
