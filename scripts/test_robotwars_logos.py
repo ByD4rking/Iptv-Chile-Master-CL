@@ -5,7 +5,7 @@ from pathlib import Path
 from scripts.blindajes_principal import _buscar_logo_autorizado, _cargar_logos_autorizados
 
 
-ROBOT_WARS_LOGO = "https://images.plex.tv/photo?scale=2&size=large-720&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F499b07af-e6b1-49bc-82cb-2e682fbd6bcd%2Fcover_art_Ben_Deloughery.jpg"
+ROBOT_WARS_LOGO = "https://i.imgur.com/vGqha3k.png"
 ROBOT_WARS_OPTIONS = (
     "Robot Wars by MECH+ [Opción 1]",
     "Robot Wars by MECH+ [Opción 2]",
