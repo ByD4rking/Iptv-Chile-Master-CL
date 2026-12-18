@@ -8,6 +8,7 @@ erase the catalog.
 """
 
 import json
+import math
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -401,6 +402,41 @@ def _cooldown_seconds(consecutive_failures: int) -> int:
     return min(MAX_COOLDOWN_SECONDS, int(60 * (2 ** exponent)))
 
 
+
+def publication_guard(summary: dict) -> dict:
+    """Block a publication only when this run introduces material HLS regressions.
+
+    Long-standing failures remain visible in the health report but do not freeze
+    all future catalogue refreshes. New/regressed failures are bounded against
+    the previous successful health snapshot.
+    """
+    checked = max(0, int(summary.get("checked", 0) or 0))
+    regressions = max(0, int(summary.get("regressions", 0) or 0))
+    new_failures = max(0, int(summary.get("new_failures", 0) or 0))
+    regression_limit = max(8, math.ceil(checked * 0.005))
+    new_failure_limit = max(3, math.ceil(checked * 0.002))
+    reasons = []
+    if regressions > regression_limit:
+        reasons.append(
+            f"{regressions} canales pasaron de saludables a fallidos "
+            f"(límite {regression_limit})"
+        )
+    if new_failures > new_failure_limit:
+        reasons.append(
+            f"{new_failures} canales nuevos fallan HLS "
+            f"(límite {new_failure_limit})"
+        )
+    return {
+        "ok": not reasons,
+        "regressions": regressions,
+        "new_failures": new_failures,
+        "regression_limit": regression_limit,
+        "new_failure_limit": new_failure_limit,
+        "reasons": reasons,
+    }
+
+
+
 def audit(channels: list[dict], workers: int = 12) -> dict:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     old = {}
@@ -412,6 +448,9 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
 
     now = int(time.time())
     results = {}
+    regressions = 0
+    recoveries = 0
+    new_failures = 0
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         futures = {
@@ -427,6 +466,13 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
             key, channel_name, category = futures[future]
             result = future.result()
             previous = old.get(key, {})
+            if previous:
+                if previous.get("ok") is True and not result["ok"]:
+                    regressions += 1
+                elif previous.get("ok") is False and result["ok"]:
+                    recoveries += 1
+            elif old and not result["ok"]:
+                new_failures += 1
             failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
             if result["ok"]:
                 failures = 0
@@ -458,7 +504,11 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     tmp.replace(HISTORY)
     ok = sum(1 for x in results.values() if x.get("ok"))
     failed = len(results) - ok
-    return {"checked": len(results), "ok": ok, "failed": failed, "history": str(HISTORY)}
+    return {
+        "checked": len(results), "ok": ok, "failed": failed,
+        "regressions": regressions, "recoveries": recoveries,
+        "new_failures": new_failures, "history": str(HISTORY),
+    }
 
 
 if __name__ == "__main__":
