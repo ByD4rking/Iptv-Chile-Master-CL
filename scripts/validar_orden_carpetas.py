@@ -222,7 +222,7 @@ def main():
     parser=argparse.ArgumentParser(); parser.add_argument("playlist",type=Path); path=parser.parse_args().playlist
     try:
         content = path.read_text(encoding="utf-8-sig")
-        errors = validate_groups(extract_groups(content)) + validate_special_placements(content) + validate_entertainment_order(content)
+        errors = validate_groups(extract_groups(content)) + validate_special_placements(content) + validate_entertainment_order(content) + validate_competition_order(content)
     except (OSError,UnicodeError,ValueError) as exc: print(f"ERROR: {exc}",file=sys.stderr); return 1
     if errors:
         for error in errors: print(f"::error::{error}",file=sys.stderr)
