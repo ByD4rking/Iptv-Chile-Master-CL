@@ -539,13 +539,32 @@ def inspect_url(item):
     elif re.search(r"http(?: error)?\s+(?:404|410)\b", failure_text, re.I):
         # 404/410 requieren repetición entre ejecuciones; nunca eliminan el canal.
         result["failure_class"] = "not_found_candidate"
-        result["failure_confirmed"] = True
+        result["failure_confirmed"] = False
     elif result.get("playback_checked"):
         result["failure_class"] = "playback_invalid"
         result["failure_confirmed"] = True
     else:
         result["failure_class"] = "unclassified"
 
+    return result
+
+
+def confirm_not_found_observation(result, state, observed_at):
+    """Confirma HTTP 404/410 solo tras dos ejecuciones independientes."""
+    if result.get("failure_class") == "not_found_candidate":
+        if state.get("last_not_found_at") != observed_at:
+            observations = int(state.get("not_found_observations") or 0) + 1
+            state["not_found_observations"] = observations
+            state["last_not_found_at"] = observed_at
+        else:
+            observations = int(state.get("not_found_observations") or 0)
+        result["failure_confirmed"] = observations >= 2
+    elif result.get("playback_ok"):
+        state["not_found_observations"] = 0
+        state["last_not_found_at"] = None
+    elif result.get("failure_class") not in {"transient", "unclassified", "quarantined"}:
+        state["not_found_observations"] = 0
+        state["last_not_found_at"] = None
     return result
 
 
@@ -666,6 +685,7 @@ def main():
         # mantener siempre: checks == successes + failures.
         if result.get("quarantined"):
             continue
+        confirm_not_found_observation(result, state, checked_at)
         state["last_probe"] = checked_at
         if result["playback_ok"]:
             state["checks"] = int(state.get("checks") or 0) + 1
@@ -682,6 +702,10 @@ def main():
             state["last_error"] = result.get("error") or result.get("playback_error")
             if state["consecutive_failures"] >= ENDPOINT_QUARANTINE_AFTER:
                 state["quarantine_until"] = (datetime.now(timezone.utc) + timedelta(hours=ENDPOINT_QUARANTINE_HOURS)).isoformat()
+        elif result.get("failure_class") == "not_found_candidate":
+            # Un 404/410 aislado queda registrado como candidato, no como caída confirmada.
+            state["last_not_found_candidate_error"] = result.get("error") or result.get("playback_error")
+            state["last_not_found_candidate_at"] = checked_at
         else:
             # Un 403, timeout, 5xx o error de red no suma fallos consecutivos.
             state["last_transient_error"] = result.get("error") or result.get("playback_error")
