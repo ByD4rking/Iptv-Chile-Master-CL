@@ -1,5 +1,6 @@
 import re
 import unittest
+from collections import Counter
 from pathlib import Path
 import sys
 
@@ -118,12 +119,27 @@ class RobotWarsLogoTests(unittest.TestCase):
 
     def test_editorial_sort_is_idempotent_and_preserves_every_block(self):
         lines = playlist_path().read_text(encoding="utf-8").splitlines()
+        self.assertTrue(lines and lines[0] == "#EXTM3U", "La lista perdió su encabezado M3U.")
         ordered = ordenar_competencia(lines)
         self.assertEqual(ordenar_competencia(ordered), ordered)
         self.assertEqual(
             sorted(line for line in lines if line.startswith("#EXTINF")),
             sorted(line for line in ordered if line.startswith("#EXTINF")),
         )
+        def channel_blocks(content):
+            result, current = [], None
+            for line in content:
+                if line.startswith("#EXTINF"):
+                    if current is not None:
+                        result.append("\\n".join(current))
+                    current = [line]
+                elif current is not None:
+                    current.append(line)
+            if current is not None:
+                result.append("\\n".join(current))
+            return result
+
+        self.assertEqual(Counter(channel_blocks(lines)), Counter(channel_blocks(ordered)))
         self.assertEqual(
             sum(1 for line in lines if line.startswith("#EXTINF") and 'group-title="Competencia"' in line),
             sum(1 for line in ordered if line.startswith("#EXTINF") and 'group-title="Competencia"' in line),
