@@ -19,9 +19,9 @@ PRINCIPAL = BASE / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
 # Todas las fuentes editables se administran en config/playlist_sources.json.
 # Las reglas de importación y categorización permanecen en este script.
 try:
-    from scripts.orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
+    from scripts.orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento, ordenar_competencia
 except ImportError:
-    from orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
+    from orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento, ordenar_competencia
 
 from playlist_sources import load_principal_settings
 
@@ -161,6 +161,7 @@ NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL = {
     "MAX Anime (1080p)",
     "Primire Anime",
     "TL+ (El Salvador)",
+    "Robot Wars by MECH+",
 }
 LOGOS_AUTORIZADOS_PRINCIPAL = {
     "TVN HD (LOCAL)": "https://i.imgur.com/3FKZHL4.png",
@@ -170,6 +171,7 @@ LOGOS_AUTORIZADOS_PRINCIPAL = {
     "Radio Rancagua | CL": "https://i.imgur.com/ZzUc6je.png",
     "MAX Anime (1080p)": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Max_Anime_Logo.png",
     "TL+ (El Salvador)": "https://kift.live/media/avatars/27ffc836-28d5-457b-9ebe-f65b0c2f5fb9/091fff8e-0e9e-46f9-b5ff-50cf24ce481b.png",
+    "Robot Wars by MECH+": "https://i.imgur.com/vGqha3k.png",
 }
 
 
@@ -5178,7 +5180,9 @@ def main():
     # el orden previo y el propio script reordenaba WEST/Zoom recién después.
     lineas = reordenar_canales_especiales(lineas)
     lineas, orden_entretenimiento_stats = ordenar_entretenimiento(lineas)
+    lineas = ordenar_competencia(lineas)
     print("[EDITORIAL] Entretenimiento restaurado:", orden_entretenimiento_stats)
+    print("[EDITORIAL] Orden de Competencia restaurado y bloqueado.")
 
     # Al mover Pluto TV Motor a Deportes, la categoría puede aparecer antes
     # por la posición de la fuente importada. Reaplicar el orden global de
@@ -5190,7 +5194,7 @@ def main():
     lineas = ordenar_categorias_definitivo(lineas)
 
     texto_final = "\n".join(lineas)
-    errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
+    errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final) + validate_competition_order(texto_final)
     if errores_estructura:
         raise RuntimeError("La lista no supera la validación editorial: " + " | ".join(errores_estructura))
     if not texto_final.endswith("\n"):
@@ -5551,6 +5555,7 @@ def main():
     # Ordenar Anime por franquicia/saga al final para que ninguna etapa posterior lo desordene.
     lineas = ordenar_anime_alfabeticamente(lineas)
     lineas = reordenar_canales_especiales(lineas)
+    lineas = ordenar_competencia(lineas)
     print(f"Restauración de logos desde la lista de entrada: {logos_restaurados}")
     validar_orden_canales(
         lineas_iniciales,
