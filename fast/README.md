@@ -55,4 +55,4 @@ python -m unittest discover -s fast/tests -v
 - `--probe`: además solicita cada manifiesto HLS y comprueba que responde como playlist. No se ejecuta en GitHub Actions por defecto.
 - Sin canales válidos, conserva las listas existentes.
 
-Las salidas se escriben en `fast/output/<proveedor>.m3u`, `fast/output/fast_all.m3u` y `fast/output/fast_report.json`.
+Las salidas se escriben en `fast/output/<proveedor>.m3u`, `fast/output/fast_all.m3u` y `fast/output/fast_report.json`. GitHub Actions genera las listas y conserva los M3U como artefacto descargable durante 7 días cuando hay canales válidos.
