@@ -28,6 +28,9 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "br": [self.sample("br-only", "Canal Brasil")],
                 "us": [self.sample("us-only", "Canal USA")],
             }
+            # LATAM now requires all 17 Spanish-speaking markets as fresh inputs.
+            for code in generator.LATAM_REGION_ORDER:
+                regions.setdefault(code, [self.sample(f"{code}-only", f"Canal {code.upper()}")])
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
                 with patch.object(generator, "REGION_ORDER", ("cl", "mx", "ar", "es", "br", "us")):
                     output = generator.build_all(regions)
@@ -121,6 +124,8 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 "br": [self.sample("br-only", "Canal Brasil")],
                 "us": [self.sample("us-only", "Canal USA")],
             }
+            for code in generator.LATAM_REGION_ORDER:
+                regions.setdefault(code, [self.sample(f"{code}-only", f"Canal {code.upper()}")])
             with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
                 with patch.object(generator, "REGION_ORDER", ("cl", "mx", "ar", "es", "br", "us")):
                     latam = generator.build_latam(regions).read_text(encoding="utf-8")
@@ -131,6 +136,50 @@ class WorldwidePlaylistTests(unittest.TestCase):
             self.assertIn('tvg-id="5ddd7c348520b40009c347e2"', latam)
             self.assertIn('tvg-id="6ae9d1faa0c7adad77acf7e4"', worldwide)
             self.assertIn('tvg-id="64df7a9a44fe100009b6ac5a"', worldwide)
+            self.assertNotIn('tvg-region="BR"', latam)
+            for code in generator.LATAM_REGION_ORDER:
+                self.assertIn(f'tvg-region="{code.upper()}"', latam)
+
+    def test_latam_keeps_one_owned_channel_for_same_id_and_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            shared_cl = self.sample("shared-id", "Canal compartido")
+            shared_ar = self.sample("shared-id", "Canal compartido")
+            shared_ar["stream"] = "https://example.test/ar/shared/master.m3u8"
+            regions = {
+                code: [self.sample(f"{code}-only", f"Canal {code.upper()}")]
+                for code in generator.LATAM_REGION_ORDER
+            }
+            regions["cl"] = [shared_cl]
+            regions["ar"] = [shared_ar]
+            with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
+                output = generator.build_latam(regions)
+            text = output.read_text(encoding="utf-8")
+            self.assertEqual(text.count('tvg-id="shared-id"'), 1)
+            self.assertIn('tvg-region="CL"', text)
+            self.assertNotIn('tvg-region="AR" tvg-id="shared-id"', text)
+
+    def test_latam_deduplicates_only_identical_stream_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = self.sample("same-id", "Canal")
+            second = self.sample("different-id", "Canal alternativo")
+            second["stream"] = first["stream"]
+            regions = {
+                code: [self.sample(f"{code}-only", f"Canal {code.upper()}")]
+                for code in generator.LATAM_REGION_ORDER
+            }
+            regions["cl"] = [first]
+            regions["ar"] = [second]
+            with patch.object(generator, "PLAYLIST_DIR", Path(directory)):
+                output = generator.build_latam(regions)
+            text = output.read_text(encoding="utf-8")
+            self.assertEqual(text.count(first["stream"]), 1)
+
+    def test_latam_requires_all_17_spanish_speaking_markets(self):
+        self.assertEqual(len(generator.LATAM_REGION_ORDER), 17)
+        self.assertNotIn("br", generator.LATAM_REGION_ORDER)
+        self.assertNotIn("us", generator.LATAM_REGION_ORDER)
+        self.assertNotIn("ca", generator.LATAM_REGION_ORDER)
+        self.assertNotIn("es", generator.LATAM_REGION_ORDER)
 
     def test_worldwide_requires_all_30_configured_pluto_markets(self):
         self.assertEqual(len(generator.REGIONS), 30)

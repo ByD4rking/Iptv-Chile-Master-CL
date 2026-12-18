@@ -295,6 +295,41 @@ jobs:
           print(f"OK: las {len(allowed)} listas Pluto están presentes y no se permite perder canales existentes.")
           PY
 
+      - name: Validar LATAM hispanohablante (17 mercados, sin Brasil)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("pluto/output/playlists/pluto_latam.m3u")
+          text = path.read_text(encoding="utf-8-sig")
+          allowed = {
+              "CL", "AR", "MX", "BO", "CO", "EC", "PY", "PE", "UY", "VE",
+              "CR", "DO", "SV", "GT", "HN", "NI", "PA",
+          }
+          regions = set(re.findall(r'tvg-region="([A-Z]{2})"', text))
+          countries = set(re.findall(r'tvg-country="([A-Z]{2})"', text))
+          if "BR" in regions or "BR" in countries:
+              raise SystemExit("ERROR: Brasil/portugués detectado en pluto_latam.m3u")
+          invalid = sorted((regions | countries) - allowed)
+          if invalid:
+              raise SystemExit("ERROR: mercados no autorizados en LATAM: " + ", ".join(invalid))
+          if not regions:
+              raise SystemExit("ERROR: LATAM no contiene metadatos de procedencia regional")
+          count = len(re.findall(r"^#EXTINF:", text, re.MULTILINE))
+          streams = [line.strip() for line in text.splitlines() if line.startswith(("http://", "https://"))]
+          if count <= 0 or len(streams) != count:
+              raise SystemExit(f"ERROR: M3U LATAM inválido: EXTINF={count}, streams={len(streams)}")
+          ids = re.findall(r'tvg-id="([^"]+)"', text)
+          names = re.findall(r'tvg-name="([^"]+)"', text)
+          identities = list(zip(ids, (re.sub(r"\s+", " ", name.strip().lower()) for name in names)))
+          if len(streams) != len(set(streams)):
+              raise SystemExit("ERROR: URL exacta duplicada en LATAM")
+          if len(identities) != len(set(identities)):
+              raise SystemExit("ERROR: canal propio repetido por ID y nombre en LATAM")
+          print(f"LATAM OK: {count} canales; mercados con canales: {', '.join(sorted(regions))}")
+          print("Brasil excluido; procedencia tvg-country/tvg-region validada.")
+          PY
+
       - name: Generar reporte de Pluto
         run: |
           python - <<'PY'
