@@ -53,6 +53,14 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
                 m3u((anime, "u2"), (self.a, "u1")),
             )
 
+    def test_allows_family_grouping_order_in_country_folders(self):
+        a = '#EXTINF:-1 tvg-id="ar-a" group-title="Argentina" tvg-logo="a.png",Canal A'
+        b = '#EXTINF:-1 tvg-id="ar-b" group-title="Argentina" tvg-logo="b.png",Canal B'
+        before = m3u((a, "https://old/a.m3u8"), (b, "https://old/b.m3u8"))
+        after = m3u((b, "https://new/b.m3u8"), (a, "https://new/a.m3u8"))
+        result = validar_estado_editorial(before, after)
+        self.assertEqual(result["canales_existentes"], 2)
+
     def test_allows_orchestrator_order_in_entretenimiento_without_dropping_channels(self):
         a = '#EXTINF:-1 tvg-id="ent-a" group-title="Entretenimiento" tvg-logo="a.png",Canal A'
         b = '#EXTINF:-1 tvg-id="ent-b" group-title="Entretenimiento" tvg-logo="b.png",Canal B'
