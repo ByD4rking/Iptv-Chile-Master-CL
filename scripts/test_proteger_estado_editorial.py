@@ -8,6 +8,7 @@ from alimentar_principal import (
     agrupar_familias_por_categoria,
     clave_familia_canal,
     es_canal_competencia_protegido,
+    ordenar_musica,
 )
 
 
@@ -164,6 +165,31 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         self.assertIn('group-title="Paraguay"', extinf)
         self.assertEqual(stats["categorias_restauradas_por_url"], 1)
         validar_estado_editorial(old, restored)
+
+    def test_music_order_is_mtv_then_totalmusic_then_vevo(self):
+        source = m3u(
+            ('#EXTINF:-1 group-title="Música",Vevo Pop', "https://x/vevo-pop.m3u8"),
+            ('#EXTINF:-1 group-title="Música",Canal Local', "https://x/local.m3u8"),
+            ('#EXTINF:-1 group-title="Música",MTV', "https://x/mtv.m3u8"),
+            ('#EXTINF:-1 group-title="Música",Totalmusic (Internacional)', "https://x/total.m3u8"),
+            ('#EXTINF:-1 group-title="Música",VEVO Latino', "https://x/vevo-latino.m3u8"),
+        )
+        result = ordenar_musica(source)
+        names = [
+            line.split(",", 1)[1]
+            for line in result
+            if line.startswith("#EXTINF") and 'group-title="Música"' in line
+        ]
+        self.assertEqual(
+            names,
+            [
+                "MTV",
+                "Totalmusic (Internacional)",
+                "Vevo Pop",
+                "VEVO Latino",
+                "Canal Local",
+            ],
+        )
 
     def test_competencia_family_key_normalizes_option_resolution_and_wipeout_alias(self):
         self.assertEqual(
