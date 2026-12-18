@@ -42,8 +42,11 @@ def localized_title(titles: object, country: str) -> str:
     return ""
 
 
-def normalize_catalog(document: object) -> list[dict]:
-    """Convert Plex's documented FAST catalog schema to a metadata inventory."""
+def normalize_catalog(document: object, country: str | None = None) -> list[dict]:
+    """Convert Plex FAST catalog metadata, optionally scoped to one country."""
+    country = country.upper() if country else None
+    if country and (len(country) != 2 or not country.isalpha()):
+        raise ValueError("El país debe ser un código ISO 3166-1 alfa-2, por ejemplo CL o US.")
     if not isinstance(document, dict) or not isinstance(document.get("channel"), list):
         raise ValueError("El documento no cumple el esquema FAST de Plex: falta channel[]")
     normalized = []
@@ -57,6 +60,9 @@ def normalize_catalog(document: object) -> list[dict]:
         countries = channel.get("countries", [])
         if not isinstance(countries, list):
             countries = []
+        country_codes = sorted({code.upper() for code in countries if isinstance(code, str) and len(code) == 2})
+        if country and country not in country_codes:
+            continue
         genres = channel.get("genre", channel.get("genres", []))
         if not isinstance(genres, list):
             genres = []
@@ -73,8 +79,8 @@ def normalize_catalog(document: object) -> list[dict]:
         normalized.append({
             "provider": "plex",
             "provider_channel_id": channel_id,
-            "name": localized_title(channel.get("titles"), "US") or channel_id,
-            "countries": sorted({str(code).upper() for code in countries if isinstance(code, str)}),
+            "name": localized_title(channel.get("titles"), country or "US") or channel_id,
+            "countries": country_codes,
             "genres": sorted({str(genre).strip() for genre in genres if isinstance(genre, str) and genre.strip()}),
             "logo": logos[0] if logos else "",
             "public_page_url": page_url,
@@ -101,12 +107,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="JSON FAST catalog export supplied by Plex")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--country", help="Filtrar por país ISO alfa-2 y usar su título localizado (ej.: CL, US, GB).")
     args = parser.parse_args()
     document = json.loads(args.input.read_text(encoding="utf-8"))
-    channels = normalize_catalog(document)
+    country = args.country.upper() if args.country else None
+    channels = normalize_catalog(document, country=country)
     if not channels:
         raise SystemExit("El catálogo no contiene canales válidos; no se modifica la salida.")
-    payload = {"provider": "plex", "catalog_type": "metadata_only", "channel_count": len(channels), "channels": channels}
+    payload = {"provider": "plex", "catalog_type": "metadata_only", "country": country or "ALL", "channel_count": len(channels), "channels": channels}
     atomic_write(args.output, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     print(f"Plex FAST: {len(channels)} canales indexados (metadatos; sin URL de reproducción exportable).")
     return 0
