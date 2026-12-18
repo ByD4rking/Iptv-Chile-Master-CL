@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from channels import GROUPS, normalize_channel
 from client import PlutoClient
-from health import audit as audit_hls, probe as probe_hls
+from health import audit as audit_hls, probe as probe_hls, publication_guard
 from regions import REGIONS, Region
 
 
@@ -1137,7 +1137,21 @@ def main() -> None:
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
         health = audit_hls(all_channels, workers=24)
-        print(f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / {health['checked']} comprobados")
+        guard = publication_guard(health)
+        print(
+            f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / "
+            f"{health['checked']} comprobados; recuperados={health['recoveries']}; "
+            f"regresiones={health['regressions']}; fallos nuevos={health['new_failures']}"
+        )
+        if not guard["ok"]:
+            raise RuntimeError(
+                "PUBLICACIÓN BLOQUEADA: el chequeo HLS detectó regresiones nuevas: "
+                + "; ".join(guard["reasons"])
+            )
+        print(
+            f"HLS PUBLICATION GUARD OK: regresiones <= {guard['regression_limit']} "
+            f"y fallos nuevos <= {guard['new_failure_limit']}."
+        )
     else:
         print("HLS HEALTH omitido por PLUTO_SKIP_HEALTH=1 (integración sin publicación).")
 
