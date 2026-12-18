@@ -3,6 +3,13 @@ import unittest
 from pathlib import Path
 
 from scripts.blindajes_principal import _buscar_logo_autorizado, _cargar_logos_autorizados
+from scripts.orden_editorial import ordenar_competencia
+from scripts.alimentar_principal import (
+    LOGOS_AUTORIZADOS_PRINCIPAL,
+    NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL,
+    normalizar_nombre_canal,
+    restaurar_logos_historicos,
+)
 
 ROBOT_WARS_LOGO = "https://i.imgur.com/vGqha3k.png"
 ROBOT_WARS_OPTIONS = (
@@ -12,6 +19,7 @@ ROBOT_WARS_OPTIONS = (
 )
 EXPECTED_COMPETITION_ORDER = (
     "American Ninja Warrior",
+    "Robot Wars by MECH+",
     "Fear Factor",
     "Pluto TV  Competencias",
     "Wipe Out",
@@ -21,7 +29,6 @@ EXPECTED_COMPETITION_ORDER = (
     "Sony One Shark Tank México",
     "Minuto Para Ganar",
     "Sony One Escape Perfecto",
-    "Robot Wars by MECH+",
     "Monster Jam",
     "CW Presents WWE NXT",
     "Dog el cazarrecompensas",
@@ -32,9 +39,12 @@ EXPECTED_COMPETITION_ORDER = (
 )
 
 
+def playlist_path():
+    return Path(__file__).resolve().parents[1] / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+
+
 def read_competition_entries():
-    playlist = Path(__file__).resolve().parents[1] / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
-    lines = playlist.read_text(encoding="utf-8").splitlines()
+    lines = playlist_path().read_text(encoding="utf-8").splitlines()
     entries = []
     for line in lines:
         if not line.startswith("#EXTINF"):
@@ -60,6 +70,27 @@ class RobotWarsLogoTests(unittest.TestCase):
         authorized = _cargar_logos_autorizados()
         record = {"category_key": "Competencia", "name": "American Ninja Warrior", "tvg_name": ""}
         self.assertIsNone(_buscar_logo_autorizado(record, authorized))
+        self.assertNotIn(normalizar_nombre_canal("American Ninja Warrior"), LOGOS_AUTORIZADOS_PRINCIPAL)
+
+    def test_main_updater_whitelist_protects_robot_wars(self):
+        key = normalizar_nombre_canal("Robot Wars by MECH+")
+        self.assertIn("Robot Wars by MECH+", NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
+        self.assertEqual(LOGOS_AUTORIZADOS_PRINCIPAL.get(key), ROBOT_WARS_LOGO)
+        for option in ROBOT_WARS_OPTIONS:
+            self.assertEqual(normalizar_nombre_canal(option), key)
+
+    def test_main_updater_restores_logo_on_all_robot_wars_options(self):
+        for option in ROBOT_WARS_OPTIONS:
+            with self.subTest(option=option):
+                extinf = f'#EXTINF:-1 group-title="Competencia",{option}'
+                block = [extinf, "https://example.invalid/robot-wars.m3u8"]
+                restored, _ = restaurar_logos_historicos(
+                    block, block,
+                    nombres_autorizados=NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL,
+                    logos_autorizados_por_nombre=LOGOS_AUTORIZADOS_PRINCIPAL,
+                )
+                self.assertIn(f'tvg-logo="{ROBOT_WARS_LOGO}"', restored[0])
+                self.assertIn(f'logo="{ROBOT_WARS_LOGO}"', restored[0])
 
     def test_playlist_contains_all_three_robot_wars_logos(self):
         entries = read_competition_entries()
@@ -70,15 +101,27 @@ class RobotWarsLogoTests(unittest.TestCase):
     def test_competition_family_order_matches_editorial_order(self):
         entries = read_competition_entries()
         names = [name for name, _ in entries]
-        family_names = []
+        first_positions = []
         for expected in EXPECTED_COMPETITION_ORDER:
-            matched = [name for name in names if name == expected or name.startswith(expected + " [") or name.startswith(expected + " OPCIÓN")]
+            matched = [
+                name for name in names
+                if name == expected or name.startswith(expected + " [") or name.startswith(expected + " OPCIÓN")
+            ]
             self.assertTrue(matched, f"Falta la familia/canal esperado: {expected}")
-            first_index = min(names.index(name) for name in matched)
-            family_names.append((first_index, expected))
+            first_positions.append(min(names.index(name) for name in matched))
+        self.assertEqual(first_positions, sorted(first_positions))
+
+    def test_editorial_sort_is_idempotent_and_preserves_every_block(self):
+        lines = playlist_path().read_text(encoding="utf-8").splitlines()
+        ordered = ordenar_competencia(lines)
+        self.assertEqual(ordenar_competencia(ordered), ordered)
         self.assertEqual(
-            [name for _, name in sorted(family_names)],
-            list(EXPECTED_COMPETITION_ORDER),
+            sorted(line for line in lines if line.startswith("#EXTINF")),
+            sorted(line for line in ordered if line.startswith("#EXTINF")),
+        )
+        self.assertEqual(
+            sum(1 for line in lines if line.startswith("#EXTINF") and 'group-title="Competencia"' in line),
+            sum(1 for line in ordered if line.startswith("#EXTINF") and 'group-title="Competencia"' in line),
         )
 
 
