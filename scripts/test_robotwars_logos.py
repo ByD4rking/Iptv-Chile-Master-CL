@@ -75,7 +75,8 @@ class RobotWarsLogoTests(unittest.TestCase):
     def test_main_updater_whitelist_protects_robot_wars(self):
         key = normalizar_nombre_canal("Robot Wars by MECH+")
         self.assertIn("Robot Wars by MECH+", NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL)
-        self.assertEqual(LOGOS_AUTORIZADOS_PRINCIPAL.get(key), ROBOT_WARS_LOGO)
+        normalized_logos = {normalizar_nombre_canal(name): logo for name, logo in LOGOS_AUTORIZADOS_PRINCIPAL.items()}
+        self.assertEqual(normalized_logos.get(key), ROBOT_WARS_LOGO)
         for option in ROBOT_WARS_OPTIONS:
             self.assertEqual(normalizar_nombre_canal(option), key)
 
