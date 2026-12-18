@@ -311,6 +311,11 @@ def main():
             "[ORQUESTADOR] Orden especial WEST/Zoom restaurado: "
             f"{zoom_reubicados} bloques de Zoom Tecnológico reubicados."
         )
+    # La renovación Pluto terminal puede reincorporar canales regionales
+    # después del primer ordenamiento de países. Reaplicar aquí el bloque
+    # de países para que España y el resto permanezcan al final de la maestra.
+    ordered_lines = alimentador.mover_paises_al_final(ordered_lines)
+
     inventario_pluto_final = alimentador.auditar_urls_pluto(ordered_lines)
     if inventario_pluto_final["urls_exactas_duplicadas"]:
         raise RuntimeError(
