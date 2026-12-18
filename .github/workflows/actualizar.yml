@@ -9,9 +9,8 @@ on:
       - "IPTV-CHILE-GENERADOR/scripts/guard.py"
       - "config/**"
       - ".github/workflows/actualizar.yml"
-  # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
-  # Así se siguen reconciliando fuentes externas; la barrera JWT impide publicar
-  # si el último catálogo Pluto disponible ya no permite una renovación segura.
+  # La principal solo se ejecuta después de un ciclo Pluto exitoso.
+  # Si Pluto falla, no se reutiliza un catálogo regional posiblemente obsoleto.
   workflow_run:
     workflows:
       - "Pluto TV - Actualizar listas regionales"
@@ -36,6 +35,7 @@ jobs:
     # Este workflow publica en main; no ejecutar desde ramas de trabajo.
     if: >-
       github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
       (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
