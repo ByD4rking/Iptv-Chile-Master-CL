@@ -146,8 +146,8 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         extinf = '#EXTINF:-1 tvg-id="us.channel" group-title="Entretenimiento",Canal USA'
         incomplete_catalog = ({}, {}, {}, 2, False)
         with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=incomplete_catalog), \
-             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True):
-            with self.assertRaisesRegex(RuntimeError, "no tiene un reemplazo vigente"):
+             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "token nuevo y vigente"):
                 reemplazar_pluto_tercero_por_propio(
                     ["#EXTM3U", extinf, old_url],
                     session=None,
