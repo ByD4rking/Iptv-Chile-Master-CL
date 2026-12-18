@@ -36,6 +36,14 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "eliminaron o cambiaron de categoría"):
             validar_estado_editorial(m3u((self.b, "u2")), m3u((moved, "u2")))
 
+    def test_rejects_folder_reordering(self):
+        anime = '#EXTINF:-1 tvg-id="anime" group-title="Anime" tvg-logo="anime.png",Anime'
+        with self.assertRaisesRegex(RuntimeError, "orden de las carpetas"):
+            validar_estado_editorial(
+                m3u((self.a, "u1"), (anime, "u2")),
+                m3u((anime, "u2"), (self.a, "u1")),
+            )
+
     def test_rejects_reordering(self):
         with self.assertRaisesRegex(RuntimeError, "alteró el orden"):
             validar_estado_editorial(m3u((self.a, "u1"), (self.b, "u2")), m3u((self.b, "u2"), (self.a, "u1")))
