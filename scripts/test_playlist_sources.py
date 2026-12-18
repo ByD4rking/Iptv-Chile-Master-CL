@@ -146,6 +146,18 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             ap.FUENTES_PLUTO = old_sources
             ap.FUENTE_PLUTO_COMPETENCIA = old_curated
 
+    def test_iptvsv_extinf_missing_comma_is_repaired_without_losing_channel(self):
+        source = (
+            "#EXTM3U\\n"
+            '#EXTINF:-1 tvg-logo="https://canaldahd.com/logo.png" group-title="República Dominicana"Canalda 26 HD\\n'
+            "https://canalda.rgradio.net:3084/live/canaldalive.m3u8\\n"
+        )
+        parsed = ap.parsear_m3u(source)
+        self.assertEqual(len(parsed), 1)
+        self.assertEqual(parsed[0]["nombre"], "Canalda 26 HD")
+        self.assertIn(',Canalda 26 HD', parsed[0]["extinf"])
+        self.assertEqual(parsed[0]["categoria"], "República Dominicana")
+
     def test_canonical_catalog_absence_never_deletes_historical_pluto_option(self):
         canonical = "https://example.test/pluto_latam.m3u"
         curated = "https://example.test/00_competencia.m3u"
