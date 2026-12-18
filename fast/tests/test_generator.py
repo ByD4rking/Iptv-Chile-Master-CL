@@ -15,9 +15,10 @@ class FastGeneratorTests(unittest.TestCase):
         self.assertTrue(generator.valid_hls_url("https://cdn.example/live/master.m3u8?token=abc"))
         self.assertFalse(generator.valid_hls_url("http://cdn.example/live/master.m3u8"))
         self.assertFalse(generator.valid_hls_url("https://cdn.example/live/stream.ts"))
+        self.assertFalse(generator.valid_hls_url("https://user:pass@cdn.example/master.m3u8"))
         self.assertFalse(generator.valid_hls_url("file:///tmp/master.m3u8"))
 
-    def test_deduplicates_identical_stream_urls(self):
+    def test_deduplicates_exact_stream_urls_and_keeps_alternatives(self):
         with tempfile.TemporaryDirectory() as tmp:
             old_sources = generator.SOURCES
             try:
@@ -27,22 +28,58 @@ class FastGeneratorTests(unittest.TestCase):
                 (folder / "channels.json").write_text(json.dumps([
                     {"name": "Canal Uno", "url": "https://cdn.example/a/master.m3u8"},
                     {"name": "Canal Duplicado", "url": "https://cdn.example/a/master.m3u8"},
+                    {"name": "Canal Uno", "url": "https://backup.example/a/master.m3u8"},
                     {"name": "No HLS", "url": "https://cdn.example/a/stream.ts"}
                 ]), encoding="utf-8")
                 channels = generator.load_catalog("demo")
-                self.assertEqual(len(channels), 1)
+                self.assertEqual(len(channels), 2)
                 self.assertEqual(channels[0]["name"], "Canal Uno")
             finally:
                 generator.SOURCES = old_sources
 
-    def test_m3u_has_header_and_channel(self):
+    def test_rejects_path_traversal_provider_ids(self):
+        with self.assertRaises(ValueError):
+            generator.load_catalog("../pluto")
+
+    def test_metadata_cannot_inject_extra_m3u_lines(self):
+        clean = generator.clean_attr('Canal"\r\n#EXTVLCOPT')
+        self.assertEqual(clean, "Canal'  #EXTVLCOPT")
+
+    def test_m3u_has_header_logo_and_channel(self):
         content = generator.render_m3u([{
             "name": "Canal Demo", "url": "https://cdn.example/live/master.m3u8",
-            "logo": "", "group_title": "FAST", "language": "", "region": "", "tvg_id": ""
+            "logo": "https://cdn.example/logo.png", "group_title": "FAST",
+            "language": "spa", "region": "CL", "tvg_id": "demo"
         }])
         self.assertTrue(content.startswith("#EXTM3U\n"))
+        self.assertIn('tvg-logo="https://cdn.example/logo.png"', content)
+        self.assertIn('tvg-id="demo"', content)
         self.assertIn("#EXTINF:-1", content)
         self.assertIn("https://cdn.example/live/master.m3u8", content)
+
+    def test_probe_requires_hls_signature(self):
+        class FakeResponse:
+            status = 200
+            def __init__(self, body, url="https://cdn.example/live.m3u8"):
+                self.body = body
+                self.url = url
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return self.url
+            def read(self, size):
+                return self.body
+
+        original = generator.urllib.request.urlopen
+        try:
+            generator.urllib.request.urlopen = lambda *a, **k: FakeResponse(b"#EXTM3U\n#EXT-X-VERSION:3")
+            self.assertEqual(generator.probe_hls("https://cdn.example/live.m3u8"), (True, "ok"))
+            generator.urllib.request.urlopen = lambda *a, **k: FakeResponse(b"<html>blocked</html>")
+            self.assertEqual(generator.probe_hls("https://cdn.example/live.m3u8"), (False, "not_an_hls_manifest"))
+        finally:
+            generator.urllib.request.urlopen = original
 
 
 if __name__ == "__main__":
