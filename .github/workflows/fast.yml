@@ -32,7 +32,17 @@ jobs:
           python-version: "3.12"
       - name: Validar sintaxis Python
         run: python -m compileall -q fast/src fast/tests
+      - name: Validar configuración y catálogos
+        run: python fast/src/generator.py --check
       - name: Ejecutar pruebas FAST
         run: python -m unittest discover -s fast/tests -v
-      - name: Validar catálogos sin publicar
-        run: python fast/src/generator.py --check
+      - name: Generar listas FAST
+        run: python fast/src/generator.py
+      - name: Publicar listas generadas como artefacto
+        if: hashFiles('fast/output/*.m3u') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-playlists
+          path: fast/output/*.m3u
+          if-no-files-found: ignore
+          retention-days: 7
