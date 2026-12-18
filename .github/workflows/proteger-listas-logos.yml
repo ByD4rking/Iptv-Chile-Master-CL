@@ -64,13 +64,13 @@ jobs:
           allowed = {
               ("name:robot wars by mech+ – samsung tv plus (reino unido)", "tvg_logo",
                "https://images.pluto.tv/channels/651581ba6a84140008593586/colorLogoPNG.png",
-               "https://i.imgur.com/vGqha3k.png"),
+               "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD500005ZG_20250107T030744SQUARE.png"),
               ("name:robot wars by mech+ – plex espana", "tvg_logo",
                "https://images.pluto.tv/channels/651581ba6a84140008593586/colorLogoPNG.png",
-               "https://i.imgur.com/vGqha3k.png"),
+               "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD500005ZG_20250107T030744SQUARE.png"),
               ("name:robot wars by mech+ – plex francia", "tvg_logo",
                "https://images.pluto.tv/channels/651581ba6a84140008593586/colorLogoPNG.png",
-               "https://i.imgur.com/vGqha3k.png"),
+               "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD500005ZG_20250107T030744SQUARE.png"),
               ("name:el chavo tv", "tvg_logo",
                "https://i.imgur.com/aAEs1Mp.png",
                "https://commons.wikimedia.org/wiki/Special:FilePath/El_Chavo_%28simple_logo%29.svg"),
@@ -95,7 +95,7 @@ jobs:
                                 "chavo_changes": sorted(chavo_changes)},
                                ensure_ascii=False, indent=2))
               sys.exit(1)
-          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas, incluida la restauración del logo funcional anterior de Robot Wars.")
+          print("Cambios de logos validados: solo se permiten las transiciones exactas autorizadas, incluida la actualización al logo oficial de Robot Wars alojado en Samsung TV Plus.")
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
 
