@@ -194,6 +194,19 @@ def validate_entertainment_order(text):
         errors.append("Pluto TV Motor debe estar en Deportes.")
     return errors
 
+
+def validate_competition_order(text):
+    """Bloquea cualquier ejecución que deje Competencia fuera del orden editorial."""
+    try:
+        from scripts.orden_editorial import ordenar_competencia
+    except ImportError:
+        from orden_editorial import ordenar_competencia
+    original = text.splitlines()
+    expected = ordenar_competencia(original)
+    if expected != original:
+        return ["Orden interno incorrecto en Competencia; se exige ANW → Robot Wars → Fear Factor → Pluto Competencias → Wipe Out → Survivor → Desafío → Gladiators → Shark Tank → Minuto/Escape → Monster Jam → WWE NXT → Dog → MasterChef/Hell's Kitchen."]
+    return []
+
 def expected_group_order(groups):
     present=list(dict.fromkeys(groups))
     priority=[g for g in PRIORITY_GROUPS if g in present]
