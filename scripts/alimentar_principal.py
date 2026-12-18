@@ -8,9 +8,9 @@ import requests
 from collections import defaultdict
 from sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
 try:
-    from scripts.validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
+    from scripts.validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements, validate_competition_order
 except ImportError:
-    from validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
+    from validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements, validate_competition_order
 
 
 BASE = Path(__file__).resolve().parent.parent
