@@ -677,7 +677,11 @@ def _destination(source_url: str, channel: dict, categories: list[str]) -> str |
         "hellskitchen",
         "robotwars",
     )
-    if any(nombre in nombre_clave for nombre in nombres_competencia):
+    masterchef_brasil = (
+        "masterchef" in nombre_clave
+        and ("brasil" in nombre_clave or "brazil" in nombre_clave)
+    )
+    if any(nombre in nombre_clave for nombre in nombres_competencia) and not masterchef_brasil:
         return "Competencia"
 
     # Estos tres canales van al comienzo de la categoría infantil aunque
@@ -1208,7 +1212,10 @@ def reconcile_lines(lines: list[str], candidates: list[dict], manifest: dict | N
                 block = blocks[idx]
                 old_url = block["url"]
                 old_category = ap.extraer_categoria(block["extinf"])
-                destination = selected["destination"]
+                # Una fuente complementaria puede renovar URL, pero no tiene
+                # autoridad para mover una entrada que ya existe en la maestra.
+                # Cada alternativa conserva su propia categoría histórica.
+                destination = old_category or selected["destination"]
                 merged = _merge_extinf(
                     block["extinf"],
                     selected.get("extinf", ""),
@@ -1230,9 +1237,14 @@ def reconcile_lines(lines: list[str], candidates: list[dict], manifest: dict | N
                 block["raw"] = [merged] + block["extras"] + [block["url"]]
             updated_indices.update(related_matches)
 
-            # Incorporar cada URL alternativa válida del mismo canal. No se
-            # incrusta el nombre de la fuente: la numeración se aplica después
-            # sobre el conjunto completo de opciones.
+            # Incorporar alternativas en la categoría histórica de la señal
+            # principal; la categoría de la fuente solo aplica a canales nuevos.
+            primary_category = (
+                ap.extraer_categoria(blocks[primary_match]["extinf"])
+                or selected["destination"]
+            )
+            # No se incrusta el nombre de la fuente: la numeración se aplica
+            # después sobre el conjunto completo de opciones.
             existing_related_urls = {blocks[idx]["url"] for idx in related_matches}
             for alternative in group:
                 alternative_url = alternative["url"].strip()
@@ -1241,9 +1253,9 @@ def reconcile_lines(lines: list[str], candidates: list[dict], manifest: dict | N
                 alternative_extinf = _merge_alternative_extinf(
                     blocks[primary_match]["extinf"],
                     alternative.get("extinf", ""),
-                    selected["destination"],
+                    primary_category,
                 )
-                additions_by_category[ap.normalizar(selected["destination"])].append({
+                additions_by_category[ap.normalizar(primary_category)].append({
                     "extinf": alternative_extinf,
                     "extras": list(alternative.get("extras", [])),
                     "url": alternative_url,
