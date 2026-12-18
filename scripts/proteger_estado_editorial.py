@@ -203,6 +203,22 @@ def _emparejar(anteriores, actuales):
     return emparejados, usados_actuales
 
 
+def _es_completado_logo_robotico(old, new):
+    """Permite completar un logo ausente solo en señales robóticas de Competencia."""
+    if old["category"] != "competencia" or new["category"] != "competencia":
+        return False
+    if not re.search(r"\\b(?:robot|robots|robotica|mech|battlebots)\\b", old["name_key"]):
+        return False
+    old_logos = old["logos"]
+    new_logos = new["logos"]
+    # Nunca se reemplaza ni elimina un logo que ya existía.
+    if any(value.strip() for value in old_logos.values()):
+        return False
+    # La corrección debe aportar al menos un logo no vacío y no introducir
+    # claves vacías ni alterar otros metadatos de logo.
+    return bool(new_logos) and all(value.strip() for value in new_logos.values())
+
+
 def validar_estado_editorial(lineas_anteriores, lineas_nuevas):
     """Bloquea bajas, movimientos, cambios de logo y reordenamientos históricos."""
     anteriores = _parsear(lineas_anteriores)
@@ -232,10 +248,11 @@ def validar_estado_editorial(lineas_anteriores, lineas_nuevas):
                 f"{old['name']} ({old['category']} -> {new['category']})."
             )
         if old["logos"] != new["logos"]:
-            raise RuntimeError(
-                "BLINDAJE EDITORIAL: se modificó el logo de un canal existente: "
-                f"{old['name']}."
-            )
+            if not _es_completado_logo_robotico(old, new):
+                raise RuntimeError(
+                    "BLINDAJE EDITORIAL: se modificó el logo de un canal existente: "
+                    f"{old['name']}."
+                )
 
     old_categories = list(dict.fromkeys(item["category"] for item in anteriores))
     new_categories = list(dict.fromkeys(item["category"] for item in actuales))
