@@ -213,17 +213,15 @@ def ordenar_competencia(lineas):
     if actual is not None:
         bloques.append(actual)
 
-    def nombre_de(bloque):
-        _, nombre = _datos_bloque(bloque)
-        # Los sufijos de opción/calidad no forman parte de la identidad editorial.
+    def nombre_base(nombre):
+        # _datos_bloque ya normaliza acentos y mayúsculas.
         nombre = re.sub(r"\\s*\\[\\s*opci[oó]n\\s*\\d+\\s*\\]", "", nombre, flags=re.I)
         nombre = re.sub(r"\\s+opci[oó]n\\s*\\d+\\b", "", nombre, flags=re.I)
         nombre = re.sub(r"\\s*\\(\\s*\\d{3,4}p\\s*\\)", "", nombre, flags=re.I)
         return re.sub(r"\\s+", " ", nombre).strip()
 
     def familia(nombre):
-        n = nombre_de([f"#EXTINF:-1 group-title=\\"Competencia\\",{nombre}"])
-        # _datos_bloque normaliza acentos y mayúsculas.
+        n = nombre_base(nombre)
         if n.startswith("american ninja warrior"):
             return (0, "american ninja warrior")
         if n.startswith("robot wars"):
