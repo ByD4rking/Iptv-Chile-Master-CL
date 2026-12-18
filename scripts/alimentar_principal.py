@@ -3103,10 +3103,21 @@ def restaurar_orden_original_por_categoria(lineas, lineas_anteriores, categorias
 def clave_familia_canal(nombre):
     """Identifica familias conocidas sin fusionar canales por prefijos genéricos."""
     texto = normalizar(nombre)
-    texto = re.sub(r"\s*(?:\[|\()\s*(?:opc(?:ion)?|option)\.?\s*\d+\s*(?:\]|\))$", "", texto)
-    texto = re.sub(r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p|geo)$", "", texto)
-    # Las etiquetas regionales son metadatos del nombre, no una familia distinta.
-    texto = re.sub(r"\s*\|\s*(?:cl|co|do|chile)$", "", texto)
+    anterior = None
+    while texto != anterior:
+        anterior = texto
+        # Acepta OPCIÓN 3 con o sin corchetes y también cuando la resolución
+        # aparece después: "Monster Jam [OPCIÓN 3] (720p)".
+        texto = re.sub(
+            r"\s*(?:\[|\()?\s*(?:opc(?:ion)?|option)\.?\s*\d+\s*(?:\]|\))?\s*$",
+            "",
+            texto,
+        )
+        texto = re.sub(r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p|geo)$", "", texto)
+        texto = re.sub(r"\s*\|\s*(?:cl|co|do|chile)$", "", texto)
+    # "Wipeout" y "Wipe Out" son variantes del mismo programa.
+    if texto.replace(" ", "") == "wipeout":
+        return "familia:wipe out"
     if not texto:
         return ""
 
@@ -3210,8 +3221,15 @@ def agrupar_familias_por_categoria(lineas, lineas_anteriores=None):
                 # "Opción" queden fuera de la identidad y se ordenen antes
                 # de la señal base al insertar alternativas nuevas.
                 nombre_opcion = normalizar(nombre)
+                # Quitar resolución antes de leer el número de opción.
+                nombre_opcion = re.sub(
+                    r"\s+(?:hd|sd|fhd|uhd|4k|1080p|720p|576p)$",
+                    "",
+                    nombre_opcion,
+                    flags=re.I,
+                )
                 m_opcion = re.search(
-                    r"(?:\[|\()\s*(?:opcion|opc|option)\.?\s*(\d+)\s*(?:\]|\))\s*$",
+                    r"(?:\[|\()?\s*(?:opcion|opc|option)\.?\s*(\d+)\s*(?:\]|\))?\s*$",
                     nombre_opcion,
                     re.I,
                 )
