@@ -4803,6 +4803,39 @@ def reordenar_canales_especiales(lineas):
     return salida
 
 
+def extraer_nombre(linea):
+    """Obtiene el nombre del canal desde una línea EXTINF normalizada."""
+    linea = normalizar_extinf_linea(linea)
+    return linea.split(",", 1)[1].strip() if "," in linea else ""
+
+
+def parsear_m3u(texto):
+    """Parsea entradas M3U y conserva directivas asociadas a cada canal."""
+    resultado = []
+    actual = None
+    for linea in str(texto or "").splitlines():
+        linea = linea.strip()
+        if not linea:
+            continue
+        if linea.upper().startswith("#EXTINF"):
+            if actual and actual.get("url"):
+                resultado.append(actual)
+            linea = normalizar_extinf_linea(linea)
+            actual = {
+                "extinf": linea,
+                "nombre": extraer_nombre(linea),
+                "categoria": extraer_categoria(linea),
+                "extras": [],
+            }
+        elif linea.startswith("#") and actual:
+            actual["extras"].append(linea)
+        elif not linea.startswith("#") and url_es_valida(linea) and actual:
+            actual["url"] = linea
+            resultado.append(actual)
+            actual = None
+    return resultado
+
+
 def main():
     print("=" * 72)
     print("        ALIMENTADOR / COMPLEMENTADOR DE LA PRINCIPAL")
