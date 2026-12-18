@@ -123,7 +123,7 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertEqual(result[-1], latam_url)
         self.assertEqual(stats["reemplazados"], 1)
 
-    def test_expired_brazil_url_is_preserved_when_no_brazil_catalog_exists(self):
+    def test_expired_brazil_url_without_replacement_aborts_publication(self):
         old_url = (
             "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/channel/abcdef0123456789abcdef0123/"
             "master.m3u8?country=BR&jwt=old"
@@ -131,15 +131,27 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         extinf = '#EXTINF:-1 tvg-id="br.channel" group-title="Brasil",Canal Brasil'
         catalog = ({}, {}, {"latam": {}, "es": {}, "mx": {}}, 0, True)
         with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog), \
-             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True), \
-             patch("alimentar_principal.jwt_expirado_en_url", return_value=True):
-            result, stats = reemplazar_pluto_tercero_por_propio(
-                ["#EXTM3U", extinf, old_url],
-                session=None,
-            )
-        self.assertEqual(result[-1], old_url)
-        self.assertEqual(stats["expirados_eliminados"], 0)
-        self.assertEqual(stats["conservados_sin_reemplazo"], 1)
+             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "no tiene un reemplazo vigente"):
+                reemplazar_pluto_tercero_por_propio(
+                    ["#EXTM3U", extinf, old_url],
+                    session=None,
+                )
+
+    def test_expiring_url_without_replacement_aborts_even_when_catalog_is_incomplete(self):
+        old_url = (
+            "https://service.example/channel/abcdef0123456789abcdef0123/"
+            "master.m3u8?country=US&jwt=old"
+        )
+        extinf = '#EXTINF:-1 tvg-id="us.channel" group-title="Entretenimiento",Canal USA'
+        incomplete_catalog = ({}, {}, {}, 2, False)
+        with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=incomplete_catalog), \
+             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "no tiene un reemplazo vigente"):
+                reemplazar_pluto_tercero_por_propio(
+                    ["#EXTM3U", extinf, old_url],
+                    session=None,
+                )
 
     def test_non_jwt_mx_alternative_is_preserved_as_an_independent_option(self):
         external_url = "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8"
