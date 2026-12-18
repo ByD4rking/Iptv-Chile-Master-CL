@@ -4,7 +4,10 @@ from proteger_estado_editorial import (
     restaurar_categorias_historicas_por_url,
     validar_estado_editorial,
 )
-from alimentar_principal import es_canal_competencia_protegido
+from alimentar_principal import (
+    agrupar_familias_por_categoria,
+    es_canal_competencia_protegido,
+)
 
 
 def m3u(*entries):
@@ -152,6 +155,38 @@ class EditorialSnapshotGuardTests(unittest.TestCase):
         self.assertIn('group-title="Paraguay"', extinf)
         self.assertEqual(stats["categorias_restauradas_por_url"], 1)
         validar_estado_editorial(old, restored)
+
+    def test_competencia_restores_historical_family_order(self):
+        original = m3u(
+            ('#EXTINF:-1 tvg-id="ninja" group-title="Competencia" tvg-logo="n.png",American Ninja Warrior', "https://x/ninja.m3u8"),
+            ('#EXTINF:-1 tvg-id="pluto" group-title="Competencia" tvg-logo="p.png",Pluto TV Competencias', "https://x/pluto.m3u8"),
+            ('#EXTINF:-1 tvg-id="wipe" group-title="Competencia" tvg-logo="w.png",Wipe Out', "https://x/wipe.m3u8"),
+            ('#EXTINF:-1 tvg-id="robot" group-title="Competencia" tvg-logo="r.png",Robot Wars by MECH+', "https://x/robot.m3u8"),
+            ('#EXTINF:-1 tvg-id="fear" group-title="Competencia" tvg-logo="f.png",Fear Factor', "https://x/fear.m3u8"),
+        )
+        reordered = m3u(
+            ('#EXTINF:-1 tvg-id="ninja" group-title="Competencia" tvg-logo="n.png",American Ninja Warrior', "https://x/ninja.m3u8"),
+            ('#EXTINF:-1 tvg-id="robot" group-title="Competencia" tvg-logo="r.png",Robot Wars by MECH+', "https://x/robot.m3u8"),
+            ('#EXTINF:-1 tvg-id="fear" group-title="Competencia" tvg-logo="f.png",Fear Factor', "https://x/fear.m3u8"),
+            ('#EXTINF:-1 tvg-id="pluto" group-title="Competencia" tvg-logo="p.png",Pluto TV Competencias', "https://x/pluto.m3u8"),
+            ('#EXTINF:-1 tvg-id="wipe" group-title="Competencia" tvg-logo="w.png",Wipe Out', "https://x/wipe.m3u8"),
+        )
+        result = agrupar_familias_por_categoria(reordered, original)
+        names = [
+            line.split(",", 1)[1]
+            for line in result
+            if line.startswith("#EXTINF") and 'group-title="Competencia"' in line
+        ]
+        self.assertEqual(
+            names,
+            [
+                "American Ninja Warrior",
+                "Pluto TV Competencias",
+                "Wipe Out",
+                "Robot Wars by MECH+",
+                "Fear Factor",
+            ],
+        )
 
     def test_competition_franchises_remain_in_competencia(self):
         for name in (
