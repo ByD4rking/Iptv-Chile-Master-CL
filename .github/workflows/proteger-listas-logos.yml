@@ -107,6 +107,9 @@ jobs:
           print("Todos los demás logos existentes permanecen protegidos.")
           PY
 
+      - name: Instalar dependencia mínima de pruebas editoriales
+        run: python -m pip install requests
+
       - name: Validar orden editorial y regresiones de Robot Wars
         shell: bash
         run: |
