@@ -100,5 +100,30 @@ class HlsProbeFallbackTests(unittest.TestCase):
         )
 
 
+
+class PublicationGuardTests(unittest.TestCase):
+    def test_allows_preexisting_failures_without_new_regressions(self):
+        result = health.publication_guard({
+            "checked": 6377, "regressions": 0, "new_failures": 0,
+        })
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["regression_limit"], 32)
+        self.assertEqual(result["new_failure_limit"], 13)
+
+    def test_blocks_material_new_regressions(self):
+        result = health.publication_guard({
+            "checked": 1000, "regressions": 9, "new_failures": 0,
+        })
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("saludables a fallidos" in reason for reason in result["reasons"]))
+
+    def test_blocks_too_many_new_channels_failing_hls(self):
+        result = health.publication_guard({
+            "checked": 1000, "regressions": 0, "new_failures": 6,
+        })
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("canales nuevos" in reason for reason in result["reasons"]))
+
+
 if __name__ == "__main__":
     unittest.main()
