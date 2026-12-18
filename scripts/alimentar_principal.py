@@ -161,6 +161,7 @@ NOMBRES_LOGOS_AUTORIZADOS_PRINCIPAL = {
     "MAX Anime (1080p)",
     "Primire Anime",
     "TL+ (El Salvador)",
+    "Robot Wars by MECH+",
 }
 LOGOS_AUTORIZADOS_PRINCIPAL = {
     "TVN HD (LOCAL)": "https://i.imgur.com/3FKZHL4.png",
@@ -170,6 +171,7 @@ LOGOS_AUTORIZADOS_PRINCIPAL = {
     "Radio Rancagua | CL": "https://i.imgur.com/ZzUc6je.png",
     "MAX Anime (1080p)": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Max_Anime_Logo.png",
     "TL+ (El Salvador)": "https://kift.live/media/avatars/27ffc836-28d5-457b-9ebe-f65b0c2f5fb9/091fff8e-0e9e-46f9-b5ff-50cf24ce481b.png",
+    "Robot Wars by MECH+": "https://i.imgur.com/vGqha3k.png",
 }
 
 
