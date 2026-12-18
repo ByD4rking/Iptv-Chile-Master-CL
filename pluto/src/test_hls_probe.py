@@ -138,6 +138,7 @@ class PlutoSessionRefreshTests(unittest.TestCase):
             "forwarded_ip": "127.0.0.1", "code": "mx"
         })()
         client.client_id = "test-client"
+        client.active_language = "es-MX"
         client.session = type("SessionStub", (), {
             "get": lambda self, *args, **kwargs: type("ResponseStub", (), {
                 "raise_for_status": lambda self: None,
