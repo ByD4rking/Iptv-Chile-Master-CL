@@ -26,8 +26,9 @@ class M3UStructureTests(unittest.TestCase):
     def test_no_inventa_nombre_si_extinf_termina_en_atributo(self):
         raw = b'#EXTM3U\n#EXTINF:-1 group-title="Test"\nhttps://x.test/live\n'
         normalized = normalize_m3u_bytes(raw)
+        self.assertEqual(normalized, raw)
         with self.assertRaisesRegex(ValueError, "sin nombre"):
-            validate_m3u_bytes(normalized)
+            validate_m3u_bytes(raw)
 
     def test_rechaza_bytes_utf8_corruptos(self):
         with self.assertRaisesRegex(ValueError, "UTF-8 válido"):
