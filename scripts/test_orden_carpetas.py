@@ -1,5 +1,12 @@
 import re
+import sys
 import unittest
+from pathlib import Path
+
+# Permite probar el blindaje de producción con los mismos módulos que usa
+# ejecutar_actualizacion_principal.py en GitHub Actions.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blindajes_principal import ordenar_categorias_definitivo
 from scripts.orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
 from scripts.validar_orden_carpetas import (
     PRIORITY_GROUPS, EXTRA_GROUPS, expected_group_order, extract_groups,
@@ -48,6 +55,38 @@ class CategoryOrderTests(unittest.TestCase):
 
     def test_detecta_orden_incorrecto(self):
         self.assertTrue(validate_groups(["Noticieros", "Anime"]))
+
+    def test_detecta_regresion_deportes_antes_de_peliculas(self):
+        # Reproduce la secuencia exacta que bloqueó la publicación el 18-12.
+        groups = [
+            "CHILE", "Anime", "Competencia", "Infantiles",
+            "Entretenimiento", "Deportes", "Películas",
+        ]
+        errors = validate_groups(groups)
+        self.assertTrue(any("Orden incorrecto" in error for error in errors))
+
+    def test_barrera_terminal_reordena_deportes_despues_de_peliculas(self):
+        # Simula que una transformación editorial tardía adelanta Deportes.
+        groups = [
+            ("CHILE", "Solo TV"),
+            ("Anime", "Anime"),
+            ("Competencia", "Robot Wars"),
+            ("Infantiles", "Rugrats"),
+            ("Entretenimiento", "Los Simpson"),
+            ("Deportes", "NBA"),
+            ("Películas", "Cine"),
+        ]
+        lines = ["#EXTM3U"]
+        for index, (group, name) in enumerate(groups):
+            lines.extend([
+                f'#EXTINF:-1 group-title="{group}",{name}',
+                f"https://example.test/{index}",
+            ])
+
+        corrected = ordenar_categorias_definitivo(lines)
+        corrected_groups = list(dict.fromkeys(extract_groups("\\n".join(corrected))))
+        self.assertLess(corrected_groups.index("Películas"), corrected_groups.index("Deportes"))
+        self.assertEqual(validate_groups(corrected_groups), [])
 
     def test_detecta_categoria_partida(self):
         self.assertTrue(any("dividida" in e for e in validate_groups(["Anime", "Comedia", "Anime"])))
