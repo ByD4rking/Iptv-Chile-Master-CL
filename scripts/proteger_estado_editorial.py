@@ -75,6 +75,19 @@ def validar_estado_editorial(lineas_anteriores, lineas_nuevas):
             "canales existentes: " + "; ".join(details[:8])
         )
 
+    # Folder order is protected too; newly introduced folders may be appended
+    # without moving any folder that already existed.
+    old_categories = list(dict.fromkeys(item["category"] for item in anteriores))
+    new_categories = list(dict.fromkeys(item["category"] for item in actuales))
+    category_cursor = 0
+    for category in new_categories:
+        if category_cursor < len(old_categories) and category == old_categories[category_cursor]:
+            category_cursor += 1
+    if category_cursor != len(old_categories):
+        raise RuntimeError(
+            "BLINDAJE EDITORIAL: se alteró el orden de las carpetas existentes."
+        )
+
     # Existing channels must remain in exactly the same relative order.
     old_by_category = defaultdict(list)
     new_by_category = defaultdict(list)
