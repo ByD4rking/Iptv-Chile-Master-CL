@@ -381,5 +381,39 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertEqual(cats, ["primera", "primera", "primera", "segunda"])
 
 
+    def test_competencia_editorial_order_preserves_every_url(self):
+        lines = ["#EXTM3U"]
+        sequence = [
+            ("Monster Jam", "https://example.com/monster"),
+            ("Dog el cazarrecompensas", "https://example.com/dog"),
+            ("Robot Wars by MECH+", "https://example.com/robot"),
+            ("Fear Factor", "https://example.com/fear"),
+            ("American Ninja Warrior", "https://example.com/ninja"),
+            ("Pluto TV Competencias", "https://example.com/pluto"),
+            ("Wipe Out", "https://example.com/wipe"),
+            ("Survivor México", "https://example.com/survivor"),
+            ("Desafío Super Humanos", "https://example.com/desafio"),
+            ("American Gladiators", "https://example.com/gladiators"),
+            ("Shark Tank México", "https://example.com/shark"),
+            ("Minuto Para Ganar", "https://example.com/minuto"),
+            ("Escape Perfecto", "https://example.com/escape"),
+            ("WWE NXT", "https://example.com/nxt"),
+            ("Hell's Kitchen", "https://example.com/hell"),
+        ]
+        for name, url in sequence:
+            lines.extend([f'#EXTINF:-1 tvg-name="{name}" group-title="Competencia",{name}', url])
+        result = ap.ordenar_competencia_editorial(lines)
+        names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
+        self.assertEqual(names, [
+            "American Ninja Warrior", "Robot Wars by MECH+", "Fear Factor",
+            "Pluto TV Competencias", "Wipe Out", "Survivor México",
+            "Desafío Super Humanos", "American Gladiators", "Shark Tank México",
+            "Minuto Para Ganar", "Escape Perfecto", "Monster Jam",
+            "WWE NXT", "Dog el cazarrecompensas", "Hell's Kitchen",
+        ])
+        self.assertEqual(sorted(line for line in result if line.startswith("https://")),
+                         sorted(url for _, url in sequence))
+
+
 if __name__ == "__main__":
     unittest.main()
