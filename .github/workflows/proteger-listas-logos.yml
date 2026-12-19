@@ -90,10 +90,13 @@ jobs:
                "https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png",
                "https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack"),
           }
+          # El auditor entrega logo_changes como un diccionario anidado
+          # por campo (tvg_logo/logo); aplanarlo antes de comparar la allowlist.
           observed = {
-              (item.get("identity", ""), item.get("field", ""),
-               item.get("before", ""), item.get("after", ""))
+              (item.get("identity", ""), field,
+               values.get("before", ""), values.get("after", ""))
               for item in changes
+              for field, values in item.get("logo_changes", {}).items()
           }
           unauthorized = observed - allowed
           chavo_changes = {item for item in observed if item[0] == "name:el chavo tv"}
