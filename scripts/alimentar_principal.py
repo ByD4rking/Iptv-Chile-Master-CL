@@ -2430,6 +2430,65 @@ def limpiar_duplicados_globales_y_carpetas_especiales(lineas):
     return salida, duplicados, {}
 
 
+
+def ordenar_competencia_editorial(lineas):
+    """Aplica el orden editorial fijo de Competencia sin alterar bloques ni URLs."""
+    prioridades = (
+        (r"american ninja warrior", 0),
+        (r"robot wars", 1),
+        (r"fear factor", 2),
+        (r"pluto tv\s+competencias", 3),
+        (r"^wipe ?out", 4),
+        (r"survivor mexico", 5),
+        (r"desafio super humanos", 6),
+        (r"american gladiators", 7),
+        (r"shark tank mexico", 8),
+        (r"minuto para ganar", 9),
+        (r"escape perfecto", 10),
+        (r"monster jam", 11),
+        (r"wwe nxt", 12),
+        (r"dog el cazarrecompensas", 13),
+        (r"masterchef", 14),
+        (r"hell'?s? kitchen", 15),
+    )
+    bloques = []
+    prefijo = []
+    i = 0
+    while i < len(lineas):
+        if not lineas[i].startswith("#EXTINF"):
+            if bloques:
+                bloques[-1].append(lineas[i])
+            else:
+                prefijo.append(lineas[i])
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lineas) and not lineas[j].startswith("#EXTINF"):
+            j += 1
+        bloques.append(list(lineas[i:j]))
+        i = j
+
+    posiciones = []
+    competencia = []
+    for indice, bloque in enumerate(bloques):
+        extinf = bloque[0]
+        if normalizar(extraer_categoria(extinf)) != "competencia":
+            continue
+        nombre = normalizar(extraer_nombre(extinf))
+        prioridad = next(
+            (orden for patron, orden in prioridades if re.search(patron, nombre, re.I)),
+            100,
+        )
+        posiciones.append(indice)
+        competencia.append((prioridad, indice, bloque))
+
+    competencia.sort(key=lambda item: (item[0], item[1]))
+    for posicion, (_, _, bloque) in zip(posiciones, competencia):
+        bloques[posicion] = bloque
+    return prefijo + [linea for bloque in bloques for linea in bloque]
+
+
+
 def ordenar_y_normalizar_carpetas(lineas):
     """
     Ordena y normaliza las carpetas de la principal sin cambiar URLs.
@@ -5586,6 +5645,9 @@ def main():
             f"{competencia_reparados_final} entradas corregidas al finalizar."
         )
     validar_categoria_competencia_protegida(lineas)
+    # Última barrera editorial: evita que la restauración histórica o las fuentes
+    # vuelvan a alterar el orden solicitado dentro de Competencia.
+    lineas = ordenar_competencia_editorial(lineas)
 
     texto_final = "\n".join(lineas)
     if not texto_final.endswith("\n"):
