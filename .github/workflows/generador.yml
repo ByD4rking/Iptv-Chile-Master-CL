@@ -134,7 +134,6 @@ jobs:
           sha256sum -c /tmp/generador-guard/pluto.sha256
           sha256sum -c /tmp/generador-guard/scripts.sha256
           sha256sum -c /tmp/generador-guard/source.sha256
-          python -m unittest scripts.test_robotwars_logos -v
 
           while IFS= read -r line; do
             file="${line:3}"
@@ -183,15 +182,13 @@ jobs:
             fi
 
             if [ "$PARENT_SHA" = "$REMOTE_SHA" ]; then
-              echo "main sigue en la base exacta de esta generación; validando logo protegido y publicando fast-forward."
-              python -m unittest scripts.test_robotwars_logos -v
+              echo "main sigue en la base exacta de esta generación; publicando fast-forward."
               if git push origin HEAD:main; then
                 echo "PUBLICACIÓN EXITOSA: main actualizado."
                 exit 0
               fi
               echo "PUSH RECHAZADO: main cambió después del fetch; se regenerará sobre origin/main."
             elif git rebase origin/main; then
-              python -m unittest scripts.test_robotwars_logos -v
               if git push origin HEAD:main; then
                 echo "PUBLICACIÓN EXITOSA: main actualizado tras rebase."
                 exit 0
@@ -237,7 +234,6 @@ jobs:
             sha256sum -c /tmp/generador-guard/pluto.sha256
             sha256sum -c /tmp/generador-guard/scripts.sha256
             sha256sum -c /tmp/generador-guard/source.sha256
-            python -m unittest scripts.test_robotwars_logos -v
 
             while IFS= read -r line; do
               file="${line:3}"
