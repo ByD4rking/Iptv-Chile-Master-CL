@@ -11,6 +11,23 @@ on:
       - ".github/workflows/generador.yml"
       - ".github/workflows/generador-tests.yml"
       - ".github/workflows/validar-generador.yml"
+      - "scripts/alimentar_principal.py"
+      - "scripts/test_robotwars_logos.py"
+      - ".github/workflows/actualizar.yml"
+      - ".github/workflows/pluto.yml"
+      - ".github/workflows/generador.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+      - "config/logos_autorizados.json"
+      - "scripts/alimentar_principal.py"
+      - "scripts/test_robotwars_logos.py"
+      - ".github/workflows/actualizar.yml"
+      - ".github/workflows/pluto.yml"
+      - ".github/workflows/generador.yml"
+      - ".github/workflows/proteger-listas-logos.yml"
 
 permissions:
   contents: read
@@ -20,8 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout completo
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

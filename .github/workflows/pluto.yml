@@ -202,7 +202,8 @@ jobs:
 
           test "$(git hash-object IPTV-CHILE-MAESTRA_CORREGIDO.m3u)" = "$(cat /tmp/master_before.sha)"
           test "$(git hash-object IPTV-CHILE-MAESTRA_GOD.m3u)" = "$(cat /tmp/god_before.sha)"
-          echo "OK: MAESTRA y GOD permanecen intactas."
+          python -m unittest scripts.test_robotwars_logos -v
+          echo "OK: MAESTRA y GOD permanecen intactas; logo de Robot Wars validado."
       - name: Verificar que ninguna región válida quedó vacía
         run: |
           set -e
@@ -405,6 +406,7 @@ jobs:
           for intento in 1 2 3; do
             git fetch origin main
             if git rebase origin/main; then
+              python -m unittest scripts.test_robotwars_logos -v
               if git push origin HEAD:main; then
                 exit 0
               fi
