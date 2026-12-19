@@ -5191,6 +5191,7 @@ def main():
         from blindajes_principal import ordenar_categorias_definitivo
     lineas = ordenar_categorias_definitivo(lineas)
 
+    lineas = ordenar_competencia_editorial(lineas)
     texto_final = "\n".join(lineas)
     errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
     if errores_estructura:
@@ -5698,6 +5699,56 @@ def main():
     print("  - CHILE de fuentes normales -> CHILE.")
     print("  - LATAM.m3u NO crea carpeta LATAM: sus canales se redistribuyen por país/temática; los no clasificables se omiten.")
     print("=" * 72)
+
+
+def ordenar_competencia_editorial(lineas):
+    """Ordena solo los bloques de Competencia y conserva íntegro cada bloque M3U."""
+    prioridades = (
+        (r"american ninja warrior", 0),
+        (r"robot wars", 1),
+        (r"fear factor", 2),
+        (r"pluto tv\s+competencias", 3),
+        (r"^wipe ?out", 4),
+        (r"survivor mexico", 5),
+        (r"desafio super humanos", 6),
+        (r"american gladiators", 7),
+        (r"shark tank mexico", 8),
+        (r"minuto para ganar", 9),
+        (r"escape perfecto", 10),
+        (r"monster jam", 11),
+        (r"wwe nxt", 12),
+        (r"dog el cazarrecompensas", 13),
+        (r"masterchef", 14),
+        (r"hell'?s? kitchen", 15),
+    )
+    bloques, prefijo, actual = [], [], None
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            if actual is not None:
+                bloques.append(actual)
+            actual = [linea]
+        elif actual is None:
+            prefijo.append(linea)
+        else:
+            actual.append(linea)
+    if actual is not None:
+        bloques.append(actual)
+
+    posiciones, competencia = [], []
+    for indice, bloque in enumerate(bloques):
+        extinf = bloque[0]
+        categoria = extraer_categoria(extinf)
+        if normalizar(categoria) != "competencia":
+            continue
+        nombre = normalizar(extraer_nombre(extinf))
+        prioridad = next((orden for patron, orden in prioridades if re.search(patron, nombre, re.I)), 100)
+        posiciones.append(indice)
+        competencia.append((prioridad, indice, bloque))
+
+    competencia.sort(key=lambda item: (item[0], item[1]))
+    for posicion, (_, _, bloque) in zip(posiciones, competencia):
+        bloques[posicion] = bloque
+    return prefijo + [linea for bloque in bloques for linea in bloque]
 
 
 
