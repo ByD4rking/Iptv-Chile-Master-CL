@@ -414,40 +414,24 @@ class FamilyGroupingTests(unittest.TestCase):
             if line.startswith("#EXTINF") and 'group-title="Competencia"' in line
         ]
         self.assertEqual(names, [
-            "American Ninja Warrior",
-            "Robot Wars by MECH+",
-            "Fear Factor",
-            "Pluto TV Competencias",
-            "Wipe Out",
-            "Survivor México",
-            "Desafío Super Humanos",
-            "American Gladiators",
-            "Shark Tank México",
-            "Minuto Para Ganar",
-            "Escape Perfecto",
-            "Monster Jam",
-            "Monster Jam",
-            "WWE NXT",
-            "Dog el cazarrecompensas",
-            "MasterChef México",
-            "Hell's Kitchen",
+            "American Ninja Warrior", "Robot Wars by MECH+", "Fear Factor",
+            "Pluto TV Competencias", "Wipe Out", "Survivor México",
+            "Desafío Super Humanos", "American Gladiators", "Shark Tank México",
+            "Minuto Para Ganar", "Escape Perfecto", "Monster Jam", "Monster Jam",
+            "WWE NXT", "Dog el cazarrecompensas", "MasterChef México", "Hell's Kitchen",
         ])
-        self.assertEqual(
-            [line for line in result if line.startswith("https://example.com/")],
-            [url for _, url in sorted(sequence, key=lambda item: (
-                next((n for p, n in [
-                    (r"american ninja warrior", 0), (r"robot wars", 1),
-                    (r"fear factor", 2), (r"pluto tv\\s+competencias", 3),
-                    (r"^wipe ?out", 4), (r"survivor méxico", 5),
-                    (r"desafío super humanos", 6), (r"american gladiators", 7),
-                    (r"shark tank méxico", 8), (r"minuto para ganar", 9),
-                    (r"escape perfecto", 10), (r"monster jam", 11),
-                    (r"wwe nxt", 12), (r"dog el cazarrecompensas", 13),
-                    (r"masterchef", 14), (r"hells? kitchen", 15),
-                ] if __import__("re").search(p, item[0].lower())), 100),
-                sequence.index(item),
-            ))],
-        )
+        urls = [line for line in result if line.startswith("https://example.com/")]
+        self.assertEqual(urls, [
+            "https://example.com/ninja", "https://example.com/robot",
+            "https://example.com/fear", "https://example.com/pluto",
+            "https://example.com/wipe", "https://example.com/survivor",
+            "https://example.com/desafio", "https://example.com/gladiators",
+            "https://example.com/shark", "https://example.com/minuto",
+            "https://example.com/escape", "https://example.com/monster",
+            "https://example.com/monster2", "https://example.com/nxt",
+            "https://example.com/dog", "https://example.com/masterchef",
+            "https://example.com/hell",
+        ])
 
 
 
