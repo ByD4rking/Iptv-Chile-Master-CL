@@ -8,6 +8,8 @@ erase the catalog.
 """
 
 import json
+import math
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -17,7 +19,9 @@ from urllib.parse import urljoin
 import requests
 
 
-OUTPUT = Path(__file__).resolve().parent.parent / "output" / "health"
+BASE_DIR = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = Path(os.environ.get("PLUTO_OUTPUT_DIR", str(BASE_DIR / "output"))).resolve()
+OUTPUT = OUTPUT_DIR / "health"
 HISTORY = OUTPUT / "streams.json"
 TIMEOUT = (8, 15)
 ATTEMPTS = 3
@@ -50,6 +54,100 @@ def _playlist_uri_candidates(body: str, base_url: str) -> list[str]:
         if not line.startswith("#"):
             candidates.append(urljoin(base_url, line))
     return candidates
+
+
+def _variant_uri_candidates(body: str, base_url: str) -> list[str]:
+    """Return video variants ordered by bandwidth, retaining fallbacks."""
+    variants = []
+    lines = str(body or "").splitlines()
+    for index, raw in enumerate(lines):
+        line = raw.strip()
+        if not line.startswith("#EXT-X-STREAM-INF:") or index + 1 >= len(lines):
+            continue
+        candidate = lines[index + 1].strip()
+        if candidate and not candidate.startswith("#"):
+            attrs = _parse_hls_attributes(line.split(":", 1)[1])
+            try:
+                bandwidth = int(attrs.get("AVERAGE-BANDWIDTH") or attrs.get("BANDWIDTH") or 0)
+            except (TypeError, ValueError):
+                bandwidth = 0
+            variants.append((bandwidth, urljoin(base_url, candidate)))
+    variants.sort(key=lambda item: item[0], reverse=True)
+    return list(dict.fromkeys(url for _, url in variants))
+
+
+def _collect_media_candidates(
+    session,
+    playlist_url: str,
+    body: str,
+    headers: dict,
+    tracks: dict,
+    depth: int = 0,
+    visited: set | None = None,
+) -> tuple[list[str], str]:
+    """Resolve all usable master/variant playlists, with bounded recursion."""
+    visited = visited if visited is not None else set()
+    if depth > 4:
+        return [], "profundidad HLS anidada excedida"
+    if not str(body or "").lstrip().startswith("#EXTM3U"):
+        return [], "respuesta anidada no es M3U8"
+
+    _merge_track_metadata(tracks, parse_master_tracks(body))
+    variants = _variant_uri_candidates(body, playlist_url)
+    collected = []
+    errors = []
+    for variant in variants[:6]:
+        if variant in visited:
+            continue
+        visited.add(variant)
+        try:
+            response = session.get(variant, headers=headers, timeout=TIMEOUT)
+            response.raise_for_status()
+            child_body = response.text[:2_000_000]
+            candidates, error = _collect_media_candidates(
+                session, response.url or variant, child_body, headers,
+                tracks, depth + 1, visited,
+            )
+            collected.extend(candidates)
+            if error:
+                errors.append(error)
+        except Exception as exc:
+            errors.append(_safe_error(exc))
+    if collected:
+        return list(dict.fromkeys(collected)), ""
+
+    candidates = _playlist_uri_candidates(body, playlist_url)
+    if candidates:
+        return list(dict.fromkeys(candidates)), ""
+
+    # Some low-latency/live manifests expose the next rendition only through
+    # RENDITION-REPORT. Follow it as a fallback instead of calling it empty.
+    for raw in str(body or "").splitlines():
+        line = raw.strip()
+        if not line.startswith("#EXT-X-RENDITION-REPORT:"):
+            continue
+        uri = _uri_attribute(line)
+        if not uri:
+            continue
+        target = urljoin(playlist_url, uri)
+        if target in visited:
+            continue
+        visited.add(target)
+        try:
+            response = session.get(target, headers=headers, timeout=TIMEOUT)
+            response.raise_for_status()
+            nested, error = _collect_media_candidates(
+                session, response.url or target, response.text[:2_000_000],
+                headers, tracks, depth + 1, visited,
+            )
+            collected.extend(nested)
+            if error:
+                errors.append(error)
+        except Exception as exc:
+            errors.append(_safe_error(exc))
+    if collected:
+        return list(dict.fromkeys(collected)), ""
+    return [], (errors[0] if errors else "playlist sin segmentos disponibles")
 
 
 def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
@@ -174,64 +272,75 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
         response = session.get(url, headers=headers, timeout=TIMEOUT)
         response.raise_for_status()
         body = response.text[:2_000_000]
-        if "#EXTM3U" not in body:
+        if not body.lstrip().startswith("#EXTM3U"):
             return False, "respuesta no es M3U8", time.monotonic() - started, tracks
         if "#EXT-X-" not in body:
             return False, "M3U8 sin etiquetas HLS", time.monotonic() - started, tracks
 
-        _merge_track_metadata(tracks, parse_master_tracks(body))
-        variant = response.url
-        vbody = body
-        for _ in range(3):
-            lines = vbody.splitlines()
-            nested = []
-            for i, line in enumerate(lines):
-                if line.startswith("#EXT-X-STREAM-INF") and i + 1 < len(lines):
-                    candidate = lines[i + 1].strip()
-                    if candidate and not candidate.startswith("#"):
-                        nested.append(urljoin(variant, candidate))
-            if not nested:
-                break
-            variant = nested[0]
-            vr = session.get(variant, headers=headers, timeout=TIMEOUT)
-            vr.raise_for_status()
-            vbody = vr.text[:2_000_000]
-            _merge_track_metadata(tracks, parse_master_tracks(vbody))
-
-        candidates = _playlist_uri_candidates(vbody, variant)
+        candidates, playlist_error = _collect_media_candidates(
+            session, response.url or url, body, headers, tracks,
+        )
         if not candidates:
-            return False, "playlist sin segmento", time.monotonic() - started, tracks
+            return False, playlist_error, time.monotonic() - started, tracks
 
         samples = []
+        media_candidates = 0
         seen = set()
-        for segment in candidates:
+        pending = list(candidates)
+        last_error = playlist_error or "ningún segmento multimedia válido"
+        while pending and len(samples) < CONTINUITY_SAMPLES:
+            segment = pending.pop(0)
             if segment in seen:
                 continue
             seen.add(segment)
             if not segment.lower().startswith(("http://", "https://")):
-                return False, "segmento con esquema no permitido", time.monotonic() - started, tracks
+                last_error = "segmento con esquema no permitido"
+                continue
+            try:
+                sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
+                sr.raise_for_status()
+                content_type = sr.headers.get("Content-Type", "")
+                media_type = content_type.split(";", 1)[0].strip().lower()
+                if "mpegurl" in media_type or media_type in {
+                    "application/vnd.apple.mpegurl", "application/x-mpegurl",
+                }:
+                    nested_body = sr.text[:2_000_000]
+                    nested_url = sr.url or segment
+                    sr.close()
+                    nested, nested_error = _collect_media_candidates(
+                        session, nested_url, nested_body, headers, tracks,
+                        depth=1, visited={url, nested_url},
+                    )
+                    pending.extend(item for item in nested if item not in seen)
+                    if nested_error:
+                        last_error = nested_error
+                    continue
 
-            sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
-            sr.raise_for_status()
-            sample = next(sr.iter_content(8192), b"")
-            content_type = sr.headers.get("Content-Type", "")
-            sr.close()
-            if not sample:
-                return False, "segmento vacío", time.monotonic() - started, tracks
-            if not _segment_signature_ok(sample, content_type):
-                return (
-                    False,
-                    f"segmento no reconocible (Content-Type={content_type or 'desconocido'})",
-                    time.monotonic() - started,
-                    tracks,
-                )
-            samples.append((segment, content_type))
-            if len(samples) >= CONTINUITY_SAMPLES:
-                break
+                media_candidates += 1
+                sample = next(sr.iter_content(8192), b"")
+                sr.close()
+                if not sample:
+                    last_error = "segmento vacío"
+                    continue
+                if not _segment_signature_ok(sample, content_type):
+                    last_error = (
+                        f"segmento no reconocible (Content-Type={content_type or 'desconocido'})"
+                    )
+                    continue
+                samples.append((segment, content_type))
+            except Exception as exc:
+                last_error = _safe_error(exc)
+                continue
 
-        if len(samples) < min(CONTINUITY_SAMPLES, len(candidates)):
-            return False, "playlist sin suficientes muestras de continuidad", time.monotonic() - started, tracks
-        return True, f"master+variant+{len(samples)} muestras HLS+media OK", time.monotonic() - started, tracks
+        required = min(CONTINUITY_SAMPLES, media_candidates)
+        if not samples or len(samples) < required:
+            return False, last_error, time.monotonic() - started, tracks
+        return (
+            True,
+            f"master+variantes+{len(samples)} muestras HLS+media OK",
+            time.monotonic() - started,
+            tracks,
+        )
 
 
 def probe(url: str) -> dict:
@@ -296,6 +405,41 @@ def _cooldown_seconds(consecutive_failures: int) -> int:
     return min(MAX_COOLDOWN_SECONDS, int(60 * (2 ** exponent)))
 
 
+
+def publication_guard(summary: dict) -> dict:
+    """Block a publication only when this run introduces material HLS regressions.
+
+    Long-standing failures remain visible in the health report but do not freeze
+    all future catalogue refreshes. New/regressed failures are bounded against
+    the previous successful health snapshot.
+    """
+    checked = max(0, int(summary.get("checked", 0) or 0))
+    regressions = max(0, int(summary.get("regressions", 0) or 0))
+    new_failures = max(0, int(summary.get("new_failures", 0) or 0))
+    regression_limit = max(8, math.ceil(checked * 0.005))
+    new_failure_limit = max(3, math.ceil(checked * 0.002))
+    reasons = []
+    if regressions > regression_limit:
+        reasons.append(
+            f"{regressions} canales pasaron de saludables a fallidos "
+            f"(límite {regression_limit})"
+        )
+    if new_failures > new_failure_limit:
+        reasons.append(
+            f"{new_failures} canales nuevos fallan HLS "
+            f"(límite {new_failure_limit})"
+        )
+    return {
+        "ok": not reasons,
+        "regressions": regressions,
+        "new_failures": new_failures,
+        "regression_limit": regression_limit,
+        "new_failure_limit": new_failure_limit,
+        "reasons": reasons,
+    }
+
+
+
 def audit(channels: list[dict], workers: int = 12) -> dict:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     old = {}
@@ -307,6 +451,9 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
 
     now = int(time.time())
     results = {}
+    regressions = 0
+    recoveries = 0
+    new_failures = 0
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         futures = {
@@ -322,6 +469,13 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
             key, channel_name, category = futures[future]
             result = future.result()
             previous = old.get(key, {})
+            if previous:
+                if previous.get("ok") is True and not result["ok"]:
+                    regressions += 1
+                elif previous.get("ok") is False and result["ok"]:
+                    recoveries += 1
+            elif old and not result["ok"]:
+                new_failures += 1
             failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
             if result["ok"]:
                 failures = 0
@@ -353,7 +507,11 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     tmp.replace(HISTORY)
     ok = sum(1 for x in results.values() if x.get("ok"))
     failed = len(results) - ok
-    return {"checked": len(results), "ok": ok, "failed": failed, "history": str(HISTORY)}
+    return {
+        "checked": len(results), "ok": ok, "failed": failed,
+        "regressions": regressions, "recoveries": recoveries,
+        "new_failures": new_failures, "history": str(HISTORY),
+    }
 
 
 if __name__ == "__main__":
