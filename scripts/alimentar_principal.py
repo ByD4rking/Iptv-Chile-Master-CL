@@ -2449,7 +2449,7 @@ def ordenar_competencia_editorial(lineas):
         (r"wwe nxt", 12),
         (r"dog el cazarrecompensas", 13),
         (r"masterchef", 14),
-        (r"hells? kitchen", 15),
+        (r"hell'?s? kitchen", 15),
     )
     bloques = []
     prefijo = []
