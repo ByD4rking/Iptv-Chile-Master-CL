@@ -171,7 +171,7 @@ LOGOS_AUTORIZADOS_PRINCIPAL = {
     "Radio Rancagua | CL": "https://i.imgur.com/ZzUc6je.png",
     "MAX Anime (1080p)": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Max_Anime_Logo.png",
     "TL+ (El Salvador)": "https://kift.live/media/avatars/27ffc836-28d5-457b-9ebe-f65b0c2f5fb9/091fff8e-0e9e-46f9-b5ff-50cf24ce481b.png",
-    "Robot Wars by MECH+": "https://i.imgur.com/vGqha3k.png",
+    "Robot Wars by MECH+": "https://images.plex.tv/photo?scale=2&size=large-720&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F499b07af-e6b1-49bc-82cb-2e682fbd6bcd%2Fcover_art_Ben_Deloughery.jpg",
 }
 
 
