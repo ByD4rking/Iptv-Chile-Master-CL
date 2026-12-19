@@ -6,10 +6,12 @@ on:
     branches:
       - "codex/**"
       - "feat/**"
+      - "fix/**"
     paths:
       - "pluto/src/**"
       - "pluto/requirements.txt"
       - ".github/workflows/validar-pluto.yml"
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -52,7 +54,6 @@ jobs:
         timeout-minutes: 35
         env:
           PLUTO_OUTPUT_DIR: ${{ runner.temp }}/pluto-live-output
-          PLUTO_SKIP_HEALTH: "1"
         run: |
           set -euo pipefail
           python pluto/src/generate_multiregion.py
