@@ -48,9 +48,16 @@ jobs:
           set -euo pipefail
           git show "$BASE_SHA:IPTV-CHILE-MAESTRA_CORREGIDO.m3u" > "$RUNNER_TEMP/playlist-before.m3u"
           git show "$HEAD_SHA:IPTV-CHILE-MAESTRA_CORREGIDO.m3u" > "$RUNNER_TEMP/playlist-after.m3u"
+          # La fuente editorial histórica puede no llevar cabecera #EXTM3U.
+          # El comparador exige cabecera, así que se añade solo a las copias temporales.
+          for snapshot in before after; do
+            source="$RUNNER_TEMP/playlist-$snapshot.m3u"
+            normalized="$RUNNER_TEMP/playlist-$snapshot-with-header.m3u"
+            { printf '#EXTM3U\\n'; cat "$source"; } > "$normalized"
+          done
           python scripts/auditoria_comparativa_solo_lectura.py \
-            --before "$RUNNER_TEMP/playlist-before.m3u" \
-            --after "$RUNNER_TEMP/playlist-after.m3u" \
+            --before "$RUNNER_TEMP/playlist-before-with-header.m3u" \
+            --after "$RUNNER_TEMP/playlist-after-with-header.m3u" \
             --output "$RUNNER_TEMP/logo-audit.json"
           python - <<'PY'
           import json
