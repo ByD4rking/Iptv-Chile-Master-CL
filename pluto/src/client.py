@@ -46,6 +46,8 @@ USER_AGENT = (
 
 REQUEST_TIMEOUT = (10, 45)
 MAX_RETRIES = 3
+# Renovar antes de la expiración para que la generación/publicación no use JWT al límite.
+TOKEN_REFRESH_MARGIN_SECONDS = 5 * 60
 
 
 class PlutoClient:
@@ -202,9 +204,10 @@ class PlutoClient:
             )
 
         expiry = self._token_expiry(token)
-        if expiry <= int(time.time()):
+        if expiry <= int(time.time()) + TOKEN_REFRESH_MARGIN_SECONDS:
             raise RuntimeError(
-                "Pluto devolvió un JWT sin exp verificable o ya vencido; "
+                "Pluto devolvió un JWT sin exp verificable o con menos de "
+                f"{TOKEN_REFRESH_MARGIN_SECONDS} segundos de vigencia; "
                 "se rechaza la sesión y no se publicarán URLs con ese token."
             )
 
@@ -233,7 +236,7 @@ class PlutoClient:
             not force
             and self.session_token
             and self.stitcher_url
-            and self.token_expiry > int(time.time())
+            and self.token_expiry > int(time.time()) + TOKEN_REFRESH_MARGIN_SECONDS
         ):
             return
 
