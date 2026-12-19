@@ -157,6 +157,9 @@ jobs:
       - name: Actualizar principal y sincronizar fuentes complementarias
         run: python scripts/ejecutar_actualizacion_principal.py
 
+      - name: Verificar logo protegido de Robot Wars después de generar
+        run: python -m unittest scripts.test_robotwars_logos -v
+
       - name: Auditoría integral de la M3U generada
         run: python scripts/selftest_sincronizacion_real.py --audit-only --before /tmp/principal_before.m3u
 
@@ -333,6 +336,8 @@ jobs:
             git fetch origin main
 
             if git rebase origin/main; then
+              # La comprobación se repite sobre el árbol final, ya rebasado contra main.
+              python -m unittest scripts.test_robotwars_logos -v
               if git push origin main; then
                 exit 0
               fi
@@ -350,6 +355,7 @@ jobs:
                 git checkout --theirs -- reportes/principal/REPORTE.md reportes/fuentes/auditoria_principal.json reportes/fuentes/estado_principal.json scripts/aprendizaje.json
                 git add reportes/principal/REPORTE.md reportes/fuentes/auditoria_principal.json reportes/fuentes/estado_principal.json scripts/aprendizaje.json
                 GIT_EDITOR=true git rebase --continue
+                python -m unittest scripts.test_robotwars_logos -v
                 if git push origin main; then
                   exit 0
                 fi
