@@ -381,5 +381,75 @@ class FamilyGroupingTests(unittest.TestCase):
         self.assertEqual(cats, ["primera", "primera", "primera", "segunda"])
 
 
+    def test_competencia_uses_fixed_editorial_order_and_preserves_urls(self):
+        lines = ["#EXTM3U"]
+        sequence = [
+            ("MasterChef México", "https://example.com/masterchef"),
+            ("Dog el cazarrecompensas", "https://example.com/dog"),
+            ("Monster Jam", "https://example.com/monster"),
+            ("Robot Wars by MECH+", "https://example.com/robot"),
+            ("Fear Factor", "https://example.com/fear"),
+            ("American Ninja Warrior", "https://example.com/ninja"),
+            ("Pluto TV Competencias", "https://example.com/pluto"),
+            ("Wipe Out", "https://example.com/wipe"),
+            ("Survivor México", "https://example.com/survivor"),
+            ("Desafío Super Humanos", "https://example.com/desafio"),
+            ("American Gladiators", "https://example.com/gladiators"),
+            ("Shark Tank México", "https://example.com/shark"),
+            ("Minuto Para Ganar", "https://example.com/minuto"),
+            ("Escape Perfecto", "https://example.com/escape"),
+            ("Monster Jam", "https://example.com/monster2"),
+            ("WWE NXT", "https://example.com/nxt"),
+            ("Hell's Kitchen", "https://example.com/hell"),
+        ]
+        for name, url in sequence:
+            lines.extend([
+                f'#EXTINF:-1 tvg-name="{name}" group-title="Competencia",{name}',
+                url,
+            ])
+        result = ap.ordenar_competencia_editorial(lines)
+        names = [
+            line.rsplit(",", 1)[-1]
+            for line in result
+            if line.startswith("#EXTINF") and 'group-title="Competencia"' in line
+        ]
+        self.assertEqual(names, [
+            "American Ninja Warrior",
+            "Robot Wars by MECH+",
+            "Fear Factor",
+            "Pluto TV Competencias",
+            "Wipe Out",
+            "Survivor México",
+            "Desafío Super Humanos",
+            "American Gladiators",
+            "Shark Tank México",
+            "Minuto Para Ganar",
+            "Escape Perfecto",
+            "Monster Jam",
+            "Monster Jam",
+            "WWE NXT",
+            "Dog el cazarrecompensas",
+            "MasterChef México",
+            "Hell's Kitchen",
+        ])
+        self.assertEqual(
+            [line for line in result if line.startswith("https://example.com/")],
+            [url for _, url in sorted(sequence, key=lambda item: (
+                next((n for p, n in [
+                    (r"american ninja warrior", 0), (r"robot wars", 1),
+                    (r"fear factor", 2), (r"pluto tv\\s+competencias", 3),
+                    (r"^wipe ?out", 4), (r"survivor méxico", 5),
+                    (r"desafío super humanos", 6), (r"american gladiators", 7),
+                    (r"shark tank méxico", 8), (r"minuto para ganar", 9),
+                    (r"escape perfecto", 10), (r"monster jam", 11),
+                    (r"wwe nxt", 12), (r"dog el cazarrecompensas", 13),
+                    (r"masterchef", 14), (r"hells? kitchen", 15),
+                ] if __import__("re").search(p, item[0].lower())), 100),
+                sequence.index(item),
+            ))],
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()
