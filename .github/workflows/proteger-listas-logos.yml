@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+      - "config/logos_autorizados.json"
       - "IPTV-CHILE-MAESTRA_GOD.m3u"
       - "IPTV-CHILE-GENERADOR/**"
       - ".github/workflows/proteger-listas-logos.yml"
@@ -64,7 +65,13 @@ jobs:
           allowed = {
               # Restauración del arte oficial de MECH+ en las tres fuentes
               # Robot Wars. La transición se limita a identidad, campo y URL exactos.
-              ("name:robot wars by mech+ – samsung tv plus (reino unido)", "tvg_logo",
+              ("name:robot wars by mech+ – samsung tv plus (reino unido)|group:competencia", "tvg_logo",
+               "https://i.imgur.com/vGqha3k.png",
+               "https://images.plex.tv/photo?scale=2&size=large-720&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F499b07af-e6b1-49bc-82cb-2e682fbd6bcd%2Fcover_art_Ben_Deloughery.jpg"),
+              ("name:robot wars by mech+ – samsung tv plus (reino unido)|group:competencia#2", "tvg_logo",
+               "https://i.imgur.com/vGqha3k.png",
+               "https://images.plex.tv/photo?scale=2&size=large-720&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F499b07af-e6b1-49bc-82cb-2e682fbd6bcd%2Fcover_art_Ben_Deloughery.jpg"),
+              ("name:robot wars by mech+ – samsung tv plus (reino unido)|group:competencia#3", "tvg_logo",
                "https://i.imgur.com/vGqha3k.png",
                "https://images.plex.tv/photo?scale=2&size=large-720&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F499b07af-e6b1-49bc-82cb-2e682fbd6bcd%2Fcover_art_Ben_Deloughery.jpg"),
               ("name:robot wars by mech+ – plex espana", "tvg_logo",
@@ -83,10 +90,13 @@ jobs:
                "https://images.pluto.tv/channels/588128d17d64bc0d0f385c34/colorLogoPNG.png",
                "https://image.xumo.com/v1/channels/channel/99951130/168x168.png?type=color_onBlack"),
           }
+          # El auditor entrega logo_changes como un diccionario anidado
+          # por campo (tvg_logo/logo); aplanarlo antes de comparar la allowlist.
           observed = {
-              (item.get("identity", ""), item.get("field", ""),
-               item.get("before", ""), item.get("after", ""))
+              (item.get("identity", ""), field,
+               values.get("before", ""), values.get("after", ""))
               for item in changes
+              for field, values in item.get("logo_changes", {}).items()
           }
           unauthorized = observed - allowed
           chavo_changes = {item for item in observed if item[0] == "name:el chavo tv"}
