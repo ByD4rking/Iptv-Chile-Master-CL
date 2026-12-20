@@ -44,6 +44,8 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
+      - name: Verificar blindaje de los tres logos Robot Wars
+        run: python -m unittest scripts.test_robotwars_logos -v
       - name: Bloquear cambios en listas y generador protegidos
         shell: bash
         run: |

@@ -34,17 +34,41 @@ class RobotWarsLogoTests(unittest.TestCase):
         }
         self.assertIsNone(_buscar_logo_autorizado(record, authorized))
 
-    def test_playlist_has_same_logo_on_all_three_robot_wars_options(self):
+    def test_playlist_has_exactly_three_robot_wars_options_with_visible_logo_field(self):
+        import re
+
         playlist = Path(__file__).resolve().parents[1] / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
         entries = []
         for line in playlist.read_text(encoding="utf-8").splitlines():
-            if line.startswith("#EXTINF") and "group-title=\"Competencia\"" in line:
-                if any(name in line for name in ROBOT_WARS_OPTIONS):
-                    import re
-                    match = re.search(r'tvg-logo="([^"]*)"', line)
-                    entries.append((line.split(",", 1)[1].strip(), match.group(1) if match else ""))
-        self.assertEqual(len(entries), 3)
-        self.assertTrue(all(url == ROBOT_WARS_LOGO for _, url in entries))
+            if not line.startswith("#EXTINF"):
+                continue
+            if "robot wars" in line.lower() and 'group-title="Competencia"' in line:
+                name = line.split(",", 1)[1].strip() if "," in line else ""
+                match = re.search(r'tvg-logo="([^"]*)"', line)
+                entries.append((name, match.group(1) if match else "", line))
+
+        self.assertEqual(
+            [name for name, _, _ in entries],
+            list(ROBOT_WARS_OPTIONS),
+            "Las tres entradas Robot Wars deben existir, en orden, sin extras ni pérdidas.",
+        )
+        for name, logo, line in entries:
+            with self.subTest(name=name):
+                self.assertEqual(logo, ROBOT_WARS_LOGO, "Falta el tvg-logo autorizado o fue reemplazado.")
+                self.assertIn('tvg-name="Robot Wars by MECH+', line)
+                self.assertTrue(logo.startswith(("https://", "http://")))
+
+    def test_authorized_config_contains_only_the_three_scoped_robot_wars_overrides(self):
+        config_path = Path(__file__).resolve().parents[1] / "config" / "logos_autorizados.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        robot_wars = {
+            key: value for key, value in config.get("logos", {}).items()
+            if key.startswith("Competencia::Robot Wars")
+        }
+        self.assertEqual(
+            robot_wars,
+            {f"Competencia::{name}": ROBOT_WARS_LOGO for name in ROBOT_WARS_OPTIONS},
+        )
 
 
 if __name__ == "__main__":
