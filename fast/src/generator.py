@@ -10,7 +10,7 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources"
@@ -18,6 +18,8 @@ OUTPUT = ROOT / "output"
 PROVIDERS_FILE = ROOT / "config" / "providers.json"
 SAFE_ID = re.compile(r"^[a-z0-9_-]+$")
 USER_AGENT = "IPTV-FAST-Generator/1.0 (manifest validation)"
+ALLOWED_AUTHORIZATION = {"public_official", "partner_authorized", "redistribution_permitted"}
+SENSITIVE_QUERY_KEYS = {"token", "access_token", "auth", "authorization", "key", "api_key", "apikey", "session", "signature", "sig", "jwt", "expires"}
 
 
 def clean_attr(value: object) -> str:
@@ -77,6 +79,8 @@ def load_catalog(provider_id: str) -> list[dict]:
         url = str(item.get("url") or "").strip()
         if not name or not valid_hls_url(url):
             continue
+        if item.get("status") != "verified" or item.get("authorization") not in ALLOWED_AUTHORIZATION:
+            continue
         logo = str(item.get("logo") or "").strip()
         if logo and not valid_https(logo):
             logo = ""
@@ -92,7 +96,9 @@ def load_catalog(provider_id: str) -> list[dict]:
             "group_title": clean_attr(item.get("group_title") or "FAST"),
             "language": clean_attr(item.get("language") or ""),
             "region": clean_attr(item.get("region") or ""),
-            "tvg_id": clean_attr(item.get("tvg_id") or "")
+            "tvg_id": clean_attr(item.get("tvg_id") or ""),
+            "authorization": item.get("authorization"),
+            "source_url": item.get("source_url", "")
         })
     return valid
 
