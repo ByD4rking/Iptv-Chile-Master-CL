@@ -99,3 +99,36 @@ Puntos de integración propuestos:
 - No promover a `verified` ni exportar a M3U por el solo hecho de estar publicado en el JSON o playlist de Alplox.
 
 El proyecto indica que sus datos se mantienen manualmente y que las playlists se compilan con GitHub Actions. Su licencia de repositorio no licencia automáticamente los contenidos audiovisuales de los canales. La importación debe preservar procedencia y fecha de revisión, y evitar convertir redirects, iframes o enlaces efímeros en fuentes persistentes.
+
+## Nuevas plataformas y titulares para adquisición (20-12-2026)
+
+### Plex
+
+La especificación FAST oficial de Plex define catálogo de canales con ID, territorios, género, imágenes y URL pública a la página de reproducción. La exportación JSON de integración requiere enlace/API Key de partner; la URL de reproducción del catálogo no equivale a HLS directo. Mantener el importador de metadatos separado del playback. Referencia: https://catalogs-docs.plex.tv/catalog_fast/
+
+Como fuente secundaria de nombres para Chile, el directorio The Channel List registra 250 canales en Plex Chile (corte 29-10-2026). Es útil para buscar a los titulares de canales en español (Azteca Internacional, Canela.TV, CombaTV, Estrella News, Novelisima, PeliMex, RCN Más, Telemundo al Día, entre otros), pero no como fuente de reproducción ni prueba oficial de disponibilidad.
+
+### Samsung TV Plus
+
+TAVI Latam entrevistó a la responsable regional el 30-09-2026: la operación latinoamericana enumerada es México y Brasil; México supera los 180 canales lineales. Chile no aparece como mercado operativo en esa entrevista. La expansión regional se declara como plan para 2027, no como disponibilidad actual. No existe en las fuentes consultadas un M3U/HLS público de Samsung TV Plus.
+
+Vía: identificar titulares de canales y distribuidores con acuerdos de Samsung; solicitar feeds originales y condiciones. No intentar obtener streams desde la aplicación o el televisor.
+
+### Xumo Enterprise / plataformas OEM
+
+Xumo informa que distribuye más de 2.000 canales en más de 30 plataformas y alimenta ofertas FAST de Hisense, TCL, LG, Vizio, Samsung y Roku/Google TV. Es una vía B2B de distribución/agregación, no un feed público abierto. Contacto comercial solo con autorización del usuario.
+
+### Titulares concretos: Shout! TV
+
+Shout! TV confirma canales lineales FAST 24/7 y presencia de su contenido en Plex, Samsung TV Plus, Pluto TV, Tubi, Roku Channel, Xumo/LG Channels, TCL, Vizio, Peacock, Fubo y Local Now. Priorizar su sitio oficial para localizar canales y solicitar un feed de socio. No asumir que el contenido VOD gratuito o la disponibilidad en una plataforma permite redistribuir la señal lineal.
+
+### Inventario adicional de plataformas para descubrimiento
+
+Roku Channel, Xumo Play, LG Channels, Vizio WatchFree+, TCL TV+, Whale TV+, STIRR, Sling Freestream, Local Now, Vidaa Free TV, ViX y Zeam. Usar sus catálogos solo para extraer nombres, IDs, países, géneros y titulares desde interfaces o documentación pública. La reproducción debe venir de un feed del broadcaster/distribuidor autorizado.
+
+### Regla de integración
+
+- Catálogo de plataforma = metadatos y disponibilidad por país.
+- Feed del titular/distribuidor = señal de reproducción.
+- No extraer endpoints internos, sesiones, cookies, tokens, DRM o geobloqueos.
+- No publicar un canal hasta tener manifiesto HLS reproducible y autorización documentada.
