@@ -695,3 +695,107 @@ OTTera declara servicios de desarrollo de canales FAST, distribución global, mo
 - **0 feeds HLS públicos autorizados nuevos; 0 canales pasan a verified; 0 playlists o catálogos activos se modifican.**
 - No se ha contactado a SPI, 4Fangs, Versatile Communications ni OTTera; no se han enviado formularios ni aceptado términos.
 
+## Decimotercera línea: nuevos canales FAST concretos para evaluar e incorporar (20-12-2026)
+
+Esta ronda prioriza **nombres de canales lineales reales y distribuibles**, no nombres genéricos de plataformas. Se revisaron catálogos y páginas de titulares/distribuidores. La presencia en un catálogo comercial no significa que exista un HLS público: los siguientes registros son candidatos de adquisición y deben mantenerse fuera de las salidas activas hasta contar con feed, territorio y autorización.
+
+### Catálogo español / hispano de FAST Channels TV
+
+Fuentes oficiales:
+- Catálogo general: https://www.fastchannels.tv/catalog
+- Categoría Spanish: https://www.fastchannels.tv/catalog/category/Spanish
+- Categoría Hispanic: https://www.fastchannels.tv/catalog/category/Hispanic
+- ZAZ Gamers: https://www.fastchannels.tv/catalog/blog/zaz-gamers
+- GALLI Lucha Libre: https://www.fastchannels.tv/catalog/blog/galli-lucha-libre
+- Lanzamiento de ZAZ Gamers (14-10-2026): https://www.fastchannels.tv/news/zaz-gamers-partners-with-fast-channels-tv-to-launch-a-247-gaming-and-entertainment-streaming-channel
+
+Canales concretos identificados en el catálogo:
+- **ZAZ Gamers:** gaming en español, Cybernet, retro, reseñas, entrevistas y cultura gamer. El proveedor lo marca como FAST disponible para distribución y declara territorios USA/Canadá/Internacional.
+- **Box Gamers:** canal de comunidad y videojuegos; candidato gaming, sujeto a confirmar idioma, lineup y territorio.
+- **GALLI Lucha Libre:** lucha libre profesional en español/bilingüe, con combates y entretenimiento deportivo. El proveedor lo marca disponible para distribución internacional.
+- **FightTVplus:** deportes de combate, boxeo, kickboxing, MMA, Muay Thai y wrestling.
+- **Boxing Spotlight:** boxeo, combates clásicos y talentos emergentes.
+- **HITS MEXICANOS:** música mexicana de décadas anteriores: balada, ranchera, pop, rock y banda.
+- **Comercio TV:** noticias financieras en español orientadas a EE. UU. y Latinoamérica.
+- **Box Cinema:** cine y entretenimiento para LATAM.
+- **Must See Movies!:** cine independiente en español, creado por el distribuidor ConUnPack.
+- **Captiva TV:** canal orientado al público latino, con contenido en español e inglés.
+
+El catálogo ofrece solicitud de canales y confirmación de derechos por territorio; no expone manifiestos M3U/HLS abiertos. Para FAST son candidatos especialmente atractivos ZAZ Gamers, GALLI Lucha Libre, FightTVplus, Boxing Spotlight y HITS MEXICANOS, por encajar en categorías temáticas que se pueden organizar como señales independientes.
+
+### Canales propios de SOMOS FAST confirmados
+
+Fuentes oficiales:
+- Catálogo de canales: https://www.somosfast.com/es/our-channels
+- Perfil del titular: https://www.somosfast.com/es/about
+- Expansión de distribución en The Roku Channel para Chile y otros países LATAM: https://www.somosfast.com/post/somos-fast-adds-and-expands-distribution-in-the-platform-in-usa-mexico-and-latam-cine-de-horror-and
+
+Se confirma el lineup de tres señales:
+- **Cine en Español:** cine contemporáneo en español; distribución anunciada en Chile, México, Argentina, Colombia, Perú y otros mercados latinoamericanos.
+- **Cine de Horror:** cine de terror y suspenso; la expansión de distribución también enumera Chile y otros países de LATAM.
+- **Novelas de Siempre:** telenovelas latinoamericanas, turcas y griegas; canal propio confirmado por SOMOS FAST, pero el anuncio citado no prueba disponibilidad chilena específica.
+
+Son canales FAST auténticos con titular identificado. La distribución en plataformas de terceros no equivale a permiso de extracción del reproductor de Roku, Plex u otra app. La vía de incorporación es solicitar al titular un feed y licencia para Chile.
+
+### Canela.TV: canales lineales individuales identificados
+
+Fuentes oficiales:
+- Preguntas frecuentes y territorios: https://canela.tv/faq
+- Telediario Now: https://www.canela.tv/channel/telediario-now
+- CNN Noticias: https://www.canela.tv/channel/cnn-noticias
+
+Páginas oficiales de Canela identifican al menos estas señales lineales:
+- **Telediario Now:** noticias de México 24/7, con cobertura informativa desde Monterrey, Guadalajara y Ciudad de México.
+- **CNN Noticias:** noticias, deportes, entretenimiento, negocios y reportajes en español.
+
+Canela declara disponibilidad de la plataforma en Estados Unidos y la mayoría de países de Latinoamérica, pero el FAQ no confirma cada canal en cada país. Estas dos señales se registran como candidatos por canal; no se presume Chile ni acceso al feed. La URL de reproducción no debe extraerse de la aplicación ni reconstruirse a partir de parámetros de sesión.
+
+### SPI International / FilmBox: portafolio regional ampliado
+
+Fuente oficial: https://spiintl.com/latin-america
+
+El portafolio regional de SPI enumera señales concretas:
+- **FunBox UHD:** naturaleza, arte, música, conciertos y contenido visual en UHD.
+- **FightBox HD:** deportes de combate.
+- **Fast&FunBox HD:** motor, aventura y entretenimiento.
+- **DocuBox HD:** documentales.
+- **FashionBox HD:** moda y estilo.
+- **FilmBox Arthouse:** cine de autor.
+- **360 TuneBox:** música y conciertos.
+- **Erox:** entretenimiento adulto; se registra solo como metadato comercial y queda excluido de cualquier búsqueda de reproducción o integración de FAST.
+
+SPI publica contactos comerciales específicos para Chile y describe distribución de canales locales e internacionales en América Latina. La fuente habla de TV lineal/operadores y streaming mediante su producto FilmBoxLive; no acredita que todos sean FAST ni que exista feed abierto para terceros. Los candidatos prioritarios para una plataforma general son FunBox UHD, FightBox HD, Fast&FunBox HD, DocuBox HD, FashionBox HD, FilmBox Arthouse y 360 TuneBox, siempre sujetos a licencia y disponibilidad.
+
+### Matriz de candidatos de esta ronda
+
+| Titular / canal | Género | Chile confirmado públicamente | Feed HLS público autorizado | Estado |
+|---|---|---|---|---|
+| ZAZ Gamers | Gaming en español | No; proveedor indica internacional | No localizado | FAST disponible comercialmente; solicitar derechos |
+| Box Gamers | Gaming | No confirmado | No localizado | Catálogo comercial; validar idioma/territorio |
+| GALLI Lucha Libre | Wrestling | No confirmado | No localizado | FAST disponible comercialmente; solicitar derechos |
+| FightTVplus | MMA/boxeo/wrestling | No confirmado | No localizado | Catálogo comercial; solicitar derechos |
+| Boxing Spotlight | Boxeo | No confirmado | No localizado | Catálogo comercial; solicitar derechos |
+| HITS MEXICANOS | Música | No confirmado | No localizado | Catálogo comercial; solicitar derechos |
+| Comercio TV | Noticias financieras | No confirmado | No localizado | Catálogo comercial; solicitar derechos |
+| Box Cinema / Must See Movies! / Captiva TV | Cine y entretenimiento | No confirmado | No localizado | Catálogo comercial; solicitar derechos |
+| Cine en Español / Cine de Horror | Cine | Sí, distribución anunciada en Chile | No localizado | FAST propio; feed/licencia pendientes |
+| Novelas de Siempre | Telenovelas | No confirmado individualmente | No localizado | FAST propio; feed/licencia pendientes |
+| Telediario Now / CNN Noticias | Noticias | Plataforma Canela cubre la mayoría de LATAM; canal por país pendiente | No localizado | Canales lineales oficiales; validar territorio |
+| FunBox UHD / FightBox HD / Fast&FunBox HD / DocuBox HD / FashionBox HD / FilmBox Arthouse / 360 TuneBox | UHD, combate, motor, documental, moda, cine, música | SPI publica contacto y distribución regional para Chile | No localizado | Portafolio lineal B2B; no FAST confirmado |
+
+### Fuentes comunitarias de descubrimiento: nuevas señales chilenas que requieren validación del titular
+
+La playlist comunitaria de IPTV-org para Chile fue revisada como índice de pistas, no como autorización. Entre las señales que conviene contrastar con sus sitios oficiales antes de considerar incorporación aparecen **Canal 1 Ñuble, Canal 5 Puerto Montt, Canal 9 Bío Bío Televisión, Canal 30 Loncomilla, Canal Chilote, Canal Latino 54, Canal Survisión Alerce, Caracola TV, Central TV, Chile Channel, Frecuencia 7 TV, Genial TV, Holvoet TV, Iquique TV, ISA TV, Islita TV, ITV Patagonia, Juntos TV, La Chilena TV, La Comarca TV, La Granja TV, La Melinkana TV, Mi Radio TV, MTNA TV, Mundos Lacustres TV, NCTV, Niña TV, Odisea TV, Oli TV, Opinión Sur y Osorno TV**.
+
+Referencia de descubrimiento: https://github.com/iptv-org/iptv/blob/master/streams/cl.m3u
+
+No se importaron URLs desde esa playlist. Algunas entradas pueden ser variantes, señales discontinuas, retransmisiones o streams que requieren condiciones técnicas específicas. La inclusión en IPTV-org no acredita titularidad, derechos ni estabilidad. El trabajo pendiente es visitar cada sitio oficial, comprobar que el canal sigue operando y que el titular publica o autoriza expresamente el feed para el uso pretendido.
+
+### Resultado de la decimotercera línea
+
+- Se identifican **más de veinte nombres de canales concretos** entre FAST Channels TV, SOMOS FAST, Canela y SPI, además de un nuevo lote de broadcasters locales chilenos para verificación.
+- Los candidatos comerciales más alineados con intereses temáticos son ZAZ Gamers, Box Gamers, GALLI Lucha Libre, FightTVplus, Boxing Spotlight y HITS MEXICANOS.
+- SOMOS confirma distribución de Cine en Español y Cine de Horror en Chile; SPI publica un portafolio regional y contactos comerciales para Chile.
+- **0 nuevos HLS públicos autorizados confirmados; 0 canales pasan a verified; 0 playlists activas modificadas.**
+- No se han enviado solicitudes, correos ni formularios, y no se han aceptado acuerdos.
+
