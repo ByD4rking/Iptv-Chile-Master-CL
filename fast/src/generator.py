@@ -36,7 +36,12 @@ def valid_https(value: str) -> bool:
 def valid_hls_url(value: str) -> bool:
     if not valid_https(value):
         return False
-    return urlparse(value).path.lower().endswith(".m3u8")
+    parsed = urlparse(value)
+    if not parsed.path.lower().endswith(".m3u8"):
+        return False
+    if any(key.lower() in SENSITIVE_QUERY_KEYS for key, _ in parse_qsl(parsed.query, keep_blank_values=True)):
+        return False
+    return True
 
 
 def load_providers() -> list[dict]:
