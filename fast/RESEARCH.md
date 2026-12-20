@@ -594,3 +594,53 @@ Fuentes:
 - SoFast: sigue siendo la ruta B2B prioritaria para obtener catálogo FAST seleccionable y entrega HLS/EPG; no hay catálogo abierto descargable confirmado.
 - **0 nuevos feeds HLS autorizados verificados; 0 canales añadidos a verified; 0 cambios a playlists activas.**
 - No se han enviado correos, solicitudes ni formularios y no se han aceptado acuerdos o términos.
+## Undécima línea: SoFast como catálogo licenciable por canal y entrega estructurada (20-12-2026)
+
+Se amplió la revisión de las páginas oficiales de SoFast para determinar si el catálogo es realmente seleccionable y qué artefactos técnicos entrega.
+
+Fuentes oficiales revisadas:
+- Catálogo para plataformas: https://www.sofast.tv/es/catalogue/
+- Distribuidores OTT/CTV: https://www.sofast.tv/es/for-distributors/
+- Operadores y telcos: https://www.sofast.tv/es/operators/index.html
+- Distribución de canales: https://www.sofast.tv/es/tv-distribution/index.html
+- Presentar un canal: https://www.sofast.tv/es/submit-your-channel/index.html
+
+### Capacidades confirmadas por el proveedor
+
+- El catálogo puede licenciarse parcialmente: se puede comenzar con unos pocos canales FAST o un paquete VOD, en lugar de comprar un bloque fijo.
+- La cobertura declarada es mundial, pero los derechos se verifican mercado por mercado.
+- SoFast declara que negocia licencias directamente con titulares de derechos y que la plataforma cliente firma un contrato con SoFast.
+- Los canales lineales se entregan como HLS, DASH o SRT.
+- La EPG se entrega como XMLTV o JSON, junto con metadatos y material gráfico.
+- La página para operadores confirma entrega HLS/SRT y EPG XMLTV/JSON hacia cabecera o middleware.
+- El proveedor declara 700+ canales FAST, 1.500+ canales de TV y 360+ plataformas/operadores conectados; son cifras comerciales del proveedor, no un inventario independiente verificado.
+
+### Evaluación para FAST
+
+SoFast es actualmente la vía más concreta identificada para obtener un conjunto pequeño de canales FAST con derechos y entrega técnica formal. La selección por canal y territorio permitiría construir una fuente FAST independiente sin importar catálogos completos de terceros.
+
+Limitaciones:
+- El catálogo detallado no se publica como JSON/M3U descargable de acceso abierto.
+- La selección de canales, el acceso a manifiestos y la EPG dependen de evaluación comercial, licencias y contrato.
+- No se conoce todavía el precio, el mínimo contractual, la lista exacta de señales disponibles para Chile ni si aceptan una plataforma de pequeño tamaño.
+- No se ha creado cuenta, enviado formulario, solicitado una cotización ni aceptado términos.
+
+### Amagi CONNECT: contraste
+
+Amagi CONNECT confirma un marketplace de autoservicio para que plataformas descubran titulares de contenido y acuerden adquisiciones/distribución. Publicita catálogo, seguimiento de derechos/entrega y opciones de monetización. Sigue siendo una vía B2B con acuerdos, no un feed público anónimo de reproducción.
+
+Fuente oficial: https://www.amagi.com/connect/platforms
+
+### Próximos pasos técnicos y comerciales
+
+1. Antes de cualquier contacto, definir si el proyecto operará como plataforma/servicio de distribución y qué territorios solicita; no declarar una empresa, audiencia o derechos que no estén acreditados.
+2. Si el usuario autoriza el contacto, pedir a SoFast un catálogo filtrado para Chile y Latinoamérica, muestra técnica de HLS/EPG, condiciones de sublicencia/redistribución, restricciones territoriales, costos, mínimos y política de renovación.
+3. Exigir una muestra de manifiesto y EPG entregada por el proveedor bajo autorización, y validar manifiesto, segmentos, estabilidad, metadatos y expiración en entorno de pruebas.
+4. Mantener cualquier canal como candidate hasta recibir por escrito derechos para el uso previsto y superar las pruebas técnicas.
+
+### Resultado
+
+- SoFast se eleva a **ruta B2B prioritaria número uno** por confirmar selección individual, licencias territoriales y entrega HLS/DASH/SRT + EPG XMLTV/JSON.
+- Amagi CONNECT se mantiene como **marketplace B2B prioritario número dos** para descubrir titulares y negociar acuerdos.
+- **0 feeds nuevos recibidos; 0 canales nuevos verificados; 0 cambios al catálogo activo o playlists.**
+- No se ha contactado a proveedores ni se han enviado formularios.
