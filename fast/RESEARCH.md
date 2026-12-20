@@ -486,3 +486,69 @@ El sitio de Televisión Regional de Chile presenta una señal online en vivo, ma
 - **0 URLs HLS se han confirmado como feeds públicos autorizados para terceros.**
 - **0 canales se incorporan a verified y 0 playlists se modifican.**
 - No se ha creado cuenta, aceptado términos, enviado correo ni formulario a ningún proveedor.
+
+
+## Novena línea: Teleonline como catálogo abierto y SoFast como distribuidor B2B (20-12-2026)
+
+### Teleonline — nueva fuente machine-readable de señales públicas
+
+Repositorio y documentación primaria:
+- https://github.com/teleonline/listas
+- https://github.com/teleonline/listas/blob/main/README.md
+- Playlist: https://teleonline.github.io/listas/tv.m3u8
+- Catálogo JSON: https://teleonline.github.io/listas/tv.json
+- EPG XMLTV: https://teleonline.github.io/epg/epg.xml.gz
+- EPG JSON: https://teleonline.github.io/epg/epg.json.gz
+
+La documentación de Teleonline declara que su lista reúne señales públicas de fuentes oficiales/autorizadas, con acceso legal al público general, y también reproductores de plataformas de vídeo que permiten inserción (embed) en terceros sitios. Publica tres artefactos reutilizables:
+1. `tv.json`: canales agrupados por país y temática, con nombre, logo, web, ID EPG y opciones de reproducción.
+2. `tv.m3u8`: playlist generada automáticamente desde el JSON, con metadatos y URLs de streams.
+3. EPG XMLTV/JSON: guías generadas desde múltiples fuentes públicas, actualizadas diariamente según el README.
+
+El esquema de cada opción distingue formatos `hls`, `dash`, `youtube` y `web`; por eso no se debe asumir que cada entrada de la playlist es un HLS nativo. Algunas entradas pueden ser reproductores embebibles o plataformas de vídeo. La lista también respeta regiones de emisión designadas.
+
+**Evaluación:** es una nueva fuente machine-readable de descubrimiento y reproducción pública, mucho más cercana al formato operativo que buscamos que los directorios de nombres. No es un catálogo FAST puro: incluye televisión local, nacional, independiente e internacional. La declaración de Teleonline sobre fuentes autorizadas es relevante, pero no equivale automáticamente a una licencia general para que FAST redistribuya todos los streams. Cada canal debe conservar su procedencia, región, formato y condiciones; los embeds deben separarse de HLS.
+
+**Estado técnico:** la documentación confirma la existencia y estructura de los tres archivos, pero en esta ronda no se completó una descarga/parseo integral ni una prueba de manifiestos y segmentos desde el entorno de ejecución. No se cuentan canales nuevos como verificados ni se copia la lista completa al catálogo FAST.
+
+### SoFast — catálogo B2B de canales y entrega técnica HLS/EPG
+
+Fuentes oficiales:
+- Catálogo para plataformas: https://www.sofast.tv/es/for-distributors/
+- Distribución de canales: https://www.sofast.tv/es/tv-distribution/index.html
+- Presentar un canal: https://www.sofast.tv/es/submit-your-channel/index.html
+- Canales FAST: https://www.sofast.tv/es/fast-channel/
+
+SoFast publica un catálogo comercial para plataformas y operadores que declara:
+- 1.500+ canales de TV.
+- 700+ canales FAST en más de 13 idiomas.
+- 450+ canales locales.
+- 800+ canales Pay TV.
+- 250.000+ títulos VOD.
+- 360+ plataformas y operadores conectados.
+
+La página para distribuidores describe selección de catálogo, entrega de señales HLS/DASH/SRT y EPG XMLTV, integración técnica y monetización por acuerdos/revenue share. Permite escoger canales individualmente. La página de presentación de canales pide datos de titularidad y territorios, y contempla URL HLS y EPG; la evaluación de un canal propio se anuncia gratuita y sin compromiso.
+
+**Evaluación:** SoFast es una ruta de adquisición B2B mucho más concreta que un agregador público: declara un catálogo FAST seleccionable y entrega técnica de streams/EPG a plataformas. Sin embargo, el catálogo detallado no es público y requiere conversación comercial, definición de plataforma/mercados y acuerdos. Los números son declaraciones del proveedor, no una lista verificada canal por canal. No se ha creado cuenta, solicitado catálogo ni enviado formulario.
+
+### CINDIE — operador técnico identificado
+
+Fuente primaria: https://odmedia.com/news/odmedia-and-cindie-expand-operating-partnership-across-youtube-fast-and-prime-video-channels/
+
+ODMedia anunció el 12-09-2026 una ampliación de su asociación operativa con CINDIE. Confirma que CINDIE opera feeds FAST y AVOD en español y portugués brasileño en más de doce plataformas CTV de Latinoamérica, incluyendo Samsung TV Plus, LG Channels, Plex y Roku. ODMedia participa en operaciones de canal, preparación de contenido, localización, control de calidad, entrega a plataformas y monetización. Para Prime Video Channels, el acuerdo incluye Brasil, México, Chile y Colombia.
+
+**Evaluación:** queda identificado un operador real de la cadena de distribución de CINDIE. Esto no prueba que ODMedia entregue a terceros un feed abierto ni que el feed FAST esté autorizado para nuestra playlist. Es una vía B2B para solicitar condiciones y territorio, no para extraer URLs de las plataformas.
+
+### Matriz y resultado
+
+| Fuente | Artefactos/catálogo confirmados | Acceso a HLS | Chile | Clasificación |
+|---|---|---|---|---|
+| Teleonline | M3U8 + JSON + EPG XMLTV/JSON públicos | URLs listadas públicamente; formatos HLS/DASH/YouTube/Web diferenciados | Revisar país y región canal por canal | Fuente abierta auxiliar, no FAST puro |
+| SoFast | 700+ canales FAST declarados; 1.500+ TV | Entrega HLS/DASH/SRT + EPG a plataformas por integración | Territorio se define en la selección comercial | Adquisición B2B prioritaria |
+| ODMedia / CINDIE | Feeds FAST/AVOD de CINDIE en plataformas LATAM | Operación y entrega a plataformas, no feed público | Actividades Prime Video Channels incluyen Chile | Operador B2B / titular y feed pendientes |
+
+- Teleonline se incorpora como **fuente auxiliar prioritaria** para análisis estructurado por país y formato.
+- SoFast se incorpora como **ruta B2B prioritaria** para solicitar un catálogo seleccionable de FAST y feeds HLS/EPG.
+- ODMedia se registra como **operador técnico confirmado de CINDIE**, sin asumir acceso al feed.
+- **0 canales se marcan verified**, **0 HLS se autorizan por inferencia** y **0 playlists activas se modifican**.
+- No se ha enviado ninguna solicitud ni se han aceptado términos comerciales.
