@@ -119,6 +119,8 @@ def probe_hls(url: str, timeout: int = 12) -> tuple[bool, str]:
             final_url = response.geturl()
             if not valid_https(final_url):
                 return False, "redirected_to_non_https"
+            if not valid_hls_url(final_url):
+                return False, "redirected_to_unsafe_url"
             body = response.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n")
             if response.status not in (200, 206):
                 return False, f"http_{response.status}"
