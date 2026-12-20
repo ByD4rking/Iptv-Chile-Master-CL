@@ -130,3 +130,12 @@ Broadcast Atlas aplica criterios técnicos más estrictos según su propia descr
 ### Estado de integración
 
 Solo se documenta como fuente de investigación. No se agregaron canales ni enlaces de reproducción al catálogo FAST; no se modificó el generador ni las salidas M3U.
+
+
+### Candidatos institucionales para obtener feed directo (20-12-2026)
+
+- **Suyai TV:** https://suyaitv.cl/acerca-de-suyai-tv/ declara que su señal de streaming es gratuita y que la entrega a más de 240 cableoperadoras, plataformas OTT y televisiones digitales comunitarias. Es el candidato más claro para solicitar feed y condiciones de distribución. No se presume permiso de redistribución FAST.
+- **TV Senado:** https://tv.senado.cl/ y https://www.senado.cl/comunicaciones ofrecen cobertura en vivo de sesiones y comisiones. Es contenido institucional en vivo, pero no se ha acreditado una señal lineal 24/7 ni autorización para integrarla en otra playlist.
+- **Fortaleza TV:** https://www.fortalezatv.cl/ confirma que mantiene un proyecto propio de canal y radio. El enlace M3U8 que aparece en directorios externos no se considera oficial/autorizado hasta confirmación del titular.
+
+No se han validado estos HLS desde el entorno de ejecución: las pruebas HTTP no pudieron completarse por falta de resolución DNS/salida de red en el entorno. No marcar como reproducibles ni verificados por esta revisión.
