@@ -139,3 +139,36 @@ Solo se documenta como fuente de investigación. No se agregaron canales ni enla
 - **Fortaleza TV:** https://www.fortalezatv.cl/ confirma que mantiene un proyecto propio de canal y radio. El enlace M3U8 que aparece en directorios externos no se considera oficial/autorizado hasta confirmación del titular.
 
 No se han validado estos HLS desde el entorno de ejecución: las pruebas HTTP no pudieron completarse por falta de resolución DNS/salida de red en el entorno. No marcar como reproducibles ni verificados por esta revisión.
+
+## Tercera fuente de descubrimiento: Alplox / json-teles (20-12-2026)
+
+Repositorio: https://github.com/Alplox/json-teles
+
+### Qué aporta
+
+El proyecto mantiene datos por país en `countries/*.json`, además de un índice compilado `channels.json` y playlists M3U generadas. Su estructura distingue señales `m3u8` e `iframe`, metadatos del canal, web oficial, país, categoría y fecha `last_checked`. El README declara que los datos JSON se editan manualmente y que las playlists se generan mediante GitHub Actions.
+
+Fuentes machine-readable publicadas por el proyecto:
+- Índice JSON: https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/channels.json
+- Datos de Chile: https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/countries/cl.json
+- Playlist M3U Chile: https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/m3u-playlists/cl.m3u
+- README y esquema: https://github.com/Alplox/json-teles
+
+### Cómo se usará en FAST
+
+- Consumir `countries/cl.json` y los archivos equivalentes por país como **fuente de descubrimiento**, no como feed FAST autorizado.
+- Importar primero metadatos, web oficial, categoría, tipo de señal y fecha de revisión.
+- Separar `m3u8` de `iframe`; no convertir un iframe en HLS ni asumir que una URL publicada es estable.
+- Contrastar cada candidato con el sitio oficial del broadcaster y sus condiciones de uso.
+- Comprobar el manifiesto y segmentos HLS desde un entorno con conectividad antes de cambiar su estado.
+- Mantener `candidate` hasta acreditar la autorización aplicable; no asignar `verified` por aparecer en este repositorio.
+
+### Hallazgos y límites
+
+El índice compilado contiene canales de Chile como Chilevisión, TV Chile, Chile Channel TV, Ñuble RTV, RTC Televisión y otros. Hay entradas con señales M3U8 e iframe; algunas páginas oficiales permiten identificar al titular y seguir la investigación. La fecha `last_checked` es un dato declarado por el repositorio, no una prueba independiente de reproducción actual.
+
+El README exige que los canales sean públicamente accesibles, no premium, tengan web oficial y usen HTTPS. La licencia del código/dataset del repositorio no concede derechos sobre las emisiones, marcas, programas ni redistribución de los streams.
+
+### Decisión
+
+**Aprobado como fuente auxiliar de descubrimiento y metadatos. No aprobado como proveedor de reproducción ni de autorización FAST.** No se copian sus URLs automáticamente al catálogo activo ni se generan playlists con sus señales sin verificación individual.
