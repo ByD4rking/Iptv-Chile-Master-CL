@@ -1,6 +1,6 @@
 # Investigación FAST — catálogo internacional
 
-Última revisión: 18-12-2026.
+Última revisión: 20-12-2026.
 
 ## Criterio general
 
@@ -64,3 +64,40 @@ No extraer sesiones privadas, cookies, tokens personales, endpoints internos no 
 ## Conclusión
 
 El inventario FAST es global y debe ser exhaustivo en cuanto a mercados y catálogos documentables. Sin embargo, una guía de canales dentro de una app no equivale a un archivo M3U ni autoriza extraer su reproducción. La prioridad es descubrir todas las listas legítimas disponibles, conservarlas por región y evaluar después cuáles sirven para nuestras playlists.
+
+
+## Fuente adicional investigada: Doubo / streamline-iptv (20-12-2026)
+
+Se localizó y descargó desde la rama `dist` del repositorio público `streamline-iptv/iptv-playlists` la playlist `countries/cl.m3u`:
+- Índice general: https://github.com/streamline-iptv/iptv-playlists
+- Playlist Chile: https://cdn.jsdelivr.net/gh/streamline-iptv/iptv-playlists@dist/countries/cl.m3u
+- Índice JSON: https://cdn.jsdelivr.net/gh/streamline-iptv/iptv-playlists@dist/index.json
+- Página de Chile: https://doubo.tv/en/playlists/cl/
+- Página de fuentes compartidas y reglas de admisión: https://doubo.tv/en/sources/
+
+El índice consultado declara 3.163 canales y 5.565 streams en 131 países/regiones. Para Chile registra 33 streams distribuidos en 32 nombres de canal. La playlist contiene señales locales, emisoras de TV, radios con video y otras señales abiertas; **no es un catálogo FAST puro** y no debe importarse completo al catálogo FAST como si lo fuera.
+
+### Clasificación preliminar de la playlist chilena
+
+| Hallazgo | Tratamiento |
+|---|---|
+| HLS HTTPS de emisoras/canales locales (p. ej. Canal 5 Puerto Montt, El 3 de Conce, Enfoque Digital TV, Maray TV, Osorno TV, Pichilemu TV, TV Senado, Uniregion TV y otras) | Candidatos de TV abierta/local; falta verificar titular, página oficial, estabilidad y permiso de redistribución |
+| Fortaleza TV | Su web oficial describe el proyecto como canal y radio; el manifiesto listado está en un subdominio de su marca. Candidato de señal de broadcaster, no FAST confirmado |
+| La Red, TV Chile y TVN3 | No asumir que son FAST. La playlist marca TV Chile y TVN3 como geo-bloqueados; comprobar disponibilidad territorial y condiciones oficiales |
+| EnerGeek, EnerGeek FAN y EnerGeek Radio | Rechazar las URLs actuales para el generador: incluyen parámetro `token`; no conservar ni automatizar tokens |
+| U Los Lagos TV | URL HTTP, no HTTPS; no apta para el requisito actual del generador |
+| TVO San Vicente y Vision Plus TV | La playlist exige cabecera Referer; quedan pendientes y no se deben convertir en URLs genéricas sin documentar el requisito oficial |
+| Solo Báilalo | Aparece dos veces con el mismo ID de canal y dos rutas distintas; revisar si son variantes legítimas antes de deduplicar |
+| Radio Duna, Chocolate FM, Dance FM y otras radios | Clasificar como radio/audio o radio-TV según la página oficial; no etiquetar automáticamente como canal FAST de TV |
+
+### Resultado y límites de esta revisión
+
+- **32 nombres / 33 entradas de stream** encontrados para Chile en la fuente consultada.
+- **0 canales añadidos como `verified`** y **0 URLs incorporadas al catálogo de reproducción FAST** en esta revisión.
+- No se ha completado una prueba HTTP de manifiesto y segmentos desde el entorno de ejecución; por tanto, no se afirma que los enlaces estén actualmente reproduciendo.
+- La política de admisión de Doubo exige fuentes públicas y gratuitas y una página oficial para verificar la señal, pero la inclusión en su índice no concede por sí misma derechos de redistribución a FAST.
+- La licencia del índice/metadatos, si aplica, no debe interpretarse como licencia del vídeo o de los derechos de emisión de cada canal.
+
+### Siguiente paso técnico
+
+Usar la lista como **descubrimiento de broadcasters**, no como proveedor FAST. Investigar primero páginas oficiales y condiciones de publicación de las señales locales; solicitar permiso/feed cuando corresponda. Solo después probar manifiesto HLS y segmentos, registrar procedencia/autorización y crear registros candidatos. Mantener separados FAST, TV abierta, radio y señales con restricciones.
