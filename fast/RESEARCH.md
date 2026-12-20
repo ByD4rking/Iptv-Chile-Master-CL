@@ -365,3 +365,29 @@ No se añaden estas señales al catálogo ni se marca ninguna como verified. Ten
 - Al Jazeera y Bloomberg publican reproductores oficiales; no se confirmó manifiesto HLS público reutilizable.
 - No se ha obtenido una segunda fuente de reproducción equivalente a Pluto ni se incorporaron canales.
 
+
+
+## Séptima línea: contraste de candidatos chilenos con sitios de los propios canales (20-12-2026)
+
+Se contrastaron algunas URLs HLS de directorios con los sitios de los titulares. El objetivo fue separar una señal que el broadcaster reconoce como propia de una URL que solo aparece replicada en listas comunitarias.
+
+| Canal | Evidencia en el sitio del titular | URL HLS original publicada por el titular | Estado |
+|---|---|---|---|
+| Canal 1 Ñuble | https://www.canal1.cl/ presenta su señal en vivo, programación y distribución en TV abierta/cable | No se encontró un M3U8 publicado en la página oficial durante esta revisión. La URL de CDN vista en directorios no se eleva a fuente oficial sin confirmación del canal | official_web_player; feed pendiente |
+| MTNA TV | https://www.mtna.tv/ muestra programación semanal y bloque “En vivo ahora” | No se encontró un M3U8 publicado en la página oficial durante esta revisión. La URL de live.mtna.tv aparece en directorios, pero falta confirmación directa del titular | official_web_player; feed pendiente |
+| TV Senado | https://tv.senado.cl/ y https://www.senado.cl/comunicaciones confirman sesiones y comisiones en vivo; una página institucional describe el uso del canal oficial de YouTube | No se identificó un feed lineal M3U8 oficial ni una señal 24/7 | live/evento institucional; no FAST confirmado |
+| Osorno TV | Una referencia municipal de Osorno documenta que el canal municipal mantiene presencia vía streaming y web en osornotv.cl | La URL M3U8 de directorios no está publicada/confirmada por el titular en esta revisión | feed pendiente de confirmación |
+
+### Nuevas fuentes de descubrimiento, no de reproducción autorizada
+
+- M3U.CL presenta una lista CL de 370 canales y una lista total de 1.069 entradas visibles; sirve para localizar nombres y comparar disponibilidad, pero es un agregador y no acredita que las URLs sean feeds originales ni que exista permiso de redistribución: https://m3u.cl/v2/lista.php?lista=CL
+- IPTV-org mantiene una lista de streams por país, incluido Chile. Es un índice comunitario útil para descubrir señales, pero cada URL requiere verificación en la web del titular y revisión de derechos: https://github.com/iptv-org/iptv/blob/master/streams/cl.m3u
+- PublicIPTV permite contrastar fuentes y reporta resultados de comprobación de navegador; sus pruebas fallidas o timeouts no demuestran que un canal esté caído, y su catálogo tampoco es una autorización del broadcaster: https://publiciptv.com/
+
+### Resultado de esta ronda
+
+- 3 broadcasters/instituciones con página oficial de emisión en vivo confirmada: Canal 1 Ñuble, MTNA TV y TV Senado.
+- 1 canal municipal con evidencia institucional de presencia web/streaming: Osorno TV.
+- 0 manifiestos HLS publicados por esos titulares y confirmados como feeds autorizados para terceros.
+- 0 canales incorporados a FAST y 0 cambios de estado a verified.
+- La siguiente acción útil es obtener de cada titular el feed de distribución y sus condiciones; no extraer el reproductor web ni convertir URLs de agregadores en “originales”.
