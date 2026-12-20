@@ -172,3 +172,53 @@ El README exige que los canales sean públicamente accesibles, no premium, tenga
 ### Decisión
 
 **Aprobado como fuente auxiliar de descubrimiento y metadatos. No aprobado como proveedor de reproducción ni de autorización FAST.** No se copian sus URLs automáticamente al catálogo activo ni se generan playlists con sus señales sin verificación individual.
+
+## Cuarta línea de investigación: catálogos FAST de Plex, Samsung y agregadores (20-12-2026)
+
+### Plex — prioridad alta para catálogo, no para extraer HLS
+
+- El directorio público de Plex permite consultar canales por país, género e idioma: https://www.plex.tv/es/live-tv-channel/
+- Plex documenta un esquema FAST con ID inmutable, países de disponibilidad, género, imágenes, monetización publicitaria y una URL pública que abre la página de reproducción del canal. Esa URL no es por sí misma un manifiesto HLS.
+- Los catálogos JSON de integración se comparten mediante enlace y API Key de partner; la documentación oficial señala actualización periódica. No hay un feed de reproducción universal y anónimo para descargar todos los canales.
+- Un directorio externo de grillas, consultado el 20-12-2026, publica una alineación de Plex para Chile de 250 canales (actualizada el 29-10-2026). Es una fuente secundaria para nombres/categorías, no confirmación oficial del inventario actual ni de acceso a sus streams.
+
+Canales de esa grilla que merecen búsqueda de titular y feed original, especialmente por idioma/contenido latino:
+- AddictaTV, Azteca Internacional, Billboard Español TV.
+- C4 en Alerta, Canal 6 CDMX, Canela.TV Clásicos y Canela.TV Novelas y Dramas.
+- Cine en Español, Cine Friki Latino, Cine Romántico, CinEspanto y CombaTV.
+- Estrella News, JAIL en Español, Novelisima, PeliMex, RCN Más y Telemundo al Día.
+- The Walking Dead Español, AMC en Español y Vive Kanal D Drama.
+
+Estos nombres se mantienen como `catalog_only`/candidatos de investigación. La presencia en Plex no autoriza a obtener el stream desde su app ni a redistribuirlo.
+
+### Samsung TV Plus — prioridad de investigación regional; no disponible confirmado en Chile
+
+- Una entrevista de TAVI Latam del 30-09-2026 a la directora senior de Samsung TV Plus para América Latina confirma operación en México y Brasil, más de 180 canales lineales en México y planes de expansión regional para 2027. Chile no figura entre los mercados latinoamericanos operativos enumerados en esa entrevista.
+- La misma entrevista describe acuerdos de revenue share, inventory share o licencias con titulares; no es un directorio de streams públicos.
+- Samsung no ofrece en estas fuentes un catálogo M3U/HLS público ni un mecanismo abierto para descargar señales de su plataforma. Se considera vía de adquisición B2B y fuente de nombres, no fuente de reproducción.
+
+Canales/marcas que se deben investigar por sus titulares y disponibilidad regional: Vevo Latino, Vevo Retro, Vevo Pop, Trace Latina, Trace Urban, Sol Música, K-POP by CJ ENM, SMTOWN y Rolling Stones Takeover. La lista procede de cobertura de la oferta regional de Samsung y no implica que estén disponibles en Chile ni que exista feed público.
+
+### Xumo Enterprise y distribución OEM
+
+Xumo declaró el 14-08-2025 que su negocio Enterprise distribuía más de 2.000 canales FAST a través de más de 30 plataformas; su infraestructura alimenta servicios de marcas como Hisense, TCL, LG, Vizio y Samsung, además de integraciones con Roku y Google TV. Esto la convierte en una de las rutas de agregación B2B más relevantes, pero no en un catálogo público descargable.
+
+### Propietarios de canales presentes en varias plataformas
+
+Shout! TV declara que opera canales FAST lineales 24/7 y que su contenido aparece en Plex, Samsung TV Plus, Pluto TV, Tubi, Roku Channel, Xumo/LG Channels, TCL, Vizio, Peacock, Fubo y Local Now. Es un titular/distribuidor concreto para investigar por su web oficial y solicitar condiciones/feed, en vez de extraer el playback de las apps.
+
+### Agregador técnico de referencia: Kineticman / FastChannels
+
+Repositorio: https://github.com/kineticman/FastChannels
+
+Su documentación pública enumera fuentes FAST como Roku Channel, Samsung TV Plus, Plex, Xumo Play, LG Channels, Vizio WatchFree+, TCL TV+, Whale TV+, STIRR, Sling Freestream, Local Now, Vidaa Free TV, ViX y Zeam; además lista más de 60 redes que publican streams en sus propias webs (entre ellas DW, NHK, Al Jazeera, Bloomberg, CBS News, NewsNation, CGTN, The CW FAST, Shout! TV, Red Bull TV, TNA y Adult Swim).
+
+Decisión: usar la lista de fuentes y redes solo para ampliar el descubrimiento y localizar los sitios oficiales de los titulares. No copiar conectores, tokens, cookies, mecanismos de sesión, DRM ni URLs resueltas por el agregador. Cualquier señal debe verificarse directamente en la web del titular o con feed autorizado.
+
+### Prioridad resultante
+
+1. Investigar el catálogo Plex Chile y sus canales en español; buscar la web oficial de cada titular.
+2. Buscar feeds originales de Shout! TV y redes FAST que publican reproducción en sus propias webs.
+3. Mapear los canales de Samsung México/Brasil por titular, manteniéndolos fuera de la disponibilidad Chile mientras no exista evidencia.
+4. Contactar distribuidores B2B como Xumo/Amagi/Wurl/Frequency solo si se decide solicitar acceso; no enviar mensajes ni formularios sin instrucción expresa.
+5. No incorporar señales al catálogo activo hasta probar HLS y acreditar la autorización.
