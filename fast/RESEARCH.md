@@ -222,3 +222,92 @@ Decisión: usar la lista de fuentes y redes solo para ampliar el descubrimiento 
 3. Mapear los canales de Samsung México/Brasil por titular, manteniéndolos fuera de la disponibilidad Chile mientras no exista evidencia.
 4. Contactar distribuidores B2B como Xumo/Amagi/Wurl/Frequency solo si se decide solicitar acceso; no enviar mensajes ni formularios sin instrucción expresa.
 5. No incorporar señales al catálogo activo hasta probar HLS y acreditar la autorización.
+
+
+## Quinta línea de investigación: marketplaces y titulares FAST con documentación primaria (20-12-2026)
+
+Esta sección utiliza únicamente documentación y páginas publicadas por los propios proveedores. Separa los catálogos de metadatos, la adquisición comercial de canales y los feeds de reproducción.
+
+### Amagi CONNECT — vía prioritaria para adquirir canales de terceros
+
+Fuente oficial: https://www.amagi.com/products/amagi-connect
+Portal para plataformas: https://www.amagi.com/connect/platforms
+Portal para propietarios: https://www.amagi.com/connect/content-owners
+
+Amagi describe CONNECT como un marketplace B2B de contenido FAST que conecta plataformas con propietarios de canales. La página oficial declara más de 400 canales y más de 50 perfiles de plataformas publicados en el portal; permite descubrir titulares, enviar solicitudes de conexión y gestionar entregas, derechos y monetización. El alta para plataformas se anuncia como gratuita.
+
+**Valor para FAST:** es la ruta más cercana a obtener un catálogo de terceros desde una fuente empresarial primaria, con titulares identificados y negociación de derechos. No es un archivo M3U público ni prueba que los 400+ canales estén disponibles para Chile. El acceso a canales y sus entregas requiere conexión/negociación con cada partner. No se ha creado cuenta ni enviado solicitudes.
+
+### Plex — especificación oficial de catálogo FAST
+
+Documentación oficial:
+- https://catalogs-docs.plex.tv/
+- https://catalogs-docs.plex.tv/catalog_fast/
+
+Plex publica una especificación propia para catálogos FAST/VOD en JSON. La documentación señala que los archivos de catálogo se comparten mediante un enlace protegido por API Key y se actualizan cada dos horas. El esquema FAST incluye ID inmutable, países, géneros y metadatos de canal.
+
+**Valor para FAST:** demuestra que existe un mecanismo estructurado y machine-readable de catálogo para integradores autorizados. No es acceso anónimo: se requiere enlace/API Key de partner. El esquema de catálogo no entrega por sí solo el manifiesto HLS ni derechos para redistribuir las emisiones. Mantener como vía de integración oficial, no como fuente de reproducción abierta.
+
+### Shout! TV — propietario con canales lineales y reproducción web oficial
+
+Fuentes oficiales:
+- https://www.shout-tv.com/about
+- https://www.shout-tv.com/faq
+
+Shout! TV confirma que opera canales FAST lineales 24/7 y permite verlos desde Shout-TV.com y sus aplicaciones. Su FAQ enumera señales propias como Shout! TV, ALF, The Carol Burnett Show, Farscape, Johnny Carson TV, Mystery Science Theater 3000, Non-Stop '90s, Scream Factory TV, TokuSHOUTsu, Trailer Park Boys y Wild West TV.
+
+La FAQ también advierte que muchos derechos de títulos son solo para Norteamérica y que la disponibilidad internacional depende de los derechos territoriales. Esa advertencia impide asumir que el playback web puede reutilizarse en Chile.
+
+**Valor para FAST:** titular concreto y reproducción oficial accesible al público en su propio servicio; no se encontró documentación oficial que publique un feed M3U/HLS para terceros. Es candidato para investigar distribución autorizada y catálogo por territorio, no para extraer el stream de la app/web.
+
+### Rakuten TV Enterprise — distribuidor y operador FAST internacional
+
+Fuentes oficiales:
+- https://www.enterprise.rakuten.tv/press-release/rakuten-tv-international-enterprise-expansion-us-middle-east-japan/
+- https://www.enterprise.rakuten.tv/expertises/fast-channels/
+
+Rakuten TV informa que opera más de 500 canales FAST en 43 territorios y más de 120 canales propios en Europa. Su división Enterprise ofrece distribución de canales propios y de partners, integración técnica, gestión de canales/contenido y monetización. La expansión anunciada en octubre de 2026 corresponde a servicios Enterprise en Estados Unidos, Oriente Medio y Japón; no demuestra disponibilidad de esos canales en Chile.
+
+**Valor para FAST:** proveedor B2B relevante para solicitar un catálogo de canales licenciados y condiciones de integración. No se encontró un feed público M3U/HLS descargable. No confundir los 500 canales globales con 500 señales disponibles para Chile.
+
+### Frequency CONNECT — marketplace de distribución
+
+Fuentes oficiales:
+- https://www.frequency.com/global-distribution-network
+- https://www.frequency.com/
+
+Frequency describe CONNECT como un espacio para que distribuidores descubran y contacten creadores de canales, filtren por creador/género/serie y sigan conexiones y despliegues. Su plataforma también gestiona ingestión de feeds, metadatos, derechos, programación y distribución.
+
+**Valor para FAST:** posible vía B2B para localizar titulares y negociar entrega de canales. No se identifica como catálogo público de reproducción ni como fuente M3U abierta.
+
+### Wurl — infraestructura de distribución, no catálogo gratuito
+
+Fuentes oficiales:
+- https://www.wurl.com/solutions/global-fast-pass/
+- https://www.wurl.com/faq/
+- https://www.wurl.com/solutions/distribute-your-content/
+
+Wurl confirma que distribuye canales a más de 70 plataformas y que admite canales propios y de terceros. Su FAQ aclara que la distribución a plataformas requiere acuerdos directos entre las partes y que Wurl no negocia esos acuerdos; ofrece apoyo técnico, ingestión, programación, EPG, transcodificación y monetización. La página de Global FAST Pass indica que crear un canal FAST nuevo suele requerir al menos 200 horas de contenido, sujeto a las necesidades de cada plataforma.
+
+**Valor para FAST:** infraestructura útil si se adquieren derechos y se opera un canal propio; no es un proveedor de catálogo de canales ajenos ni una lista de reproducción abierta.
+
+### Matriz de resultados confirmados
+
+| Proveedor | Catálogo estructurado oficial | Acceso a canales de terceros | Feed M3U/HLS público oficial | Decisión |
+|---|---|---|---|---|
+| Amagi CONNECT | Marketplace con perfiles de canales y propietarios | Sí, mediante conexión y acuerdos | No localizado | Prioridad 1 |
+| Plex | JSON FAST documentado, enlace + API Key | Integración para partners | No; el JSON es catálogo/metadata | Prioridad 2 |
+| Shout! TV | Catálogo propio y lista oficial de canales lineales | Requiere confirmar derechos y distribución | No localizado | Prioridad 3 |
+| Rakuten TV Enterprise | Catálogo/operación FAST empresarial | Sí, mediante acuerdos B2B | No localizado | Prioridad 4 |
+| Frequency CONNECT | Marketplace de creadores y distribuidores | Sí, mediante conexiones B2B | No localizado | Prioridad 5 |
+| Wurl | Gestión de canales y red de distribución | Requiere acuerdos directos | No localizado | Infraestructura, no fuente |
+
+### Resultado de esta ronda
+
+- Se identificaron dos mecanismos oficiales de marketplace/integración especialmente útiles: Amagi CONNECT y Frequency CONNECT.
+- Plex confirma un catálogo FAST JSON machine-readable, pero restringido a integradores con API Key.
+- Shout! TV confirma canales lineales propios y reproducción web oficial, pero los derechos territoriales limitan la disponibilidad y no se encontró feed exportable.
+- Rakuten TV Enterprise confirma una operación FAST de gran escala, pero no un feed abierto para descargar.
+- Wurl es infraestructura de distribución, no una biblioteca libre de canales.
+
+**Conclusión:** todavía no se ha localizado una segunda fuente pública equivalente a Pluto TV que entregue catálogo y URLs de reproducción HLS reutilizables con autorización. La ruta con mayor probabilidad de conseguir canales legítimos es solicitar acceso como plataforma a Amagi CONNECT y, en paralelo, investigar los titulares que publican sus propias señales. No se cambia ningún registro a `verified`, no se incorpora ningún HLS y no se modifican playlists con esta investigación.
