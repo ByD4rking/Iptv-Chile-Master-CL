@@ -644,3 +644,54 @@ Fuente oficial: https://www.amagi.com/connect/platforms
 - Amagi CONNECT se mantiene como **marketplace B2B prioritario número dos** para descubrir titulares y negociar acuerdos.
 - **0 feeds nuevos recibidos; 0 canales nuevos verificados; 0 cambios al catálogo activo o playlists.**
 - No se ha contactado a proveedores ni se han enviado formularios.
+
+## Duodécima línea: SPI International / FilmBox y 4Fangs como titulares FAST/lineales con presencia LATAM (20-12-2026)
+
+### SPI International / FilmBox — portafolio lineal con representación regional y contacto para Chile
+
+Fuentes oficiales:
+- América Latina: https://spiintl.com/latin-america
+- Acuerdo de representación y distribución regional con Thema America (23-01-2024): https://spiintl.com/news/8
+- Acuerdo previo de distribución de canales lineales localizados en Chile, Argentina, Ecuador, Perú y Uruguay con 2BENAMED: https://spiintl.com/news/spi-filmbox-and-2benamed-partner-to-distribute-spi-channels-and-vod-content-in-latin-america
+- Portafolio y distribución en Latinoamérica: https://spiintl.com/news/66
+
+SPI confirma un portafolio internacional de canales temáticos y presencia comercial en América Latina. El acuerdo anunciado con Thema America incluye representación y distribución regional de FilmBox Arthouse, Gametoon, FightBox, DocuBox, Fast&FunBox, FashionBox, Erox, Eroxxx y 360TuneBox. Un acuerdo anterior con 2BENAMED especificó distribución de canales lineales localizados en Chile, Argentina, Ecuador, Perú y Uruguay. La página regional actual publica contactos comerciales específicos para Chile.
+
+**Valor para FAST:** es un titular real con catálogo concreto, canales en español/localizados y distribución comercial ya establecida en Chile. FightBox, Gametoon, DocuBox y 360TuneBox son señales especialmente relevantes por deportes de combate, gaming, documentales y música. Sin embargo, las fuentes consultadas describen principalmente distribución lineal por operadores y acuerdos de TV/OTT; **no demuestran que estos canales sean FAST ni que SPI publique manifiestos HLS/M3U abiertos**.
+
+**Siguiente paso válido:** investigar únicamente condiciones oficiales de distribución OTT/streaming y derechos para una plataforma independiente. El contacto chileno publicado es una vía comercial identificada, pero no se ha enviado correo ni mensaje, ni se ha solicitado feed.
+
+### 4Fangs — canal FAST de terror con alcance hispanoamericano
+
+Fuente primaria:
+- Amagi, lanzamiento de 4Fangs en México y mercados hispanos de Latinoamérica (18-11-2025): https://www.amagi.com/newsroom/4fangs-launches-horror-and-suspense-fast-channel-on-amagis-cloud-platform
+
+Amagi anunció que 4Fangs, canal FAST de terror y suspenso desarrollado con Versatile Communications, está disponible para audiencias de televisión conectada en México y otros mercados hispanos de América Latina. La nota confirma la infraestructura de playout/distribución y la colaboración comercial, pero no enumera todos los países ni confirma expresamente Chile.
+
+**Valor para FAST:** titular/canal concreto, temático y en el segmento hispanoamericano. Es un candidato más preciso que un nombre de canal extraído de una guía de plataforma, pero la disponibilidad chilena, el feed HLS para terceros y los derechos de sublicencia siguen sin confirmarse.
+
+### OTTera — proveedor de infraestructura y distribución, no catálogo abierto confirmado
+
+Fuente primaria:
+- https://ottera.tv/
+
+OTTera declara servicios de desarrollo de canales FAST, distribución global, monetización y soporte para plataformas y propietarios de contenido. Su producto StreamBridge conecta aplicaciones, canales FAST y contenido VOD con plataformas globales. La web presenta casos de clientes y oficinas/presencia en varias regiones, incluida São Paulo y Bogotá.
+
+**Evaluación:** puede ser un socio técnico o distribuidor para titulares que ya poseen canales y derechos. La información pública consultada no ofrece un catálogo descargable de canales, una API pública de lineup ni feeds HLS abiertos para reutilización. No se debe clasificar como fuente de reproducción ni como titular de todos los canales que opera.
+
+### Matriz de nuevos hallazgos
+
+| Titular / proveedor | Señales o catálogo identificados | Chile / LATAM | Feed público HLS autorizado | Clasificación |
+|---|---|---|---|---|
+| SPI International / FilmBox | FilmBox Arthouse, Gametoon, FightBox, DocuBox, Fast&FunBox, FashionBox, 360TuneBox y otros | Chile incluido en antecedentes de distribución lineal; contacto comercial regional publicado | No localizado | Titular/distribuidor lineal; candidato OTT, no FAST confirmado |
+| 4Fangs / Versatile Communications | Canal FAST de terror y suspenso | México y otros mercados hispanos LATAM; Chile no enumerado expresamente | No localizado | Titular FAST candidato; feed y derechos territoriales pendientes |
+| OTTera | Desarrollo, distribución y monetización de canales FAST/VOD | Operación global; presencia regional declarada | No localizado | Infraestructura/distribución B2B, no catálogo abierto |
+
+### Resultado de la duodécima línea
+
+- Se identifica un nuevo titular con portafolio concreto y antecedentes de distribución en Chile: SPI International / FilmBox.
+- Se identifica un nuevo canal FAST hispanoamericano específico: 4Fangs; no se infiere disponibilidad en Chile.
+- OTTera queda clasificado como posible socio técnico, no como catálogo de streams.
+- **0 feeds HLS públicos autorizados nuevos; 0 canales pasan a verified; 0 playlists o catálogos activos se modifican.**
+- No se ha contactado a SPI, 4Fangs, Versatile Communications ni OTTera; no se han enviado formularios ni aceptado términos.
+
