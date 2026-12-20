@@ -391,3 +391,98 @@ Se contrastaron algunas URLs HLS de directorios con los sitios de los titulares.
 - 0 manifiestos HLS publicados por esos titulares y confirmados como feeds autorizados para terceros.
 - 0 canales incorporados a FAST y 0 cambios de estado a verified.
 - La siguiente acción útil es obtener de cada titular el feed de distribución y sus condiciones; no extraer el reproductor web ni convertir URLs de agregadores en “originales”.
+
+
+## Octava línea: nuevos titulares FAST, señales chilenas y catálogo comercial en español (20-12-2026)
+
+Esta ronda amplía la búsqueda a titulares de contenido FAST y distribuidores que publican catálogos de canales. Se mantiene la distinción entre disponibilidad en una plataforma, acceso comercial a un feed y URL M3U8 pública autorizada.
+
+### SOMOS FAST — titular directo de tres canales en español
+
+Fuentes primarias:
+- https://www.somosfast.com/es/about
+- https://www.somosfast.com/es/post/somos-fast-agrega-canales-y-expande-su-distribuci%C3%B3n-en-usa-m%C3%A9xico-y-latam-en-la-plataforma-cine-de
+- https://www.cineenespanol.com/qui%C3%A9nes-somos
+- https://somosgroup.com/pressroom/874/es
+
+SOMOS FAST confirma que produce y comercializa:
+- Cine en Español.
+- Cine de Horror.
+- Novelas de Siempre.
+
+La empresa declara cobertura panregional en las Américas para sus canales de cine y un equipo de adquisiciones en México, España, Sudamérica y Estados Unidos. En noviembre de 2026 anunció que Cine de Horror y Cine en Español estaban disponibles en The Roku Channel para EE. UU., México y Latinoamérica; también declara distribución en plataformas como Sling, Plex, Fawsome, FlixLatino y Runtime.
+
+La página oficial de Cine en Español identifica a SOMOS FAST como propietario y remite consultas comerciales a su representante de publicidad/Amagi o a legal@somostv.net. Ese contacto se registra como referencia pública, pero no se ha enviado ningún mensaje.
+
+**Evaluación:** es uno de los mejores candidatos para solicitar directamente un feed de distribución y confirmar si Chile está incluido en los derechos. No se localizó un M3U8 público del titular. La presencia en Roku/Plex no habilita extracción desde esas apps.
+
+### Canela Media — catálogo de 56 canales FAST externos
+
+Fuente primaria: https://canelamedia.com/faqs/
+
+Canela Media declara que su ecosistema distribuye 56 canales FAST externos en plataformas OTT y que trabaja con más de 70 socios OTT. Sus destinos mencionados incluyen Samsung, Fubo, Xumo, Comcast, Tubi, Vizio, LG, Plex, TCL y otros.
+
+**Evaluación:** titular/agregador relevante para solicitar un catálogo de señales y territorios. El número 56 corresponde a canales externos distribuidos por Canela; no es un listado de 56 feeds públicos ni prueba de disponibilidad de todos en Chile. No se encontró un M3U/HLS abierto autorizado.
+
+### FAST Channels TV — catálogo comercial con 80+ canales lineales
+
+Fuente primaria: https://www.fastchannels.tv/catalog/category/Spanish
+
+La página comercial publica un catálogo de más de 80 canales FAST para plataformas, operadores y agregadores. Su categoría Spanish muestra 15 entradas y el catálogo permite solicitar cada canal; la propia empresa indica que debe confirmar disponibilidad territorial y derechos de distribución.
+
+Se identificaron, entre otros, estos canales de interés:
+- ZAZ Gamers y Box Gamers (gaming).
+- GALLI Lucha Libre (lucha libre).
+- Comercio TV, The TRUMP Channel y New America Channel (noticias/comentario).
+- HITS MEXICANOS, Rockola Television y Box Playlist (música).
+- FLOU Detonacion, Box Cinema, Americana Television e Historias de Corazón (cine/entretenimiento).
+- Viajar TV (viajes).
+
+**Evaluación:** catálogo comercial útil para descubrir titulares y señales que pueden contratarse. No es una playlist pública; la empresa solicita datos de la plataforma y países objetivo para verificar derechos y condiciones. No se ha enviado ninguna solicitud ni se presume disponibilidad en Chile.
+
+### ADAMS / Ole Interactive — operador regional de ingestión y distribución
+
+Fuente primaria: https://www.amagi.com/newsroom/amagi-and-adams-announce-strategic-partnership-to-accelerate-digital-transformation-and-fast-distribution-in-latin-america
+
+Amagi anunció el 16-04-2026 una alianza estratégica y acuerdo de reseller con ADAMS, unidad de Ole Interactive Group. ADAMS ofrece operación regional para titulares de contenido, incluyendo ingestión masiva, curaduría, control de calidad, captura IP en vivo, master control y entrega de streaming/contenido en la nube. Ole Communications tiene vínculos con grupos y redes de TV de Latinoamérica.
+
+**Evaluación:** no es un catálogo M3U abierto, pero sí una ruta regional concreta para obtener feeds de broadcasters que no publican enlaces de reproducción. Relevante junto con Amagi CONNECT. No se ha contactado ni iniciado registro.
+
+### CINDIE TV — FAST disponible en LG Channels Chile
+
+Fuente primaria: https://www.lg.com/mx/acerca-de-lg/press-and-media/cindie-tv-se-integra-a-lg-channels-/
+
+LG publicó el 16-02-2026 que CINDIE TV se incorporó a LG Channels en México, Brasil, Argentina, Colombia, Chile y Perú. El anuncio indica canal 702 en varios mercados, incluido Chile.
+
+**Evaluación:** disponibilidad chilena confirmada dentro de LG Channels; CINDIE es un titular concreto de cine independiente. Esto no significa que LG o CINDIE publiquen un manifiesto M3U8 ni concede permiso para extraer el playback de LG Channels. Investigar el sitio oficial de CINDIE y su equipo de distribución para solicitar feed/territorios.
+
+### TVR — broadcaster chileno con señal online
+
+Fuentes primarias:
+- https://www.tvr.cl/
+- https://www.tvr.cl/senal-vivo
+
+El sitio de Televisión Regional de Chile presenta una señal online en vivo, marca 14.1 HD y presencia en Antofagasta, Santiago, Temuco y Concepción; además muestra un contacto comercial y una aplicación ConectaAPP.
+
+**Evaluación:** nuevo broadcaster chileno para investigación directa. La página pública confirma señal online, pero no expone en el texto consultado un M3U8 ni condiciones de redistribución. No extraer endpoints internos de la aplicación. Próximo paso: feed de distribución solicitado al titular, si se autoriza el contacto.
+
+### Matriz de esta ronda
+
+| Fuente/titular | Canales/catálogo confirmados | Territorio Chile confirmado | Feed M3U/HLS público autorizado | Clasificación |
+|---|---|---|---|---|
+| SOMOS FAST | Cine en Español, Cine de Horror, Novelas de Siempre | Distribución panregional anunciada para sus canales de cine; confirmar derechos específicos | No localizado | Titular FAST prioritario |
+| Canela Media | 56 canales FAST externos distribuidos | No confirmado para cada canal | No localizado | Agregador/titular B2B |
+| FAST Channels TV | 80+ canales; 15 en categoría Spanish | No; requiere consulta por canal y país | No localizado | Catálogo comercial |
+| ADAMS / Ole Interactive | Servicios regionales de ingestión y distribución | Operación regional LATAM | No es catálogo de canales | Socio técnico B2B |
+| CINDIE TV | Canal FAST de cine independiente | Sí, en LG Channels Chile | No localizado | Titular FAST; feed pendiente |
+| TVR | Señal online 14.1 HD | Sí, broadcaster chileno | No localizado | Señal local; feed pendiente |
+
+### Resultado y decisión
+
+- Se agregan **dos titulares FAST prioritarios** para solicitar feed y derechos: SOMOS FAST y CINDIE.
+- Se identifican **dos catálogos/rutas B2B adicionales**: Canela Media y FAST Channels TV.
+- ADAMS/Ole Interactive aparece como socio regional para operación y entrega de señales de broadcasters.
+- TVR se incorpora como nuevo broadcaster chileno con señal online oficial.
+- **0 URLs HLS se han confirmado como feeds públicos autorizados para terceros.**
+- **0 canales se incorporan a verified y 0 playlists se modifican.**
+- No se ha creado cuenta, aceptado términos, enviado correo ni formulario a ningún proveedor.
