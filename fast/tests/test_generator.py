@@ -79,6 +79,14 @@ class FastGeneratorTests(unittest.TestCase):
             self.assertEqual(generator.probe_hls("https://cdn.example/live.m3u8"), (True, "ok"))
             generator.urllib.request.urlopen = lambda *a, **k: FakeResponse(b"<html>blocked</html>")
             self.assertEqual(generator.probe_hls("https://cdn.example/live.m3u8"), (False, "not_an_hls_manifest"))
+            generator.urllib.request.urlopen = lambda *a, **k: FakeResponse(
+                b"#EXTM3U\\n#EXT-X-VERSION:3",
+                url="https://cdn.example/live.m3u8?token=temporary"
+            )
+            self.assertEqual(
+                generator.probe_hls("https://cdn.example/live.m3u8"),
+                (False, "redirected_to_unsafe_url")
+            )
         finally:
             generator.urllib.request.urlopen = original
 
