@@ -101,3 +101,32 @@ El índice consultado declara 3.163 canales y 5.565 streams en 131 países/regio
 ### Siguiente paso técnico
 
 Usar la lista como **descubrimiento de broadcasters**, no como proveedor FAST. Investigar primero páginas oficiales y condiciones de publicación de las señales locales; solicitar permiso/feed cuando corresponda. Solo después probar manifiesto HLS y segmentos, registrar procedencia/autorización y crear registros candidatos. Mantener separados FAST, TV abierta, radio y señales con restricciones.
+
+
+## Segunda fuente de descubrimiento: Broadcast Atlas (20-12-2026)
+
+Se identificó `Broadcast Atlas — Official free streams` como otra fuente de descubrimiento global:
+- Página de criterios e inventario: https://broadcastatlas.com/official
+- Playlist M3U publicada: https://broadcastatlas.com/official.m3u
+- Guía XMLTV: https://broadcastatlas.com/guide.xml
+
+La página declara 1.064 canales de TV y radio de 129 países, con 1.102 streams HTTPS en la playlist, revisados el 19-12-2026. Para Chile enumera 18 señales: Atacama Noticias, Ciudadano Radio, Coyhaique TV, El 3 de Conce, El Centro TV, Fortaleza TV, LibelulaChile TV, Mas Radio TV, MTNA TV, Odisea TV, Osorno TV, Radio Suyai TV, Solo TV, Suyai TV, TV Senado, U Los Lagos TV, Verso TV y Wapp.
+
+### Comparación preliminar de cobertura chilena
+
+- Doubo: 32 nombres de canal / 33 streams.
+- Broadcast Atlas: 18 canales listados para Chile.
+- Intersección visible por nombre: Ciudadano Radio, El 3 de Conce, Fortaleza TV, LibelulaChile TV, MTNA TV, Osorno TV, Solo TV, TV Senado, U Los Lagos TV y Wapp, entre otros posibles con diferencias de nombre.
+- Señales adicionales de Broadcast Atlas que merecen búsqueda de página oficial: Atacama Noticias, Coyhaique TV, El Centro TV, Mas Radio TV, Odisea TV, Radio Suyai TV y Verso TV.
+
+### Evaluación
+
+Broadcast Atlas aplica criterios técnicos más estrictos según su propia descripción: stream desde el sitio del broadcaster, gratuito, sin inicio de sesión y comprobado; excluye radios musicales/deportivas, marcas de TV de pago y retransmisiones de terceros. Aun así, declara expresamente que estar en su lista **no significa que el broadcaster le haya concedido licencia**. Por tanto:
+- Es una fuente prioritaria para descubrir señales oficiales y contrastar candidatos.
+- No se considera proveedor FAST ni una licencia de redistribución.
+- No se copia su playlist completa a FAST.
+- Cada señal requiere revisión del titular, condiciones de uso, región, HLS, estabilidad y permiso para el uso previsto.
+
+### Estado de integración
+
+Solo se documenta como fuente de investigación. No se agregaron canales ni enlaces de reproducción al catálogo FAST; no se modificó el generador ni las salidas M3U.
