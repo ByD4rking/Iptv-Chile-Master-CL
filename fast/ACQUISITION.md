@@ -1,0 +1,68 @@
+# FAST — estrategia de adquisición de catálogos y señales originales
+
+Este documento define cómo obtener canales y reproducción desde la fuente original. Pertenece exclusivamente a `fast/`.
+
+## Hallazgo técnico principal
+
+No existe un único feed público universal que entregue todos los canales de Samsung TV Plus, Plex, Roku, LG Channels, Xumo, Tubi y demás plataformas junto con sus manifiestos HLS. Las plataformas agregan contenido de múltiples titulares y distribuidores; su guía de canales no equivale a un feed de reproducción exportable.
+
+Por eso FAST tendrá dos rutas paralelas:
+
+1. **Catálogo de plataforma:** obtener IDs, nombres, logos, géneros y territorios desde documentación, feeds oficiales o exportaciones de partner.
+2. **Señal original:** obtener el HLS directamente del titular del canal o del distribuidor autorizado, con evidencia de permiso para su reproducción/redistribución.
+
+Solo cuando ambas capas estén vinculadas y la señal sea estable se activa la entrada M3U.
+
+## Vías originales identificadas
+
+| Vía | Qué entrega | Condición / límite | Estado FAST |
+|---|---|---|---|
+| Plex FAST Catalog | Catálogo JSON, IDs, territorios, géneros, logos y URL pública de reproducción | La especificación describe una página pública que conduce a playback; no expone un HLS directo. Exportaciones compartidas mediante acceso/API Key de partner | Importador de metadatos existente; reproducción no exportable desde ese catálogo |
+| Roku The Roku Channel OVP | Especificación para que el titular/partner entregue catálogo, EPG y señal lineal | Participación limitada a partners seleccionados. Los partners lineales deben usar un Linear Certified Partner | Vía de partner, no API pública de extracción |
+| Xumo Enterprise | Agregación, CMS y distribución de canales FAST para socios | Acceso comercial/partner. Xumo declara más de 2.000 canales y más de 30 endpoints de distribución | Contacto de partner; sin feed público de extracción identificado |
+| Titular/broadcaster original | URL HLS, metadatos, EPG y condiciones del canal | Debe publicarse oficialmente o entregarse con permiso documentado; no usar sesiones privadas, DRM ni enlaces efímeros | Ruta prioritaria para construir M3U reproducibles |
+| Distribuidor certificado / agregador | HLS o entrega lineal, EPG y metadatos de varios titulares | Contrato, autorización y condiciones de uso por señal/territorio | Ruta de escala si se obtiene acceso autorizado |
+
+## Socios de distribución que Roku identifica
+
+Para sus canales lineales, Roku enumera como Linear Certified Partners: Amagi, Wurl, Frequency, OTTera, Xumo, Akta, Zype, Evrideo y Stenna. Esto es una lista de posibles vías B2B de adquisición; no significa que sus catálogos o streams sean públicos ni que FAST tenga acceso a ellos.
+
+## Proceso por cada canal
+
+1. Identificar el nombre, ID y plataforma donde aparece.
+2. Identificar al titular del canal (broadcaster, estudio o propietario de la marca).
+3. Localizar la página, catálogo o documentación oficial del titular.
+4. Buscar una URL HLS publicada oficialmente o solicitar el feed al titular/distribuidor.
+5. Registrar país, idioma, género, logo, procedencia, fecha, estado y autorización.
+6. Probar técnicamente el manifiesto HLS HTTPS.
+7. Verificar estabilidad y que no dependa de cookies, sesión, token personal, DRM o acceso georrestringido que no tengamos autorizado.
+8. Marcar `verified` únicamente cuando la comprobación técnica y la autorización estén acreditadas.
+9. Exportar a `fast/sources/<provider>/channels.json` y generar M3U.
+
+## Estados y publicación
+
+- `catalog_only`: canal identificado, sin fuente reproducible.
+- `candidate`: HLS localizado, pendiente de comprobación o autorización.
+- `verified`: HLS probado y autorización documentada.
+- `inactive`: fuente retirada o temporalmente no disponible; conservar historial y no publicar.
+
+El generador debe aceptar únicamente `verified` y autorizaciones `public_official`, `partner_authorized` o `redistribution_permitted`. Una URL técnicamente accesible no prueba por sí sola el derecho de redistribución.
+
+## Prioridades de implementación
+
+1. Plex: automatizar importación de la exportación oficial cuando se disponga del enlace/API Key de partner; mantener separado el catálogo y el playback.
+2. Roku: modelar el feed de socio y documentar el requisito de LCP; no implementar un extractor de catálogo interno.
+3. Xumo: registrar la vía Enterprise y preparar importador de feed autorizado si se obtiene acceso.
+4. Titulares y distribuidores: crear el registro de canales con fuentes oficiales HLS públicas o entregadas con permiso.
+5. Replicar conectores únicamente cuando se conozca el esquema real del feed de cada proveedor.
+
+## Referencias oficiales
+
+- Plex FAST Catalog: https://catalogs-docs.plex.tv/catalog_fast/
+- Roku OVP Linear Ingest: https://developer.roku.com/dev/docs/ovp-linear-ingest-spec
+- Xumo Enterprise: https://www.xumo.com/enterprise
+- Xumo Enterprise CMS: https://www.xumo.com/enterprise/cms
+
+## Restricción
+
+No se extraerán enlaces de aplicaciones mediante inspección de tráfico privado, no se copiarán cookies o tokens de sesión y no se intentará eludir DRM, geobloqueos o autenticación. Si la vía original no ofrece acceso exportable, se mantiene el canal en catálogo descriptivo y se solicita acceso al titular/distribuidor.
