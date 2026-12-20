@@ -552,3 +552,45 @@ ODMedia anunció el 12-09-2026 una ampliación de su asociación operativa con C
 - ODMedia se registra como **operador técnico confirmado de CINDIE**, sin asumir acceso al feed.
 - **0 canales se marcan verified**, **0 HLS se autorizan por inferencia** y **0 playlists activas se modifican**.
 - No se ha enviado ninguna solicitud ni se han aceptado términos comerciales.
+
+## Décima línea: auditoría del contenido real de Teleonline y confirmación de distribución CINDIE (20-12-2026)
+
+### Teleonline: el JSON es utilizable, pero no es un catálogo FAST ni una fuente de streams propios
+
+Se inspeccionó el JSON publicado, no solo su README:
+- JSON: https://raw.githubusercontent.com/teleonline/listas/main/tv.json
+- Documentación: https://github.com/teleonline/listas/blob/main/README.md
+- EPG: https://github.com/teleonline/epg
+
+La estructura incluye países, ámbitos/categorías, páginas web oficiales, logos, EPG IDs y opciones con formatos diferenciados (m3u8, youtube, stream, entre otros). Esto permite construir un importador de descubrimiento con filtros por país/formato, sin interpretar una M3U plana.
+
+**Hallazgo específico para Chile:** la sección de país Chile inspeccionada en el JSON contiene tres entradas:
+- **24h Chile:** página oficial 24horas.cl; la opción publicada es un directo de YouTube, no HLS.
+- **TELE13 Chile:** página oficial T13; publica una opción tipo stream que apunta a un reproductor Rudo Video y una opción YouTube. No se debe tratar el reproductor Rudo como M3U8.
+- **Meganoticias Chile:** página oficial Meganoticias; la opción publicada es YouTube, no HLS.
+
+Por tanto, para esa sección chilena concreta: **3 señales listadas, 0 manifiestos HLS explícitos**. El JSON contiene otras señales con referencias a Chile en categorías/ámbitos distintos; no deben sumarse al inventario país sin comprobar su ubicación y territorio.
+
+### Condiciones legales y límites declarados por Teleonline
+
+El README declara que la lista es generada/curada desde fuentes públicas y contribuciones, con validación regular; que los streams deben respetar regiones y términos de los radiodifusores; que Teleonline no aloja ni distribuye directamente las transmisiones y no garantiza disponibilidad; y que el uso externo deja al usuario responsable de respetar restricciones geográficas, licencias y términos del broadcaster.
+
+**Decisión técnica:** Teleonline es apto como índice auxiliar de metadatos y descubrimiento, no como proveedor de señal ni licencia paraguas. La futura importación debe guardar source_repository, country, web, format, stream_url y el estado candidate; excluir embeds de la salida HLS. No se incorpora el JSON completo al catálogo activo ni se convierte una URL stream en HLS por heurística.
+
+### CINDIE / ODMedia: confirmar ruta de distribución, no acceso abierto
+
+ODMedia publicó que CINDIE opera feeds FAST/AVOD en español y portugués brasileño en más de doce plataformas CTV de Latinoamérica y que ODMedia presta servicios de operaciones, preparación, localización, QC y entrega a plataformas. CINDIE está disponible en LG Channels Chile según el anuncio oficial de LG.
+
+Esto confirma una cadena real de distribución y un titular/canal con presencia chilena. No confirma un feed público ni derechos para redistribuirlo en una playlist independiente. La vía válida sigue siendo solicitar al titular/operador un feed y condiciones territoriales mediante acuerdo; no extraer el playback de LG, Plex, Roku o Samsung.
+
+Fuentes:
+- https://odmedia.com/news/odmedia-and-cindie-expand-operating-partnership-across-youtube-fast-and-prime-video-channels/
+- https://www.lg.com/mx/acerca-de-lg/press-and-media/cindie-tv-se-integra-a-lg-channels-/
+
+### Resultado de esta auditoría
+
+- Teleonline: catálogo JSON y playlist pública confirmados; sección país Chile auditada: 3 entradas, 0 HLS explícitos.
+- CINDIE: presencia en LG Channels Chile y operador de distribución ODMedia confirmados.
+- SoFast: sigue siendo la ruta B2B prioritaria para obtener catálogo FAST seleccionable y entrega HLS/EPG; no hay catálogo abierto descargable confirmado.
+- **0 nuevos feeds HLS autorizados verificados; 0 canales añadidos a verified; 0 cambios a playlists activas.**
+- No se han enviado correos, solicitudes ni formularios y no se han aceptado acuerdos o términos.
