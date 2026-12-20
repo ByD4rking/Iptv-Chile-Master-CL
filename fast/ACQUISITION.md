@@ -83,3 +83,19 @@ La página declara que filtra streams gratuitos sin inicio de sesión y comprueb
 - **Fortaleza TV:** su sitio institucional confirma que opera un canal y radio propios. Se puede solicitar confirmación del feed oficial y autorización de uso.
 
 No se incorporan estos candidatos a la exportación M3U. Se mantienen en investigación hasta tener permiso verificable y pruebas de reproducción.
+
+## Fuente auxiliar automatizable: Alplox / json-teles
+
+Repositorio: https://github.com/Alplox/json-teles
+
+Se incorpora como **origen de candidatos y metadatos**, no como proveedor de señales FAST ni como autorización de redistribución.
+
+Puntos de integración propuestos:
+- Leer los JSON por país desde `countries/<iso>.json`; para Chile, `countries/cl.json`.
+- Conservar nombre, ID, país, categoría, sitio oficial, tipo de señal y `last_checked`.
+- Tratar las señales `m3u8` como candidatas; tratar las señales `iframe` como páginas de reproducción, nunca como HLS.
+- Cruzar cada candidato con el dominio oficial del broadcaster y registrar evidencia de titularidad/permiso.
+- Validar manifiesto, segmentos, estabilidad y restricciones de acceso desde un runner con conectividad.
+- No promover a `verified` ni exportar a M3U por el solo hecho de estar publicado en el JSON o playlist de Alplox.
+
+El proyecto indica que sus datos se mantienen manualmente y que las playlists se compilan con GitHub Actions. Su licencia de repositorio no licencia automáticamente los contenidos audiovisuales de los canales. La importación debe preservar procedencia y fecha de revisión, y evitar convertir redirects, iframes o enlaces efímeros en fuentes persistentes.
