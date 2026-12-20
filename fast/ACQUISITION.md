@@ -66,3 +66,20 @@ El generador debe aceptar únicamente `verified` y autorizaciones `public_offici
 ## Restricción
 
 No se extraerán enlaces de aplicaciones mediante inspección de tráfico privado, no se copiarán cookies o tokens de sesión y no se intentará eludir DRM, geobloqueos o autenticación. Si la vía original no ofrece acceso exportable, se mantiene el canal en catálogo descriptivo y se solicita acceso al titular/distribuidor.
+
+## Fuente de descubrimiento complementaria: Broadcast Atlas
+
+Se añade Broadcast Atlas como fuente auxiliar para localizar señales servidas desde la web del propio broadcaster:
+- Directorio oficial de streams: https://broadcastatlas.com/official
+- Playlist publicada: https://broadcastatlas.com/official.m3u
+- EPG: https://broadcastatlas.com/guide.xml
+
+La página declara que filtra streams gratuitos sin inicio de sesión y comprueba su disponibilidad. También aclara que la inclusión no implica licencia concedida por el broadcaster. Por tanto, esta fuente sirve para descubrimiento y contraste, no como autorización para reemitir o redistribuir.
+
+### Candidatos chilenos para contacto/verificación
+
+- **Suyai TV:** su página institucional describe una señal gratuita y declara que la entrega a cableoperadoras, plataformas OTT y televisiones digitales comunitarias. Es una vía razonable para solicitar el feed y las condiciones escritas de uso; no se interpreta como permiso automático para FAST.
+- **TV Senado:** su sitio institucional ofrece seguimiento en vivo de sesiones y comisiones. Debe comprobarse si existe un feed lineal permanente y cuáles son las condiciones de reutilización; la disponibilidad de sesiones públicas no equivale a autorización de redistribución.
+- **Fortaleza TV:** su sitio institucional confirma que opera un canal y radio propios. Se puede solicitar confirmación del feed oficial y autorización de uso.
+
+No se incorporan estos candidatos a la exportación M3U. Se mantienen en investigación hasta tener permiso verificable y pruebas de reproducción.
