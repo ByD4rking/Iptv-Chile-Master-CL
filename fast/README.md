@@ -25,6 +25,8 @@ Consulta [RESEARCH.md](RESEARCH.md) para el estado por plataforma y las fuentes 
 
 ## Ruta de obtención de señales originales
 
+Consulta [ACQUISITION.md](ACQUISITION.md) para el mapa de vías originales, partners certificados y procedimiento de adquisición.
+
 FAST separa catálogo descriptivo, fuente de reproducción del titular/distribuidor y playlist M3U. La vía prioritaria es el feed oficial de la plataforma o del titular/distribuidor que origina la señal. Plex documenta un catálogo FAST con una página pública de reproducción, no un manifiesto HLS directo. Roku documenta cómo un socio entrega su feed y stream lineal a Roku; esa especificación no permite descargar el catálogo interno de Roku. Xumo Enterprise ofrece agregación y distribución a socios mediante una relación comercial.
 
 La base maestra es `catalogs/catalog.json`. Cada HLS conserva procedencia, estado y autorización. `python fast/src/catalog_export.py` proyecta al generador exclusivamente fuentes HTTPS HLS con `status=verified` y autorización `public_official`, `partner_authorized` o `redistribution_permitted`. Los candidatos, enlaces desconocidos, tokens/sesiones y señales DRM quedan fuera. La proyección se reconstruye desde la base maestra para que una señal retirada deje de ser candidata al siguiente ciclo.
@@ -42,7 +44,10 @@ Cada plataforma puede tener `fast/sources/<id>/channels.json`:
     "group_title": "FAST | Películas",
     "language": "spa",
     "region": "CL",
-    "tvg_id": "identificador.opcional"
+    "tvg_id": "identificador.opcional",
+    "status": "verified",
+    "authorization": "public_official",
+    "source_url": "https://titular.example/fuente-oficial"
   }
 ]
 ```
