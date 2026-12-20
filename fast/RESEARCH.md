@@ -311,3 +311,57 @@ Wurl confirma que distribuye canales a más de 70 plataformas y que admite canal
 - Wurl es infraestructura de distribución, no una biblioteca libre de canales.
 
 **Conclusión:** todavía no se ha localizado una segunda fuente pública equivalente a Pluto TV que entregue catálogo y URLs de reproducción HLS reutilizables con autorización. La ruta con mayor probabilidad de conseguir canales legítimos es solicitar acceso como plataforma a Amagi CONNECT y, en paralelo, investigar los titulares que publican sus propias señales. No se cambia ningún registro a `verified`, no se incorpora ningún HLS y no se modifican playlists con esta investigación.
+
+
+## Sexta línea: condiciones reales de integración de Amagi y Plex (20-12-2026)
+
+### Amagi CONNECT: el acceso gratuito al portal no significa distribución gratuita
+
+Se revisaron los términos oficiales de conexión de Amagi:
+- Página para plataformas: https://www.amagi.com/connect/platforms
+- Condiciones de conexión: https://connect-cdn.amagi.tv/assets/terms-of-service/DELIVERY_PURCHACE_ACCEPT_REQUEST_TC_V2.0_25042024.pdf
+
+Hallazgos contractuales:
+- Crear un perfil o enviar una solicitud de conexión implica aceptar los términos de CONNECT en nombre de la entidad que representa al usuario.
+- Una conexión de distribución requiere una Distribution License acordada entre el propietario del contenido y la plataforma; el territorio se pacta por país.
+- La entrega de un canal significa que Amagi entrega el feed del titular a la plataforma según requisitos técnicos acordados; no equivale a publicar un enlace libre.
+- Los derechos concedidos incluyen distribución no exclusiva en el territorio acordado y monetización publicitaria. El titular declara tener los derechos, licencias y autorizaciones necesarias para ese territorio.
+- Las condiciones contemplan tarifas de distribución/entrega, revenue share o inventory share, además de obligaciones de seguridad y prevención de redistribución no autorizada.
+- Los términos indican que CONNECT Business es un plan anual; CONNECT Delivery y CONNECT Platforms también tienen condiciones contractuales y de cancelación.
+
+**Decisión:** Amagi sigue siendo la mejor ruta para conseguir feeds de terceros con derechos, pero no se debe crear perfil ni enviar solicitudes sin autorización expresa de la persona/entidad que operaría la plataforma. Antes de registrarse habría que definir nombre legal/representación, servicio, territorios objetivo (incluido Chile), modelo publicitario y capacidad técnica de ingestión/seguridad.
+
+### Plex: distinguir el catálogo FAST del protocolo AVOD Direct Playback
+
+Se identificó una segunda documentación oficial específica de integración:
+- Especificación de catálogo FAST: https://catalogs-docs.plex.tv/catalog_fast/
+- Guía de partner AVOD Direct Playback: https://catalogs-docs.plex.tv/avod-direct-playback-partner-guide/
+
+La especificación FAST estándar entrega metadatos de canales y una URL pública que abre la página de reproducción de Plex. Esa URL no es el manifiesto HLS. El catálogo de partner se obtiene con API Key y el documento indica que se actualiza aproximadamente cada dos horas.
+
+La guía AVOD Direct Playback es distinta y está marcada expresamente como DRAFT — for partner feasibility review. Describe reproducción directa dentro del reproductor de un partner para títulos AVOD VOD (películas/episodios), no una exportación general de canales FAST. Requiere:
+- Identificador de partner y API Key proporcionados por Plex.
+- Secreto compartido para firmar JWT de corta duración.
+- Solicitudes autenticadas al endpoint bootstrap.
+- El bootstrap puede devolver URLs HLS/DASH, DRM, publicidad y endpoint de reporte de progreso.
+- Respetar geografía, ventanas de licencia, DRM y obligaciones de inserción publicitaria/reporte.
+
+**Decisión:** esta guía no resuelve el objetivo de obtener una playlist FAST pública. Confirma que Plex puede entregar playback a partners integrados, pero bajo autenticación, licencias y obligaciones técnicas. No se debe implementar el bootstrap ni intentar reutilizar URLs de sesión; solo sería pertinente tras un acuerdo formal y si Plex confirma que la integración aplica a canales FAST.
+
+### Revisión de páginas oficiales de señales en vivo
+
+| Titular/señal | Evidencia primaria encontrada | ¿HLS M3U8 oficial reutilizable confirmado? | Estado |
+|---|---|---|---|
+| Al Jazeera English | Página oficial de emisión en vivo, con programa actual y siguiente: https://www.aljazeera.com/video/live/ | No. La página oficial confirma reproducción web, pero no publica un manifiesto M3U8 para terceros | official_web_player, no exportable |
+| DW English | Página oficial de live TV: https://www.dw.com/en/live-tv/channel-english | No se pudo verificar desde la página oficial en esta revisión. No usar URLs halladas en directorios como prueba | official_web_player, pendiente |
+| Bloomberg TV | Página oficial de streaming/video: https://www.bloomberg.com/live | No se confirmó un HLS abierto autorizado | official_web_player, pendiente |
+
+No se añaden estas señales al catálogo ni se marca ninguna como verified. Tener un reproductor web oficial no equivale a permiso para extraer o redistribuir su manifiesto.
+
+### Resultado de la sexta línea
+
+- Amagi CONNECT es un canal comercial de adquisición con acuerdos, territorios, derechos y posibles tarifas; el portal gratuito no elimina esas condiciones.
+- Plex tiene un catálogo FAST de partner y una guía AVOD Direct Playback en borrador, pero esta última trata VOD, no una fuente M3U FAST.
+- Al Jazeera y Bloomberg publican reproductores oficiales; no se confirmó manifiesto HLS público reutilizable.
+- No se ha obtenido una segunda fuente de reproducción equivalente a Pluto ni se incorporaron canales.
+
