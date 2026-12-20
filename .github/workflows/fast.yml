@@ -38,6 +38,10 @@ jobs:
         run: python fast/src/catalog_db.py check
       - name: Ejecutar pruebas FAST
         run: python -m unittest discover -s fast/tests -v
+      - name: Importar candidatos públicos de Alplox (sin autorizar ni publicar)
+        run: python fast/src/import_alplox.py
+      - name: Revalidar base maestra tras importación
+        run: python fast/src/catalog_db.py check
       - name: Proyectar señales autorizadas desde la base FAST
         run: python fast/src/catalog_export.py
       - name: Generar listas FAST
