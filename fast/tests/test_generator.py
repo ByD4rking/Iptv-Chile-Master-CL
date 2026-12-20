@@ -12,9 +12,10 @@ SPEC.loader.exec_module(generator)
 
 class FastGeneratorTests(unittest.TestCase):
     def test_only_https_hls_is_accepted(self):
-        self.assertTrue(generator.valid_hls_url("https://cdn.example/live/master.m3u8?token=abc"))
+        self.assertTrue(generator.valid_hls_url("https://cdn.example/live/master.m3u8"))
         self.assertFalse(generator.valid_hls_url("http://cdn.example/live/master.m3u8"))
         self.assertFalse(generator.valid_hls_url("https://cdn.example/live/stream.ts"))
+        self.assertFalse(generator.valid_hls_url("https://cdn.example/live/master.m3u8?token=abc"))
         self.assertFalse(generator.valid_hls_url("https://user:pass@cdn.example/master.m3u8"))
         self.assertFalse(generator.valid_hls_url("file:///tmp/master.m3u8"))
 
@@ -26,10 +27,10 @@ class FastGeneratorTests(unittest.TestCase):
                 folder = Path(tmp) / "demo"
                 folder.mkdir()
                 (folder / "channels.json").write_text(json.dumps([
-                    {"name": "Canal Uno", "url": "https://cdn.example/a/master.m3u8"},
-                    {"name": "Canal Duplicado", "url": "https://cdn.example/a/master.m3u8"},
-                    {"name": "Canal Uno", "url": "https://backup.example/a/master.m3u8"},
-                    {"name": "No HLS", "url": "https://cdn.example/a/stream.ts"}
+                    {"name": "Canal Uno", "url": "https://cdn.example/a/master.m3u8", "status": "verified", "authorization": "public_official"},
+                    {"name": "Canal Duplicado", "url": "https://cdn.example/a/master.m3u8", "status": "verified", "authorization": "public_official"},
+                    {"name": "Canal Uno", "url": "https://backup.example/a/master.m3u8", "status": "verified", "authorization": "partner_authorized"},
+                    {"name": "No HLS", "url": "https://cdn.example/a/stream.ts", "status": "verified", "authorization": "public_official"}
                 ]), encoding="utf-8")
                 channels = generator.load_catalog("demo")
                 self.assertEqual(len(channels), 2)
@@ -49,7 +50,7 @@ class FastGeneratorTests(unittest.TestCase):
         content = generator.render_m3u([{
             "name": "Canal Demo", "url": "https://cdn.example/live/master.m3u8",
             "logo": "https://cdn.example/logo.png", "group_title": "FAST",
-            "language": "spa", "region": "CL", "tvg_id": "demo"
+            "language": "spa", "region": "CL", "tvg_id": "demo", "authorization": "public_official", "source_url": "https://broadcaster.example"
         }])
         self.assertTrue(content.startswith("#EXTM3U\n"))
         self.assertIn('tvg-logo="https://cdn.example/logo.png"', content)
