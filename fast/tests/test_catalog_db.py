@@ -77,5 +77,37 @@ class FastCatalogDatabaseTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf-8"), before)
 
 
+    def test_verified_source_requires_documented_authorization(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            data = {"schema_version": 1, "updated_at": None, "records": [{
+                "provider": "demo", "provider_channel_id": "one", "name": "Canal",
+                "countries": ["CL"], "playback_sources": [{
+                    "url": "https://cdn.example/live.m3u8", "format": "hls",
+                    "status": "verified", "authorization": "unknown",
+                    "source_url": "https://source.example/terms"
+                }]
+            }]}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            count, errors = catalog_db.check_database(path)
+            self.assertEqual(count, 1)
+            self.assertIn("fuente verified sin autorización documentada", " ".join(errors))
+
+    def test_rejects_invalid_playback_state_and_duplicate_urls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            source = {"url": "https://cdn.example/live.m3u8", "format": "hls",
+                      "status": "verified", "authorization": "public_official",
+                      "source_url": "https://source.example/terms"}
+            data = {"schema_version": 1, "updated_at": None, "records": [{
+                "provider": "demo", "provider_channel_id": "one", "name": "Canal",
+                "countries": ["CL"], "playback_sources": [source, dict(source, status="unknown")]
+            }]}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            _, errors = catalog_db.check_database(path)
+            joined = " ".join(errors)
+            self.assertIn("URL HLS duplicada", joined)
+            self.assertIn("estado de playback inválido", joined)
+
 if ( __name__ == "__main__"):
     unittest.main()
