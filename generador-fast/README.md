@@ -17,7 +17,7 @@ La base técnica y el catálogo descriptivo están creados. El catálogo contien
 
 ## Proveedores investigados
 
-El inventario descriptivo maestro contiene **341 registros de 21 proveedores** (recuento verificado el 21-12-2026 directamente contra `catalogs/catalog.json`). Samsung TV Plus representa 193 registros en el catálogo; el desglose territorial debe consultarse en los archivos de lineup de cada mercado y no extrapolarse a Chile. LG Channels suma 24 registros: incluye lineups estadounidenses, canales regionales latinoamericanos (CINDIE TV, KBS WORLD y CazéTV) y tres incorporaciones documentadas por LG en 2026 (@K-MUSIC, NEW KFOOD y World Pup). Los tres últimos quedan como `catalog_only` hasta confirmar territorio y estado de lanzamiento; no se les asignan feeds. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen fuera de las M3U; los países de cada lineup se conservan separados y no se extrapolan a Chile. Se probó con éxito un candidato HLS oficial de RTVC Colombia (manifiesto, variante y segmento), pero los términos consultados no conceden permiso explícito de redistribución, por lo que sigue en `candidate` y no se exporta.
+El inventario descriptivo maestro contiene **353 registros de 21 proveedores** (recuento verificado el 21-12-2026 directamente contra `catalogs/catalog.json`). Samsung TV Plus representa 205 registros en el catálogo; el desglose territorial debe consultarse en los archivos de lineup de cada mercado y no extrapolarse a Chile. LG Channels suma 24 registros: incluye lineups estadounidenses, canales regionales latinoamericanos (CINDIE TV, KBS WORLD y CazéTV) y tres incorporaciones documentadas por LG en 2026 (@K-MUSIC, NEW KFOOD y World Pup). Los tres últimos quedan como `catalog_only` hasta confirmar territorio y estado de lanzamiento; no se les asignan feeds. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen fuera de las M3U; los países de cada lineup se conservan separados y no se extrapolan a Chile. Se probó con éxito un candidato HLS oficial de RTVC Colombia (manifiesto, variante y segmento), pero los términos consultados no conceden permiso explícito de redistribución, por lo que sigue en `candidate` y no se exporta.
 
 Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados, especialmente [suplemento S](RESEARCH_SUPPLEMENT_2026-12-21S.md), para el resultado de la primera prueba HLS original. En resumen:
 - Samsung TV Plus: Samsung Chile confirma disponibilidad del servicio en televisores compatibles; no se encontró un feed público oficial de reproducción para exportar a M3U.
@@ -34,6 +34,10 @@ La página oficial de SOMOS FAST identifica un ecosistema de distribución que i
 ### AMC Networks International — tres canales FAST activos
 
 La entrevista de PRODU a John Huff, publicada el 7 de noviembre de 2025, identifica expresamente como activos a **The Walking Dead by AMC**, **Plato del Día** y **Dulce by elGourmet**. Los tres están registrados en el catálogo como `catalog_only`: la confirmación de que existen y están activos no acredita disponibilidad en Chile, un manifiesto HLS público ni permiso de redistribución. Fuente: [entrevista a AMCNI-LA en PRODU](https://www.produ.com/television/noticias/john-huff-de-amcni-el-upfront-2026-celebra-nuestra-evolucion-como-ecosistema-de-contenidos-locales-y-multipantalla/).
+
+### Samsung TV Plus — directorio oficial Brasil actualizado
+
+Se cotejó el catálogo con el directorio público oficial de Samsung Brasil y se añadieron **12 canales que faltaban**: PlayTV, SportyNet, Desimpedidos, FIFA+, Barça 24H, Red Bull TV, Woohoo Surf, FUEL TV, Tennis TV, UFC, People Are Awesome y World Poker Tour em Português. Se registraron únicamente para Brasil y como `catalog_only`; la presencia en el directorio no proporciona un feed HLS exportable ni permiso de redistribución. [Investigación](RESEARCH_SUPPLEMENT_2026-12-21AB.md).
 
 ### Samsung TV Plus — deportes en Brasil
 
