@@ -116,3 +116,27 @@ Cada lista o catálogo que se incorpore al inventario debe registrar:
 La existencia de un canal en una guía FAST no demuestra que exista una URL M3U/HLS pública. Una URL accesible tampoco demuestra por sí sola que exista permiso para redistribuirla. Mantener separados los inventarios descriptivos, las pistas pendientes y las señales autorizadas para publicación.
 
 No generar URLs ficticias, no copiar tokens privados y no sobrescribir salidas válidas con listas vacías. Las listas FAST generadas permanecerán dentro de `fast/output/` y no se mezclarán con otros módulos.
+
+## 7. Nuevos canales y plataformas (21-12-2026)
+
+### Shout! TV — canales lineales 24/7
+
+La FAQ oficial de Shout! TV confirma estos canales: Shout! TV, ALF, The Carol Burnett Show, Farscape, Johnny Carson TV, Mystery Science Theater 3000 (MST3K), Non-Stop '90s, Scream Factory TV, TokuSHOUTsu, Trailer Park Boys: The SwearNet Show y Wild West TV.
+
+Se añadieron como metadatos `catalog_only` en `fast/catalogs/catalog.json`. Shout! TV advierte que muchos derechos son solo para Norteamérica y el acceso internacional depende de derechos territoriales. No hay HLS público autorizado registrado.
+
+Fuentes: https://www.shout-tv.com/faq y https://www.shout-tv.com/about
+
+### CJ ENM K-Dance
+
+CJ ENM confirmó K-Dance en LG Channels en Estados Unidos y Canadá. Se añadió como catálogo descriptivo con países US/CA; no se infiere disponibilidad en Chile ni feed HLS directo.
+
+Fuente: https://newsroom.cj.net/cj-enm-k-dance-lg-channels/
+
+### Más plataformas para ampliar el inventario
+
+Se agregan a la ruta de investigación TCL Channel, Xiaomi TV+, Prime Video FAST, Shout! TV, Rakuten TV, Local Now, Sling Freestream, VIDAA/Hisense, Whale TV+, Vizio WatchFree+, Xumo y The Roku Channel. Registrar siempre mercado, canal, titular, fuente oficial y estado del feed por separado.
+
+Fuente reciente de CJ ENM: https://newsroom.cj.net/cj-enm-k-pop-fast-channel-tcl-xiaomi/
+
+**Regla:** catálogo oficial no equivale a feed reproducible. Las nuevas entradas no se exportan a M3U hasta contar con HLS HTTPS probado y autorización documentada.
