@@ -56,6 +56,7 @@ def normalize_channel(provider: str, source_url: str, source_type: str, raw: obj
     if not isinstance(genres, list):
         genres = []
     playback = []
+    seen_playback_urls = set()
     raw_sources = raw.get("playback_sources", [])
     if isinstance(raw_sources, list):
         for item in raw_sources:
@@ -64,10 +65,11 @@ def normalize_channel(provider: str, source_url: str, source_type: str, raw: obj
             url = safe_https_url(item.get("url"), hls=True)
             provenance = safe_https_url(item.get("source_url")) or source_url
             authorization = item.get("authorization", "unknown")
-            if not url or not provenance or authorization not in {
+            if not url or url in seen_playback_urls or not provenance or authorization not in {
                 "unknown", "public_official", "partner_authorized", "redistribution_permitted"
             }:
                 continue
+            seen_playback_urls.add(url)
             playback.append({
                 "url": url,
                 "format": "hls",
