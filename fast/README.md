@@ -17,9 +17,9 @@ La base técnica y el catálogo descriptivo están creados. El catálogo contien
 
 ## Proveedores investigados
 
-El inventario descriptivo contiene 236 registros de 14 proveedores. Samsung TV Plus suma 149 entradas repartidas entre los lineups oficiales consultados de EE. UU. (71), México (13) y Brasil (65). LG Channels suma 20 registros: dos con disponibilidad regional confirmada en Chile y 18 del lineup estadounidense. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen en `catalog_only`; los países de cada lineup se conservan separados y no se extrapolan a Chile.
+El inventario descriptivo contiene 238 registros de 16 proveedores. Samsung TV Plus suma 149 entradas repartidas entre los lineups oficiales consultados de EE. UU. (71), México (13) y Brasil (65). LG Channels suma 20 registros: dos con disponibilidad regional confirmada en Chile y 18 del lineup estadounidense. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen fuera de las M3U; los países de cada lineup se conservan separados y no se extrapolan a Chile. Se probó con éxito un candidato HLS oficial de RTVC Colombia (manifiesto, variante y segmento), pero los términos consultados no conceden permiso explícito de redistribución, por lo que sigue en `candidate` y no se exporta.
 
-Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados para el estado por plataforma y las fuentes consultadas. En resumen:
+Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados, especialmente [suplemento S](RESEARCH_SUPPLEMENT_2026-12-21S.md), para el resultado de la primera prueba HLS original. En resumen:
 - Samsung TV Plus: Samsung Chile confirma disponibilidad del servicio en televisores compatibles; no se encontró un feed público oficial de reproducción para exportar a M3U.
 - Plex: Plex indica que su Live TV gratuito está disponible en la mayoría de países, incluido Chile según la documentación regional; no publica un endpoint abierto y estable de streams directos para M3U.
 - LG Channels: LG confirma disponibilidad en Chile; falta verificar un catálogo público de reproducción exportable.
