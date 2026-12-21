@@ -1,14 +1,14 @@
-name: FAST - validación y generador
+name: Generador FAST - validación y generación
 
 on:
   push:
     branches: [main, "feature/**", "fix/**"]
     paths:
-      - "fast/**"
+      - "generador-fast/**"
       - ".github/workflows/fast.yml"
   pull_request:
     paths:
-      - "fast/**"
+      - "generador-fast/**"
       - ".github/workflows/fast.yml"
   workflow_dispatch:
 
@@ -17,7 +17,6 @@ permissions:
 
 concurrency:
   group: fast-generator-${{ github.ref }}
-  # Do not cancel validation runs when several FAST commits arrive in sequence.
   cancel-in-progress: false
 
 jobs:
@@ -32,26 +31,24 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validar sintaxis Python
-        run: python -m compileall -q fast/src fast/tests
+        run: python -m compileall -q generador-fast/src generador-fast/tests
       - name: Validar configuración y catálogos
-        run: python fast/src/generator.py --check
+        run: python generador-fast/src/generator.py --check
       - name: Validar base maestra FAST
-        run: python fast/src/catalog_db.py check
+        run: python generador-fast/src/catalog_db.py check
       - name: Construir catálogos independientes por plataforma y país
-        run: python fast/src/build_platform_catalogs.py
+        run: python generador-fast/src/build_platform_catalogs.py
       - name: Ejecutar pruebas FAST
-        run: python -m unittest discover -s fast/tests -v
-      # No importar directorios comunitarios en el pipeline de producción.
-      # Las fuentes oficiales se incorporan manualmente tras verificar titularidad y territorio.
+        run: python -m unittest discover -s generador-fast/tests -v
       - name: Proyectar señales autorizadas desde la base FAST
-        run: python fast/src/catalog_export.py
+        run: python generador-fast/src/catalog_export.py
       - name: Generar listas FAST
-        run: python fast/src/generator.py
+        run: python generador-fast/src/generator.py
       - name: Publicar listas generadas como artefacto
-        if: hashFiles('fast/output/*.m3u') != ''
+        if: hashFiles('generador-fast/output/*.m3u') != ''
         uses: actions/upload-artifact@v4
         with:
           name: fast-playlists
-          path: fast/output/**/*.m3u
+          path: generador-fast/output/**/*.m3u
           if-no-files-found: ignore
           retention-days: 7
