@@ -44,6 +44,14 @@ jobs:
         run: python generador-fast/src/catalog_export.py
       - name: Generar listas FAST
         run: python generador-fast/src/generator.py
+      - name: Publicar catálogos descriptivos por plataforma y país
+        if: hashFiles('generador-fast/catalogs/platforms/**/*.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: generador-fast-catalogs
+          path: generador-fast/catalogs/platforms/**/*.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Publicar listas generadas como artefacto
         if: hashFiles('generador-fast/output/*.m3u') != ''
         uses: actions/upload-artifact@v4
