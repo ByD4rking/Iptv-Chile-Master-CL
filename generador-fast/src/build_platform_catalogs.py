@@ -78,6 +78,40 @@ def build(master: Path = MASTER, output: Path = OUT) -> dict:
         "note": "Descriptive catalog partitions only. A record here does not imply a public HLS feed, availability in Chile, or redistribution permission."
     }
     write(output / "index.json", index)
+
+    # Inventario ALL legible y archivos independientes por plataforma.
+    # Son catálogos descriptivos: nunca se usan páginas web como URLs de TV.
+    import csv
+    import io
+    public_root = ROOT / "output" / "catalogos"
+    public_root.mkdir(parents=True, exist_ok=True)
+    aliases = {"plex": "PLEX", "samsung": "SAMSUNG"}
+    fields = ["platform", "provider_channel_id", "name", "countries", "languages", "genres", "catalog_status", "availability_status", "public_page_url", "source_url", "distribution_partners", "playback_sources", "availability_note"]
+    def export_csv(path: Path, rows: list[dict], provider: str = "") -> None:
+        buffer = io.StringIO(newline="")
+        writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            clean = dict(row)
+            clean["platform"] = provider or row.get("provider", "")
+            for key in ("countries", "languages", "genres", "distribution_partners", "playback_sources"):
+                clean[key] = json.dumps(clean.get(key, []), ensure_ascii=False)
+            writer.writerow(clean)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(buffer.getvalue(), encoding="utf-8-sig", newline="")
+    all_rows = sorted(records, key=lambda r: (str(r.get("provider", "")), str(r.get("name", "")).casefold()))
+    write(public_root / "ALL.json", {"schema_version": 1, "total_records": len(all_rows), "platform_count": len(platforms), "note": index["note"], "records": all_rows})
+    export_csv(public_root / "ALL.csv", all_rows)
+    platform_root = public_root / "PLATAFORMAS"
+    platform_root.mkdir(parents=True, exist_ok=True)
+    provider_config = json.loads((ROOT / "config" / "providers.json").read_text(encoding="utf-8")).get("providers", [])
+    for provider, rows in sorted(platforms.items()):
+        label = aliases.get(provider, provider.upper())
+        provider_name = next((p.get("name", provider) for p in provider_config if p.get("id") == provider), provider)
+        payload = {"schema_version": 1, "platform": provider, "platform_name": provider_name, "record_count": len(rows), "note": "Catálogo descriptivo. No implica feed HLS público, disponibilidad en Chile ni permiso de redistribución.", "records": rows}
+        write(platform_root / f"{label}.json", payload)
+        export_csv(platform_root / f"{label}.csv", rows, provider)
+    print(f"Inventario FAST ALL: {len(all_rows)} canales; {len(platforms)} catálogos por plataforma.")
     return index
 
 
