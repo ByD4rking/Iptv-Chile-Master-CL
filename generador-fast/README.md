@@ -142,3 +142,6 @@ El workflow también publica un inventario completo de todos los canales encontr
 - Se genera la misma separación para cada uno de los demás proveedores.
 
 Los CSV se pueden abrir directamente en Excel. Los JSON conservan metadatos y fuentes. No son listas M3U: los canales sin enlace HLS autorizado se incluyen en el inventario, pero no se les inventa una URL. Las M3U reproducibles siguen incluyendo exclusivamente señales verificadas y autorizadas.
+
+
+Las M3U de `output/catalogos/` son índices de navegación del catálogo y apuntan a páginas oficiales; no son listas de reproducción de streams HLS. La separación por plataforma usa los socios de distribución declarados en cada registro (por ejemplo, Plex y Samsung TV Plus), además del proveedor de origen. No se deben confundir con las M3U de reproducción autorizada.
