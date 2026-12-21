@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generador FAST aislado: valida catálogos JSON y emite listas M3U."""
+"""Generador FAST aislado: listas por proveedor, país, región y catálogo global."""
 from __future__ import annotations
 
 import argparse
@@ -17,6 +17,7 @@ SOURCES = ROOT / "sources"
 OUTPUT = ROOT / "output"
 PROVIDERS_FILE = ROOT / "config" / "providers.json"
 SAFE_ID = re.compile(r"^[a-z0-9_-]+$")
+COUNTRY_CODE = re.compile(r"^[A-Z]{2}$")
 USER_AGENT = "IPTV-FAST-Generator/1.0 (manifest validation)"
 ALLOWED_AUTHORIZATION = {"public_official", "partner_authorized", "redistribution_permitted"}
 SENSITIVE_QUERY_KEYS = {"token", "access_token", "auth", "authorization", "key", "api_key", "apikey", "session", "signature", "sig", "jwt", "expires"}
@@ -24,8 +25,7 @@ SENSITIVE_QUERY_KEYS = {"token", "access_token", "auth", "authorization", "key",
 
 def clean_attr(value: object) -> str:
     """Sanitize M3U metadata: no quote/newline injection."""
-    text = str(value or "")
-    return text.replace("\r", " ").replace("\n", " ").replace('"', "'").strip()
+    return str(value or "").replace("\\r", " ").replace("\\n", " ").replace('"', "'").strip()
 
 
 def valid_https(value: str) -> bool:
@@ -39,9 +39,12 @@ def valid_hls_url(value: str) -> bool:
     parsed = urlparse(value)
     if not parsed.path.lower().endswith(".m3u8"):
         return False
-    if any(key.lower() in SENSITIVE_QUERY_KEYS for key, _ in parse_qsl(parsed.query, keep_blank_values=True)):
-        return False
-    return True
+    return not any(key.lower() in SENSITIVE_QUERY_KEYS for key, _ in parse_qsl(parsed.query, keep_blank_values=True))
+
+
+def normalized_codes(value: object) -> list[str]:
+    values = value if isinstance(value, list) else [value]
+    return sorted({item.upper() for item in values if isinstance(item, str) and COUNTRY_CODE.fullmatch(item.upper())})
 
 
 def load_providers() -> list[dict]:
@@ -55,7 +58,7 @@ def load_providers() -> list[dict]:
         if not isinstance(provider, dict):
             raise ValueError("cada proveedor debe ser un objeto")
         provider_id = provider.get("id", "")
-        if not SAFE_ID.fullmatch(provider_id):
+        if not isinstance(provider_id, str) or not SAFE_ID.fullmatch(provider_id):
             raise ValueError(f"ID de proveedor no válido: {provider_id!r}")
         if provider_id in seen:
             raise ValueError(f"ID de proveedor duplicado: {provider_id}")
@@ -77,7 +80,7 @@ def load_catalog(provider_id: str) -> list[dict]:
 
     valid = []
     seen = set()
-    for index, item in enumerate(data, start=1):
+    for item in data:
         if not isinstance(item, dict):
             continue
         name = clean_attr(item.get("name"))
@@ -86,21 +89,22 @@ def load_catalog(provider_id: str) -> list[dict]:
             continue
         if item.get("status") != "verified" or item.get("authorization") not in ALLOWED_AUTHORIZATION:
             continue
+        if url in seen:
+            continue
+        seen.add(url)
         logo = str(item.get("logo") or "").strip()
         if logo and not valid_https(logo):
             logo = ""
-        # Same exact stream is a duplicate; different URLs remain alternatives.
-        key = url.split("#", 1)[0]
-        if key in seen:
-            continue
-        seen.add(key)
+        countries = normalized_codes(item.get("countries") or item.get("country") or item.get("region"))
+        regions = sorted({x.strip().upper() for x in item.get("regions", []) if isinstance(x, str) and x.strip()})
+        if not regions:
+            regions = ["LATAM"] if any(code in {"AR","BO","BR","CL","CO","CR","CU","DO","EC","GT","HN","MX","NI","PA","PE","PR","PY","SV","UY","VE"} for code in countries) else []
         valid.append({
-            "name": name,
-            "url": url,
-            "logo": logo,
+            "name": name, "url": url, "logo": logo,
             "group_title": clean_attr(item.get("group_title") or "FAST"),
             "language": clean_attr(item.get("language") or ""),
             "region": clean_attr(item.get("region") or ""),
+            "countries": countries, "regions": regions,
             "tvg_id": clean_attr(item.get("tvg_id") or ""),
             "authorization": item.get("authorization"),
             "source_url": item.get("source_url", "")
@@ -110,10 +114,11 @@ def load_catalog(provider_id: str) -> list[dict]:
 
 def probe_hls(url: str, timeout: int = 12) -> tuple[bool, str]:
     """Fetch a small prefix and require an HLS playlist signature."""
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": USER_AGENT, "Range": "bytes=0-4095", "Accept": "application/vnd.apple.mpegurl,*/*"},
-    )
+    request = urllib.request.Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Range": "bytes=0-4095",
+        "Accept": "application/vnd.apple.mpegurl,*/*",
+    })
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             final_url = response.geturl()
@@ -121,7 +126,7 @@ def probe_hls(url: str, timeout: int = 12) -> tuple[bool, str]:
                 return False, "redirected_to_non_https"
             if not valid_hls_url(final_url):
                 return False, "redirected_to_unsafe_url"
-            body = response.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n")
+            body = response.read(4096).lstrip(b"\\xef\\xbb\\xbf \\t\\r\\n")
             if response.status not in (200, 206):
                 return False, f"http_{response.status}"
             if not body.startswith(b"#EXTM3U"):
@@ -137,21 +142,21 @@ def render_m3u(channels: list[dict]) -> str:
     lines = ["#EXTM3U"]
     for channel in channels:
         attrs = [f'tvg-name="{clean_attr(channel["name"])}"']
-        if channel["tvg_id"]:
+        if channel.get("tvg_id"):
             attrs.append(f'tvg-id="{clean_attr(channel["tvg_id"])}"')
-        if channel["logo"]:
-            attrs.append(f'tvg-logo="{channel["logo"]}"')
-        attrs.append(f'group-title="{clean_attr(channel["group_title"])}"')
+        if channel.get("logo"):
+            attrs.append(f'tvg-logo="{clean_attr(channel["logo"])}"')
+        attrs.append(f'group-title="{clean_attr(channel.get("group_title") or "FAST")}"')
         lines.append("#EXTINF:-1 " + " ".join(attrs) + "," + clean_attr(channel["name"]))
         lines.append(channel["url"])
-    return "\n".join(lines) + "\n"
+    return "\\n".join(lines) + "\\n"
 
 
 def atomic_write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
             handle.write(content)
         os.replace(temp_name, path)
     finally:
@@ -159,12 +164,22 @@ def atomic_write(path: Path, content: str) -> None:
             os.unlink(temp_name)
 
 
+def unique_streams(channels: list[dict]) -> list[dict]:
+    """Remove exact URL duplicates globally while retaining different URL alternatives."""
+    result, seen = [], set()
+    for channel in channels:
+        url = channel["url"]
+        if url in seen:
+            continue
+        seen.add(url)
+        result.append(channel)
+    return result
+
+
 def run(check_only: bool = False, probe: bool = False) -> int:
     providers = load_providers()
-    all_channels = []
     provider_results = []
     report = {"providers": {}, "valid_channels": 0, "probe_enabled": probe}
-
     for provider in providers:
         provider_id = provider["id"]
         channels = load_catalog(provider_id)
@@ -180,30 +195,53 @@ def run(check_only: bool = False, probe: bool = False) -> int:
                     print(f"FAST probe: {provider_id}/{channel['name']}: {reason}")
             channels = accepted
         provider_results.append((provider_id, channels))
-        all_channels.extend(channels)
         report["providers"][provider_id] = {
             "name": provider.get("name", provider_id),
             "valid_channels": len(channels),
             "probe_rejected": rejected
         }
 
+    all_channels = unique_streams([channel for _, channels in provider_results for channel in channels])
     report["valid_channels"] = len(all_channels)
     if check_only:
         print(f"FAST: {len(providers)} proveedores habilitados; {len(all_channels)} canales válidos.")
         return 0
-
-    # Fail closed: if no channel survives validation, do not touch published files.
     if not all_channels:
         print("FAST: cero canales válidos; se conservan intactas todas las salidas existentes.")
         return 0
 
+    # A) Una lista independiente por plataforma/proveedor (mantiene el nombre histórico).
     for provider_id, channels in provider_results:
-        # Never replace a previously generated provider list with an empty file.
+        channels = unique_streams(channels)
         if channels:
             atomic_write(OUTPUT / f"{provider_id}.m3u", render_m3u(channels))
+            atomic_write(OUTPUT / "by-provider" / f"{provider_id}.m3u", render_m3u(channels))
+
+    # B) Listas por país, conservando todos los feeds alternativos de URL diferente.
+    by_country: dict[str, list[dict]] = {}
+    by_region: dict[str, list[dict]] = {}
+    for channel in all_channels:
+        for country in channel.get("countries", []):
+            by_country.setdefault(country, []).append(channel)
+        for region in channel.get("regions", []):
+            if SAFE_ID.fullmatch(region.lower()):
+                by_region.setdefault(region.upper(), []).append(channel)
+    for country, channels in sorted(by_country.items()):
+        atomic_write(OUTPUT / "by-country" / f"{country}.m3u", render_m3u(unique_streams(channels)))
+    for region, channels in sorted(by_region.items()):
+        atomic_write(OUTPUT / "by-region" / f"{region}.m3u", render_m3u(unique_streams(channels)))
+
+    # C) Lista general global, sin repetir URLs exactas entre proveedores.
     atomic_write(OUTPUT / "fast_all.m3u", render_m3u(all_channels))
-    atomic_write(OUTPUT / "fast_report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-    print(f"FAST: publicadas {len(all_channels)} entradas válidas.")
+    report["country_playlists"] = sorted(by_country)
+    report["region_playlists"] = sorted(by_region)
+    report["provider_playlists"] = sorted(provider for provider, channels in provider_results if channels)
+    atomic_write(OUTPUT / "fast_report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\\n")
+    print(
+        f"FAST: {len(all_channels)} URLs únicas; "
+        f"{len(report['provider_playlists'])} listas por proveedor, "
+        f"{len(by_country)} por país y {len(by_region)} por región."
+    )
     return 0
 
 
