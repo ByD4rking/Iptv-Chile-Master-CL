@@ -90,6 +90,30 @@ class FastGeneratorTests(unittest.TestCase):
         finally:
             generator.urllib.request.urlopen = original
 
+    def test_country_and_region_metadata_are_normalized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_sources = generator.SOURCES
+            try:
+                generator.SOURCES = Path(tmp)
+                folder = Path(tmp) / "demo"
+                folder.mkdir()
+                (folder / "channels.json").write_text(json.dumps([
+                    {"name": "Canal Chile", "url": "https://cdn.example/cl.m3u8",
+                     "status": "verified", "authorization": "public_official",
+                     "countries": ["cl", "AR"], "regions": ["LATAM", "South America"]}
+                ]), encoding="utf-8")
+                channels = generator.load_catalog("demo")
+                self.assertEqual(channels[0]["countries"], ["AR", "CL"])
+                self.assertEqual(channels[0]["regions"], ["LATAM", "SOUTH AMERICA"])
+            finally:
+                generator.SOURCES = old_sources
+
+    def test_global_deduplication_keeps_different_url_alternatives(self):
+        first = {"name": "Canal", "url": "https://cdn.example/a.m3u8"}
+        duplicate = {"name": "Canal espejo", "url": "https://cdn.example/a.m3u8"}
+        alternative = {"name": "Canal", "url": "https://backup.example/a.m3u8"}
+        self.assertEqual(generator.unique_streams([first, duplicate, alternative]), [first, alternative])
+
 
 if __name__ == "__main__":
     unittest.main()
