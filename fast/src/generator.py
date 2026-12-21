@@ -176,6 +176,19 @@ def unique_streams(channels: list[dict]) -> list[dict]:
     return result
 
 
+
+def prune_generated_m3us(directory: Path, expected_names: set[str]) -> list[str]:
+    """Remove only stale M3U files from a directory owned by this generator."""
+    if not directory.exists():
+        return []
+    removed = []
+    for path in directory.glob("*.m3u"):
+        if path.is_file() and path.name not in expected_names:
+            path.unlink()
+            removed.append(path.name)
+    return sorted(removed)
+
+
 def run(check_only: bool = False, probe: bool = False) -> int:
     providers = load_providers()
     provider_results = []
@@ -211,11 +224,18 @@ def run(check_only: bool = False, probe: bool = False) -> int:
         return 0
 
     # A) Una lista independiente por plataforma/proveedor (mantiene el nombre histórico).
+    expected_provider_files = set()
     for provider_id, channels in provider_results:
         channels = unique_streams(channels)
         if channels:
-            atomic_write(OUTPUT / f"{provider_id}.m3u", render_m3u(channels))
-            atomic_write(OUTPUT / "by-provider" / f"{provider_id}.m3u", render_m3u(channels))
+            filename = f"{provider_id}.m3u"
+            expected_provider_files.add(filename)
+            atomic_write(OUTPUT / filename, render_m3u(channels))
+            atomic_write(OUTPUT / "by-provider" / filename, render_m3u(channels))
+        else:
+            # Solo se retiran las salidas históricas de proveedores habilitados sin feeds válidos.
+            (OUTPUT / f"{provider_id}.m3u").unlink(missing_ok=True)
+    prune_generated_m3us(OUTPUT / "by-provider", expected_provider_files)
 
     # B) Listas por país, conservando todos los feeds alternativos de URL diferente.
     by_country: dict[str, list[dict]] = {}
@@ -226,10 +246,14 @@ def run(check_only: bool = False, probe: bool = False) -> int:
         for region in channel.get("regions", []):
             if SAFE_ID.fullmatch(region.lower()):
                 by_region.setdefault(region.upper(), []).append(channel)
+    expected_country_files = {f"{country}.m3u" for country in by_country}
+    expected_region_files = {f"{region}.m3u" for region in by_region}
     for country, channels in sorted(by_country.items()):
         atomic_write(OUTPUT / "by-country" / f"{country}.m3u", render_m3u(unique_streams(channels)))
     for region, channels in sorted(by_region.items()):
         atomic_write(OUTPUT / "by-region" / f"{region}.m3u", render_m3u(unique_streams(channels)))
+    prune_generated_m3us(OUTPUT / "by-country", expected_country_files)
+    prune_generated_m3us(OUTPUT / "by-region", expected_region_files)
 
     # C) Lista general global, sin repetir URLs exactas entre proveedores.
     atomic_write(OUTPUT / "fast_all.m3u", render_m3u(all_channels))
