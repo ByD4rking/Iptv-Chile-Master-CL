@@ -66,4 +66,15 @@ python -m unittest discover -s fast/tests -v
 - `--probe`: además solicita cada manifiesto HLS y comprueba que responde como playlist. No se ejecuta en GitHub Actions por defecto.
 - Sin canales válidos, conserva las listas existentes.
 
-Las salidas se escriben en `fast/output/<proveedor>.m3u`, `fast/output/fast_all.m3u` y `fast/output/fast_report.json`. GitHub Actions genera las listas y conserva los M3U como artefacto descargable durante 7 días cuando hay canales válidos.
+## Organización de las listas generadas
+
+Cuando existan señales HLS verificadas y autorizadas, el generador crea:
+- `output/by-provider/<proveedor>.m3u`: una lista independiente por plataforma/proveedor.
+- `output/by-country/<CC>.m3u`: una lista por país (ISO 3166-1 alpha-2).
+- `output/by-region/<REGION>.m3u`: listas por región declarada (por ejemplo, LATAM).
+- `output/fast_all.m3u`: lista global con todos los canales y sin repetir URLs idénticas.
+- `output/fast_report.json`: resumen de generación.
+
+Por compatibilidad conserva además `output/<proveedor>.m3u`. Las URLs alternativas diferentes se mantienen; una URL exactamente repetida se descarta en la lista global. Los canales sin país/región confirmados permanecen en el catálogo, pero no se asignan artificialmente a una lista territorial.
+
+GitHub Actions genera las listas y conserva los M3U como artefacto descargable durante 7 días cuando hay canales válidos. El workflow incluye también los M3U de subcarpetas.
