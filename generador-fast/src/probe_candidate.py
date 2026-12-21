@@ -9,8 +9,8 @@ from generator import probe_hls_playback
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="fast/probes/official_candidate.json")
-    parser.add_argument("--report", default="fast/probes/probe-report.json")
+    parser.add_argument("--config", default="generador-fast/probes/official_candidate.json")
+    parser.add_argument("--report", default="generador-fast/probes/probe-report.json")
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     ok, detail = probe_hls_playback(config["url"])
