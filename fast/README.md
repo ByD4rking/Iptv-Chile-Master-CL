@@ -4,7 +4,7 @@ Módulo FAST independiente dentro del repositorio IPTV. Sigue el aislamiento de 
 
 ## Estado real
 
-La base técnica está creada, pero **no hay canales ni conectores de extracción activos todavía**. No se deben presentar las plataformas enumeradas como fuentes operativas hasta comprobar catálogo, disponibilidad en Chile, derechos de acceso y reproducción HLS.
+La base técnica y el catálogo descriptivo están creados. El catálogo contiene candidatos oficiales en estado `catalog_only`; **todavía no hay feeds de reproducción autorizados incorporados ni conectores de extracción activos**. No se deben presentar esos candidatos como fuentes operativas hasta comprobar disponibilidad en Chile, derechos de acceso y reproducción HLS.
 
 ## Límites de seguridad
 
@@ -29,7 +29,7 @@ Consulta [ACQUISITION.md](ACQUISITION.md) para el mapa de vías originales, part
 
 FAST separa catálogo descriptivo, fuente de reproducción del titular/distribuidor y playlist M3U. La vía prioritaria es el feed oficial de la plataforma o del titular/distribuidor que origina la señal. Plex documenta un catálogo FAST con una página pública de reproducción, no un manifiesto HLS directo. Roku documenta cómo un socio entrega su feed y stream lineal a Roku; esa especificación no permite descargar el catálogo interno de Roku. Xumo Enterprise ofrece agregación y distribución a socios mediante una relación comercial.
 
-La base maestra es `catalogs/catalog.json`. Cada HLS conserva procedencia, estado y autorización. `python fast/src/catalog_export.py` proyecta al generador exclusivamente fuentes HTTPS HLS con `status=verified` y autorización `public_official`, `partner_authorized` o `redistribution_permitted`. Los candidatos, enlaces desconocidos, tokens/sesiones y señales DRM quedan fuera. La proyección se reconstruye desde la base maestra para que una señal retirada deje de ser candidata al siguiente ciclo.
+La base maestra es `catalogs/catalog.json` e incluye canales candidatos identificados en fuentes oficiales/comerciales (AMC, CJ ENM, REMOW, ZAZ Gamers y Condista, entre otros). Estos registros son metadatos de descubrimiento: permanecen en `catalog_only`, con países y `playback_sources` vacíos cuando no existe evidencia suficiente. Cada HLS incorporado conserva procedencia, estado y autorización. `python fast/src/catalog_export.py` proyecta al generador exclusivamente fuentes HTTPS HLS con `status=verified` y autorización `public_official`, `partner_authorized` o `redistribution_permitted`. Los candidatos, enlaces desconocidos, tokens/sesiones y señales DRM quedan fuera. La proyección se reconstruye desde la base maestra para que una señal retirada deje de ser candidata al siguiente ciclo.
 
 ## Formato de catálogo
 
