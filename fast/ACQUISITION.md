@@ -20,6 +20,7 @@ Solo cuando ambas capas estén vinculadas y la señal sea estable se activa la e
 | Plex FAST Catalog | Catálogo JSON, IDs, territorios, géneros, logos y URL pública de reproducción | La especificación describe una página pública que conduce a playback; no expone un HLS directo. Exportaciones compartidas mediante acceso/API Key de partner | Importador de metadatos existente; reproducción no exportable desde ese catálogo |
 | Roku The Roku Channel OVP | Especificación para que el titular/partner entregue catálogo, EPG y señal lineal | Participación limitada a partners seleccionados. Los partners lineales deben usar un Linear Certified Partner | Vía de partner, no API pública de extracción |
 | Xumo Enterprise | Agregación, CMS y distribución de canales FAST para socios | Acceso comercial/partner. Xumo declara más de 2.000 canales y más de 30 endpoints de distribución | Contacto de partner; sin feed público de extracción identificado |
+| Wurl Global FAST Pass | Origina o restream canales, agenda programación y distribuye a más de 70 plataformas; gestiona transcodificación, EPG, marcadores publicitarios y subtítulos | Servicio comercial para titulares/distribuidores. Wurl aclara que no negocia el acuerdo de carriage: el titular debe cerrar el trato con cada plataforma | Vía B2B de distribución y operación; no catálogo público para extraer canales ajenos |
 | Zype Playout → Samsung TV Plus | Entrega un canal lineal HLS y su guía de programación a Samsung TV Plus; soporta programación 24/7 y marcadores SCTE-35/SSAI | Servicio de playout/distribución para el dueño del canal; no es un endpoint para descargar HLS de canales ya presentes en Samsung | Vía de entrega B2B identificada; no es fuente de feeds de terceros |
 | Titular/broadcaster original | URL HLS, metadatos, EPG y condiciones del canal | Debe publicarse oficialmente o entregarse con permiso documentado; no usar sesiones privadas, DRM ni enlaces efímeros | Ruta prioritaria para construir M3U reproducibles |
 | Distribuidor certificado / agregador | HLS o entrega lineal, EPG y metadatos de varios titulares | Contrato, autorización y condiciones de uso por señal/territorio | Ruta de escala si se obtiene acceso autorizado |
@@ -27,6 +28,30 @@ Solo cuando ambas capas estén vinculadas y la señal sea estable se activa la e
 ## Socios de distribución que Roku identifica
 
 Para sus canales lineales, Roku enumera como Linear Certified Partners: Amagi, Wurl, Frequency, OTTera, Xumo, Akta, Zype, Evrideo y Stenna. Esto es una lista de posibles vías B2B de adquisición; no significa que sus catálogos o streams sean públicos ni que FAST tenga acceso a ellos.
+
+## Requisitos de entrega documentados por Roku (para evaluar feeds lineales)
+
+La especificación oficial de Roku confirma que The Roku Channel está limitado a socios seleccionados. Los socios lineales deben utilizar un Linear Certified Partner (LCP) para la distribución de señal y EPG. Roku enumera Amagi, Wurl, Frequency, OTTera, Xumo, Akta, Zype, Evrideo y Stenna.
+
+Puntos técnicos relevantes de la especificación:
+- Ingest lineal a través del OVP de Roku; la especificación entrega opciones de transporte a los LCP/partners, no URLs públicas de reproducción.
+- Video H.264/H.265/MPEG-2; audio AAC/MPEG/AC3/PCM, con HD 1080p como perfil preferido.
+- Marcadores SCTE-35 para oportunidades de publicidad.
+- Requisitos de EPG y datos de canal; la guía de EPG pide al menos 7 días de programación futura y 1 día histórico.
+- Los acuerdos y la revisión de Roku son necesarios; cumplir el esquema técnico no garantiza inclusión.
+
+Fuentes oficiales:
+- OVP linear ingest: https://developer.roku.com/dev/docs/ovp-linear-ingest-spec
+- EPG: https://developer.roku.com/dev/docs/epg-on-trc
+
+## Comparación práctica de rutas de adquisición
+
+| Proveedor | Qué puede resolver | Lo que no resuelve |
+|---|---|---|
+| Wurl Global FAST Pass | Originación/restream, playout, EPG, entrega y monetización a plataformas | No otorga derechos sobre canales de terceros ni reemplaza el acuerdo de carriage |
+| Zype Playout | Crear y entregar un canal lineal HLS/EPG a Samsung TV Plus | No descarga los feeds de los canales que Samsung ya distribuye |
+| Roku + LCP | Ingesta lineal y EPG para socios aprobados | No es una API pública de extracción de streams |
+| Xumo Enterprise | Crear, agregar y distribuir canales FAST a través de endpoints de socios | Acceso comercial; no hay endpoint público general de reproducción para exportar |
 
 ## Nueva vía B2B documentada: Zype Playout
 
