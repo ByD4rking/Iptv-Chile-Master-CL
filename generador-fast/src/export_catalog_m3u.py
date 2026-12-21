@@ -74,6 +74,10 @@ def main():
 
     root = OUT / "PLATAFORMAS"
     root.mkdir(parents=True, exist_ok=True)
+    # Evita que archivos M3U heredados de exportadores anteriores sobrevivan
+    # al nuevo inventario y creen plataformas duplicadas o desactualizadas.
+    for stale in root.glob("*.m3u"):
+        stale.unlink()
     for filename, items in sorted(platforms.items()):
         (root / f"{filename}.m3u").write_text(render(items, filename), encoding="utf-8")
 
