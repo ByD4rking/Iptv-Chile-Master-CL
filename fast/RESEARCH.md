@@ -817,3 +817,14 @@ Fuente primaria: lineup oficial Samsung TV Plus EE.UU., efectivo septiembre de 2
 Se incorporaron 20 canales que faltaban en el catálogo del proyecto, conservando el territorio `US` y el estado `catalog_only`: Movie Hub Romance, MovieSphere, Miramax Movie Channel, CINEVAULT, CINEVAULT: Classics, Paramount Movie Channel, Universal Movies, Gravitas Movies, CW FOREVER, CW Gold, Series K Edge, Series K Legacy, Series K Heart, CJ ENM K-Stories, Kitchen Nightmares, Dance Moms, Animation+, The Conners, TV Land Sitcoms y Family Ties.
 
 También se actualizó la distribución documentada de CJ ENM K-Stories, K-Reality, K-Food & Travel y K-Novelas en Español al figurar en el lineup oficial estadounidense. Esto solo confirma su presencia en la guía de Samsung TV Plus EE.UU.; no prueba disponibilidad en Chile ni proporciona un HLS reutilizable. No se añadieron URLs de reproducción ni se generaron M3U con estos canales.
+
+
+## Actualización 21-12-2026: OTT Studio — catálogo oficial de canales FAST
+
+Fuente primaria: https://www.ott.studio/networks/ (secciones “Our networks” y “FAST channels”).
+
+Se incorporaron 17 señales al catálogo como `catalog_only`, bajo el proveedor `ott_studio`: Free Movies Plus, Christmas Plus, Tribeca Channel, Operation Repo, Action Plus, Comedy Plus, Westerns Plus, Horror Plus, Black Voices Plus, Family Flix Plus, Relative Justice, 800 Pound Gorilla, Improv Plus, Romance Plus, VHS Plus, Fireplace TV y Free Live Sports.
+
+La página oficial identifica los distribuidores por canal. Entre las plataformas listadas aparecen LG Channels, The Roku Channel, Vizio WatchFree+, Sling Freestream, Plex, Prime Video, Rakuten TV, Local Now, HPTV+, Tablo, FreeCast, TiVo y otras. Estos partners se guardan como metadatos de distribución, no como prueba de disponibilidad en Chile. No se publica un HLS externo ni se acredita permiso de redistribución; por ello no se crean entradas de reproducción ni M3U.
+
+**Resultado de esta ronda:** 17 canales nuevos, 18 proveedores en el catálogo global. Pendiente: comprobar territorios canal por canal y localizar vías oficiales de feed/licenciamiento. Fuente comercial de partnerships: https://www.ott.studio/partnerships/.
