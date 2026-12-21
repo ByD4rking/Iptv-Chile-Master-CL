@@ -10,7 +10,7 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import parse_qsl, urlparse
+from urllib.parse import parse_qsl, urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources"
@@ -138,6 +138,80 @@ def probe_hls(url: str, timeout: int = 12) -> tuple[bool, str]:
         return False, f"network_error:{type(exc).__name__}"
 
 
+def probe_hls_playback(url: str, timeout: int = 12) -> tuple[bool, str]:
+    """Check an HLS manifest and fetch one referenced variant/segment over safe HTTPS."""
+    def fetch(target: str, limit: int) -> tuple[bytes | None, str]:
+        if not valid_https(target):
+            return None, "unsafe_resource_url"
+        parsed_target = urlparse(target)
+        if parsed_target.path.lower().endswith(".m3u8") and not valid_hls_url(target):
+            return None, "unsafe_manifest_url"
+        if any(key.lower() in SENSITIVE_QUERY_KEYS for key, _ in parse_qsl(parsed_target.query, keep_blank_values=True)):
+            return None, "unsafe_resource_url"
+        request = urllib.request.Request(target, headers={
+            "User-Agent": USER_AGENT,
+            "Range": f"bytes=0-{limit - 1}",
+            "Accept": "application/vnd.apple.mpegurl,*/*",
+        })
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                final_url = response.geturl()
+                if not valid_https(final_url):
+                    return None, "redirected_to_non_https"
+                parsed_final = urlparse(final_url)
+                if any(key.lower() in SENSITIVE_QUERY_KEYS for key, _ in parse_qsl(parsed_final.query, keep_blank_values=True)):
+                    return None, "redirected_to_unsafe_url"
+                if response.status not in (200, 206):
+                    return None, f"http_{response.status}"
+                body = response.read(limit)
+                if not body:
+                    return None, "empty_resource"
+                return body, final_url
+        except urllib.error.HTTPError as exc:
+            return None, f"http_{exc.code}"
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            return None, f"network_error:{type(exc).__name__}"
+
+    manifest, final_url = fetch(url, 16384)
+    if manifest is None:
+        return False, final_url
+    manifest = manifest.lstrip(b"\xef\xbb\xbf \t\r\n")
+    if not manifest.startswith(b"#EXTM3U"):
+        return False, "not_an_hls_manifest"
+    lines = [line.strip() for line in manifest.decode("utf-8", "replace").splitlines() if line.strip()]
+    base_url = final_url
+    resource_url = ""
+    for index, line in enumerate(lines):
+        if line.startswith("#EXT-X-STREAM-INF:"):
+            resource_url = next((candidate for candidate in lines[index + 1:] if not candidate.startswith("#")), "")
+            break
+    if resource_url:
+        variant_url = urljoin(base_url, resource_url)
+        variant, variant_final = fetch(variant_url, 16384)
+        if variant is None:
+            return False, f"variant_{variant_final}"
+        variant = variant.lstrip(b"\xef\xbb\xbf \t\r\n")
+        if not variant.startswith(b"#EXTM3U"):
+            return False, "variant_not_hls"
+        base_url = variant_final
+        lines = [line.strip() for line in variant.decode("utf-8", "replace").splitlines() if line.strip()]
+    segment = ""
+    for index, line in enumerate(lines):
+        if line.startswith("#EXTINF:"):
+            segment = next((candidate for candidate in lines[index + 1:] if not candidate.startswith("#")), "")
+            if segment:
+                break
+    if not segment:
+        return False, "no_media_segment_reference"
+    segment_url = urljoin(base_url, segment)
+    if not valid_https(segment_url):
+        return False, "unsafe_segment_url"
+    segment_body, segment_result = fetch(segment_url, 1024)
+    if segment_body is None:
+        return False, f"segment_{segment_result}"
+    return True, "manifest_variant_segment_ok"
+
+
 def render_m3u(channels: list[dict]) -> str:
     lines = ["#EXTM3U"]
     for channel in channels:
@@ -189,10 +263,10 @@ def prune_generated_m3us(directory: Path, expected_names: set[str]) -> list[str]
     return sorted(removed)
 
 
-def run(check_only: bool = False, probe: bool = False) -> int:
+def run(check_only: bool = False, probe: bool = False, probe_playback: bool = False) -> int:
     providers = load_providers()
     provider_results = []
-    report = {"providers": {}, "valid_channels": 0, "probe_enabled": probe}
+    report = {"providers": {}, "valid_channels": 0, "probe_enabled": probe, "probe_playback_enabled": probe_playback}
     for provider in providers:
         provider_id = provider["id"]
         channels = load_catalog(provider_id)
@@ -200,7 +274,7 @@ def run(check_only: bool = False, probe: bool = False) -> int:
         if probe:
             accepted = []
             for channel in channels:
-                ok, reason = probe_hls(channel["url"])
+                ok, reason = probe_hls_playback(channel["url"]) if probe_playback else probe_hls(channel["url"])
                 if ok:
                     accepted.append(channel)
                 else:
@@ -272,8 +346,11 @@ def run(check_only: bool = False, probe: bool = False) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="validar sin escribir listas")
-    parser.add_argument("--probe", action="store_true", help="comprobar manifiestos HLS por HTTPS")
+    parser.add_argument("--probe", action="store_true", help="comprobar firma de manifiestos HLS por HTTPS")
+    parser.add_argument("--probe-playback", action="store_true", help="comprobar manifiesto y descargar un segmento HLS de muestra")
     args = parser.parse_args()
-    if args.check and args.probe:
-        parser.error("--check y --probe no se pueden combinar")
-    raise SystemExit(run(check_only=args.check, probe=args.probe))
+    if args.check and (args.probe or args.probe_playback):
+        parser.error("--check no se puede combinar con probes")
+    if args.probe and args.probe_playback:
+        parser.error("elige --probe o --probe-playback")
+    raise SystemExit(run(check_only=args.check, probe=args.probe, probe_playback=args.probe_playback))
