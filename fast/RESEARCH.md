@@ -808,3 +808,12 @@ Fuente oficial LG: https://www.lg.com/global/newsroom/lg-story/beyond-news/lg-ch
 LG confirma que CazéTV fue incorporado a LG Channels en Brasil y que la señal se ofrece en vivo las 24 horas, con programación deportiva y cobertura de fútbol. Se añadió al catálogo como `lg_channels::cazetv`, territorio `BR`, idioma portugués y estado `catalog_only`. No se localizó un HLS público ni autorización de redistribución externa; por tanto, no se genera una entrada M3U. La expansión global de LG Channels y sus mercados LATAM (incluido Chile) están confirmados por el comunicado oficial del 14-07-2026: https://www.lg.com/global/newsroom/news/media-entertainment-solution/lg-channels-surpasses-5000-channels-globally-as-poland-launch-brings-service-to-37-countries/.
 
 **Resultado:** nuevo canal documentado, sin feed autorizado; no cambia el recuento de canales `verified`.
+
+
+## Actualización 21-12-2026: expansión Samsung TV Plus EE.UU.
+
+Fuente primaria: lineup oficial Samsung TV Plus EE.UU., efectivo septiembre de 2026: https://www.samsungtvplus.com/assets/STVP_Channel-List.pdf.
+
+Se incorporaron 20 canales que faltaban en el catálogo del proyecto, conservando el territorio `US` y el estado `catalog_only`: Movie Hub Romance, MovieSphere, Miramax Movie Channel, CINEVAULT, CINEVAULT: Classics, Paramount Movie Channel, Universal Movies, Gravitas Movies, CW FOREVER, CW Gold, Series K Edge, Series K Legacy, Series K Heart, CJ ENM K-Stories, Kitchen Nightmares, Dance Moms, Animation+, The Conners, TV Land Sitcoms y Family Ties.
+
+También se actualizó la distribución documentada de CJ ENM K-Stories, K-Reality, K-Food & Travel y K-Novelas en Español al figurar en el lineup oficial estadounidense. Esto solo confirma su presencia en la guía de Samsung TV Plus EE.UU.; no prueba disponibilidad en Chile ni proporciona un HLS reutilizable. No se añadieron URLs de reproducción ni se generaron M3U con estos canales.
