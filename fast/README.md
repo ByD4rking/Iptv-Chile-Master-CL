@@ -17,9 +17,9 @@ La base técnica y el catálogo descriptivo están creados. El catálogo contien
 
 ## Proveedores investigados
 
-El inventario descriptivo incluye 90 registros, entre ellos 23 canales de Samsung TV Plus identificados en su lineup oficial de EE. UU. (septiembre de 2026), 11 canales Shout! TV y nuevas señales de CJ ENM. Estos registros son candidatos de catálogo, no canales M3U reproducibles; los 23 de Samsung se etiquetan solo como US.
+El inventario descriptivo contiene 236 registros de 14 proveedores. Samsung TV Plus suma 149 entradas repartidas entre los lineups oficiales consultados de EE. UU. (71), México (13) y Brasil (65). LG Channels suma 20 registros: dos con disponibilidad regional confirmada en Chile y 18 del lineup estadounidense. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen en `catalog_only`; los países de cada lineup se conservan separados y no se extrapolan a Chile.
 
-Consulta [RESEARCH.md](RESEARCH.md) para el estado por plataforma y las fuentes consultadas. En resumen:
+Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados para el estado por plataforma y las fuentes consultadas. En resumen:
 - Samsung TV Plus: Samsung Chile confirma disponibilidad del servicio en televisores compatibles; no se encontró un feed público oficial de reproducción para exportar a M3U.
 - Plex: Plex indica que su Live TV gratuito está disponible en la mayoría de países, incluido Chile según la documentación regional; no publica un endpoint abierto y estable de streams directos para M3U.
 - LG Channels: LG confirma disponibilidad en Chile; falta verificar un catálogo público de reproducción exportable.
@@ -27,7 +27,7 @@ Consulta [RESEARCH.md](RESEARCH.md) para el estado por plataforma y las fuentes 
 
 ## Ruta de obtención de señales originales
 
-Consulta [ACQUISITION.md](ACQUISITION.md) para el mapa de vías originales, partners certificados y procedimiento de adquisición.
+Consulta [ACQUISITION.md](ACQUISITION.md) para el mapa de vías originales, partners certificados y procedimiento de adquisición. El generador ahora incluye `--probe-playback`, que además de validar el manifiesto sigue una variante HLS y descarga un segmento de muestra; esto no sustituye la autorización de redistribución.
 
 FAST separa catálogo descriptivo, fuente de reproducción del titular/distribuidor y playlist M3U. La vía prioritaria es el feed oficial de la plataforma o del titular/distribuidor que origina la señal. Plex documenta un catálogo FAST con una página pública de reproducción, no un manifiesto HLS directo. Roku documenta cómo un socio entrega su feed y stream lineal a Roku; esa especificación no permite descargar el catálogo interno de Roku. Xumo Enterprise ofrece agregación y distribución a socios mediante una relación comercial.
 
