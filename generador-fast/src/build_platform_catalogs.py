@@ -111,27 +111,6 @@ def build(master: Path = MASTER, output: Path = OUT) -> dict:
         payload = {"schema_version": 1, "platform": provider, "platform_name": provider_name, "record_count": len(rows), "note": "Catálogo descriptivo. No implica feed HLS público, disponibilidad en Chile ni permiso de redistribución.", "records": rows}
         write(platform_root / f"{label}.json", payload)
         export_csv(platform_root / f"{label}.csv", rows, provider)
-    # M3U de inventario: usa páginas públicas oficiales como destinos web.
-    # No son feeds de vídeo; las señales reproducibles siguen saliendo solo del generador validado.
-    def m3u_text(rows: list[dict]) -> str:
-        lines = ["#EXTM3U"]
-        for row in rows:
-            page = row.get("public_page_url") or row.get("source_url") or ""
-            if not isinstance(page, str) or not page.startswith(("https://", "http://")):
-                continue
-            provider = str(row.get("provider", "FAST")).upper()
-            name = str(row.get("name", "Canal sin nombre")).replace("\\r", " ").replace("\\n", " ").replace(",", " ")
-            countries = ",".join(c for c in row.get("countries", []) if isinstance(c, str))
-            status = str(row.get("catalog_status", "unknown"))
-            group = f"FAST - {provider}" + (f" - {countries}" if countries else "")
-            lines.append(f'#EXTINF:-1 group-title="{group}" tvg-name="{name}" tvg-id="{row.get("provider_channel_id", "")}" tvg-country="{countries}" ,{name} [{status} - ENLACE WEB]')
-            lines.append(page)
-        return "\n".join(lines) + "\n"
-
-    (public_root / "ALL.m3u").write_text(m3u_text(all_rows), encoding="utf-8")
-    for provider, rows in sorted(platforms.items()):
-        label = aliases.get(provider, provider.upper())
-        (platform_root / f"{label}.m3u").write_text(m3u_text(rows), encoding="utf-8")
     print(f"Inventario FAST ALL: {len(all_rows)} canales; {len(platforms)} catálogos por plataforma y M3U de inventario.")
     return index
 
