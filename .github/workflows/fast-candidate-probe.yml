@@ -1,11 +1,11 @@
-name: FAST - probe de candidato HLS oficial
+name: Generador FAST - prueba de candidato HLS oficial
 
 on:
   push:
     branches: ["feature/fast-generator"]
     paths:
-      - "fast/probes/official_candidate.json"
-      - "fast/src/probe_candidate.py"
+      - "generador-fast/probes/official_candidate.json"
+      - "generador-fast/src/probe_candidate.py"
       - ".github/workflows/fast-candidate-probe.yml"
   workflow_dispatch:
 
@@ -24,12 +24,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Probar manifiesto, variante y segmento HLS
-        run: python fast/src/probe_candidate.py
+        run: python generador-fast/src/probe_candidate.py
       - name: Publicar informe técnico
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fast-candidate-probe-report
-          path: fast/probes/probe-report.json
+          path: generador-fast/probes/probe-report.json
           if-no-files-found: warn
           retention-days: 7
