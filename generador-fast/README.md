@@ -30,6 +30,11 @@ Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados, especialmente [s
 
 La página oficial de SOMOS FAST identifica un ecosistema de distribución que incluye The Roku Channel, Sling, Plex, Fawesome, FlixLatino, Runtime, Zonefy, LG Channels, KlowdTV, rlaxx TV, wisp.tv, Streamix, FreeCast, Orka TV, Fubo, BeondTV y Zito Media. Esta relación no demuestra que cada canal esté disponible en cada plataforma. Cine en Español y Cine de Horror tienen disponibilidad confirmada en The Roku Channel para Chile y otros mercados latinoamericanos; sus feeds externos siguen sin verificarse ni contar con autorización general de redistribución. Detalle en [suplemento U](RESEARCH_SUPPLEMENT_2026-12-21U.md).
 
+
+### Olympusat / OTTera — catálogo FAST latinoamericano
+
+Se añadieron 13 canales anunciados oficialmente por Olympusat y OTTera: FreeTV Live, FreeTV Drama, FreeTV Sureño, FreeTV Horror, FreeTV Familia, FreeTV Banda, FreeTV Acción, FreeTV Estelar, FreeTV Clásico, FreeTV Asia, FreeTV Saber Más, FreeTV Hits y Popcorn Central. La fuente menciona distribución mediante plataformas como LG, MVS Hub y DirecTV, pero no publica una matriz de disponibilidad por país ni feeds HLS abiertos. Todos permanecen en `catalog_only`; Popcorn Central se mantiene como lanzamiento histórico anunciado sin confirmación actual. [Detalle de investigación](RESEARCH_SUPPLEMENT_2026-12-21V.md).
+
 ## Ruta de obtención de señales originales
 
 Consulta [ACQUISITION.md](ACQUISITION.md) para el mapa de vías originales, partners certificados y procedimiento de adquisición. El generador ahora incluye `--probe-playback`, que además de validar el manifiesto sigue una variante HLS y descarga un segmento de muestra; esto no sustituye la autorización de redistribución.
