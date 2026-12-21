@@ -90,6 +90,72 @@ class FastGeneratorTests(unittest.TestCase):
         finally:
             generator.urllib.request.urlopen = original
 
+    def test_probe_playback_fetches_a_real_media_segment(self):
+        class FakeResponse:
+            status = 200
+            def __init__(self, body, url):
+                self.body = body
+                self.url = url
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return self.url
+            def read(self, size):
+                return self.body[:size]
+
+        original = generator.urllib.request.urlopen
+        calls = []
+        def fake_open(request, timeout=12):
+            target = request.full_url
+            calls.append(target)
+            if target.endswith("/master.m3u8"):
+                return FakeResponse(
+                    b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nvariant/index.m3u8\n",
+                    target
+                )
+            if target.endswith("/variant/index.m3u8"):
+                return FakeResponse(
+                    b"#EXTM3U\n#EXTINF:6.0,\n../../segments/seg001.ts\n",
+                    target
+                )
+            if target.endswith("/segments/seg001.ts"):
+                return FakeResponse(b"\\x47" * 188, target)
+            raise AssertionError(target)
+
+        try:
+            generator.urllib.request.urlopen = fake_open
+            self.assertEqual(
+                generator.probe_hls_playback("https://cdn.example/live/master.m3u8"),
+                (True, "manifest_variant_segment_ok")
+            )
+            self.assertEqual(len(calls), 3)
+        finally:
+            generator.urllib.request.urlopen = original
+
+    def test_probe_playback_rejects_empty_or_missing_segment(self):
+        class FakeResponse:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return "https://cdn.example/live.m3u8"
+            def read(self, size):
+                return b"#EXTM3U\n#EXT-X-VERSION:3\n"
+
+        original = generator.urllib.request.urlopen
+        try:
+            generator.urllib.request.urlopen = lambda *a, **k: FakeResponse()
+            self.assertEqual(
+                generator.probe_hls_playback("https://cdn.example/live.m3u8"),
+                (False, "no_media_segment_reference")
+            )
+        finally:
+            generator.urllib.request.urlopen = original
+
     def test_country_and_region_metadata_are_normalized(self):
         with tempfile.TemporaryDirectory() as tmp:
             old_sources = generator.SOURCES
