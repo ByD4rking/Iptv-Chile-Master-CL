@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T18:15:00Z",
+  "updated_at": "2026-12-21T19:00:00Z",
   "records": [
     {
       "provider": "amcni_la",
@@ -73,6 +73,44 @@
       "availability_status": "territory_and_feed_unverified",
       "distribution_partners": [],
       "availability_note": "Canal FAST regional identificado por AMCNI-LA; disponibilidad en Chile, feed y derechos externos no confirmados."
+    },
+    {
+      "provider": "asamblea_legislativa_sv",
+      "provider_channel_id": "television-legislativa-sv",
+      "name": "Televisión Legislativa",
+      "countries": [
+        "SV"
+      ],
+      "languages": [
+        "spa"
+      ],
+      "genres": [
+        "Institucional",
+        "Noticias",
+        "Política"
+      ],
+      "logo_url": "",
+      "public_page_url": "https://asamblea.gob.sv/asamblea-social-media/tv-player",
+      "playback_sources": [
+        {
+          "url": "https://streaming.asamblea.gob.sv/hls/plenariahd.m3u8",
+          "format": "hls",
+          "status": "candidate",
+          "authorization": "unknown",
+          "source_url": "https://asamblea.gob.sv/asamblea-social-media/tv-player",
+          "source_note": "URL HLS asociada al reproductor oficial; confirmada como ruta del player por investigación técnica externa. La web oficial no publica permiso de redistribución. Mantener fuera de M3U hasta confirmación jurídica."
+        }
+      ],
+      "source_type": "official_live_player_candidate",
+      "source_url": "https://asamblea.gob.sv/asamblea-social-media/tv-player",
+      "first_seen": "2026-12-21T00:00:00Z",
+      "last_seen": "2026-12-21T00:00:00Z",
+      "catalog_status": "candidate",
+      "availability_status": "official_player_hls_candidate_rights_unconfirmed",
+      "distribution_partners": [
+        "Asamblea Legislativa de El Salvador"
+      ],
+      "availability_note": "Señal institucional en vivo del reproductor oficial. No es un canal FAST comercial ni se confirma emisión continua 24/7. HLS pendiente de prueba técnica; derechos de redistribución no confirmados."
     },
     {
       "countries": [],
