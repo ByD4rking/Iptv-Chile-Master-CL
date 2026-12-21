@@ -2008,7 +2008,10 @@
           "status": "candidate",
           "authorization": "unknown",
           "source_url": "https://www.canalinstitucional.tv/envivo",
-          "source_note": "La página oficial confirma la señal en directo y enlaza al reproductor oficial de RTVC. El endpoint HLS usa el dominio oficial streaming.rtvc.gov.co y se localizó en índices públicos; pendiente de validación técnica y de permiso explícito de redistribución."
+          "source_note": "La página oficial confirma la señal en directo y enlaza al reproductor oficial de RTVC. El endpoint HLS usa el dominio oficial streaming.rtvc.gov.co. Probe automatizado del 21-12-2026: manifiesto, variante y segmento descargados correctamente. Autorización de redistribución no documentada; no exportar a M3U.",
+          "last_checked": "2026-12-21T15:35:19Z",
+          "technical_probe": "passed",
+          "technical_probe_detail": "manifest_variant_segment_ok"
         }
       ],
       "source_type": "official_broadcaster_live_player_candidate",
@@ -2016,11 +2019,11 @@
       "first_seen": "2026-12-21T00:00:00Z",
       "last_seen": "2026-12-21T00:00:00Z",
       "catalog_status": "candidate",
-      "availability_status": "official_live_player_candidate_rights_unconfirmed",
+      "availability_status": "hls_technical_probe_passed_rights_unconfirmed",
       "distribution_partners": [
         "RTVC Sistema de Medios Públicos"
       ],
-      "availability_note": "Canal público colombiano con señal en directo y programación diaria. No se confirma licencia para redistribuir la señal completa; permanece fuera de las M3U."
+      "availability_note": "Canal público colombiano con señal en directo y programación diaria. La prueba automatizada del 21-12-2026 descargó manifiesto, variante y segmento HLS (manifest_variant_segment_ok). RTVC no concede en sus términos consultados permiso explícito para redistribuir la señal; permanece fuera de las M3U."
     },
     {
       "provider": "samsung_tv_plus",
