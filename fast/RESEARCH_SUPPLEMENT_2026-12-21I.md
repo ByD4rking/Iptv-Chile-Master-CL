@@ -45,3 +45,7 @@ Fuentes:
 - Prioridad: documentar una fuente oficial que entregue feed B2B, formato, EPG, territorio, autenticación documentada y derechos de redistribución.
 - No extraer tokens/cookies/DRM de aplicaciones o sesiones de usuario.
 - No modificar Pluto ni listas maestras; todo cambio permanece en `feature/fast-generator`.
+
+## Control de validación
+
+La actualización del catálogo se ejecuta en GitHub Actions. Una ejecución cancelada por concurrencia no equivale a un fallo de pruebas; debe existir una ejecución posterior con conclusión `success` para considerar validado el cambio.
