@@ -1,6 +1,6 @@
 # FAST — estrategia de adquisición de catálogos y señales originales
 
-Este documento define cómo obtener canales y reproducción desde la fuente original. Pertenece exclusivamente a `fast/`.
+Este documento define cómo obtener canales y reproducción desde la fuente original. Pertenece exclusivamente a `generador-fast/`.
 
 ## Hallazgo técnico principal
 
@@ -94,7 +94,7 @@ La integración oficial/comercial de Zype describe entrega de un canal lineal HL
 6. Probar técnicamente el manifiesto HLS HTTPS.
 7. Verificar estabilidad y que no dependa de cookies, sesión, token personal, DRM o acceso georrestringido que no tengamos autorizado.
 8. Marcar `verified` únicamente cuando la comprobación técnica y la autorización estén acreditadas.
-9. Exportar a `fast/sources/<provider>/channels.json` y generar M3U.
+9. Exportar a `generador-fast/sources/<provider>/channels.json` y generar M3U.
 
 ## Estados y publicación
 
@@ -115,7 +115,7 @@ El generador debe aceptar únicamente `verified` y autorizaciones `public_offici
 
 ## Referencias oficiales
 
-- Plex FAST Catalog: https://catalogs-docs.plex.tv/catalog_fast/
+- Plex FAST Catalog: https://catalogs-docs.plex.tv/catalog_generador-fast/
 - Roku OVP Linear Ingest: https://developer.roku.com/dev/docs/ovp-linear-ingest-spec
 - Xumo Enterprise: https://www.xumo.com/enterprise
 - Xumo Enterprise CMS: https://www.xumo.com/enterprise/cms
@@ -161,7 +161,7 @@ El proyecto indica que sus datos se mantienen manualmente y que las playlists se
 
 ### Plex
 
-La especificación FAST oficial de Plex define catálogo de canales con ID, territorios, género, imágenes y URL pública a la página de reproducción. La exportación JSON de integración requiere enlace/API Key de partner; la URL de reproducción del catálogo no equivale a HLS directo. Mantener el importador de metadatos separado del playback. Referencia: https://catalogs-docs.plex.tv/catalog_fast/
+La especificación FAST oficial de Plex define catálogo de canales con ID, territorios, género, imágenes y URL pública a la página de reproducción. La exportación JSON de integración requiere enlace/API Key de partner; la URL de reproducción del catálogo no equivale a HLS directo. Mantener el importador de metadatos separado del playback. Referencia: https://catalogs-docs.plex.tv/catalog_generador-fast/
 
 Como fuente secundaria de nombres para Chile, el directorio The Channel List registra 250 canales en Plex Chile (corte 29-10-2026). Es útil para buscar a los titulares de canales en español (Azteca Internacional, Canela.TV, CombaTV, Estrella News, Novelisima, PeliMex, RCN Más, Telemundo al Día, entre otros), pero no como fuente de reproducción ni prueba oficial de disponibilidad.
 
