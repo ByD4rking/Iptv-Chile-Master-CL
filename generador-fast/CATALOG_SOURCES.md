@@ -115,7 +115,7 @@ Cada lista o catálogo que se incorpore al inventario debe registrar:
 
 La existencia de un canal en una guía FAST no demuestra que exista una URL M3U/HLS pública. Una URL accesible tampoco demuestra por sí sola que exista permiso para redistribuirla. Mantener separados los inventarios descriptivos, las pistas pendientes y las señales autorizadas para publicación.
 
-No generar URLs ficticias, no copiar tokens privados y no sobrescribir salidas válidas con listas vacías. Las listas FAST generadas permanecerán dentro de `fast/output/` y no se mezclarán con otros módulos.
+No generar URLs ficticias, no copiar tokens privados y no sobrescribir salidas válidas con listas vacías. Las listas FAST generadas permanecerán dentro de `generador-fast/output/` y no se mezclarán con otros módulos.
 
 ## 7. Nuevos canales y plataformas (21-12-2026)
 
@@ -123,7 +123,7 @@ No generar URLs ficticias, no copiar tokens privados y no sobrescribir salidas v
 
 La FAQ oficial de Shout! TV confirma estos canales: Shout! TV, ALF, The Carol Burnett Show, Farscape, Johnny Carson TV, Mystery Science Theater 3000 (MST3K), Non-Stop '90s, Scream Factory TV, TokuSHOUTsu, Trailer Park Boys: The SwearNet Show y Wild West TV.
 
-Se añadieron como metadatos `catalog_only` en `fast/catalogs/catalog.json`. Shout! TV advierte que muchos derechos son solo para Norteamérica y el acceso internacional depende de derechos territoriales. No hay HLS público autorizado registrado.
+Se añadieron como metadatos `catalog_only` en `generador-fast/catalogs/catalog.json`. Shout! TV advierte que muchos derechos son solo para Norteamérica y el acceso internacional depende de derechos territoriales. No hay HLS público autorizado registrado.
 
 Fuentes: https://www.shout-tv.com/faq y https://www.shout-tv.com/about
 
