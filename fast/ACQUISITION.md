@@ -25,6 +25,18 @@ Solo cuando ambas capas estén vinculadas y la señal sea estable se activa la e
 | Titular/broadcaster original | URL HLS, metadatos, EPG y condiciones del canal | Debe publicarse oficialmente o entregarse con permiso documentado; no usar sesiones privadas, DRM ni enlaces efímeros | Ruta prioritaria para construir M3U reproducibles |
 | Distribuidor certificado / agregador | HLS o entrega lineal, EPG y metadatos de varios titulares | Contrato, autorización y condiciones de uso por señal/territorio | Ruta de escala si se obtiene acceso autorizado |
 
+## Primera señal original probada: RTVC Colombia
+
+La página oficial de Canal Institucional confirma su emisión en directo:
+- Página de señal: https://www.canalinstitucional.tv/envivo
+- Página informativa del titular: https://www.rtvc.gov.co/senal-en-vivo-canal-institucional-rtvc
+- Endpoint HLS alojado en el dominio oficial RTVC: `https://streaming.rtvc.gov.co/TV_CanalInstitucional_live/smil:live.smil/playlist.m3u8`
+
+La prueba automatizada aislada del 21-12-2026 descargó el manifiesto, siguió la variante y obtuvo un segmento: `manifest_variant_segment_ok`.
+Workflow: https://github.com/ByD4rking/Iptv-Chile-Master-CL/actions/runs/50835570074
+
+**Bloqueo de derechos:** los términos de RTVC identifican el contenido del sitio como propiedad de RTVC y protegido por propiedad intelectual: https://www.rtvc.gov.co/terminos-y-condiciones. No se encontró una licencia pública que autorice redistribuir la señal completa. El registro queda como `candidate`, con prueba técnica aprobada y autorización `unknown`; no se exporta a M3U hasta contar con permiso explícito.
+
 ## Socios de distribución que Roku identifica
 
 Para sus canales lineales, Roku enumera como Linear Certified Partners: Amagi, Wurl, Frequency, OTTera, Xumo, Akta, Zype, Evrideo y Stenna. Esto es una lista de posibles vías B2B de adquisición; no significa que sus catálogos o streams sean públicos ni que FAST tenga acceso a ellos.
