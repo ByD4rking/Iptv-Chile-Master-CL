@@ -17,6 +17,8 @@ La base técnica y el catálogo descriptivo están creados. El catálogo contien
 
 ## Proveedores investigados
 
+El inventario descriptivo incluye 90 registros, entre ellos 23 canales de Samsung TV Plus identificados en su lineup oficial de EE. UU. (septiembre de 2026), 11 canales Shout! TV y nuevas señales de CJ ENM. Estos registros son candidatos de catálogo, no canales M3U reproducibles; los 23 de Samsung se etiquetan solo como US.
+
 Consulta [RESEARCH.md](RESEARCH.md) para el estado por plataforma y las fuentes consultadas. En resumen:
 - Samsung TV Plus: Samsung Chile confirma disponibilidad del servicio en televisores compatibles; no se encontró un feed público oficial de reproducción para exportar a M3U.
 - Plex: Plex indica que su Live TV gratuito está disponible en la mayoría de países, incluido Chile según la documentación regional; no publica un endpoint abierto y estable de streams directos para M3U.
@@ -65,6 +67,7 @@ python -m unittest discover -s fast/tests -v
 - `--check`: valida configuración y catálogos sin escribir.
 - `--probe`: además solicita cada manifiesto HLS y comprueba que responde como playlist. No se ejecuta en GitHub Actions por defecto.
 - Sin canales válidos, conserva las listas existentes.
+- Tras una generación no vacía, reconcilia las carpetas `by-provider`, `by-country` y `by-region` y elimina solo archivos `.m3u` generados que ya no correspondan a salidas vigentes; conserva otros tipos de archivo.
 
 ## Organización de las listas generadas
 
