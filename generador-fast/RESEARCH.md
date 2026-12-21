@@ -242,7 +242,7 @@ Amagi describe CONNECT como un marketplace B2B de contenido FAST que conecta pla
 
 Documentación oficial:
 - https://catalogs-docs.plex.tv/
-- https://catalogs-docs.plex.tv/catalog_fast/
+- https://catalogs-docs.plex.tv/catalog_generador-fast/
 
 Plex publica una especificación propia para catálogos FAST/VOD en JSON. La documentación señala que los archivos de catálogo se comparten mediante un enlace protegido por API Key y se actualizan cada dos horas. El esquema FAST incluye ID inmutable, países, géneros y metadatos de canal.
 
@@ -334,7 +334,7 @@ Hallazgos contractuales:
 ### Plex: distinguir el catálogo FAST del protocolo AVOD Direct Playback
 
 Se identificó una segunda documentación oficial específica de integración:
-- Especificación de catálogo FAST: https://catalogs-docs.plex.tv/catalog_fast/
+- Especificación de catálogo FAST: https://catalogs-docs.plex.tv/catalog_generador-fast/
 - Guía de partner AVOD Direct Playback: https://catalogs-docs.plex.tv/avod-direct-playback-partner-guide/
 
 La especificación FAST estándar entrega metadatos de canales y una URL pública que abre la página de reproducción de Plex. Esa URL no es el manifiesto HLS. El catálogo de partner se obtiene con API Key y el documento indica que se actualiza aproximadamente cada dos horas.
