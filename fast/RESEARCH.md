@@ -835,3 +835,15 @@ La página oficial identifica los distribuidores por canal. Entre las plataforma
 Fuente primaria: https://newsroom.roku.com/es-mx/news/2025/12/the-roku-channel-expande-su-disponibilidad-a-navegadores-online/czd6khf2-1765295906.
 
 Roku México anunció que The Roku Channel alcanzó 100 canales de televisión en vivo en el país y citó entre los destacados Shark Tank, MasterChef México, Milenio TV, Imagen TV, ADN Noticias, Canal 6 CDMX, Azteca UNO, ViX Jajaja y Filmex. Se añadieron nueve entradas de catálogo bajo `the_roku_channel_mx`, territorio MX y distribución por The Roku Channel. El anuncio no demuestra disponibilidad de estos canales en Chile ni proporciona manifiestos HLS públicos autorizados; se mantienen como `catalog_only`.
+
+
+## Actualización 21-12-2026: REMOW y Roku México — anime, samurái y canales FAST
+
+Fuentes oficiales:
+- It's Anime: https://its-anime.com/ — la página oficial confirma canal 24/7, presencia Samsung TV Plus y VIZIO WatchFree+, y canal 2294 para Latinoamérica. Su sección de noticias registra lanzamiento en Sling Freestream en EE.UU. en septiembre de 2026. La lista exacta de países LATAM debe confirmarse por territorio.
+- REMOW: https://www.remow.com/en/news/308/ — confirma 24/7 SAMURAI-SHINOBI en Prime Video EE.UU., con programación de jidaigeki japonés.
+- Roku México: https://www.roku.com/blog/es-mx/nuevos-canales-gratis — anunció Fail Army, Pet Collective, Naturaleza Salvaje, Sangre Fría, Love the Planet, MasterChef y Survivor como canales FAST de The Roku Channel México.
+
+Se añadieron ocho registros nuevos al catálogo: 24/7 SAMURAI-SHINOBI, Fail Army, Pet Collective, Naturaleza Salvaje, Sangre Fría, Love the Planet, MasterChef y Survivor. También se amplió la ficha de It's Anime con sus plataformas anunciadas. Los canales Roku quedan territorializados en México; SAMURAI-SHINOBI en EE.UU. It's Anime tiene distribución regional LATAM anunciada, pero no se asignan países sin confirmación individual.
+
+Todos permanecen como `catalog_only`: la presencia en una plataforma oficial no entrega por sí misma un HLS público reutilizable ni autorización de retransmisión. No se agregaron URLs de reproducción.
