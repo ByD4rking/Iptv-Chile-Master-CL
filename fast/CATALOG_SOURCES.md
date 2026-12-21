@@ -140,3 +140,18 @@ Se agregan a la ruta de investigación TCL Channel, Xiaomi TV+, Prime Video FAST
 Fuente reciente de CJ ENM: https://newsroom.cj.net/cj-enm-k-pop-fast-channel-tcl-xiaomi/
 
 **Regla:** catálogo oficial no equivale a feed reproducible. Las nuevas entradas no se exportan a M3U hasta contar con HLS HTTPS probado y autorización documentada.
+## 8. Samsung TV Plus — 23 canales adicionales (21-12-2026)
+
+Se incorporaron 23 canales de la lista oficial de Samsung TV Plus para Estados Unidos, efectiva septiembre de 2026. Incluye anime (Anime All Day, RetroCrush, ANIME x HIDIVE, Naruto, Hunter x Hunter y JoJo's Bizarre Adventure), realities/competencias (Hell's Kitchen, Wipeout Xtra, American Ninja Warrior, Fear Factor), lucha libre (TNA Wrestling y WWE Superstar Central) y señales en español (AMC en Español, Historia, El Señor de los Cielos, Caso Cerrado, Escape Perfecto, Dramon, Canela.TV, Novelas Turcas y CJ ENM K-Novela en Español), entre otras.
+
+Todos los registros se limitan a `countries=[US]`, estado `catalog_only` y `playback_sources=[]`. El lineup estadounidense no es prueba de disponibilidad en Chile ni de un feed M3U/HLS público.
+
+Fuente: https://www.samsungtvplus.com/assets/STVP_Channel-List.pdf
+
+## 9. Fuentes de plataforma revisadas (21-12-2026)
+
+- LG informó más de 5.000 canales globales en 37 países, incluyendo Chile entre seis mercados LATAM. Esto confirma plataforma en Chile, no la disponibilidad de todos los canales del catálogo global. https://www.lg.com/us/newsroom/media-entertainment/lg-channels-surpasses-5000-channels-globally-as-poland-launch-brings-service-to-37-countries
+- Xumo Enterprise declara más de 2.000 canales programados y más de 30 endpoints de distribución para socios. Es una vía B2B, no un catálogo público de HLS. https://www.xumo.com/enterprise
+- CJ ENM confirmó K-POP y K-Stories en TCL Channel, y K-POP en Xiaomi TV+. K-Reality, K-Novelas en Español y K-Food & Travel seguían anunciados para finales de 2026 en el comunicado consultado; verificar su lanzamiento antes de cambiar estado. https://newsroom.cj.net/cj-enm-k-pop-fast-channel-tcl-xiaomi/
+
+**Criterio de publicación:** catálogo/lineup ≠ señal reproducible. No exportar a M3U sin URL HLS HTTPS probada y autorización documentada.
