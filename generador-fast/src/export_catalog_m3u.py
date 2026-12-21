@@ -56,6 +56,10 @@ def render(rows, label):
 
 def platform_filename(value):
     key = str(value or "other").strip().casefold()
+    # Todas las variantes regionales de Samsung TV Plus pertenecen al mismo
+    # inventario de plataforma; el territorio queda indicado en #EXTGRP.
+    if key.startswith("samsung tv plus") or key.startswith("samsung_tv_plus"):
+        return "SAMSUNG"
     return ALIASES.get(key, slug(value))
 
 
