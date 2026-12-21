@@ -126,7 +126,7 @@ def build(master: Path = MASTER, output: Path = OUT) -> dict:
             group = f"FAST - {provider}" + (f" - {countries}" if countries else "")
             lines.append(f'#EXTINF:-1 group-title="{group}" tvg-name="{name}" tvg-id="{row.get("provider_channel_id", "")}" tvg-country="{countries}" ,{name} [{status} - ENLACE WEB]')
             lines.append(page)
-        return "\\n".join(lines) + "\\n"
+        return "\n".join(lines) + "\n"
 
     (public_root / "ALL.m3u").write_text(m3u_text(all_rows), encoding="utf-8")
     for provider, rows in sorted(platforms.items()):
