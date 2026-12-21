@@ -21,7 +21,7 @@ def slug(value):
 
 
 def clean(value):
-    return re.sub(r'[\\r\\n"]+', " ", str(value or "")).strip()
+    return re.sub(r'[\r\n"]+', " ", str(value or "")).strip()
 
 
 def render(rows, label):
@@ -51,7 +51,7 @@ def render(rows, label):
             f"#EXTGRP:{provider} | {countries} | {langs} | {status}",
             url,
         ])
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def platform_filename(value):
