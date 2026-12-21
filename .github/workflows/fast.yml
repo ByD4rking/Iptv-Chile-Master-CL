@@ -44,6 +44,14 @@ jobs:
         run: python generador-fast/src/catalog_export.py
       - name: Generar listas FAST
         run: python generador-fast/src/generator.py
+      - name: Publicar inventario ALL y catálogos separados por plataforma
+        if: hashFiles('generador-fast/output/catalogos/**/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAST-ALL-y-por-plataforma
+          path: generador-fast/output/catalogos/**
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Publicar catálogos descriptivos por plataforma y país
         if: hashFiles('generador-fast/catalogs/platforms/**/*.json') != ''
         uses: actions/upload-artifact@v4
