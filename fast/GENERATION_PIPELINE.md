@@ -12,7 +12,7 @@ Un registro de catálogo sin playback no debe aparecer en ninguna lista M3U.
 ## Flujo de adquisición
 
 1. Importar metadata desde una fuente oficial/documentada.
-2. Normalizar proveedor, ID, nombre, idioma, género y países.
+2. Normalizar proveedor, ID, nombre, idioma, género y países; deduplicar URLs HLS repetidas por canal sin eliminar alternativas con URLs diferentes.
 3. Guardar la URL de página pública y la procedencia exacta del registro.
 4. Incorporar una URL de playback solo cuando provenga del titular, del distribuidor autorizado o de una fuente oficial con permiso explícito.
 5. Asignar estado inicial `candidate`; conservar la autorización como `unknown` hasta documentarla.
