@@ -53,17 +53,3 @@ jobs:
           path: fast/output/**/*.m3u
           if-no-files-found: ignore
           retention-days: 7
-
-      # One-shot diagnostic: activated only by the dedicated commit message.
-      - name: Probe official HLS candidate once
-        if: contains(github.event.head_commit.message, 'probe official HLS candidate')
-        continue-on-error: true
-        run: python fast/src/probe_candidate.py
-      - name: Publish candidate probe report
-        if: always() && contains(github.event.head_commit.message, 'probe official HLS candidate')
-        uses: actions/upload-artifact@v4
-        with:
-          name: fast-candidate-probe-report
-          path: fast/probes/probe-report.json
-          if-no-files-found: warn
-          retention-days: 7
