@@ -7,7 +7,8 @@
       "authorization": "unknown",
       "official_player": "https://www.canela.tv/",
       "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
-      "note": "Candidato localizado en índice comunitario; prueba técnica solamente."
+      "note": "Candidato localizado en índice comunitario; prueba técnica solamente. Referencia técnica comunitaria, no prueba de autorización.",
+      "candidate_class": "community_reference_only"
     },
     {
       "name": "Canela Music Hits",
@@ -16,7 +17,8 @@
       "authorization": "unknown",
       "official_player": "https://www.canela.tv/",
       "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
-      "note": "Candidato Amagi localizado en índice comunitario; no confirmado como feed público autorizado."
+      "note": "Candidato Amagi localizado en índice comunitario; no confirmado como feed público autorizado. Referencia técnica comunitaria, no prueba de autorización.",
+      "candidate_class": "community_reference_only"
     },
     {
       "name": "Canela Regional MX",
@@ -25,7 +27,48 @@
       "authorization": "unknown",
       "official_player": "https://www.canela.tv/",
       "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
-      "note": "Candidato Amagi localizado en índice comunitario; no confirmado como feed público autorizado."
+      "note": "Candidato Amagi localizado en índice comunitario; no confirmado como feed público autorizado. Referencia técnica comunitaria, no prueba de autorización.",
+      "candidate_class": "community_reference_only"
+    },
+    {
+      "name": "wedotv Amor",
+      "country": "LATAM",
+      "url": "https://amg00735-videosolutions-amg00735c15-wedotv-eu-1915.playouts.now.amagi.tv/playlist/amg00735-videosolutionsagfast-wedoamor-wedotveu/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://corporate.wedotv.com/",
+      "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
+      "candidate_class": "community_reference_only",
+      "note": "Endpoint hallado en índice comunitario. El canal wedotv Amor sí figura en el portfolio corporativo; el endpoint no está confirmado por el titular."
+    },
+    {
+      "name": "Vevo Latino",
+      "country": "ES",
+      "url": "https://amg00056-amg00056c13-rakuten-es-3246.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevolatinoes-rakutenes/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://www.hq.vevo.com/",
+      "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
+      "candidate_class": "community_reference_only",
+      "note": "Canal FAST documentado por Vevo; endpoint encontrado en índice comunitario, sin confirmación directa del feed ni permiso."
+    },
+    {
+      "name": "XITE 60s & 70s Groove",
+      "country": "US",
+      "url": "https://amg01243-xite-amg01243c16-tcl-us-6476.playouts.now.amagi.tv/480p-cc/index.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://xite.com/",
+      "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
+      "candidate_class": "community_reference_only",
+      "note": "Endpoint hallado en índice comunitario; titular y feed requieren confirmación directa."
+    },
+    {
+      "name": "GE TV Brasil",
+      "country": "BR",
+      "url": "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Globo/GE_Fast_BR/GE_Fast.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://ge.globo.com/",
+      "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
+      "candidate_class": "community_reference_only",
+      "note": "Candidato FAST Brasil hallado en índice comunitario; requiere confirmar endpoint, territorio y autorización con Globo."
     }
   ]
 }
