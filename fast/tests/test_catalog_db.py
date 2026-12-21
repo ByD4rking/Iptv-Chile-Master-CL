@@ -109,5 +109,19 @@ class FastCatalogDatabaseTests(unittest.TestCase):
             self.assertIn("URL HLS duplicada", joined)
             self.assertIn("estado de playback inválido", joined)
 
+    def test_import_deduplicates_repeated_hls_urls_per_channel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            repeated = {"url": "https://cdn.example/live.m3u8",
+                        "authorization": "unknown", "status": "candidate"}
+            document = {"provider": "demo", "source_url": "https://source.example/list.json",
+                        "source_type": "official_catalog", "channels": [{
+                            "id": "one", "name": "Canal", "countries": ["CL"],
+                            "playback_sources": [repeated, dict(repeated)]
+                        }]}
+            self.assertEqual(catalog_db.import_document(document, path), 1)
+            record = catalog_db.load_database(path)["records"][0]
+            self.assertEqual(len(record["playback_sources"]), 1)
+
 if ( __name__ == "__main__"):
     unittest.main()
