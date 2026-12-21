@@ -31,11 +31,11 @@ Consulta [ACQUISITION.md](ACQUISITION.md) para el mapa de vías originales, part
 
 FAST separa catálogo descriptivo, fuente de reproducción del titular/distribuidor y playlist M3U. La vía prioritaria es el feed oficial de la plataforma o del titular/distribuidor que origina la señal. Plex documenta un catálogo FAST con una página pública de reproducción, no un manifiesto HLS directo. Roku documenta cómo un socio entrega su feed y stream lineal a Roku; esa especificación no permite descargar el catálogo interno de Roku. Xumo Enterprise ofrece agregación y distribución a socios mediante una relación comercial.
 
-La base maestra es `catalogs/catalog.json` e incluye canales candidatos identificados en fuentes oficiales/comerciales (AMC, CJ ENM, REMOW, ZAZ Gamers y Condista, entre otros). Estos registros son metadatos de descubrimiento: permanecen en `catalog_only`, con países y `playback_sources` vacíos cuando no existe evidencia suficiente. Cada HLS incorporado conserva procedencia, estado y autorización. `python fast/src/catalog_export.py` proyecta al generador exclusivamente fuentes HTTPS HLS con `status=verified` y autorización `public_official`, `partner_authorized` o `redistribution_permitted`. Los candidatos, enlaces desconocidos, tokens/sesiones y señales DRM quedan fuera. La proyección se reconstruye desde la base maestra para que una señal retirada deje de ser candidata al siguiente ciclo.
+La base maestra es `catalogs/catalog.json` e incluye canales candidatos identificados en fuentes oficiales/comerciales (AMC, CJ ENM, REMOW, ZAZ Gamers y Condista, entre otros). Estos registros son metadatos de descubrimiento: permanecen en `catalog_only`, con países y `playback_sources` vacíos cuando no existe evidencia suficiente. Cada HLS incorporado conserva procedencia, estado y autorización. `python generador-fast/src/catalog_export.py` proyecta al generador exclusivamente fuentes HTTPS HLS con `status=verified` y autorización `public_official`, `partner_authorized` o `redistribution_permitted`. Los candidatos, enlaces desconocidos, tokens/sesiones y señales DRM quedan fuera. La proyección se reconstruye desde la base maestra para que una señal retirada deje de ser candidata al siguiente ciclo.
 
 ## Formato de catálogo
 
-Cada plataforma puede tener `fast/sources/<id>/channels.json`:
+Cada plataforma puede tener `generador-fast/sources/<id>/channels.json`:
 
 ```json
 [
@@ -59,9 +59,9 @@ No se agregan URLs de ejemplo al catálogo real. Las entradas deben proceder de 
 ## Uso
 
 ```bash
-python fast/src/generator.py --check
-python fast/src/generator.py --probe
-python -m unittest discover -s fast/tests -v
+python generador-fast/src/generator.py --check
+python generador-fast/src/generator.py --probe
+python -m unittest discover -s generador-fast/tests -v
 ```
 
 - `--check`: valida configuración y catálogos sin escribir.
