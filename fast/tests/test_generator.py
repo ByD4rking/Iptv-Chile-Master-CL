@@ -108,6 +108,18 @@ class FastGeneratorTests(unittest.TestCase):
             finally:
                 generator.SOURCES = old_sources
 
+    def test_prunes_only_stale_generated_m3u_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "CL.m3u").write_text("#EXTM3U\\n", encoding="utf-8")
+            (folder / "MX.m3u").write_text("#EXTM3U\\n", encoding="utf-8")
+            (folder / "notes.txt").write_text("keep", encoding="utf-8")
+            removed = generator.prune_generated_m3us(folder, {"CL.m3u"})
+            self.assertEqual(removed, ["MX.m3u"])
+            self.assertTrue((folder / "CL.m3u").exists())
+            self.assertTrue((folder / "notes.txt").exists())
+            self.assertFalse((folder / "MX.m3u").exists())
+
     def test_global_deduplication_keeps_different_url_alternatives(self):
         first = {"name": "Canal", "url": "https://cdn.example/a.m3u8"}
         duplicate = {"name": "Canal espejo", "url": "https://cdn.example/a.m3u8"}
