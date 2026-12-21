@@ -17,7 +17,7 @@ La base técnica y el catálogo descriptivo están creados. El catálogo contien
 
 ## Proveedores investigados
 
-El inventario descriptivo contiene 238 registros de 16 proveedores. Samsung TV Plus suma 149 entradas repartidas entre los lineups oficiales consultados de EE. UU. (71), México (13) y Brasil (65). LG Channels suma 20 registros: dos con disponibilidad regional confirmada en Chile y 18 del lineup estadounidense. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen fuera de las M3U; los países de cada lineup se conservan separados y no se extrapolan a Chile. Se probó con éxito un candidato HLS oficial de RTVC Colombia (manifiesto, variante y segmento), pero los términos consultados no conceden permiso explícito de redistribución, por lo que sigue en `candidate` y no se exporta.
+El inventario descriptivo maestro contiene 301 registros de 20 proveedores (último recuento consultado el 21-12-2026). Samsung TV Plus suma 149 entradas repartidas entre los lineups oficiales consultados de EE. UU. (71), México (13) y Brasil (65). LG Channels suma 20 registros: dos con disponibilidad regional confirmada en Chile y 18 del lineup estadounidense. Shout! TV aporta 11 registros. Todos los registros sin feed HLS autorizado permanecen fuera de las M3U; los países de cada lineup se conservan separados y no se extrapolan a Chile. Se probó con éxito un candidato HLS oficial de RTVC Colombia (manifiesto, variante y segmento), pero los términos consultados no conceden permiso explícito de redistribución, por lo que sigue en `candidate` y no se exporta.
 
 Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados, especialmente [suplemento S](RESEARCH_SUPPLEMENT_2026-12-21S.md), para el resultado de la primera prueba HLS original. En resumen:
 - Samsung TV Plus: Samsung Chile confirma disponibilidad del servicio en televisores compatibles; no se encontró un feed público oficial de reproducción para exportar a M3U.
@@ -81,3 +81,15 @@ Cuando existan señales HLS verificadas y autorizadas, el generador crea:
 Por compatibilidad conserva además `output/<proveedor>.m3u`. Las URLs alternativas diferentes se mantienen; una URL exactamente repetida se descarta en la lista global. Los canales sin país/región confirmados permanecen en el catálogo, pero no se asignan artificialmente a una lista territorial.
 
 GitHub Actions genera las listas y conserva los M3U como artefacto descargable durante 7 días cuando hay canales válidos. El workflow incluye también los M3U de subcarpetas.
+
+
+## Catálogos separados por plataforma y país
+
+La base maestra no es el único catálogo visible. El workflow construye automáticamente una partición descriptiva, sin mezclar plataformas ni territorios:
+
+- `catalogs/platforms/index.json`: índice global de plataformas y países presentes en los metadatos.
+- `catalogs/platforms/by-platform/<proveedor>.json`: catálogo completo independiente de cada plataforma/proveedor.
+- `catalogs/platforms/by-country/<CC>.json`: catálogo de canales asociados explícitamente a cada país.
+- Cada registro conserva nombre, proveedor, identificador, idiomas, géneros, países, socios de distribución, página/fuente oficial, estado y playback_sources.
+
+Estas particiones son catálogos de descubrimiento, no M3U reproducibles. Las M3U por plataforma y país se generan aparte desde feeds HLS verificados y autorizados. Así se conserva la estructura acordada: plataforma → catálogo → países, además del inventario global. No se asigna Chile ni otro país cuando la fuente no lo confirma.
