@@ -861,3 +861,42 @@ Fuentes oficiales de Hemisphere Media Group:
 Se agregaron cinco canales al proveedor `hemisphere_media_group`: TODO CINE (US/MX), TODO NOVELAS, Más Pasiones (US/MX), WAPA+ (US/PR), El Salvador 24 / ES24 (US) y TODO familia (US/PR). Los partners se registran como distribución anunciada o confirmada según cada comunicado; cuando el comunicado señala lanzamiento futuro, queda explícitamente marcado como anunciado.
 
 Estas señales amplían cine latino, telenovelas, noticias/entretenimiento puertorriqueño, actualidad salvadoreña y contenido familiar en español. No se localizaron feeds HLS públicos autorizados; todas permanecen `catalog_only` y no se exportan a M3U.
+
+
+## Actualización de investigación — 21-12-2026 (segunda revisión)
+
+### Distribución confirmada y estado de los canales SOMOS FAST
+
+SOMOS Group publicó el 22-04-2026 una actualización de distribución de **Cine en Español**, **Cine de Horror** y **Novelas de Siempre**. La comunicación indica expansión en plataformas conectadas y servicios de internet en las Américas. La ficha oficial de SOMOS Fast describe cobertura panregional en Estados Unidos, Canadá y países latinoamericanos hispanohablantes. Se mantiene el catálogo en `catalog_only`: la distribución en una plataforma no entrega por sí misma un HLS reutilizable ni autorización de redistribución independiente.
+
+Fuentes primarias:
+- SOMOS Group, expansión de distribución (22-04-2026): https://somosgroup.com/pressroom/874/es
+- SOMOS Fast, descripción de canales y cobertura: https://www.somosfast.com/about
+- SOMOS Group, lanzamiento de Novelas de Siempre en EE. UU. y México (16-12-2025): https://somosgroup.com/pressroom/857/en
+
+### CJ ENM: separar canales lanzados de anuncios planificados
+
+El comunicado oficial de CJ ENM del 02-12-2026 confirma **K-Pop** en TCL Channel (11 países, incluidos México y Brasil) y Xiaomi TV+ (55 países, incluidos 15 de Latinoamérica), y **K-Stories** en TCL Channel en cuatro países. En el mismo comunicado, **K-Reality**, **K-Novelas en Español** y **K-Food & Travel** aparecen como lanzamientos planificados antes de finalizar 2026, no como lanzamientos ya confirmados en esa fecha. El catálogo conserva esos registros descriptivos, pero no debe cambiar su disponibilidad a confirmada hasta hallar anuncio posterior del titular o una guía oficial de plataforma.
+
+Fuente primaria: https://newsroom.cj.net/cj-enm-k-pop-fast-channel-tcl-xiaomi/
+
+### Nuevos ecosistemas de distribución: FLOUtv
+
+Se identificó el lanzamiento de **FLOUtv**, plataforma FAST orientada a audiencias hispanohablantes de Estados Unidos y Latinoamérica, mediante un comunicado de Spanglish Movies y su socio tecnológico FAST Channels TV (17-03-2026). La información pública describe categorías y biblioteca de contenido —películas, documentales, música, cultura y entretenimiento latino—, pero la fuente consultada no proporciona un lineup nominal verificable de canales lineales ni manifiestos HLS públicos. Por tanto, se registra como **plataforma a investigar**, no se inventan canales ni se añaden entradas sin nombre/ID oficial.
+
+Fuentes:
+- https://fastchannels.squarespace.com/news/spanglish-movies-launches-floutv-a-new-spanish-language-fast-streaming-platform-for-us-and-latin-american-audiences
+- https://fastchannels.tv/case-studies/floutv-launching-a-spanish-language-fast-streaming-ecosystem-for-the-us-and-latin-america
+
+### AMC Networks International — señales FAST regionales
+
+El informe corporativo de AMC Networks identifica tres canales FAST lanzados en Latinoamérica. El catálogo ya contiene los tres nombres documentados en la investigación: **Dulce by elGourmet**, **Plato del Día** y **The Walking Dead by AMC**. No se agregan duplicados. Se mantiene pendiente confirmar distribución por país, páginas oficiales individuales y feeds/condiciones de uso.
+
+Fuente corporativa: https://investors.amcglobalmedia.com/static-files/a1a2ddc9-f5e6-43f8-8eac-bfe243a5d0c9
+
+### Resultado de esta revisión
+
+- No se añadieron registros sin nombre/ID de canal demostrable.
+- Se confirmó la existencia de nuevos ecosistemas y se afinó la distinción entre canales lanzados y anunciados.
+- No se encontró un HLS público autorizado adicional en estas fuentes.
+- Próxima prioridad: obtener lineups nominales oficiales de FLOUtv y TCL/Xiaomi para K-Reality/K-Novelas, además de feeds originales directamente de titulares/distribuidores.
