@@ -240,3 +240,14 @@ Para cada canal, pedir al titular o a OTTera, por escrito:
 ### Puerta de aceptación
 
 No basta con que el HLS responda HTTP 200. Se requiere manifiesto y segmento reproducibles, estabilidad comprobada, procedencia verificable y autorización escrita que cubra el uso y cada territorio. Hasta entonces, los 13 registros permanecen `catalog_only` y fuera de cualquier M3U.
+
+
+## Expediente CINDIE TV / Ole Distribution
+
+LG confirmó CINDIE TV en Chile, México, Argentina, Colombia, Perú y Brasil. Ole Distribution anunció una alianza para ampliar la distribución de suscripciones de CINDIE en Latinoamérica, mientras CINDIE mantiene acuerdos directos con plataformas como Roku, Samsung y LG. Esta alianza de suscripción **no equivale** a autorización para redistribuir el canal FAST ni entrega un HLS abierto.
+
+Ruta de adquisición: solicitar a CINDIE/Ole el feed FAST de CINDIE TV, EPG, territorios, derechos de simulcast/M3U, requisitos de autenticación/DRM, publicidad/SSAI y SLA. Mantener `catalog_only` hasta obtener feed técnico y autorización por escrito. Investigación: [suplemento W](RESEARCH_SUPPLEMENT_2026-12-21W.md).
+
+Fuentes:
+- LG: https://www.lg.com/mx/acerca-de-lg/press-and-media/cindie-tv-se-integra-a-lg-channels-/
+- Ole Distribution: https://oledistribution.com/es/cindie-se-asocia-con-ole-distribution-para-acelerar-su-crecimiento-en-america-latina/
