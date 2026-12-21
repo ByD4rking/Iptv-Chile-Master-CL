@@ -10,12 +10,12 @@
     "comparison_against": "data/teleon_discovery.json"
   },
   "metrics": {
-    "entries_parsed": 182,
-    "unique_urls": 182,
+    "entries_parsed": 184,
+    "unique_urls": 184,
     "duplicate_urls": 0,
     "known_to_teleon": 0,
-    "new_urls_vs_teleon": 182,
-    "new_url_candidates": 182
+    "new_urls_vs_teleon": 184,
+    "new_url_candidates": 184
   },
   "duplicates": [],
   "entries": [
@@ -28,6 +28,19 @@
         "Animation"
       ],
       "url": "https://cl-2.backend.energeek.cl/bkp/egretroweb/index.m3u8?token=IPTVgh26",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "EnerGeek FAN (1080p)",
+      "tvg_name": "EnerGeek FAN (1080p)",
+      "tvg_id": "67d6892f14e2159daa35",
+      "logo": "https://cdn.energeek.cl/logos/EG-Fan-2025_pfp.png",
+      "groups": [
+        "Animation"
+      ],
+      "url": "https://cl-2.backend.energeek.cl/bkp/egfan/mobile/index.m3u8?token=IPTVgh26",
       "headers": {
         "http-reconnect": "true"
       }
@@ -81,7 +94,7 @@
       "groups": [
         "Business"
       ],
-      "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
+      "url": "https://v2.tustreaming.cl/tevex/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -134,19 +147,6 @@
         "Culture"
       ],
       "url": "https://origin.dpsgo.com/ssai/event/GI-9cp_bT8KcerLpZwkuhw/master.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "Chiloe Red 25 (720p)",
-      "tvg_name": "Chiloe Red 25 (720p)",
-      "tvg_id": "100f3506d4735afb1eca",
-      "logo": "https://i.imgur.com/3tqrImm.png",
-      "groups": [
-        "Culture"
-      ],
-      "url": "https://v2.tustreaming.cl/chiloered/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -243,6 +243,19 @@
       }
     },
     {
+      "name": "GVision (288p)",
+      "tvg_name": "GVision (288p)",
+      "tvg_id": "a05dfbf57fd3e92f27f3",
+      "logo": "https://i.imgur.com/jUPHG21.png",
+      "groups": [
+        "Education"
+      ],
+      "url": "https://videostream.chileservidores.com:8081/tome/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "TV Usach (720p)",
       "tvg_name": "TV Usach (720p)",
       "tvg_id": "da460ad926295fb82c89",
@@ -329,19 +342,6 @@
         "Entertainment"
       ],
       "url": "https://v4.tustreaming.cl/limachemovil/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "La Melinkana TV (720p)",
-      "tvg_name": "La Melinkana TV (720p)",
-      "tvg_id": "903a94e486cc98be38ec",
-      "logo": "https://i.imgur.com/I0nzI1y.png",
-      "groups": [
-        "Entertainment"
-      ],
-      "url": "https://v1.tustreaming.cl/melinkana/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -472,7 +472,7 @@
       "groups": [
         "General"
       ],
-      "url": "http://15.204.246.24:8080/Canal13HD/index.m3u8",
+      "url": "http://186.33.57.100:8000/play/a1yh/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -655,6 +655,19 @@
         "General"
       ],
       "url": "https://5eaccbab48461.streamlock.net:1936/8074/8074/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "EPA! TV (720p)",
+      "tvg_name": "EPA! TV (720p)",
+      "tvg_id": "86c947085bf2ac5c0f2b",
+      "logo": "https://cdn.m3u.cl/logo/1649_EPA__TV.png",
+      "groups": [
+        "General"
+      ],
+      "url": "https://v4.tustreaming.cl/edusauriotv/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -894,6 +907,19 @@
       }
     },
     {
+      "name": "Oli TV (Chile) (1080p)",
+      "tvg_name": "Oli TV (Chile) (1080p)",
+      "tvg_id": "5580af0518d372a4a0d2",
+      "logo": "https://i.imgur.com/2emMRvf.jpeg",
+      "groups": [
+        "General"
+      ],
+      "url": "https://v4.tustreaming.cl/retroplaytv/index.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "Osorno TV (720p)",
       "tvg_name": "Osorno TV (720p)",
       "tvg_id": "830019dd3126e31aabbc",
@@ -941,19 +967,6 @@
         "General"
       ],
       "url": "https://v2.tustreaming.cl/radioancoatv/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "Radio Chiloe (720p)",
-      "tvg_name": "Radio Chiloe (720p)",
-      "tvg_id": "e2d4a88d0c03be9ff4b3",
-      "logo": "https://cdn.m3u.cl/logo/409_Radio_Chiloe.png",
-      "groups": [
-        "General"
-      ],
-      "url": "https://videostream.chileservidores.com:8081/chiloe1/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1019,6 +1032,19 @@
         "General"
       ],
       "url": "https://scl.edge.grupoz.cl/uniaccastream/live/playlist.m3u8",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
+      "name": "Radio Universal (720p)",
+      "tvg_name": "Radio Universal (720p)",
+      "tvg_id": "8d277ecafd4aad0a45d8",
+      "logo": "https://cdn.m3u.cl/logo/390_Radio_Universal.png",
+      "groups": [
+        "General"
+      ],
+      "url": "https://videostream.chileservidores.com:8081/universal/index.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
@@ -1324,6 +1350,19 @@
       }
     },
     {
+      "name": "EnerGeek Radio (1080p)",
+      "tvg_name": "EnerGeek Radio (1080p)",
+      "tvg_id": "1dcddc288b223b149330",
+      "logo": "https://cdn.energeek.cl/logos/EG-Radio-2025_pfp.png",
+      "groups": [
+        "Music"
+      ],
+      "url": "https://cl-2.backend.energeek.cl/bkp/egradio/mobile/index.m3u8?token=IPTVgh26",
+      "headers": {
+        "http-reconnect": "true"
+      }
+    },
+    {
       "name": "FM Plus TV (720p)",
       "tvg_name": "FM Plus TV (720p)",
       "tvg_id": "909c8ae6d6b99fb7b3b8",
@@ -1605,19 +1644,6 @@
         "News"
       ],
       "url": "https://v1.tustreaming.cl/diarioelcentrotv/index.m3u8",
-      "headers": {
-        "http-reconnect": "true"
-      }
-    },
-    {
-      "name": "El Pinguino TV (720p)",
-      "tvg_name": "El Pinguino TV (720p)",
-      "tvg_id": "5b8834004437c378d4c1",
-      "logo": "https://i.imgur.com/ikEs9b8.png",
-      "groups": [
-        "News"
-      ],
-      "url": "https://redirector.dps.live/hls/pinguinotv/playlist.m3u8",
       "headers": {
         "http-reconnect": "true"
       }
