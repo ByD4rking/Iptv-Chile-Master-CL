@@ -131,3 +131,14 @@ La base maestra no es el único catálogo visible. El workflow construye automá
 - Cada registro conserva nombre, proveedor, identificador, idiomas, géneros, países, socios de distribución, página/fuente oficial, estado y playback_sources.
 
 Estas particiones son catálogos de descubrimiento, no M3U reproducibles. Las M3U por plataforma y país se generan aparte desde feeds HLS verificados y autorizados. Así se conserva la estructura acordada: plataforma → catálogo → países, además del inventario global. No se asigna Chile ni otro país cuando la fuente no lo confirma.
+
+## Inventario ALL y listas separadas por plataforma
+
+El workflow también publica un inventario completo de todos los canales encontrados, incluidos los que todavía son solo catálogo y no tienen señal reproducible:
+
+- output/catalogos/ALL.json y ALL.csv: inventario global.
+- output/catalogos/PLATAFORMAS/PLEX.json y PLEX.csv: únicamente registros de Plex.
+- output/catalogos/PLATAFORMAS/SAMSUNG.json y SAMSUNG.csv: únicamente registros de Samsung TV Plus.
+- Se genera la misma separación para cada uno de los demás proveedores.
+
+Los CSV se pueden abrir directamente en Excel. Los JSON conservan metadatos y fuentes. No son listas M3U: los canales sin enlace HLS autorizado se incluyen en el inventario, pero no se les inventa una URL. Las M3U reproducibles siguen incluyendo exclusivamente señales verificadas y autorizadas.
