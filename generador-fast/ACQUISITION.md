@@ -210,3 +210,33 @@ Fuentes:
 - AMCNI-LA: Dulce by elGourmet, Plato del Día y The Walking Dead by AMC ya están registrados; no duplicar. Solicitar a AMC Networks International el feed o contacto de distribución autorizado para Latinoamérica.
 
 La solicitud a cada titular debe pedir: feed HLS lineal estable (o método de entrega de partner), EPG, territorios, idiomas, autorización de reproducción/redistribución, duración, condiciones de monetización/publicidad y restricciones técnicas. No pedir ni reutilizar tokens de sesión personales.
+
+
+## Expediente específico: Olympusat + OTTera StreamBridge / AdNet+
+
+La fuente primaria del titular confirma un acuerdo de expansión de 13 canales FAST en Latinoamérica y nombra LG, MVS Hub y DirecTV como plataformas de distribución. También identifica a **OTTera StreamBridge** como servicio de distribución/gestión y **AdNet+** como capa de monetización publicitaria. Fuente: https://www.olympusat.com/press-releases/olympusat-and-ottera-expansion-latam/
+
+### Lo que se puede y no se puede obtener públicamente
+
+- Confirmado: nombres de los 13 canales, distribución regional anunciada, plataformas asociadas y proveedores tecnológicos.
+- No publicado en la nota: URL HLS, manifiestos maestros, EPG, API pública de reproducción, credenciales de partner, matriz de derechos por país ni permiso para redistribuir fuera de las plataformas contratadas.
+- StreamBridge es una vía de distribución/entrega para socios, no un catálogo abierto de URLs que debamos rastrear.
+- AdNet+ gestiona monetización; no es una fuente de señal ni una licencia de redistribución.
+- No extraer la reproducción desde las apps LG/MVS/DirecTV ni intentar recuperar tokens, cookies, DRM o endpoints privados.
+
+### Paquete técnico y jurídico a solicitar
+
+Para cada canal, pedir al titular o a OTTera, por escrito:
+
+1. Feed lineal de distribución autorizado (HLS master y variantes, o el protocolo acordado) y entorno de QA.
+2. EPG oficial (XMLTV u otro formato), zona horaria, actualización y ventana mínima.
+3. Países autorizados individualmente, idiomas/audio, restricciones de blackout y geobloqueo.
+4. Permiso expreso para redistribución/simulcast en reproductor externo y creación de playlist M3U; confirmar si está permitido o prohibido.
+5. Requisitos de DRM, autenticación, IP allowlist y rotación de credenciales; FAST solo almacenará referencias seguras y nunca secretos en el catálogo.
+6. Política de anuncios: SCTE-35, SSAI, ad breaks, sustitución de anuncios y si el feed permite reproducción fuera de las apps asociadas.
+7. Atribución, logos, nombre comercial, vigencia, revocación y contacto de soporte técnico.
+8. SLA, bitrate/resoluciones, codecs, disponibilidad y procedimiento de incidentes.
+
+### Puerta de aceptación
+
+No basta con que el HLS responda HTTP 200. Se requiere manifiesto y segmento reproducibles, estabilidad comprobada, procedencia verificable y autorización escrita que cubra el uso y cada territorio. Hasta entonces, los 13 registros permanecen `catalog_only` y fuera de cualquier M3U.
