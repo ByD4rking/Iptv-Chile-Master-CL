@@ -799,3 +799,12 @@ No se importaron URLs desde esa playlist. Algunas entradas pueden ser variantes,
 - **0 nuevos HLS públicos autorizados confirmados; 0 canales pasan a verified; 0 playlists activas modificadas.**
 - No se han enviado solicitudes, correos ni formularios, y no se han aceptado acuerdos.
 
+
+
+## Actualización 21-12-2026: LG Channels Brasil — CazéTV
+
+Fuente oficial LG: https://www.lg.com/global/newsroom/lg-story/beyond-news/lg-channels-the-destination-for-sports-fans-in-brazil/
+
+LG confirma que CazéTV fue incorporado a LG Channels en Brasil y que la señal se ofrece en vivo las 24 horas, con programación deportiva y cobertura de fútbol. Se añadió al catálogo como `lg_channels::cazetv`, territorio `BR`, idioma portugués y estado `catalog_only`. No se localizó un HLS público ni autorización de redistribución externa; por tanto, no se genera una entrada M3U. La expansión global de LG Channels y sus mercados LATAM (incluido Chile) están confirmados por el comunicado oficial del 14-07-2026: https://www.lg.com/global/newsroom/news/media-entertainment-solution/lg-channels-surpasses-5000-channels-globally-as-poland-launch-brings-service-to-37-countries/.
+
+**Resultado:** nuevo canal documentado, sin feed autorizado; no cambia el recuento de canales `verified`.
