@@ -37,6 +37,8 @@ jobs:
         run: python fast/src/generator.py --check
       - name: Validar base maestra FAST
         run: python fast/src/catalog_db.py check
+      - name: Construir catálogos independientes por plataforma y país
+        run: python fast/src/build_platform_catalogs.py
       - name: Ejecutar pruebas FAST
         run: python -m unittest discover -s fast/tests -v
       # No importar directorios comunitarios en el pipeline de producción.
