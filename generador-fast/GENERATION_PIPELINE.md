@@ -1,6 +1,6 @@
 # FAST — pipeline de adquisición y generación M3U
 
-Este documento define el flujo de datos para el generador FAST. Todo permanece dentro de `fast/`; no modifica Pluto TV ni las listas maestras.
+Este documento define el flujo de datos para el generador FAST. Todo permanece dentro de `generador-fast/`; no modifica Pluto TV ni las listas maestras.
 
 ## Dos capas distintas
 
@@ -17,8 +17,8 @@ Un registro de catálogo sin playback no debe aparecer en ninguna lista M3U.
 4. Incorporar una URL de playback solo cuando provenga del titular, del distribuidor autorizado o de una fuente oficial con permiso explícito.
 5. Asignar estado inicial `candidate`; conservar la autorización como `unknown` hasta documentarla.
 6. Verificar que la URL sea HTTPS, HLS y no contenga parámetros de sesión, token, firma, JWT, API key o expiración.
-7. Ejecutar `python fast/src/generator.py --probe` para comprobar la firma del manifiesto.
-8. Para una comprobación más estricta, ejecutar `python fast/src/generator.py --probe-playback`: sigue una variante si hay master playlist y descarga un segmento de muestra por HTTPS.
+7. Ejecutar `python generador-fast/src/generator.py --probe` para comprobar la firma del manifiesto.
+8. Para una comprobación más estricta, ejecutar `python generador-fast/src/generator.py --probe-playback`: sigue una variante si hay master playlist y descarga un segmento de muestra por HTTPS.
 9. Solo pasar a `verified` con prueba técnica y autorización documentada.
 10. Generar salidas por proveedor, país, región y global.
 11. Publicar el artefacto solo si las validaciones y pruebas terminan correctamente.
@@ -47,11 +47,11 @@ Autorizaciones admitidas para exportación: `public_official`, `partner_authoriz
 
 ## Salidas esperadas
 
-- `fast/output/by-provider/<provider>.m3u`
-- `fast/output/by-country/<CC>.m3u`
-- `fast/output/by-region/<region>.m3u`
-- `fast/output/fast_all.m3u`
-- `fast/output/fast_report.json`
+- `generador-fast/output/by-provider/<provider>.m3u`
+- `generador-fast/output/by-country/<CC>.m3u`
+- `generador-fast/output/by-region/<region>.m3u`
+- `generador-fast/output/fast_all.m3u`
+- `generador-fast/output/fast_report.json`
 
 ## Límite de la verificación
 
