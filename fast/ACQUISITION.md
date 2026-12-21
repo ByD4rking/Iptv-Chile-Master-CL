@@ -20,12 +20,32 @@ Solo cuando ambas capas estén vinculadas y la señal sea estable se activa la e
 | Plex FAST Catalog | Catálogo JSON, IDs, territorios, géneros, logos y URL pública de reproducción | La especificación describe una página pública que conduce a playback; no expone un HLS directo. Exportaciones compartidas mediante acceso/API Key de partner | Importador de metadatos existente; reproducción no exportable desde ese catálogo |
 | Roku The Roku Channel OVP | Especificación para que el titular/partner entregue catálogo, EPG y señal lineal | Participación limitada a partners seleccionados. Los partners lineales deben usar un Linear Certified Partner | Vía de partner, no API pública de extracción |
 | Xumo Enterprise | Agregación, CMS y distribución de canales FAST para socios | Acceso comercial/partner. Xumo declara más de 2.000 canales y más de 30 endpoints de distribución | Contacto de partner; sin feed público de extracción identificado |
+| Zype Playout → Samsung TV Plus | Entrega un canal lineal HLS y su guía de programación a Samsung TV Plus; soporta programación 24/7 y marcadores SCTE-35/SSAI | Servicio de playout/distribución para el dueño del canal; no es un endpoint para descargar HLS de canales ya presentes en Samsung | Vía de entrega B2B identificada; no es fuente de feeds de terceros |
 | Titular/broadcaster original | URL HLS, metadatos, EPG y condiciones del canal | Debe publicarse oficialmente o entregarse con permiso documentado; no usar sesiones privadas, DRM ni enlaces efímeros | Ruta prioritaria para construir M3U reproducibles |
 | Distribuidor certificado / agregador | HLS o entrega lineal, EPG y metadatos de varios titulares | Contrato, autorización y condiciones de uso por señal/territorio | Ruta de escala si se obtiene acceso autorizado |
 
 ## Socios de distribución que Roku identifica
 
 Para sus canales lineales, Roku enumera como Linear Certified Partners: Amagi, Wurl, Frequency, OTTera, Xumo, Akta, Zype, Evrideo y Stenna. Esto es una lista de posibles vías B2B de adquisición; no significa que sus catálogos o streams sean públicos ni que FAST tenga acceso a ellos.
+
+## Nueva vía B2B documentada: Zype Playout
+
+La integración oficial/comercial de Zype describe entrega de un canal lineal HLS y su guía de programación a Samsung TV Plus. Zype Playout programa la señal, genera la guía XMLTV y admite marcadores SCTE-35/SSAI.
+
+- Integración Samsung TV+: https://www.zype.com/resources/integrations/samsung-tv-plus
+- Perfil/feed de partner Samsung en Zype: https://support.zype.com/hc/en-us/articles/20403363949207-Unlocking-a-Samsung-TV-Plus-Profile-and-Generating-a-VOD-Metadata-Feed
+
+**Interpretación correcta para FAST:** esto es una ruta para que un titular o distribuidor entregue SU canal a Samsung TV Plus. No permite obtener las URLs HLS de los canales de terceros que ya aparecen en Samsung. El feed MRSS de la guía de Zype descrito en el segundo enlace es metadata VOD, no el HLS lineal de cada canal. No debe implementarse como extractor ni poblar `playback_sources` con URLs de catálogo.
+
+### Especificación mínima a solicitar al titular/distribuidor
+
+- URL maestra HLS (y variantes) o endpoint de ingest aprobado.
+- Requisitos de transporte, códecs, resolución, bitrate y disponibilidad.
+- EPG XMLTV o formato requerido por la plataforma.
+- Política de SCTE-35/SSAI y marcadores de cortes publicitarios.
+- Método de autenticación de partner, expiración/rotación y rangos IP permitidos.
+- Territorios, derechos de redistribución, restricciones y duración del permiso.
+- Entorno de QA/staging y criterios de aceptación.
 
 ## Proceso por cada canal
 
