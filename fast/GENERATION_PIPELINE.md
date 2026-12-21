@@ -17,7 +17,7 @@ Un registro de catálogo sin playback no debe aparecer en ninguna lista M3U.
 4. Incorporar una URL de playback solo cuando provenga del titular, del distribuidor autorizado o de una fuente oficial con permiso explícito.
 5. Asignar estado inicial `candidate`; conservar la autorización como `unknown` hasta documentarla.
 6. Verificar que la URL sea HTTPS, HLS y no contenga parámetros de sesión, token, firma, JWT, API key o expiración.
-7. Ejecutar probe de manifiesto y confirmar que el cuerpo comienza con `#EXTM3U`.
+7. Ejecutar `python fast/src/generator.py --probe` para comprobar la firma del manifiesto.\n8. Para una comprobación más estricta, ejecutar `python fast/src/generator.py --probe-playback`: sigue una variante si hay master playlist y descarga un segmento de muestra por HTTPS.\n9. Solo pasar a `verified` con prueba técnica y autorización documentada.
 8. Solo pasar a `verified` con prueba técnica y autorización documentada.
 9. Generar salidas por proveedor, país, región y global.
 10. Publicar el artefacto solo si las validaciones y pruebas terminan correctamente.
@@ -54,4 +54,4 @@ Autorizaciones admitidas para exportación: `public_official`, `partner_authoriz
 
 ## Límite de la verificación
 
-Un probe HTTP que recibe `#EXTM3U` comprueba que el manifiesto responde en ese momento. No garantiza continuidad 24/7, disponibilidad territorial, autorización de redistribución ni reproducción en todos los dispositivos. Esos aspectos deben quedar documentados por separado.
+`--probe` comprueba que el manifiesto responde y contiene `#EXTM3U`. `--probe-playback` además intenta seguir una variante HLS y descargar un segmento de muestra. Ninguno garantiza continuidad 24/7, disponibilidad territorial, autorización de redistribución ni reproducción en todos los dispositivos. Esos aspectos deben quedar documentados por separado.
