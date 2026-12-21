@@ -1,10 +1,10 @@
-name: Generador FAST - prueba de candidato HLS oficial
+name: Generador FAST - lote de pruebas HLS candidatos
 
 on:
   push:
     branches: ["feature/fast-generator"]
     paths:
-      - "generador-fast/probes/official_candidate.json"
+      - "generador-fast/probes/official_candidates.json"
       - "generador-fast/src/probe_candidate.py"
       - ".github/workflows/fast-candidate-probe.yml"
   workflow_dispatch:
@@ -15,7 +15,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Probar manifiesto, variante y segmento HLS
+      - name: Probar manifiesto, variante y segmento de cada candidato
         run: python generador-fast/src/probe_candidate.py
       - name: Publicar informe técnico
         if: always()
