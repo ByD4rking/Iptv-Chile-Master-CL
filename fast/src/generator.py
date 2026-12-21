@@ -25,7 +25,7 @@ SENSITIVE_QUERY_KEYS = {"token", "access_token", "auth", "authorization", "key",
 
 def clean_attr(value: object) -> str:
     """Sanitize M3U metadata: no quote/newline injection."""
-    return str(value or "").replace("\\r", " ").replace("\\n", " ").replace('"', "'").strip()
+    return str(value or "").replace("\r", " ").replace("\n", " ").replace('"', "'").strip()
 
 
 def valid_https(value: str) -> bool:
@@ -126,7 +126,7 @@ def probe_hls(url: str, timeout: int = 12) -> tuple[bool, str]:
                 return False, "redirected_to_non_https"
             if not valid_hls_url(final_url):
                 return False, "redirected_to_unsafe_url"
-            body = response.read(4096).lstrip(b"\\xef\\xbb\\xbf \\t\\r\\n")
+            body = response.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n")
             if response.status not in (200, 206):
                 return False, f"http_{response.status}"
             if not body.startswith(b"#EXTM3U"):
@@ -149,14 +149,14 @@ def render_m3u(channels: list[dict]) -> str:
         attrs.append(f'group-title="{clean_attr(channel.get("group_title") or "FAST")}"')
         lines.append("#EXTINF:-1 " + " ".join(attrs) + "," + clean_attr(channel["name"]))
         lines.append(channel["url"])
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def atomic_write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(content)
         os.replace(temp_name, path)
     finally:
@@ -236,7 +236,7 @@ def run(check_only: bool = False, probe: bool = False) -> int:
     report["country_playlists"] = sorted(by_country)
     report["region_playlists"] = sorted(by_region)
     report["provider_playlists"] = sorted(provider for provider, channels in provider_results if channels)
-    atomic_write(OUTPUT / "fast_report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\\n")
+    atomic_write(OUTPUT / "fast_report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(
         f"FAST: {len(all_channels)} URLs únicas; "
         f"{len(report['provider_playlists'])} listas por proveedor, "
