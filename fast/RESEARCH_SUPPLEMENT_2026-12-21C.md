@@ -14,6 +14,7 @@ Canales confirmados:
 Distribución publicada por Atresmedia:
 - El lanzamiento FAST de 2024 se hizo mediante Fubo y Plex para el mercado hispano de EE.UU.
 - En 2025 anunció expansión a FreeCast y confirmó acuerdos con TCL Channel, The Roku Channel, Fubo y Plex.
+- En abril de 2025, Atresmedia anunció que los tres canales se incorporaban a TCL Channel en Latinoamérica y EE.UU.
 - ZI TV fue incorporado a Pluto TV para Latinoamérica en agosto de 2025; esto acredita distribución regional de esa señal, no un feed M3U abierto.
 - El informe corporativo 2025 de Atresmedia sigue identificando las tres señales como sus canales FAST.
 
@@ -30,7 +31,7 @@ Fuentes:
 - https://www.produ.com/television/noticias/pablo-corona-asesora-a-castalia-en-el-desarrollo-y-estrategia-de-canales-fast/
 - https://www.produ.com/especiales/jornadas-2025/noticias/miguel-torres-bohl-de-castalia-observamos-una-tendencia-clara-de-la-tv-paga-a-conectarse-mas-con-el-televidente/
 
-Canal FAST de música regional mexicana y jaripeo, producido con Mexicanal Productions. La comunicación de mayo de 2025 describe más de 250 horas, con programas musicales y espectáculos de rodeo, y confirma su lanzamiento en TCL Channel México. Castalia ha citado el canal entre sus proyectos FAST propios.
+Canal FAST de música regional mexicana y jaripeo, producido con Mexicanal Productions. La comunicación de mayo de 2025 describe más de 250 horas, con programas musicales y espectáculos de rodeo, y confirma su lanzamiento en TCL Channel México. La fuente delimita ese lanzamiento a México; no se extrapola a Chile. Castalia ha citado el canal entre sus proyectos FAST propios.
 
 **Estado para FAST:** incorporado como `catalog_only`. Territorio Chile, feed directo y derechos para redistribución externa no confirmados.
 
@@ -63,7 +64,17 @@ La documentación comercial pública describe:
 
 **Implicación:** SoFast es una vía B2B concreta para negociar un lineup de señales y recibir feeds normalizados; no es una API pública ni un directorio anónimo para descargar M3U. El catálogo completo, precios, derechos por país y canales disponibles en Chile deben confirmarse mediante relación comercial. No enviar formularios, aceptar términos ni contactar al proveedor sin autorización expresa del usuario.
 
-## 5. Estado del catálogo
+## 5. REMOW / It's Anime: precisión territorial
+
+Fuente oficial del canal: https://its-anime.com/
+
+La página oficial identifica It's Anime como canal FAST 24/7 y muestra una referencia de canal LATAM 2294. Su programación y ventanas cambian por región/plataforma. REMOW anunció el lanzamiento de la señal en Samsung TV Plus México en mayo de 2026, con anime en español; entre los títulos de lanzamiento se mencionaron Tougen Anki, Kill Blue, 2.5 Dimensional Seduction y Beyblade X. Esto confirma México y una oferta en español, pero no un feed M3U/HLS público ni la disponibilidad específica en Chile. El registro del catálogo se actualizó manteniendo `catalog_only`.
+
+Fuentes adicionales:
+- https://its-anime.com/
+- https://www.remow.com/en/service/
+
+## 6. Estado del catálogo
 
 Tras esta actualización:
 - Base maestra: 44 registros.
@@ -72,6 +83,6 @@ Tras esta actualización:
 - Todos estos registros siguen sin playback_sources y en estado catalog_only.
 - Ninguno se debe publicar como canal reproducible hasta obtener una URL HLS HTTPS directa, verificar manifiesto y segmentos, confirmar territorio y documentar autorización para el uso previsto.
 
-## 6. Separación y seguridad
+## 7. Separación y seguridad
 
 Esta investigación solo actualiza el módulo `fast/` en `feature/fast-generator`. No modificar Pluto, listas maestras, el generador IPTV existente ni workflows ajenos. No se han enviado solicitudes comerciales ni se han extraído endpoints privados de las plataformas.
