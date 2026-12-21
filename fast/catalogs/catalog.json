@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T19:00:00Z",
+  "updated_at": "2026-12-21T19:20:00Z",
   "records": [
     {
       "provider": "amcni_la",
@@ -1983,6 +1983,44 @@
         "REMOW"
       ],
       "availability_note": "Distribución histórica en LG Channels documentada. El cese del canal principal y el cierre de la OTT no prueban que esta señal temática haya cesado. Disponibilidad actual, territorio por canal y feed HLS directo no confirmados; mantener catalog_only y playback_sources vacío."
+    },
+    {
+      "provider": "rtvc_colombia",
+      "provider_channel_id": "canal-institucional",
+      "name": "Canal Institucional",
+      "countries": [
+        "CO"
+      ],
+      "languages": [
+        "spa"
+      ],
+      "genres": [
+        "Noticias",
+        "Institucional",
+        "Educación"
+      ],
+      "logo_url": "",
+      "public_page_url": "https://www.canalinstitucional.tv/envivo",
+      "playback_sources": [
+        {
+          "url": "https://streaming.rtvc.gov.co/TV_CanalInstitucional_live/smil:live.smil/playlist.m3u8",
+          "format": "hls",
+          "status": "candidate",
+          "authorization": "unknown",
+          "source_url": "https://www.canalinstitucional.tv/envivo",
+          "source_note": "La página oficial confirma la señal en directo y enlaza al reproductor oficial de RTVC. El endpoint HLS usa el dominio oficial streaming.rtvc.gov.co y se localizó en índices públicos; pendiente de validación técnica y de permiso explícito de redistribución."
+        }
+      ],
+      "source_type": "official_broadcaster_live_player_candidate",
+      "source_url": "https://www.canalinstitucional.tv/envivo",
+      "first_seen": "2026-12-21T00:00:00Z",
+      "last_seen": "2026-12-21T00:00:00Z",
+      "catalog_status": "candidate",
+      "availability_status": "official_live_player_candidate_rights_unconfirmed",
+      "distribution_partners": [
+        "RTVC Sistema de Medios Públicos"
+      ],
+      "availability_note": "Canal público colombiano con señal en directo y programación diaria. No se confirma licencia para redistribuir la señal completa; permanece fuera de las M3U."
     },
     {
       "provider": "samsung_tv_plus",
