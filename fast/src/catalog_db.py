@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "catalogs" / "catalog.json"
 SAFE_ID = re.compile(r"^[a-z0-9_-]+$")
 SENSITIVE_QUERY_KEYS = {"token", "access_token", "auth", "authorization", "key", "api_key", "apikey", "session", "signature", "sig", "jwt", "expires"}
+ALLOWED_AUTHORIZATION = {"public_official", "partner_authorized", "redistribution_permitted"}
+SOURCE_STATUSES = {"candidate", "verified", "inactive"}
 
 
 def now_utc() -> str:
@@ -185,9 +187,30 @@ def check_database(path: Path = DATABASE) -> tuple[int, list[str]]:
             errors.append(f"registro {i}: proveedor inválido")
         if not record.get("name") or not isinstance(record.get("countries"), list):
             errors.append(f"registro {i}: metadatos obligatorios ausentes")
-        for source in record.get("playback_sources", []):
-            if not safe_https_url(source.get("url"), hls=True):
+        playback_sources = record.get("playback_sources", [])
+        if not isinstance(playback_sources, list):
+            errors.append(f"registro {i}: playback_sources debe ser una lista")
+            continue
+        seen_urls = set()
+        for source in playback_sources:
+            if not isinstance(source, dict):
+                errors.append(f"registro {i}: fuente playback inválida")
+                continue
+            url = source.get("url")
+            if not safe_https_url(url, hls=True):
                 errors.append(f"registro {i}: fuente HLS no segura")
+            elif url in seen_urls:
+                errors.append(f"registro {i}: URL HLS duplicada")
+            seen_urls.add(url)
+            if source.get("format") != "hls":
+                errors.append(f"registro {i}: formato de playback debe ser hls")
+            if source.get("status") not in SOURCE_STATUSES:
+                errors.append(f"registro {i}: estado de playback inválido")
+            authorization = source.get("authorization")
+            if authorization not in ALLOWED_AUTHORIZATION | {"unknown"}:
+                errors.append(f"registro {i}: autorización de playback inválida")
+            if source.get("status") == "verified" and authorization not in ALLOWED_AUTHORIZATION:
+                errors.append(f"registro {i}: fuente verified sin autorización documentada")
             if not safe_https_url(source.get("source_url")):
                 errors.append(f"registro {i}: procedencia no válida")
     return len(db["records"]), errors
