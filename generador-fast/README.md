@@ -31,6 +31,10 @@ Consulta [RESEARCH.md](RESEARCH.md) y los suplementos fechados, especialmente [s
 La página oficial de SOMOS FAST identifica un ecosistema de distribución que incluye The Roku Channel, Sling, Plex, Fawesome, FlixLatino, Runtime, Zonefy, LG Channels, KlowdTV, rlaxx TV, wisp.tv, Streamix, FreeCast, Orka TV, Fubo, BeondTV y Zito Media. Esta relación no demuestra que cada canal esté disponible en cada plataforma. Cine en Español y Cine de Horror tienen disponibilidad confirmada en The Roku Channel para Chile y otros mercados latinoamericanos; sus feeds externos siguen sin verificarse ni contar con autorización general de redistribución. Detalle en [suplemento U](RESEARCH_SUPPLEMENT_2026-12-21U.md).
 
 
+### AMC Networks International — tres canales FAST activos
+
+La entrevista de PRODU a John Huff, publicada el 7 de noviembre de 2025, identifica expresamente como activos a **The Walking Dead by AMC**, **Plato del Día** y **Dulce by elGourmet**. Los tres están registrados en el catálogo como `catalog_only`: la confirmación de que existen y están activos no acredita disponibilidad en Chile, un manifiesto HLS público ni permiso de redistribución. Fuente: [entrevista a AMCNI-LA en PRODU](https://www.produ.com/television/noticias/john-huff-de-amcni-el-upfront-2026-celebra-nuestra-evolucion-como-ecosistema-de-contenidos-locales-y-multipantalla/).
+
 ### Olympusat / OTTera — catálogo FAST latinoamericano
 
 Se añadieron 13 canales anunciados oficialmente por Olympusat y OTTera: FreeTV Live, FreeTV Drama, FreeTV Sureño, FreeTV Horror, FreeTV Familia, FreeTV Banda, FreeTV Acción, FreeTV Estelar, FreeTV Clásico, FreeTV Asia, FreeTV Saber Más, FreeTV Hits y Popcorn Central. La fuente menciona distribución mediante plataformas como LG, MVS Hub y DirecTV, pero no publica una matriz de disponibilidad por país ni feeds HLS abiertos. Todos permanecen en `catalog_only`; Popcorn Central se mantiene como lanzamiento histórico anunciado sin confirmación actual. [Detalle de investigación](RESEARCH_SUPPLEMENT_2026-12-21V.md).
