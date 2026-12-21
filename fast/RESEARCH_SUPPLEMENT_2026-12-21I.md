@@ -2,15 +2,11 @@
 
 ## Corrección del catálogo
 
-Se actualizaron los seis registros REMOW en `fast/catalogs/catalog.json`:
-- Anime Onegai
-- Anime Onegai Acción
-- Anime Onegai Deportes
-- Anime Onegai Drama
-- Anime Onegai Música
-- Anime Onegai SCI-FI
+Se corrigió la clasificación de los seis registros REMOW en `fast/catalogs/catalog.json`:
+- Anime Onegai (principal): cese anunciado para el 30-09-2025 y cierre de la operación OTT en octubre de 2025; se conserva como registro histórico inactivo.
+- Anime Onegai Acción, Deportes, Drama, Música y SCI-FI: distribución histórica en LG Channels documentada, pero su estado actual individual permanece **sin confirmar**. El cierre del canal principal y de la OTT no demuestra que las cinco señales temáticas también hayan cesado.
 
-Se conserva el registro histórico de distribución en LG Channels en Chile, México, Argentina, Perú y Colombia durante 2024. Sin embargo, el servicio Anime Onegai cerró sus operaciones en octubre de 2025 y el canal FAST principal anunció su cese para el 30 de septiembre de 2025. Los registros quedan etiquetados como cerrados / no disponibles como fuente actual. No se agregan URLs de reproducción.
+Los cinco temáticos permanecen `catalog_only`, con `playback_sources=[]`; no se exportan a M3U hasta confirmar disponibilidad y un feed autorizado. La clasificación anterior que marcaba los seis como cerrados fue demasiado amplia y queda corregida.
 
 Fuentes:
 - LG, anuncio histórico de disponibilidad: https://www.lg.com/global/newsroom/news/media-entertainment-solution/lg-smart-tv-users-first-to-explore-anime-onegai-free-service-with-launch-on-lg-channels/
