@@ -189,3 +189,24 @@ Roku Channel, Xumo Play, LG Channels, Vizio WatchFree+, TCL TV+, Whale TV+, STIR
 - Feed del titular/distribuidor = señal de reproducción.
 - No extraer endpoints internos, sesiones, cookies, tokens, DRM o geobloqueos.
 - No publicar un canal hasta tener manifiesto HLS reproducible y autorización documentada.
+
+
+## Actualización de adquisición — 21-12-2026
+
+### Nueva plataforma a investigar: FLOUtv
+
+FLOUtv se presentó en marzo de 2026 como una plataforma FAST para audiencias hispanohablantes de Estados Unidos y Latinoamérica. Su lanzamiento se apoya en Spanglish Movies y en FAST Channels TV para playout, infraestructura OTT, monetización y operación. La comunicación pública describe una oferta de canales en vivo y catálogo AVOD con películas, documentales, música, cultura y entretenimiento latino, pero no publica en el material consultado un listado nominal completo de canales ni una URL HLS exportable.
+
+Tratamiento: mantener como prospecto de distribución/adquisición B2B. Solicitar al operador un catálogo de canales, países habilitados, identificadores, EPG, especificación de ingest/playback, condiciones de partner y autorización por territorio. No crear entradas de canal ni playback_sources hasta recibir nombres/IDs verificables y documentación.
+
+Fuentes:
+- https://fastchannels.squarespace.com/news/spanglish-movies-launches-floutv-a-new-spanish-language-fast-streaming-platform-for-us-and-latin-american-audiences
+- https://fastchannels.tv/case-studies/floutv-launching-a-spanish-language-fast-streaming-ecosystem-for-the-us-and-latin-america
+
+### Actualización de titulares existentes
+
+- SOMOS FAST: sus tres canales existentes tienen distribución regional ampliada; esto refuerza la prioridad de solicitar al titular un paquete autorizado de HLS/EPG y territorios, pero no cambia su estado técnico/jurídico.
+- CJ ENM: K-Pop y K-Stories cuentan con lanzamiento confirmado en las plataformas/territorios publicados. K-Reality, K-Novelas en Español y K-Food & Travel permanecen anunciados como planificados en el comunicado del 02-12-2026 hasta que exista confirmación posterior.
+- AMCNI-LA: Dulce by elGourmet, Plato del Día y The Walking Dead by AMC ya están registrados; no duplicar. Solicitar a AMC Networks International el feed o contacto de distribución autorizado para Latinoamérica.
+
+La solicitud a cada titular debe pedir: feed HLS lineal estable (o método de entrega de partner), EPG, territorios, idiomas, autorización de reproducción/redistribución, duración, condiciones de monetización/publicidad y restricciones técnicas. No pedir ni reutilizar tokens de sesión personales.
