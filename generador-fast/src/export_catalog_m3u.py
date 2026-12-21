@@ -1,23 +1,17 @@
 #!/usr/bin/env python3
-"""Export FAST catalog index M3U files; entries point to official info pages, not HLS feeds."""
+"""Export playback-only FAST M3U files from verified, authorized HLS sources.
+
+Descriptive discovery records belong in JSON/CSV catalogs, never in IPTV M3U.
+"""
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "catalogs" / "catalog.json"
-OUT = ROOT / "output" / "catalogos"
-
-ALIASES = {
-    "samsung_tv_plus": "SAMSUNG",
-    "samsung tv plus": "SAMSUNG",
-    "plex": "PLEX",
-}
-
-
-def slug(value):
-    value = re.sub(r"[^A-Za-z0-9_-]+", "_", str(value).strip()).strip("_")
-    return value.upper() or "OTHER"
+SOURCES = ROOT / "sources"
+OUT = ROOT / "output" / "playlists"
+ALLOWED = {"public_official", "partner_authorized", "redistribution_permitted"}
+SAFE_ID = re.compile(r"^[a-z0-9_-]+$")
 
 
 def clean(value):
@@ -25,67 +19,61 @@ def clean(value):
 
 
 def render(rows, label):
-    lines = [
-        "#EXTM3U",
-        f"# FAST CATALOG INDEX — {label}",
-        "# NOTA: los enlaces son páginas/fuentes oficiales, no feeds HLS garantizados.",
-    ]
-    ordered = sorted(rows, key=lambda x: clean(x.get("name")).casefold())
+    lines = ["#EXTM3U", f"# FAST PLAYBACK — {label}",
+             "# Solo señales HLS verificadas y con autorización documentada."]
     seen = set()
-    for row in ordered:
-        url = row.get("public_page_url") or row.get("source_url")
-        if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+    for row in sorted(rows, key=lambda x: clean(x.get("name")).casefold()):
+        url = row.get("url")
+        if not isinstance(url, str) or not url.startswith("https://") or not url.lower().split("?", 1)[0].endswith(".m3u8"):
             continue
-        name = clean(row.get("name"))
-        provider = clean(row.get("provider"))
-        ident = clean(row.get("provider_channel_id"))
-        key = (provider.casefold(), ident.casefold() or name.casefold())
+        if row.get("status") != "verified" or row.get("authorization") not in ALLOWED:
+            continue
+        key = (clean(row.get("tvg_id")), url)
         if key in seen:
             continue
         seen.add(key)
-        countries = ",".join(c for c in row.get("countries", []) if isinstance(c, str))
-        langs = ",".join(c for c in row.get("languages", []) if isinstance(c, str))
-        status = clean(row.get("catalog_status", "catalog_only"))
-        lines.extend([
-            f'#EXTINF:-1 tvg-id="{ident}" tvg-name="{name}" group-title="{provider}",{name}',
-            f"#EXTGRP:{provider} | {countries} | {langs} | {status}",
-            url,
-        ])
+        name = clean(row.get("name"))
+        tvg_id = clean(row.get("tvg_id"))
+        logo = clean(row.get("logo"))
+        group = clean(row.get("group_title") or label)
+        attrs = f'tvg-id="{tvg_id}" tvg-name="{name}"'
+        if logo.startswith("https://"):
+            attrs += f' tvg-logo="{logo}"'
+        lines.extend([f"#EXTINF:-1 {attrs} group-title=\"{group}\",{name}", url])
     return "\n".join(lines) + "\n"
 
 
-def platform_filename(value):
-    key = str(value or "other").strip().casefold()
-    # Todas las variantes regionales de Samsung TV Plus pertenecen al mismo
-    # inventario de plataforma; el territorio queda indicado en #EXTGRP.
-    if key.startswith("samsung tv plus") or key.startswith("samsung_tv_plus"):
-        return "SAMSUNG"
-    return ALIASES.get(key, slug(value))
-
-
 def main():
-    data = json.loads(CATALOG.read_text(encoding="utf-8"))
-    rows = data["records"]
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "ALL.m3u").write_text(render(rows, "ALL"), encoding="utf-8")
+    grouped = {}
+    for folder in sorted(SOURCES.iterdir()) if SOURCES.exists() else []:
+        if not folder.is_dir() or not SAFE_ID.fullmatch(folder.name):
+            continue
+        file = folder / "channels.json"
+        if not file.is_file():
+            continue
+        rows = json.loads(file.read_text(encoding="utf-8"))
+        if not isinstance(rows, list):
+            raise ValueError(f"Invalid channels file: {file}")
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if row.get("status") != "verified" or row.get("authorization") not in ALLOWED:
+                continue
+            grouped.setdefault(folder.name.upper(), []).append(row)
 
-    platforms = {}
-    for row in rows:
-        provider = row.get("provider", "other")
-        platforms.setdefault(platform_filename(provider), []).append(row)
-        for partner in row.get("distribution_partners", []):
-            platforms.setdefault(platform_filename(partner), []).append(row)
-
-    root = OUT / "PLATAFORMAS"
-    root.mkdir(parents=True, exist_ok=True)
-    # Evita que archivos M3U heredados de exportadores anteriores sobrevivan
-    # al nuevo inventario y creen plataformas duplicadas o desactualizadas.
-    for stale in root.glob("*.m3u"):
+    all_rows = [row for rows in grouped.values() for row in rows]
+    (OUT / "ALL.m3u").write_text(render(all_rows, "ALL"), encoding="utf-8")
+    platform_dir = OUT / "PLATAFORMAS"
+    platform_dir.mkdir(parents=True, exist_ok=True)
+    for stale in platform_dir.glob("*.m3u"):
         stale.unlink()
-    for filename, items in sorted(platforms.items()):
-        (root / f"{filename}.m3u").write_text(render(items, filename), encoding="utf-8")
-
-    print(f"FAST catalog M3U: ALL={len(rows)} records; {len(platforms)} platform/provider indexes.")
+    for platform, rows in sorted(grouped.items()):
+        (platform_dir / f"{platform}.m3u").write_text(render(rows, platform), encoding="utf-8")
+    total = sum(len(rows) for rows in grouped.values())
+    print(f"FAST playback M3U: {total} verified/authorized channel entries across {len(grouped)} platforms.")
+    if total == 0:
+        print("No hay feeds autorizados: se generan M3U válidas vacías; el inventario descriptivo está en output/catalogos/.")
 
 
 if __name__ == "__main__":
