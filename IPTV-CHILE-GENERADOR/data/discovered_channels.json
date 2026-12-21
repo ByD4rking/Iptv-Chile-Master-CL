@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T21:49:43.268124+00:00",
+  "generated_at": "2026-12-21T05:59:21.919152+00:00",
   "mode": "discovery_only",
   "published_automatically": false,
   "profiles": {
@@ -37,20 +37,6 @@
         "group": "Animation;Kids",
         "logo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg",
         "url": "http://45.185.163.75:8000/play/a02j/index.m3u8",
-        "source": "IPTV-ORG-CHILE",
-        "matched_terms": [
-          "animation",
-          "disney",
-          "kids"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "Disney Channel Latin America PanregionalHD (1080p)",
-        "group": "Animation;Kids",
-        "logo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg",
-        "url": "http://138.59.227.20:8000/play/a06w/index.m3u8",
         "source": "IPTV-ORG-CHILE",
         "matched_terms": [
           "animation",
@@ -334,18 +320,6 @@
         "safe_to_publish_automatically": false
       },
       {
-        "name": "Anime TV (BR)",
-        "group": "Anime",
-        "logo": "https://televisao.tv/images/anime-tv.jpg",
-        "url": "http://190.108.93.156:1234/play/estr/index.m3u8",
-        "source": "JMIGUE-IPTVSV",
-        "matched_terms": [
-          "anime"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
         "name": "Delmi",
         "group": "Anime",
         "logo": "https://gia.tv/streams/pstream/209474.png?1794536202",
@@ -422,30 +396,6 @@
         "group": "Anime",
         "logo": "https://web.archive.org/web/20240509182044if_/https://pbs.twimg.com/profile_images/1744338643957780480/24Kv02RD_400x400.jpg",
         "url": "https://183.giatvcdn.com/giatvplayout7/giatv-210075/playlist.m3u8",
-        "source": "JMIGUE-IPTVSV",
-        "matched_terms": [
-          "anime"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "Canal Locomotion - Sereno TV [No 24/7]",
-        "group": "Anime",
-        "logo": "https://web.archive.org/web/20240509182044if_/https://pbs.twimg.com/profile_images/1744338643957780480/24Kv02RD_400x400.jpg",
-        "url": "https://serenotv.com/canal-locomotion.m3u8?t=[token]",
-        "source": "JMIGUE-IPTVSV",
-        "matched_terms": [
-          "anime"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "Canal Locomotion 90 - Sereno TV [No 24/7]",
-        "group": "Anime",
-        "logo": "https://web.archive.org/web/20240509182044if_/https://pbs.twimg.com/profile_images/1744338643957780480/24Kv02RD_400x400.jpg",
-        "url": "https://serenotv.com/canal-locomotion-90.m3u8?t=[token]",
         "source": "JMIGUE-IPTVSV",
         "matched_terms": [
           "anime"
@@ -1052,10 +1002,10 @@
         "safe_to_publish_automatically": false
       },
       {
-        "name": "Nickelodeon HD (Opc.3)",
+        "name": "Nickelodeon SD (Opc.3)",
         "group": "Infantiles",
         "logo": "https://i.imgur.com/E84jnP8.png",
-        "url": "http://201.240.104.137:8000/play/niki/index.m3u8",
+        "url": "http://38.236.104.254:51002/play/a004/index.m3u8",
         "source": "JMIGUE-IPTVSV",
         "matched_terms": [
           "nick",
@@ -3063,11 +3013,59 @@
         ],
         "requires_validation": true,
         "safe_to_publish_automatically": false
+      },
+      {
+        "name": "Hunter x Hunter [Opción 2]",
+        "group": "Anime",
+        "logo": "https://images.pluto.tv/channels/65d916a2f7f0af0008b6540d/colorLogoPNG.png",
+        "url": "https://jmp2.uk/plu-65d916a2f7f0af0008b6540d.m3u8",
+        "source": "NUESTRA-MAESTRA-CORREGIDO",
+        "matched_terms": [
+          "anime"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
+        "name": "Inuyasha [Opción 2]",
+        "group": "Anime",
+        "logo": "https://images.pluto.tv/channels/66b26665d512590008c507b7/colorLogoPNG.png",
+        "url": "https://jmp2.uk/plu-66b26665d512590008c507b7.m3u8",
+        "source": "NUESTRA-MAESTRA-CORREGIDO",
+        "matched_terms": [
+          "anime"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
+        "name": "JoJo’s Bizarre Adventure [Opción 2]",
+        "group": "Anime",
+        "logo": "https://images.pluto.tv/channels/66c790f780a0af0008583aa4/colorLogoPNG.png",
+        "url": "https://jmp2.uk/plu-66c790f780a0af0008583aa4.m3u8",
+        "source": "NUESTRA-MAESTRA-CORREGIDO",
+        "matched_terms": [
+          "anime"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
+        "name": "MAX Anime (1080p)",
+        "group": "Anime",
+        "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Max_Anime_Logo.png",
+        "url": "https://cdnlive.klicgo.net/maxanime/live/playlist.m3u8",
+        "source": "NUESTRA-MAESTRA-CORREGIDO",
+        "matched_terms": [
+          "anime"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
       }
     ],
     "competition_entertainment": [
       {
-        "name": "Univision HD [Opc.1]",
+        "name": "Univision HD",
         "group": "Entretenimiento Premium",
         "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Logo_Univision_2019.svg/960px-Logo_Univision_2019.svg.png",
         "url": "http://186.148.196.100:8000/play/a01p",
@@ -3103,7 +3101,19 @@
         "safe_to_publish_automatically": false
       },
       {
-        "name": "Telemundo (Internacional) HD  [Opc.1]",
+        "name": "Unimas HD",
+        "group": "Entretenimiento Premium",
+        "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Logo_UniM%C3%A1s_2021.svg/960px-Logo_UniM%C3%A1s_2021.svg.png",
+        "url": "http://45.5.117.57:8200/play/a0i6/index.m3u8",
+        "source": "JMIGUE-IPTVSV",
+        "matched_terms": [
+          "entretenimiento"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
+        "name": "Telemundo (Internacional) HD",
         "group": "Entretenimiento Premium",
         "logo": "https://i.imgur.com/DVASpQj.png",
         "url": "http://181.119.177.253:8000/play/a0dh/index.m3u8",
@@ -3115,7 +3125,7 @@
         "safe_to_publish_automatically": false
       },
       {
-        "name": "Telemundo (Internacional) SD  [Opc.2]",
+        "name": "Telemundo (Internacional) SD [Opc.2]",
         "group": "Entretenimiento Premium",
         "logo": "https://i.imgur.com/DVASpQj.png",
         "url": "http://181.224.255.210:8001/play/a0ot/index.m3u8?hls",
@@ -6047,18 +6057,6 @@
         "group": "Entretenimiento",
         "logo": "https://images.pluto.tv/channels/66ff0cf663292d0008320cf8/colorLogoPNG.png",
         "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/66ff0cf663292d0008320cf8/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjE2OTRiNWM2LTM5MjItNGFkZS04ZjgxLWE0OWE0YzA3Y2IxMiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIxNmI5MjgxMS1mYmI0LTExZjEtYmFjNS0wNjI0NTkxNTgzOGEiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiMzgzNDU4NGEtZjRmMS00NTk0LTg3NGItZjA2NzlkYmQ4ZjMyIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTG9zX0FuZ2VsZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7ImFkTG9hZCI6eyJjb2hvcnQiOiIifSwibXVsdGlBdWRpbyI6eyJlbmFibGVkIjp0cnVlfSwibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInNlYXJjaEFQSSI6eyJxdWVyeVZlcnNpb24iOiJoeWJyaWQifSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6IjM4MzQ1ODRhLWY0ZjEtNDU5NC04NzRiLWYwNjc5ZGJkOGYzMiIsImZ3VmNJRDJDb3BwYSI6IjM4MzQ1ODRhLWY0ZjEtNDU5NC04NzRiLWYwNjc5ZGJkOGYzMiIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiMzgzNDU4NGEtZjRmMS00NTk0LTg3NGItZjA2NzlkYmQ4ZjMyIiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAwOSJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NzY4ODYzMTkxMSwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlVTOk16Z3pORFU0TkdFdFpqUm1NUzAwTlRrMExUZzNOR0l0WmpBMk56bGtZbVE0WmpNeSIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTc3NzUwMzIsImlhdCI6MTc5NzY4ODYzMiwianRpIjoiNmI3YTFiZWUtMjRlYy00MzdhLWE4ZTktOGY3MGQ5OTNmNTYxIn0.1fwjxqv2RZcp7HYc1xRRGy-vJwVffJgNEvHN2pACTwI&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=3834584a-f4f1-4594-874b-f0679dbd8f32&clientModelNumber=1.0.0&country=US&deviceDNT=false&deviceId=3834584a-f4f1-4594-874b-f0679dbd8f32&deviceLat=34.0100&deviceLon=-118.2600&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=US&serverSideAds=false&sessionID=16b92811-fbb4-11f1-bac5-06245915838a&sid=16b92811-fbb4-11f1-bac5-06245915838a&userId=&country=US&marketingRegion=US&preferredLanguage=en-US",
-        "source": "LOCAL-PLUTO-US",
-        "matched_terms": [
-          "entretenimiento"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "The Martha Stewart Channel",
-        "group": "Entretenimiento",
-        "logo": "https://images.pluto.tv/channels/67c62ac2095aea2ec805eb34/colorLogoPNG.png",
-        "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/67c62ac2095aea2ec805eb34/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjE2OTRiNWM2LTM5MjItNGFkZS04ZjgxLWE0OWE0YzA3Y2IxMiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIxNmI5MjgxMS1mYmI0LTExZjEtYmFjNS0wNjI0NTkxNTgzOGEiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiMzgzNDU4NGEtZjRmMS00NTk0LTg3NGItZjA2NzlkYmQ4ZjMyIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTG9zX0FuZ2VsZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7ImFkTG9hZCI6eyJjb2hvcnQiOiIifSwibXVsdGlBdWRpbyI6eyJlbmFibGVkIjp0cnVlfSwibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInNlYXJjaEFQSSI6eyJxdWVyeVZlcnNpb24iOiJoeWJyaWQifSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6IjM4MzQ1ODRhLWY0ZjEtNDU5NC04NzRiLWYwNjc5ZGJkOGYzMiIsImZ3VmNJRDJDb3BwYSI6IjM4MzQ1ODRhLWY0ZjEtNDU5NC04NzRiLWYwNjc5ZGJkOGYzMiIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiMzgzNDU4NGEtZjRmMS00NTk0LTg3NGItZjA2NzlkYmQ4ZjMyIiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAwOSJ9fSwiZHJtIjp7Im5hbWUiOiJ3aWRldmluZSIsImxldmVsIjoiTDMifSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NzY4ODYzMTkxMSwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlVTOk16Z3pORFU0TkdFdFpqUm1NUzAwTlRrMExUZzNOR0l0WmpBMk56bGtZbVE0WmpNeSIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTc3NzUwMzIsImlhdCI6MTc5NzY4ODYzMiwianRpIjoiNmI3YTFiZWUtMjRlYy00MzdhLWE4ZTktOGY3MGQ5OTNmNTYxIn0.1fwjxqv2RZcp7HYc1xRRGy-vJwVffJgNEvHN2pACTwI&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=3834584a-f4f1-4594-874b-f0679dbd8f32&clientModelNumber=1.0.0&country=US&deviceDNT=false&deviceId=3834584a-f4f1-4594-874b-f0679dbd8f32&deviceLat=34.0100&deviceLon=-118.2600&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=US&serverSideAds=false&sessionID=16b92811-fbb4-11f1-bac5-06245915838a&sid=16b92811-fbb4-11f1-bac5-06245915838a&userId=&country=US&marketingRegion=US&preferredLanguage=en-US",
         "source": "LOCAL-PLUTO-US",
         "matched_terms": [
           "entretenimiento"
