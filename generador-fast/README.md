@@ -35,6 +35,10 @@ La página oficial de SOMOS FAST identifica un ecosistema de distribución que i
 
 La entrevista de PRODU a John Huff, publicada el 7 de noviembre de 2025, identifica expresamente como activos a **The Walking Dead by AMC**, **Plato del Día** y **Dulce by elGourmet**. Los tres están registrados en el catálogo como `catalog_only`: la confirmación de que existen y están activos no acredita disponibilidad en Chile, un manifiesto HLS público ni permiso de redistribución. Fuente: [entrevista a AMCNI-LA en PRODU](https://www.produ.com/television/noticias/john-huff-de-amcni-el-upfront-2026-celebra-nuestra-evolucion-como-ecosistema-de-contenidos-locales-y-multipantalla/).
 
+### CINDIE TV — disponibilidad confirmada en Chile
+
+LG confirmó CINDIE TV en LG Channels para Chile, México, Argentina, Colombia, Perú y Brasil. El registro ya existía y se conservó sin duplicarlo. CINDIE anunció además una alianza de distribución con Ole Distribution para su servicio en Latinoamérica; ese acuerdo no prueba que el feed FAST esté disponible para redistribución externa. CINDIE TV permanece `catalog_only` hasta obtener HLS y autorización. [Investigación y fuentes](RESEARCH_SUPPLEMENT_2026-12-21W.md).
+
 ### Olympusat / OTTera — catálogo FAST latinoamericano
 
 Se añadieron 13 canales anunciados oficialmente por Olympusat y OTTera: FreeTV Live, FreeTV Drama, FreeTV Sureño, FreeTV Horror, FreeTV Familia, FreeTV Banda, FreeTV Acción, FreeTV Estelar, FreeTV Clásico, FreeTV Asia, FreeTV Saber Más, FreeTV Hits y Popcorn Central. La fuente menciona distribución mediante plataformas como LG, MVS Hub y DirecTV, pero no publica una matriz de disponibilidad por país ni feeds HLS abiertos. Todos permanecen en `catalog_only`; Popcorn Central se mantiene como lanzamiento histórico anunciado sin confirmación actual. [Detalle de investigación](RESEARCH_SUPPLEMENT_2026-12-21V.md).
