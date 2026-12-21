@@ -847,3 +847,17 @@ Fuentes oficiales:
 Se añadieron ocho registros nuevos al catálogo: 24/7 SAMURAI-SHINOBI, Fail Army, Pet Collective, Naturaleza Salvaje, Sangre Fría, Love the Planet, MasterChef y Survivor. También se amplió la ficha de It's Anime con sus plataformas anunciadas. Los canales Roku quedan territorializados en México; SAMURAI-SHINOBI en EE.UU. It's Anime tiene distribución regional LATAM anunciada, pero no se asignan países sin confirmación individual.
 
 Todos permanecen como `catalog_only`: la presencia en una plataforma oficial no entrega por sí misma un HLS público reutilizable ni autorización de retransmisión. No se agregaron URLs de reproducción.
+
+
+## Actualización 21-12-2026: Hemisphere Media Group — canales FAST en español
+
+Fuentes oficiales de Hemisphere Media Group:
+- Catálogo corporativo y marcas FAST: https://hemispheretv.com/
+- TODO CINE en The Roku Channel EE.UU. y México: https://hemispheretv.com/wp-content/uploads/2025/11/6-10.21.25_TODO-CINE-on-Roku-ENG.pdf
+- TODO familia (lanzamiento EE.UU. y Puerto Rico): https://hemispheretv.com/wp-content/uploads/2026/10/TODO-familia-Trade-Press-Release-ENG-FINAL.pdf
+- ES24 en ViX, fubo y Sling EE.UU.: https://hemispheretv.com/wp-content/uploads/2024/10/ES24-TRADE-ENG-FINAL.pdf
+- TODO NOVELAS, Más Pasiones y WAPA+ se documentan en el catálogo y comunicados oficiales del grupo.
+
+Se agregaron cinco canales al proveedor `hemisphere_media_group`: TODO CINE (US/MX), TODO NOVELAS, Más Pasiones (US/MX), WAPA+ (US/PR), El Salvador 24 / ES24 (US) y TODO familia (US/PR). Los partners se registran como distribución anunciada o confirmada según cada comunicado; cuando el comunicado señala lanzamiento futuro, queda explícitamente marcado como anunciado.
+
+Estas señales amplían cine latino, telenovelas, noticias/entretenimiento puertorriqueño, actualidad salvadoreña y contenido familiar en español. No se localizaron feeds HLS públicos autorizados; todas permanecen `catalog_only` y no se exportan a M3U.
