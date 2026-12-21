@@ -38,6 +38,8 @@ jobs:
         run: python generador-fast/src/catalog_db.py check
       - name: Construir catálogos independientes por plataforma y país
         run: python generador-fast/src/build_platform_catalogs.py
+      - name: Generar M3U de inventario ALL y por plataforma (páginas oficiales)
+        run: python generador-fast/src/export_catalog_m3u.py
       - name: Ejecutar pruebas FAST
         run: python -m unittest discover -s generador-fast/tests -v
       - name: Proyectar señales autorizadas desde la base FAST
