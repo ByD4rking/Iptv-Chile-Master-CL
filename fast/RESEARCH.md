@@ -828,3 +828,10 @@ Se incorporaron 17 señales al catálogo como `catalog_only`, bajo el proveedor 
 La página oficial identifica los distribuidores por canal. Entre las plataformas listadas aparecen LG Channels, The Roku Channel, Vizio WatchFree+, Sling Freestream, Plex, Prime Video, Rakuten TV, Local Now, HPTV+, Tablo, FreeCast, TiVo y otras. Estos partners se guardan como metadatos de distribución, no como prueba de disponibilidad en Chile. No se publica un HLS externo ni se acredita permiso de redistribución; por ello no se crean entradas de reproducción ni M3U.
 
 **Resultado de esta ronda:** 17 canales nuevos, 18 proveedores en el catálogo global. Pendiente: comprobar territorios canal por canal y localizar vías oficiales de feed/licenciamiento. Fuente comercial de partnerships: https://www.ott.studio/partnerships/.
+
+
+## Actualización 21-12-2026: The Roku Channel México — canales en vivo
+
+Fuente primaria: https://newsroom.roku.com/es-mx/news/2025/12/the-roku-channel-expande-su-disponibilidad-a-navegadores-online/czd6khf2-1765295906.
+
+Roku México anunció que The Roku Channel alcanzó 100 canales de televisión en vivo en el país y citó entre los destacados Shark Tank, MasterChef México, Milenio TV, Imagen TV, ADN Noticias, Canal 6 CDMX, Azteca UNO, ViX Jajaja y Filmex. Se añadieron nueve entradas de catálogo bajo `the_roku_channel_mx`, territorio MX y distribución por The Roku Channel. El anuncio no demuestra disponibilidad de estos canales en Chile ni proporciona manifiestos HLS públicos autorizados; se mantienen como `catalog_only`.
