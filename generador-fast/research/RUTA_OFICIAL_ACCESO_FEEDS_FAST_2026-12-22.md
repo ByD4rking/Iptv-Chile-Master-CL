@@ -83,3 +83,19 @@ Artefacto: `fast-candidate-probe-report` (informe JSON del lote).
 Este resultado es únicamente técnico. No confirma continuidad prolongada, compatibilidad en el reproductor final ni derechos de redistribución. Los diez candidatos mantienen `authorization: unknown`; ninguno fue promovido al catálogo reproducible ni exportado a M3U. XITE, GE TV y los tres canales institucionales deben seguir en sus respectivas categorías de candidato hasta obtener confirmación del titular y una prueba en cliente final.
 
 El siguiente control debe priorizar pruebas prolongadas y reproducibles de los cinco candidatos A/V positivos, además de obtener feed/EPG y autorización expresa de distribución. No se debe cambiar el estado de autorización por el resultado de FFmpeg.
+
+
+## Revisión de condiciones de uso: RTVC y TV Senado
+
+### RTVC Colombia
+- El manual oficial de políticas editoriales para sitios web y redes sociales de RTVC indica expresamente que el streaming en vivo no se puede retransmitir en otros medios web sin autorización expresa de RTVC.
+- La política operacional de propiedad intelectual de RTVC también reserva la reproducción, transmisión, distribución y comunicación pública de sus contenidos sin consentimiento/autorización escrita, salvo el acceso personal y no comercial previsto por la plataforma.
+- Referencias públicas: https://s3.amazonaws.com/rtvc-assets-qa-sistemasenalcolombia.gov.co/manual_de_politicas_editoriales_para_sitios_web_y_rrss_v8.pdf y https://s3.amazonaws.com/rtvc-assets-qa-sistemasenalcolombia.gov.co/archivos/j-a-4_-_politica_operacional_de_propiedad_intelectual.pdf
+- **Decisión:** Señal Colombia y Canal Institucional pueden pasar la prueba técnica, pero no se deben retransmitir ni incluir en M3U externa hasta recibir autorización expresa y escrita de RTVC. La página de contacto institucional publica correspondencia@rtvc.gov.co como canal oficial para solicitudes.
+
+### TV Senado Chile
+- La página oficial sobre uso de registros audiovisuales de sesiones establece condiciones para reproducir ese material de archivo y reserva derechos; no equivale por sí sola a una licencia de redistribución de la señal lineal en vivo.
+- Referencia: https://tv.senado.cl/tvsenado/uso-de-los-registros-audiovisuales-de-las-sesiones/2019-04-23/145409.html
+- **Decisión:** mantener autorización `unknown` y solicitar confirmación específica para retransmitir la señal en vivo mediante una playlist IPTV externa. No extrapolar los términos del archivo audiovisual a la señal lineal.
+
+La prueba A/V positiva de los cinco canales del lote no cambia estas condiciones jurídicas ni su estado de autorización.
