@@ -1420,8 +1420,16 @@ def jwt_expirado_en_url(url, ahora=None):
     except Exception:
         return False
 
-def jwt_necesita_renovacion_en_url(url, margen_segundos=5 * 60 * 60, ahora=None):
-    """True si el JWT vence ahora o dentro del margen preventivo configurado."""
+PLUTO_JWT_REFRESH_MARGIN_SECONDS = 5 * 60
+
+
+def jwt_necesita_renovacion_en_url(url, margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS, ahora=None):
+    """True si el JWT vence ahora o dentro del margen operativo de cinco minutos.
+
+    La auditoría puede avisar con cinco horas de anticipación, pero una URL
+    recién emitida por Pluto no debe rechazarse por tener menos de cinco horas
+    restantes: su sesión normalmente dura alrededor de seis horas.
+    """
     m = re.search(r"(?:[?&])jwt=([^&]+)", url or "", re.I)
     if not m:
         return False
@@ -1535,7 +1543,9 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         if reemplazo is None:
             reemplazo = por_nombre.get(normalizar(nombre))
 
-        if reemplazo is not None and jwt_necesita_renovacion_en_url(reemplazo["url"].strip()):
+        if reemplazo is not None and jwt_necesita_renovacion_en_url(
+            reemplazo["url"].strip(), margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS
+        ):
             reemplazo = None
 
         if reemplazo is None:
