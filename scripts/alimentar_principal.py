@@ -5200,6 +5200,9 @@ def main():
     # Barrera terminal: ninguna reconciliación puede desplazar o eliminar las
     # anclas editoriales protegidas. Recupera únicamente desde la lista previa.
     lineas, anclas_reparadas = restaurar_anclas_editoriales_protegidas(lineas, lineas_iniciales)
+    # Las restauraciones pueden reintroducir bloques de una carpeta cuyo grupo
+    # haya sido fragmentado por la reconciliación; consolidar y ordenar otra vez.
+    lineas = ordenar_categorias_definitivo(lineas)
     lineas, _ = ordenar_zoom_despues_de_west(lineas)
     if any(anclas_reparadas.values()):
         print("[BLINDAJE ANCLAS EDITORIALES] Restauraciones:", anclas_reparadas)
