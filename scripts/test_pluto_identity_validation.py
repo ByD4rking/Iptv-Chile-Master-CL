@@ -163,13 +163,14 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertEqual(result[-1], external_url)
         self.assertEqual(stats["sin_jwt_conservados"], 1)
 
-    def test_jwt_with_less_than_five_hours_is_marked_for_early_refresh(self):
+    def test_fresh_pluto_jwt_is_not_rejected_just_because_it_has_less_than_five_hours(self):
         payload = base64.urlsafe_b64encode(
             json.dumps({"exp": 1000}).encode("utf-8")
         ).decode("ascii").rstrip("=")
         url = f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/master.m3u8?jwt=header.{payload}.signature"
+        # 500 segundos restantes superan el margen operativo de cinco minutos.
+        self.assertFalse(jwt_necesita_renovacion_en_url(url, ahora=500))
         self.assertTrue(jwt_necesita_renovacion_en_url(url, margen_segundos=600, ahora=500))
-        self.assertFalse(jwt_necesita_renovacion_en_url(url, margen_segundos=100, ahora=500))
 
 
     def test_pluto_inventory_reports_jwt_state_and_exact_duplicate_urls(self):
@@ -278,6 +279,57 @@ class PlutoIdentityValidationTests(unittest.TestCase):
             )
         self.assertNotIn(old_url, result)
         self.assertEqual(stats["expirados_eliminados"], 1)
+
+
+
+    def test_catalog_uses_fresh_official_api_sessions_not_published_m3u_urls(self):
+        future_exp = int(__import__("time").time()) + 6 * 60 * 60
+        payload = base64.urlsafe_b64encode(
+            json.dumps({"exp": future_exp}).encode("utf-8")
+        ).decode("ascii").rstrip("=")
+        class FakeClient:
+            def __init__(self, code):
+                self.code = code
+                self.forced = False
+            def ensure_session(self, *, force=False):
+                self.forced = force
+            def get_channels(self):
+                return [{"id": f"{self.code}-channel", "name": f"Canal {self.code}"}]
+            def build_stream_url(self, channel_id):
+                return (
+                    "https://fresh.pluto.test/channel/" + channel_id
+                    + "/master.m3u8?jwt=header." + payload + ".signature"
+                )
+        clients = {}
+        def factory(code):
+            clients[code] = FakeClient(code)
+            return clients[code]
+        with patch("alimentar_principal._crear_cliente_pluto", side_effect=factory):
+            by_id, by_name, by_region, errors, complete = cargar_catalogo_pluto_propio()
+        self.assertTrue(complete)
+        self.assertEqual(errors, 0)
+        self.assertEqual(set(by_id), {"mx-channel", "cl-channel", "es-channel"})
+        self.assertIn("mx-channel", by_region["latam"])
+        self.assertIn("cl-channel", by_region["latam"])
+        self.assertNotIn("es-channel", by_region["latam"])
+        self.assertTrue(all(client.forced for client in clients.values()))
+
+    def test_incomplete_official_api_coverage_never_authorizes_mass_removal(self):
+        class FakeClient:
+            def __init__(self, code):
+                self.code = code
+            def ensure_session(self, *, force=False):
+                return None
+            def get_channels(self):
+                if self.code == "cl":
+                    raise RuntimeError("temporary API outage")
+                return [{"id": f"{self.code}-channel", "name": f"Canal {self.code}"}]
+            def build_stream_url(self, channel_id):
+                return "https://fresh.pluto.test/" + channel_id + ".m3u8?jwt=fresh"
+        with patch("alimentar_principal._crear_cliente_pluto", side_effect=FakeClient):
+            _, _, _, errors, complete = cargar_catalogo_pluto_propio()
+        self.assertEqual(errors, 1)
+        self.assertFalse(complete)
 
 
 
