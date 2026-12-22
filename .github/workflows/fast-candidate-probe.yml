@@ -1,5 +1,5 @@
-name: Generador FAST - lote de pruebas HLS candidatos
-# Candidate inventory refreshed; run the batch on every inventory revision.
+name: Generador FAST - lote de pruebas HLS y decodificación A/V
+# Validate manifest, variants, segments, and short audio/video decode for candidates.
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -24,7 +24,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Probar manifiesto, variante y segmento de cada candidato
+      - name: Instalar FFmpeg para validar audio y video
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Probar manifiesto, variante, segmento y decodificación A/V
         run: python generador-fast/src/probe_candidate.py
       - name: Publicar informe técnico
         if: always()
