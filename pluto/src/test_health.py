@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import health
+
+
+class HLSRegressionConfirmationTests(unittest.TestCase):
+    def _run_audit(self, probe_results):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text(
+                json.dumps({
+                    "cl:channel-1": {
+                        "ok": True,
+                        "consecutive_failures": 0,
+                        "checked_at": 1,
+                    }
+                }),
+                encoding="utf-8",
+            )
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", side_effect=probe_results) as mocked_probe,
+            ):
+                summary = health.audit(
+                    [{
+                        "health_key": "cl:channel-1",
+                        "id": "channel-1",
+                        "name": "Canal de prueba",
+                        "category": "Entretenimiento",
+                        "stream": "https://example.test/master.m3u8",
+                    }],
+                    workers=1,
+                )
+            return summary, mocked_probe.call_count
+
+    def test_transient_failure_recovered_by_confirmation_is_not_a_regression(self):
+        failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+        recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
+        summary, calls = self._run_audit([failed, recovered])
+        self.assertEqual(calls, 2)
+        self.assertEqual(summary["regressions"], 0)
+        self.assertEqual(summary["ok"], 1)
+        self.assertEqual(summary["failed"], 0)
+
+    def test_two_consecutive_failures_remain_a_real_regression(self):
+        failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
+        summary, calls = self._run_audit([failed, failed])
+        self.assertEqual(calls, 2)
+        self.assertEqual(summary["regressions"], 1)
+        self.assertEqual(summary["ok"], 0)
+        self.assertEqual(summary["failed"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
