@@ -1365,6 +1365,7 @@ def cargar_catalogo_pluto_propio(session=None):
                 raise RuntimeError("Pluto devolvió un catálogo vacío o inválido")
 
             incorporados = 0
+            ids_region = set()
             for canal in canales:
                 channel_id = str(canal.get("id") or canal.get("_id") or "").strip()
                 if not channel_id:
@@ -1384,6 +1385,7 @@ def cargar_catalogo_pluto_propio(session=None):
                 # MX/CL forman la cobertura LATAM; ES se incorpora después.
                 por_id.setdefault(channel_id, registro)
                 por_region[region_code].setdefault(channel_id, registro)
+                ids_region.add(channel_id)
                 if region_code in {"mx", "cl"}:
                     por_region["latam"].setdefault(channel_id, registro)
                 if nombre_original:
@@ -1396,6 +1398,8 @@ def cargar_catalogo_pluto_propio(session=None):
             # IDs históricos que ya no aparecen en el catálogo, sin inventar
             # endpoints ni reutilizar tokens vencidos.
             por_region[region_code]["__client__"] = client
+            por_region[region_code]["__ids__"] = ids_region
+            por_region[region_code]["__loaded__"] = True
             regiones_ok.add(region_code)
             print(
                 f"  -> Pluto API {region_code.upper()}: "
@@ -1562,13 +1566,47 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         # omitido del catálogo. En ese caso se construye una URL con la sesión
         # oficial recién emitida y solo se acepta si el probe HLS la valida.
         if reemplazo is None and url_id:
-            regiones_prueba = {
-                "mx": ("mx", "cl"),
-                "cl": ("cl", "mx"),
-                "es": ("es",),
-            }.get(region, ())
+            source_dir = str(BASE / "pluto" / "src")
+            if source_dir not in sys.path:
+                sys.path.insert(0, source_dir)
+            from regions import REGIONS
+            spanish_regions = [
+                code for code, item in REGIONS.items()
+                if str(item.language).lower().startswith("es")
+            ]
+            preferred = [code for code in (region, "mx", "cl", "ar", "co", "pe", "es") if code in spanish_regions]
+            regiones_prueba = list(dict.fromkeys(preferred + sorted(spanish_regions)))
+
             for region_prueba in regiones_prueba:
-                cliente = por_region.get(region_prueba, {}).get("__client__")
+                datos_region = por_region[region_prueba]
+                if "__loaded__" not in datos_region:
+                    try:
+                        cliente = _crear_cliente_pluto(region_prueba)
+                        cliente.ensure_session(force=True)
+                        canales_region = cliente.get_channels()
+                        ids_region = {
+                            str(item.get("id") or item.get("_id") or "").strip()
+                            for item in canales_region
+                        }
+                        ids_region.discard("")
+                        datos_region["__client__"] = cliente
+                        datos_region["__ids__"] = ids_region
+                        datos_region["__loaded__"] = bool(ids_region)
+                        print(
+                            f"  -> Pluto API alternativa {region_prueba.upper()}: "
+                            f"{len(ids_region)} IDs consultados."
+                        )
+                    except Exception as exc:
+                        datos_region["__loaded__"] = False
+                        print(
+                            f"  -> Catálogo alternativo Pluto {region_prueba.upper()} "
+                            f"no disponible: {type(exc).__name__}"
+                        )
+                if datos_region.get("__loaded__") is not True:
+                    continue
+                if url_id not in datos_region.get("__ids__", set()):
+                    continue
+                cliente = datos_region.get("__client__")
                 if cliente is None:
                     continue
                 try:
@@ -1588,6 +1626,7 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
                         f"  -> No se pudo recuperar {nombre} [{url_id}] "
                         f"vía {region_prueba.upper()}: {type(exc).__name__}"
                     )
+
 
         if reemplazo is not None and jwt_necesita_renovacion_en_url(
             reemplazo["url"].strip(), margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS
