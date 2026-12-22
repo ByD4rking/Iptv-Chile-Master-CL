@@ -69,6 +69,36 @@
       "source_url": "https://github.com/ENZO800-ui/OndoTv.apk/blob/main/Killerchannels.json",
       "candidate_class": "community_reference_only",
       "note": "Candidato FAST Brasil hallado en índice comunitario; requiere confirmar endpoint, territorio y autorización con Globo."
+    },
+    {
+      "name": "Señal Colombia",
+      "country": "CO",
+      "url": "https://streaming.rtvc.gov.co/TV_Senal_Colombia_live/smil:live.smil/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://www.rtvcplay.co/en-vivo/senal-colombia",
+      "source_url": "https://www.rtvc.gov.co/noticia/como-conectarte-en-vivo-senal-colombia",
+      "candidate_class": "official_player_endpoint",
+      "note": "Endpoint observado asociado al player oficial RTVC; prueba técnica y de decodificación pendiente en este lote; autorización de redistribución no documentada."
+    },
+    {
+      "name": "Canal Institucional",
+      "country": "CO",
+      "url": "https://streaming.rtvc.gov.co/TV_CanalInstitucional_live/smil:live.smil/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://www.rtvcplay.co/en-vivo/canal-institucional",
+      "source_url": "https://www.rtvc.gov.co/",
+      "candidate_class": "official_player_endpoint",
+      "note": "Endpoint observado asociado al entorno oficial RTVC; autorización de redistribución no documentada."
+    },
+    {
+      "name": "TV Senado Chile",
+      "country": "CL",
+      "url": "https://janus-tv-ply.senado.cl/playlist/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://tv.senado.cl/",
+      "source_url": "https://tv.senado.cl/",
+      "candidate_class": "official_player_endpoint",
+      "note": "Endpoint publicado por el player oficial del Senado; autorización de redistribución no documentada."
     }
   ]
 }
