@@ -5761,8 +5761,8 @@ def restaurar_anclas_editoriales_protegidas(lineas, referencia):
                    if normalizar(categoria_bloque(actual)) == normalizar(categoria)]
         if indices:
             bloques.insert(indices[-1] + 1, bloque)
-        else:
-            raise RuntimeError(f"No se puede restaurar una señal protegida: falta la categoría {categoria}.")
+            return bloque
+        raise RuntimeError(f"No se puede restaurar una señal protegida: falta la categoría {categoria}.")
 
     # Mantener al menos dos señales WEST/Cine Western originales y en su carpeta.
     candidatos_west = []
@@ -5812,10 +5812,10 @@ def restaurar_anclas_editoriales_protegidas(lineas, referencia):
             if cambio:
                 reparados["bob_esponja"] += 1
         else:
-            insertar_en_categoria(original, "España")
+            restaurado = insertar_en_categoria(original, "España")
             # El nombre editorial queda fijado al nombre requerido.
-            prefijo_extinf, separador, _ = bloques[-1][0].partition(",")
-            bloques[-1][0] = prefijo_extinf + separador + nombre_objetivo
+            prefijo_extinf, separador, _ = restaurado[0].partition(",")
+            restaurado[0] = prefijo_extinf + separador + nombre_objetivo
             reparados["bob_esponja"] += 1
 
     salida = list(prefijo)
