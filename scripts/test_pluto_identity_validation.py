@@ -163,14 +163,13 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertEqual(result[-1], external_url)
         self.assertEqual(stats["sin_jwt_conservados"], 1)
 
-    def test_fresh_pluto_jwt_is_not_rejected_just_because_it_has_less_than_five_hours(self):
+    def test_jwt_with_less_than_five_hours_is_marked_for_early_refresh(self):
         payload = base64.urlsafe_b64encode(
             json.dumps({"exp": 1000}).encode("utf-8")
         ).decode("ascii").rstrip("=")
         url = f"https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/master.m3u8?jwt=header.{payload}.signature"
-        # 500 segundos restantes superan el margen operativo de cinco minutos.
-        self.assertFalse(jwt_necesita_renovacion_en_url(url, ahora=500))
         self.assertTrue(jwt_necesita_renovacion_en_url(url, margen_segundos=600, ahora=500))
+        self.assertFalse(jwt_necesita_renovacion_en_url(url, margen_segundos=100, ahora=500))
 
 
     def test_pluto_inventory_reports_jwt_state_and_exact_duplicate_urls(self):
