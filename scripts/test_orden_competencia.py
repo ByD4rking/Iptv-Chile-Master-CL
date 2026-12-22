@@ -12,6 +12,18 @@ def block(name, url, category="Competencia"):
 
 
 class TestOrdenCompetencia(unittest.TestCase):
+    def test_lista_principal_real_ya_cumple_el_orden_fijo(self):
+        from pathlib import Path
+
+        playlist = Path(__file__).resolve().parent.parent / "IPTV-CHILE-MAESTRA_CORREGIDO.m3u"
+        original = playlist.read_text(encoding="utf-8").splitlines()
+        ordenada = ordenar_competencia_editorial(original)
+        self.assertEqual(
+            ordenada,
+            original,
+            "La lista principal real se desordenó: corregirla antes de publicar.",
+        )
+
     def test_aplica_orden_acordado_y_conserva_bloques(self):
         source = [
             "#EXTM3U",
