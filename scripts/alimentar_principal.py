@@ -1470,8 +1470,8 @@ def jwt_necesita_renovacion_en_url(url, margen_segundos=PLUTO_JWT_REFRESH_MARGIN
 def reemplazar_pluto_tercero_por_propio(lineas, session):
     """
     Renueva las URLs Pluto con LATAM > ES > MX.
-    Si un JWT expiró y no existe en ningún catálogo completo, retira ese canal
-    obsoleto. Si alguna fuente falla, conserva los canales sin correspondencia.
+    Los IDs ausentes en un catálogo oficial completo se retiran; los presentes
+    reciben URL recién firmada. Si el catálogo falla, no se elimina nada.
     Todo lo que no sea Pluto se conserva exactamente.
     """
     por_id, por_nombre, por_region, errores_catalogo, catalogo_completo = (
@@ -1480,7 +1480,7 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
     propias = {canal["url"].strip() for canal in por_id.values()}
     salida = []
     reemplazados = 0
-    expirados_eliminados = 0  # compatibilidad del resumen histórico; ya no se eliminan
+    expirados_eliminados = 0
     expirados_sin_reemplazo = 0
     expirados_sin_reemplazo_detalle = []
     conservados_sin_reemplazo = 0
@@ -1544,12 +1544,20 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         country = re.search(r'(?:[?&])country=([A-Za-z]{2})', url, re.I)
         region = country.group(1).lower() if country else ""
 
-        # La prioridad real es LATAM > ES > MX, no el parámetro country
-        # del JWT. Pluto LATAM suele emitir URLs con country=MX incluso para
-        # canales agregados desde Chile o Argentina; consultar primero por
-        # región convertía esas señales a la variante MX y podía degradar la
-        # reproducción respecto de la lista LATAM independiente.
+        # El catálogo oficial completo es la única fuente de verdad.
+        # Si el ID ya no aparece en MX/CL/ES, el canal se retira sin
+        # fallback por nombre ni recuperación histórica fuera del catálogo.
         reemplazo = None
+        id_catalogo = next((cid for cid in ids if cid), "")
+        if catalogo_completo and id_catalogo and id_catalogo not in por_id:
+            expirados_eliminados += 1
+            print(
+                f"  -> Pluto retirado según catálogo oficial: {nombre} "
+                f"[{id_catalogo}, región={region or 'sin país'}]."
+            )
+            i = j
+            continue
+
         for cid in ids:
             reemplazo = por_id.get(cid)
             if reemplazo is not None:
@@ -1559,90 +1567,8 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
                 reemplazo = por_region[region].get(cid)
                 if reemplazo is not None:
                     break
-        if reemplazo is None:
+        if reemplazo is None and not ids:
             reemplazo = por_nombre.get(normalizar(nombre))
-
-        # Un ID histórico puede seguir entregando señal aunque Pluto lo haya
-        # omitido del catálogo. En ese caso se construye una URL con la sesión
-        # oficial recién emitida y solo se acepta si el probe HLS la valida.
-        if reemplazo is None and url_id and any(
-            por_region.get(code, {}).get("__loaded__") is True
-            for code in ("mx", "cl", "es")
-        ):
-            source_dir = str(BASE / "pluto" / "src")
-            if source_dir not in sys.path:
-                sys.path.insert(0, source_dir)
-            from regions import REGIONS
-            spanish_regions = [
-                code for code, item in REGIONS.items()
-                if str(item.language).lower().startswith("es")
-            ]
-            preferred = [code for code in (region, "mx", "cl", "ar", "co", "pe", "es") if code in spanish_regions]
-            regiones_prueba = list(dict.fromkeys(preferred + sorted(spanish_regions)))
-
-            for region_prueba in regiones_prueba:
-                datos_region = por_region.setdefault(region_prueba, {})
-                if "__loaded__" not in datos_region:
-                    try:
-                        cliente = _crear_cliente_pluto(region_prueba)
-                        cliente.ensure_session(force=True)
-                        canales_region = cliente.get_channels()
-                        ids_region = {
-                            str(item.get("id") or item.get("_id") or "").strip()
-                            for item in canales_region
-                        }
-                        ids_region.discard("")
-                        datos_region["__client__"] = cliente
-                        datos_region["__ids__"] = ids_region
-                        datos_region["__loaded__"] = bool(ids_region)
-                        print(
-                            f"  -> Pluto API alternativa {region_prueba.upper()}: "
-                            f"{len(ids_region)} IDs consultados."
-                        )
-                    except Exception as exc:
-                        datos_region["__loaded__"] = False
-                        print(
-                            f"  -> Catálogo alternativo Pluto {region_prueba.upper()} "
-                            f"no disponible: {type(exc).__name__}"
-                        )
-                if datos_region.get("__loaded__") is not True:
-                    continue
-                # Para los tres mercados que originaron la URL antigua se
-                # permite probar el ID directamente aunque ya no figure en el
-                # catálogo. En otros mercados solo se intenta si el catálogo
-                # oficial confirma que el ID está disponible.
-                if (
-                    url_id not in datos_region.get("__ids__", set())
-                    and region_prueba not in {"mx", "cl", "es"}
-                ):
-                    continue
-                cliente = datos_region.get("__client__")
-                if cliente is None:
-                    continue
-                try:
-                    url_candidata = cliente.build_stream_url(url_id)
-                    if jwt_necesita_renovacion_en_url(url_candidata):
-                        continue
-                    resultado_hls = _probar_url_pluto(url_candidata)
-                    if resultado_hls.get("ok") is True:
-                        reemplazo = {"url": url_candidata}
-                        print(
-                            f"  -> Pluto recuperado por ID histórico y HLS validado: "
-                            f"{nombre} [{url_id}] vía {region_prueba.upper()}."
-                        )
-                        break
-                    print(
-                        f"  -> ID histórico no validado por HLS: {nombre} "
-                        f"[{url_id}] vía {region_prueba.upper()} "
-                        f"({resultado_hls.get('message', 'sin detalle')})."
-                    )
-                except Exception as exc:
-                    print(
-                        f"  -> No se pudo recuperar {nombre} [{url_id}] "
-                        f"vía {region_prueba.upper()}: {type(exc).__name__}"
-                    )
-
-
         if reemplazo is not None and jwt_necesita_renovacion_en_url(
             reemplazo["url"].strip(), margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS
         ):
@@ -1676,14 +1602,6 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         reemplazados += 1
         i = j
 
-    if expirados_sin_reemplazo:
-        raise RuntimeError(
-            f"{expirados_sin_reemplazo} canales Pluto tienen JWT vencido y no "
-            "aparecen en los catálogos API completos: "
-            + "; ".join(expirados_sin_reemplazo_detalle[:30])
-            + ". Se conserva la lista anterior y se cancela la actualización; "
-            "no se elimina ningún canal."
-        )
 
     return salida, {
         "reemplazados": reemplazados,
