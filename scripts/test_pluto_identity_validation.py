@@ -223,39 +223,36 @@ class PlutoIdentityValidationTests(unittest.TestCase):
 
 
     def test_latam_catalog_registers_country_alias_for_chile(self):
-        source = "https://example.test/pluto_latam.m3u"
+        future_exp = int(__import__("time").time()) + 6 * 60 * 60
+        payload = base64.urlsafe_b64encode(
+            json.dumps({"exp": future_exp}).encode("utf-8")
+        ).decode("ascii").rstrip("=")
         channel_id = "0123456789abcdef01234567"
-        url = (
-            "https://service.pluto.tv/channel/"
-            f"{channel_id}/master.m3u8?country=CL&jwt=token"
-        )
-        m3u = (
-            "#EXTM3U\n"
-            f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Infantiles",Canal CL\n'
-            f"{url}\n"
-        )
 
-        class Response:
-            def __init__(self, text):
-                self.text = text
+        class FakeClient:
+            def __init__(self, code):
+                self.code = code
+            def ensure_session(self, *, force=False):
+                self.asserted_force = force
+            def get_channels(self):
+                if self.code == "cl":
+                    return [{"id": channel_id, "name": "Canal CL"}]
+                return [{"id": f"{self.code}-other", "name": f"Canal {self.code}"}]
+            def build_stream_url(self, requested_id):
+                return (
+                    "https://fresh.pluto.test/channel/" + requested_id
+                    + "/master.m3u8?jwt=header." + payload + ".signature"
+                )
 
-            def raise_for_status(self):
-                return None
-
-        class Session:
-            def get(self, requested, timeout=30):
-                return Response(m3u)
-
-        with (
-            patch("alimentar_principal.FUENTES_PLUTO_CATALOGO", [source]),
-            patch("alimentar_principal.PLUTO_CATALOGO_MINIMOS", {source: 1}),
-        ):
-            por_id, _, por_region, errors, complete = cargar_catalogo_pluto_propio(Session())
+        with patch("alimentar_principal._crear_cliente_pluto", side_effect=FakeClient):
+            by_id, _, by_region, errors, complete = cargar_catalogo_pluto_propio()
 
         self.assertEqual(errors, 0)
         self.assertTrue(complete)
-        self.assertIn(channel_id, por_id)
-        self.assertIn(channel_id, por_region["cl"])
+        self.assertIn(channel_id, by_id)
+        self.assertIn(channel_id, by_region["cl"])
+        self.assertIn(channel_id, by_region["latam"])
+
 
     def test_expired_chile_jwt_orphan_is_removed_only_with_complete_coverage(self):
         old_url = (
