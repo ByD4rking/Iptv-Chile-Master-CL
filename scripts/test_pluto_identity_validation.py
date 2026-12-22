@@ -254,7 +254,7 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertIn(channel_id, by_region["latam"])
 
 
-    def test_expired_chile_jwt_orphan_is_removed_only_with_complete_coverage(self):
+    def test_expired_chile_jwt_orphan_is_preserved_and_blocks_update(self):
         old_url = (
             "https://service.pluto.tv/channel/"
             "abcdef0123456789abcdef0123/master.m3u8?country=CL&jwt=old"
@@ -269,12 +269,11 @@ class PlutoIdentityValidationTests(unittest.TestCase):
             patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True),
             patch("alimentar_principal.jwt_expirado_en_url", return_value=True),
         ):
-            result, stats = reemplazar_pluto_tercero_por_propio(
-                ["#EXTM3U", extinf, old_url],
-                session=None,
-            )
-        self.assertNotIn(old_url, result)
-        self.assertEqual(stats["expirados_eliminados"], 1)
+            with self.assertRaisesRegex(RuntimeError, "no se elimina ningún canal"):
+                reemplazar_pluto_tercero_por_propio(
+                    ["#EXTM3U", extinf, old_url],
+                    session=None,
+                )
 
 
 
