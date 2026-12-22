@@ -5703,23 +5703,27 @@ def main():
 
 def ordenar_competencia_editorial(lineas):
     """Ordena solo los bloques de Competencia y conserva íntegro cada bloque M3U."""
+    # Orden editorial fijo acordado. Las opciones de cada canal se mantienen
+    # contiguas y los bloques no incluidos se conservan al final sin eliminarse.
     prioridades = (
-        (r"american ninja warrior", 0),
-        (r"robot wars", 1),
-        (r"fear factor", 2),
-        (r"pluto tv\s+competencias", 3),
-        (r"^wipe ?out", 4),
-        (r"survivor mexico", 5),
-        (r"desafio super humanos", 6),
-        (r"american gladiators", 7),
-        (r"shark tank mexico", 8),
-        (r"minuto para ganar", 9),
-        (r"escape perfecto", 10),
-        (r"monster jam", 11),
-        (r"wwe nxt", 12),
-        (r"dog el cazarrecompensas", 13),
-        (r"masterchef", 14),
-        (r"hell'?s? kitchen", 15),
+        (r"^american ninja warrior", 0),
+        (r"^pluto tv\s+competencias", 1),
+        (r"^wipe ?out", 2),
+        (r"^robot wars", 3),
+        (r"^fear factor", 4),
+        (r"^survivor mexico", 5),
+        (r"^desafio super humanos", 6),
+        (r"^(?:sony one )?shark tank mexico", 7),
+        (r"^minuto para ganar", 8),
+        (r"^(?:sony one )?escape perfecto", 9),
+        (r"^monster jam", 10),
+        (r"^(?:cw presents )?wwe(?: nxt)?", 11),
+        (r"^dog el cazarrecompensas", 12),
+        (r"^hell'?s? kitchen", 13),
+        (r"^masterchef mexico", 14),
+        (r"^masterchef colombia", 15),
+        (r"^masterchef argentina", 16),
+        (r"^american gladiators", 17),
     )
     bloques, prefijo, actual = [], [], None
     for linea in lineas:
