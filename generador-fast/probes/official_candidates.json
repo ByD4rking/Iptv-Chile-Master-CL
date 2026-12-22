@@ -99,6 +99,36 @@
       "source_url": "https://tv.senado.cl/",
       "candidate_class": "official_player_endpoint",
       "note": "Endpoint publicado por el player oficial del Senado; autorización de redistribución no documentada."
+    },
+    {
+      "name": "TVR Chile (redirector)",
+      "country": "CL",
+      "url": "https://redirector.dps.live/hls/tvr/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://www.tvr.cl/senal-vivo",
+      "source_url": "https://github.com/Alplox/json-teles/blob/main/channels.json",
+      "candidate_class": "community_reference_only",
+      "note": "La web oficial de TVR confirma señal online en vivo 14.1 HD; esta URL HLS proviene de un índice comunitario, no del titular. Prueba técnica exploratoria únicamente; no acredita titularidad del endpoint ni autorización de redistribución."
+    },
+    {
+      "name": "TVR Chile (servidor Chile)",
+      "country": "CL",
+      "url": "https://unlimited1-cl-isp.dps.live/tvr/tvr.smil/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://www.tvr.cl/senal-vivo",
+      "source_url": "https://github.com/Alplox/json-teles/blob/main/channels.json",
+      "candidate_class": "community_reference_only",
+      "note": "La web oficial de TVR confirma señal online en vivo 14.1 HD; esta URL HLS proviene de un índice comunitario, no del titular. Prueba técnica exploratoria únicamente; no acredita titularidad del endpoint ni autorización de redistribución."
+    },
+    {
+      "name": "TVR Chile (servidor alternativo)",
+      "country": "CL",
+      "url": "https://unlimited1-us.dps.live/tvr/tvr.smil/playlist.m3u8",
+      "authorization": "unknown",
+      "official_player": "https://www.tvr.cl/senal-vivo",
+      "source_url": "https://github.com/Alplox/json-teles/blob/main/channels.json",
+      "candidate_class": "community_reference_only",
+      "note": "La web oficial de TVR confirma señal online en vivo 14.1 HD; esta URL HLS proviene de un índice comunitario, no del titular. Prueba técnica exploratoria únicamente; no acredita titularidad del endpoint ni autorización de redistribución."
     }
   ]
 }
