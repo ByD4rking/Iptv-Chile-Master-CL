@@ -23,13 +23,13 @@ def media_decode_probe(url: str) -> dict:
             return {"status": "failed", "detail": "missing_audio_or_video_track", "tracks": types}
         d = subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-rw_timeout", "15000000",
-             "-i", url, "-t", "5", "-map", "0:v:0", "-map", "0:a:0",
+             "-i", url, "-t", "30", "-map", "0:v:0", "-map", "0:a:0",
              "-f", "null", "-"],
-            capture_output=True, text=True, timeout=35
+            capture_output=True, text=True, timeout=65
         )
         if d.returncode:
             return {"status": "failed", "detail": (d.stderr or "decode_failed")[-700:], "tracks": types}
-        return {"status": "passed", "detail": "audio_video_tracks_decoded_5s", "tracks": types}
+        return {"status": "passed", "detail": "audio_video_tracks_decoded_30s", "tracks": types}
     except subprocess.TimeoutExpired:
         return {"status": "failed", "detail": "media_probe_timeout"}
     except Exception as exc:
