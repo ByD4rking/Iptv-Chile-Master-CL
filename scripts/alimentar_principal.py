@@ -1581,7 +1581,7 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             regiones_prueba = list(dict.fromkeys(preferred + sorted(spanish_regions)))
 
             for region_prueba in regiones_prueba:
-                datos_region = por_region[region_prueba]
+                datos_region = por_region.setdefault(region_prueba, {})
                 if "__loaded__" not in datos_region:
                     try:
                         cliente = _crear_cliente_pluto(region_prueba)
