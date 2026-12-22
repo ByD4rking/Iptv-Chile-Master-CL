@@ -317,8 +317,6 @@ def main():
     # Solo se mueven bloques completos entre carpetas; el orden interno, URLs,
     # logos y metadatos de cada categoría se conservan.
     ordered_lines = ordenar_categorias_definitivo(ordered_lines)
-    # Barrera terminal: ninguna reconciliación puede alterar el orden de Competencia.
-    ordered_lines = alimentador.ordenar_competencia_editorial(ordered_lines)
     validar_orden_categorias(ordered_lines)
     validar_prioridad_history_documentales(ordered_lines)
     print("[ORQUESTADOR] Barrera terminal de orden global: validada tras los ajustes editoriales.")
@@ -342,6 +340,10 @@ def main():
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
+
+    # Última transformación de canales antes de escribir: el orden de Competencia
+    # queda fijado después de reconciliaciones, categorías y blindaje de logos.
+    ordered_lines = alimentador.ordenar_competencia_editorial(ordered_lines)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")
