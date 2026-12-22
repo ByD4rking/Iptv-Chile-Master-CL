@@ -1607,7 +1607,14 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
                         )
                 if datos_region.get("__loaded__") is not True:
                     continue
-                if url_id not in datos_region.get("__ids__", set()):
+                # Para los tres mercados que originaron la URL antigua se
+                # permite probar el ID directamente aunque ya no figure en el
+                # catálogo. En otros mercados solo se intenta si el catálogo
+                # oficial confirma que el ID está disponible.
+                if (
+                    url_id not in datos_region.get("__ids__", set())
+                    and region_prueba not in {"mx", "cl", "es"}
+                ):
                     continue
                 cliente = datos_region.get("__client__")
                 if cliente is None:
