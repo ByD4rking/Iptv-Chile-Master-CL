@@ -327,6 +327,47 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertFalse(complete)
 
 
+    def test_missing_catalog_id_is_recovered_only_after_fresh_hls_probe(self):
+        channel_id = "abcdef0123456789abcdef0123"
+        future_exp = int(__import__("time").time()) + 6 * 60 * 60
+        payload = base64.urlsafe_b64encode(
+            json.dumps({"exp": future_exp}).encode("utf-8")
+        ).decode("ascii").rstrip("=")
+        fresh_url = (
+            "https://fresh.pluto.test/channel/" + channel_id
+            + "/master.m3u8?jwt=header." + payload + ".signature"
+        )
+        old_url = (
+            "https://service.pluto.test/channel/" + channel_id
+            + "/master.m3u8?country=MX&jwt=expired"
+        )
+        class FakeClient:
+            def build_stream_url(self, requested_id):
+                self.requested_id = requested_id
+                return fresh_url
+        client = FakeClient()
+        catalog = (
+            {}, {}, {"mx": {"__client__": client}, "cl": {}, "es": {}}, 0, True
+        )
+        with (
+            patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog),
+            patch("alimentar_principal._probar_url_pluto", return_value={"ok": True}),
+            patch("alimentar_principal.jwt_expirado_en_url", side_effect=lambda url: "jwt=expired" in url),
+        ):
+            result, stats = reemplazar_pluto_tercero_por_propio(
+                [
+                    "#EXTM3U",
+                    '#EXTINF:-1 tvg-id="old.alias" group-title="Infantiles",Canal recuperable',
+                    old_url,
+                ],
+                session=None,
+            )
+        self.assertEqual(client.requested_id, channel_id)
+        self.assertEqual(result[-1], fresh_url)
+        self.assertEqual(stats["reemplazados"], 1)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
