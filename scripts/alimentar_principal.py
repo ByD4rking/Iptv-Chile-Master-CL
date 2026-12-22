@@ -1331,6 +1331,15 @@ def _crear_cliente_pluto(region_code):
     return PlutoClient(get_region(region_code))
 
 
+def _probar_url_pluto(url):
+    """Comprueba una URL HLS recién firmada antes de recuperar un ID ausente."""
+    source_dir = str(BASE / "pluto" / "src")
+    if source_dir not in sys.path:
+        sys.path.insert(0, source_dir)
+    from health import probe
+    return probe(url)
+
+
 def cargar_catalogo_pluto_propio(session=None):
     """Obtiene catálogos y URLs recién firmadas desde la API oficial de Pluto.
 
@@ -1383,6 +1392,10 @@ def cargar_catalogo_pluto_propio(session=None):
 
             if incorporados <= 0:
                 raise RuntimeError("El catálogo no contenía canales con ID válido")
+            # Mantener el cliente con su sesión recién emitida permite probar
+            # IDs históricos que ya no aparecen en el catálogo, sin inventar
+            # endpoints ni reutilizar tokens vencidos.
+            por_region[region_code]["__client__"] = client
             regiones_ok.add(region_code)
             print(
                 f"  -> Pluto API {region_code.upper()}: "
@@ -1544,6 +1557,37 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
                     break
         if reemplazo is None:
             reemplazo = por_nombre.get(normalizar(nombre))
+
+        # Un ID histórico puede seguir entregando señal aunque Pluto lo haya
+        # omitido del catálogo. En ese caso se construye una URL con la sesión
+        # oficial recién emitida y solo se acepta si el probe HLS la valida.
+        if reemplazo is None and url_id:
+            regiones_prueba = {
+                "mx": ("mx", "cl"),
+                "cl": ("cl", "mx"),
+                "es": ("es",),
+            }.get(region, ())
+            for region_prueba in regiones_prueba:
+                cliente = por_region.get(region_prueba, {}).get("__client__")
+                if cliente is None:
+                    continue
+                try:
+                    url_candidata = cliente.build_stream_url(url_id)
+                    if jwt_necesita_renovacion_en_url(url_candidata):
+                        continue
+                    resultado_hls = _probar_url_pluto(url_candidata)
+                    if resultado_hls.get("ok") is True:
+                        reemplazo = {"url": url_candidata}
+                        print(
+                            f"  -> Pluto recuperado por ID histórico y HLS validado: "
+                            f"{nombre} [{url_id}] vía {region_prueba.upper()}."
+                        )
+                        break
+                except Exception as exc:
+                    print(
+                        f"  -> No se pudo recuperar {nombre} [{url_id}] "
+                        f"vía {region_prueba.upper()}: {type(exc).__name__}"
+                    )
 
         if reemplazo is not None and jwt_necesita_renovacion_en_url(
             reemplazo["url"].strip(), margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS
