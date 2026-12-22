@@ -10,7 +10,7 @@ import health
 
 
 class HLSRegressionConfirmationTests(unittest.TestCase):
-    def _run_audit(self, probe_results):
+    def _run_audit(self, probe_results, *, previous_ok=True, consecutive_failures=0):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / "health"
@@ -19,8 +19,8 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
             history.write_text(
                 json.dumps({
                     "cl:channel-1": {
-                        "ok": True,
-                        "consecutive_failures": 0,
+                        "ok": previous_ok,
+                        "consecutive_failures": consecutive_failures,
                         "checked_at": 1,
                     }
                 }),
@@ -58,6 +58,18 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
         self.assertEqual(calls, 2)
         self.assertEqual(summary["regressions"], 1)
         self.assertEqual(summary["ok"], 0)
+        self.assertEqual(summary["failed"], 1)
+
+    def test_existing_failure_is_not_recounted_as_a_new_failure(self):
+        failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
+        summary, calls = self._run_audit(
+            [failed],
+            previous_ok=False,
+            consecutive_failures=1,
+        )
+        self.assertEqual(calls, 1)
+        self.assertEqual(summary["regressions"], 0)
+        self.assertEqual(summary["new_failures"], 0)
         self.assertEqual(summary["failed"], 1)
 
 
