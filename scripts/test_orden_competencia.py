@@ -70,6 +70,11 @@ class TestOrdenCompetencia(unittest.TestCase):
         self.assertEqual(names, expected)
         self.assertIn("url-other", result)
         self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 22)
+        # Los bloques ajenos a Competencia conservan su posición relativa y contenido.
+        other_block = block("Canal ajeno", "url-other", "Noticias")
+        self.assertEqual(result[result.index(other_block[0]):result.index(other_block[0]) + len(other_block)], other_block)
+        # La operación es idempotente: una segunda pasada no vuelve a mover nada.
+        self.assertEqual(ordenar_competencia_editorial(result), result)
         for url in ("url-anw", "url-ptc", "url-w3", "url-rw1", "url-rw2",
                     "url-ff1", "url-ff2", "url-sm", "url-dsh", "url-st",
                     "url-mpg", "url-ep", "url-mj1", "url-mj3", "url-wwe",
