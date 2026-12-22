@@ -5748,7 +5748,7 @@ def ordenar_competencia_editorial(lineas):
         prioridad = next((orden for patron, orden in prioridades if re.search(patron, nombre, re.I)), 100)
         # Dentro de cada canal, primero la señal base y luego las opciones
         # numeradas en orden ascendente, aunque la fuente las entregue mezcladas.
-        opcion = re.search(r"\\b(?:opcion|option)\\s*(\\d+)\\b", nombre, re.I)
+        opcion = re.search(r"\b(?:opcion|option)\s*(\d+)\b", nombre, re.I)
         orden_opcion = int(opcion.group(1)) if opcion else 0
         posiciones.append(indice)
         competencia.append((prioridad, orden_opcion, indice, bloque))
