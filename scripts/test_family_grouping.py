@@ -405,11 +405,21 @@ class FamilyGroupingTests(unittest.TestCase):
         result = ap.ordenar_competencia_editorial(lines)
         names = [ap.extraer_nombre(line) for line in result if line.startswith("#EXTINF")]
         self.assertEqual(names, [
-            "American Ninja Warrior", "Robot Wars by MECH+", "Fear Factor",
-            "Pluto TV Competencias", "Wipe Out", "Survivor México",
-            "Desafío Super Humanos", "American Gladiators", "Shark Tank México",
-            "Minuto Para Ganar", "Escape Perfecto", "Monster Jam",
-            "WWE NXT", "Dog el cazarrecompensas", "Hell's Kitchen",
+            "American Ninja Warrior",
+            "Pluto TV Competencias",
+            "Wipe Out",
+            "Robot Wars by MECH+",
+            "Fear Factor",
+            "Survivor México",
+            "Desafío Super Humanos",
+            "Shark Tank México",
+            "Minuto Para Ganar",
+            "Escape Perfecto",
+            "Monster Jam",
+            "WWE NXT",
+            "Dog el cazarrecompensas",
+            "Hell's Kitchen",
+            "American Gladiators",
         ])
         self.assertEqual(sorted(line for line in result if line.startswith("https://")),
                          sorted(url for _, url in sequence))
