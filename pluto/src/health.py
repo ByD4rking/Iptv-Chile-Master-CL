@@ -461,12 +461,13 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                 str(ch.get("health_key") or ch.get("id") or ch.get("name") or ""),
                 str(ch.get("name") or ""),
                 str(ch.get("category") or ""),
+                str(ch.get("stream") or ""),
             )
             for ch in channels
             if ch.get("stream")
         }
         for future in as_completed(futures):
-            key, channel_name, category = futures[future]
+            key, channel_name, category, stream_url = futures[future]
             result = future.result()
             previous = old.get(key, {})
             if previous.get("ok") is True and not result.get("ok"):
@@ -475,16 +476,7 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                 # solo ese canal reduce falsos positivos por 429/5xx/timeouts
                 # transitorios, sin relajar el guard: dos fallos consecutivos
                 # siguen contando como regresión real.
-                confirmation = probe(
-                    next(
-                        (
-                            str(channel.get("stream") or "")
-                            for channel in channels
-                            if str(channel.get("health_key") or channel.get("id") or channel.get("name") or "") == key
-                        ),
-                        "",
-                    )
-                )
+                confirmation = probe(stream_url)
                 if confirmation.get("ok") is True:
                     result = {
                         **confirmation,
