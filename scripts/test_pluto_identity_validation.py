@@ -368,6 +368,62 @@ class PlutoIdentityValidationTests(unittest.TestCase):
 
 
 
+    def test_missing_id_searches_other_spanish_markets_before_blocking(self):
+        channel_id = "1234567890abcdef12345678"
+        future_exp = int(__import__("time").time()) + 6 * 60 * 60
+        payload = base64.urlsafe_b64encode(
+            json.dumps({"exp": future_exp}).encode("utf-8")
+        ).decode("ascii").rstrip("=")
+        fresh_url = (
+            "https://fresh.pluto.test/channel/" + channel_id
+            + "/master.m3u8?jwt=header." + payload + ".signature"
+        )
+        old_url = (
+            "https://service.pluto.test/channel/" + channel_id
+            + "/master.m3u8?country=MX&jwt=expired"
+        )
+        class CoreClient:
+            def build_stream_url(self, requested_id):
+                return "https://unused.test/" + requested_id + ".m3u8"
+        class ArgentinaClient:
+            def ensure_session(self, *, force=False):
+                self.forced = force
+            def get_channels(self):
+                return [{"id": channel_id, "name": "Canal recuperable AR"}]
+            def build_stream_url(self, requested_id):
+                return fresh_url
+        core = {"__client__": CoreClient(), "__ids__": set(), "__loaded__": True}
+        catalog = (
+            {}, {},
+            {"mx": dict(core), "cl": dict(core), "es": dict(core)},
+            0, True,
+        )
+        def client_factory(code):
+            if code == "ar":
+                return ArgentinaClient()
+            raise AssertionError(f"Región inesperada consultada antes de AR: {code}")
+        with (
+            patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog),
+            patch("alimentar_principal._crear_cliente_pluto", side_effect=client_factory),
+            patch(
+                "alimentar_principal._probar_url_pluto",
+                side_effect=[{"ok": False, "message": "HTTP 404"}, {"ok": False, "message": "HTTP 404"}, {"ok": True, "message": "HLS OK"}],
+            ),
+            patch("alimentar_principal.jwt_expirado_en_url", side_effect=lambda url: "jwt=expired" in url),
+        ):
+            result, stats = reemplazar_pluto_tercero_por_propio(
+                [
+                    "#EXTM3U",
+                    '#EXTINF:-1 tvg-id="historical.alias" group-title="Infantiles",Canal recuperable AR',
+                    old_url,
+                ],
+                session=None,
+            )
+        self.assertEqual(result[-1], fresh_url)
+        self.assertEqual(stats["reemplazados"], 1)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
