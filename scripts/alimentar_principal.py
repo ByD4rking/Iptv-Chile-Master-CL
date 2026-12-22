@@ -1420,7 +1420,7 @@ def jwt_expirado_en_url(url, ahora=None):
     except Exception:
         return False
 
-PLUTO_JWT_REFRESH_MARGIN_SECONDS = 5 * 60
+PLUTO_JWT_REFRESH_MARGIN_SECONDS = 5 * 60 * 60
 
 
 def jwt_necesita_renovacion_en_url(url, margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS, ahora=None):
