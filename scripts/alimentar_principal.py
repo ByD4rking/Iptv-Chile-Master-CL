@@ -1548,12 +1548,13 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         # Si el ID ya no aparece en MX/CL/ES, el canal se retira sin
         # fallback por nombre ni recuperación histórica fuera del catálogo.
         reemplazo = None
-        id_catalogo = next((cid for cid in ids if cid), "")
-        if catalogo_completo and id_catalogo and id_catalogo not in por_id:
+        id_catalogo = next((cid for cid in ids if cid in por_id), "")
+        region_cubierta = region in {"mx", "cl", "es"}
+        if catalogo_completo and region_cubierta and ids and not id_catalogo:
             expirados_eliminados += 1
             print(
                 f"  -> Pluto retirado según catálogo oficial: {nombre} "
-                f"[{id_catalogo}, región={region or 'sin país'}]."
+                f"[{ids[0]}, región={region}]."
             )
             i = j
             continue
