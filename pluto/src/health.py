@@ -469,11 +469,31 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
             key, channel_name, category = futures[future]
             result = future.result()
             previous = old.get(key, {})
-            if previous:
-                if previous.get("ok") is True and not result["ok"]:
+            if previous.get("ok") is True and not result.get("ok"):
+                # Una única respuesta fallida no debe convertir una señal
+                # saludable en regresión de publicación. Confirmar de nuevo
+                # solo ese canal reduce falsos positivos por 429/5xx/timeouts
+                # transitorios, sin relajar el guard: dos fallos consecutivos
+                # siguen contando como regresión real.
+                confirmation = probe(
+                    next(
+                        (
+                            str(channel.get("stream") or "")
+                            for channel in channels
+                            if str(channel.get("health_key") or channel.get("id") or channel.get("name") or "") == key
+                        ),
+                        "",
+                    )
+                )
+                if confirmation.get("ok") is True:
+                    result = {
+                        **confirmation,
+                        "message": "HLS recuperado en comprobación confirmatoria",
+                    }
+                else:
                     regressions += 1
-                elif previous.get("ok") is False and result["ok"]:
-                    recoveries += 1
+            elif previous.get("ok") is False and result.get("ok"):
+                recoveries += 1
             elif old and not result["ok"]:
                 new_failures += 1
             failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
