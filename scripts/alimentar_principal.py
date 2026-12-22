@@ -1631,6 +1631,11 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
                             f"{nombre} [{url_id}] vía {region_prueba.upper()}."
                         )
                         break
+                    print(
+                        f"  -> ID histórico no validado por HLS: {nombre} "
+                        f"[{url_id}] vía {region_prueba.upper()} "
+                        f"({resultado_hls.get('message', 'sin detalle')})."
+                    )
                 except Exception as exc:
                     print(
                         f"  -> No se pudo recuperar {nombre} [{url_id}] "
