@@ -274,7 +274,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             [*ap.FUENTES_PLUTO_REGIONALES[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO_REGIONALES[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
         )
 
-    def test_pluto_refresh_uses_fresh_api_urls_and_never_deletes_existing_channels(self):
+    def test_pluto_refresh_matches_official_catalog_and_removes_confirmed_retirements(self):
         def token_url(channel_id, exp, country="MX"):
             payload = base64.urlsafe_b64encode(
                 json.dumps({"exp": exp}).encode("utf-8")
@@ -341,28 +341,34 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
         self.assertIn(fresh[mx_id]["url"], joined)
         self.assertIn(fresh[internal_id]["url"], joined)
         self.assertIn("Canal Brasil", joined)
-        self.assertIn("Canal temporal aún vigente", joined)
+        self.assertNotIn("Canal temporal aún vigente", joined)
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
         self.assertIn("https://example.com/live.m3u8", joined)
         self.assertNotIn(token_url(latam_id, 1, "CL"), joined)
 
-        # Un huérfano expirado en una región cubierta bloquea la actualización,
-        # pero jamás se elimina silenciosamente de la lista.
+        # Un ID ausente del catálogo completo se elimina, aunque su JWT siga vigente.
         orphan_lines = lines + [
-            f'#EXTINF:-1 tvg-id="{orphan_id}" group-title="Pluto",Canal huérfano',
-            token_url(orphan_id, 1, "MX"),
+            f'#EXTINF:-1 tvg-id="{orphan_id}" group-title="Pluto",Canal retirado',
+            token_url(orphan_id, now + 6 * 60 * 60, "MX"),
         ]
         with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog):
-            with self.assertRaisesRegex(RuntimeError, "no se elimina ningún canal"):
-                ap.reemplazar_pluto_tercero_por_propio(orphan_lines, session=None)
+            removed, removed_stats = ap.reemplazar_pluto_tercero_por_propio(
+                orphan_lines, session=None
+            )
+        removed_text = "\\n".join(removed)
+        self.assertNotIn("Canal retirado", removed_text)
+        self.assertNotIn("Canal temporal aún vigente", removed_text)
+        self.assertEqual(removed_stats["eliminados_sin_reemplazo"], 2)
 
-        # Si la cobertura API está incompleta, se conserva incluso el JWT vencido.
+        # Si la cobertura API está incompleta, no se elimina ningún canal.
         partial_catalog = (*catalog[:4], False)
         with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=partial_catalog):
             partial, partial_stats = ap.reemplazar_pluto_tercero_por_propio(
                 orphan_lines, session=None
             )
         self.assertFalse(partial_stats["catalogo_completo"])
-        self.assertIn("Canal huérfano", "\n".join(partial))
+        self.assertIn("Canal retirado", "\\n".join(partial))
+        self.assertIn("Canal temporal aún vigente", "\\n".join(partial))
 
 
     def test_god_only_references_existing_regional_pluto_outputs(self):
