@@ -1565,7 +1565,10 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         # Un ID histórico puede seguir entregando señal aunque Pluto lo haya
         # omitido del catálogo. En ese caso se construye una URL con la sesión
         # oficial recién emitida y solo se acepta si el probe HLS la valida.
-        if reemplazo is None and url_id:
+        if reemplazo is None and url_id and any(
+            por_region.get(code, {}).get("__loaded__") is True
+            for code in ("mx", "cl", "es")
+        ):
             source_dir = str(BASE / "pluto" / "src")
             if source_dir not in sys.path:
                 sys.path.insert(0, source_dir)
