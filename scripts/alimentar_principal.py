@@ -6,7 +6,11 @@ import time
 import unicodedata
 import requests
 from collections import defaultdict
-from sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
+# Soportar ejecución como paquete en CI y como script directo.
+try:
+    from .sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
+except ImportError:
+    from sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
 try:
     from scripts.validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
 except ImportError:
