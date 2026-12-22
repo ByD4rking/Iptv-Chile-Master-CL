@@ -347,7 +347,7 @@ class PlutoIdentityValidationTests(unittest.TestCase):
                 return fresh_url
         client = FakeClient()
         catalog = (
-            {}, {}, {"mx": {"__client__": client}, "cl": {}, "es": {}}, 0, True
+            {}, {}, {"mx": {"__client__": client, "__ids__": {channel_id}, "__loaded__": True}, "cl": {}, "es": {}}, 0, True
         )
         with (
             patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog),
