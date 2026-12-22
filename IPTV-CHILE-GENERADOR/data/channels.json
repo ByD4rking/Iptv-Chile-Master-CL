@@ -455,13 +455,6 @@
         "priority": 90,
         "match": "catalogo",
         "channel_key": "cl:945df91a0df765e447b6"
-      },
-      {
-        "url": "https://trun.suyaitv.cl/memfs/d0835165-7fb4-4982-8336-84a7f4522908.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
-        "channel_key": "cl:945df91a0df765e447b6"
       }
     ]
   },
@@ -1180,7 +1173,8 @@
     "group": "General",
     "logo": "https://cdn.m3u.cl/logo/1706_Central_TV.png",
     "aliases": [
-      "Central TV (1080p)"
+      "Central TV (1080p)",
+      "Central TV (720p)"
     ],
     "channel_key": "cl:c06b052f1896618f5a7a",
     "sources": [
@@ -2020,8 +2014,7 @@
     "group": "General",
     "logo": "https://i.imgur.com/4exfvPt.png",
     "aliases": [
-      "Polar TV (1080p)",
-      "Polar TV (Chile) (1080p)"
+      "Polar TV (1080p)"
     ],
     "channel_key": "cl:ee16adbdb74c13b831b4",
     "sources": [
@@ -2797,7 +2790,8 @@
     "group": "Movies;Series",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Star_Channel_2020.svg/960px-Star_Channel_2020.svg.png",
     "aliases": [
-      "Star Channel (1080p)"
+      "Star Channel (1080p)",
+      "Star Channel (720p)"
     ],
     "channel_key": "cl:bea93a95594a82be43be",
     "sources": [
@@ -4102,14 +4096,16 @@
     "group": "Sports",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/DirecTV_Sports_Latin_America_%282018%29.png/960px-DirecTV_Sports_Latin_America_%282018%29.png",
     "aliases": [
-      "DSports [Opc. 1]",
+      "DSports",
       "DSports [Opc. 2]",
       "DSports [Opc. 3]",
       "DSports [Opc. 4]",
       "DSports [Opc. 5]",
       "DSports +",
       "DSports +  [Opc.2]",
-      "DSports",
+      "DSports +  [Opc.3]",
+      "DSports +  [Opc.4]",
+      "DSports +  [Opc.5]",
       "DSports [Opción 2]",
       "DSports [Opción 3]",
       "DSports [Opción 4]",
@@ -4212,6 +4208,27 @@
         "source": "CATALOGO",
         "priority": 100,
         "match": "catalogo",
+        "channel_key": "cl:d1febdf0ef75af9e42f5"
+      },
+      {
+        "url": "http://190.108.93.156:1234/play/a1p3/index.m3u8",
+        "source": "JMIGUE-IPTVSV",
+        "priority": 65,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:d1febdf0ef75af9e42f5"
+      },
+      {
+        "url": "http://190.117.20.35:8000/play/a0hx/index.m3u8",
+        "source": "JMIGUE-IPTVSV",
+        "priority": 65,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:d1febdf0ef75af9e42f5"
+      },
+      {
+        "url": "http://190.117.20.37:8000/play/a0hx/index.m3u8",
+        "source": "JMIGUE-IPTVSV",
+        "priority": 65,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:d1febdf0ef75af9e42f5"
       }
     ]
@@ -4692,13 +4709,6 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:55a3f16404afea8da664"
-      },
-      {
-        "url": "https://v2.tustreaming.cl/radioamericatv/index.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
-        "channel_key": "cl:55a3f16404afea8da664"
       }
     ]
   },
@@ -4744,8 +4754,7 @@
     "group": "Undefined",
     "logo": "https://i.imgur.com/qU3E0kX.png",
     "aliases": [
-      "Radio Ritmo FM (1080p)",
-      "Radio Ritmo FM (360p)"
+      "Radio Ritmo FM (1080p)"
     ],
     "channel_key": "cl:7b5e31985b8d851101b4",
     "sources": [
@@ -5122,7 +5131,8 @@
     "group": "Undefined",
     "logo": "https://i.imgur.com/ZJNSpfZ.png",
     "aliases": [
-      "UTV (1080p)"
+      "UTV (1080p)",
+      "UTV (720p)"
     ],
     "channel_key": "cl:edf812335af3f37e3cbd",
     "sources": [
@@ -5241,13 +5251,6 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
-        "channel_key": "cl:807c57a519855c5ed5a5"
-      },
-      {
-        "url": "https://unlimited6-cl.dps.live/vtv/vtv.smil/playlist.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
         "channel_key": "cl:807c57a519855c5ed5a5"
       }
     ]
