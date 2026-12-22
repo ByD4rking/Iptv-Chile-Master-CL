@@ -1463,7 +1463,8 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
     propias = {canal["url"].strip() for canal in por_id.values()}
     salida = []
     reemplazados = 0
-    expirados_eliminados = 0
+    expirados_eliminados = 0  # compatibilidad del resumen histórico; ya no se eliminan
+    expirados_sin_reemplazo = 0
     conservados_sin_reemplazo = 0
     ya_propios = 0
     sin_jwt_conservados = 0
@@ -1557,9 +1558,12 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
                 and region in por_region
                 and jwt_expirado_en_url(url)
             ):
-                expirados_eliminados += 1
-                i = j
-                continue
+                # La cobertura completa confirma que el canal no aparece en
+                # el catálogo actual, pero no autoriza borrar una entrada de
+                # la maestra. Se conserva y se bloquea toda la actualización
+                # para revisión explícita, respetando la regla de no perder
+                # canales existentes.
+                expirados_sin_reemplazo += 1
             conservados_sin_reemplazo += 1
             salida.extend(bloque)
             i = j
@@ -1569,6 +1573,13 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         salida.append(reemplazo["url"].strip())
         reemplazados += 1
         i = j
+
+    if expirados_sin_reemplazo:
+        raise RuntimeError(
+            f"{expirados_sin_reemplazo} canales Pluto tienen JWT vencido y no "
+            "aparecen en los catálogos API completos. Se conserva la lista "
+            "anterior y se cancela la actualización; no se elimina ningún canal."
+        )
 
     return salida, {
         "reemplazados": reemplazados,
