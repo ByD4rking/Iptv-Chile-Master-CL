@@ -486,7 +486,7 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                     regressions += 1
             elif previous.get("ok") is False and result.get("ok"):
                 recoveries += 1
-            elif old and not result["ok"]:
+            elif not previous and old and not result["ok"]:
                 new_failures += 1
             failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
             if result["ok"]:
