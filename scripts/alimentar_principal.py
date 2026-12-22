@@ -5196,6 +5196,14 @@ def main():
     lineas = ordenar_categorias_definitivo(lineas)
 
     lineas = ordenar_competencia_editorial(lineas)
+
+    # Barrera terminal: ninguna reconciliación puede desplazar o eliminar las
+    # anclas editoriales protegidas. Recupera únicamente desde la lista previa.
+    lineas, anclas_reparadas = restaurar_anclas_editoriales_protegidas(lineas, lineas_iniciales)
+    lineas, _ = ordenar_zoom_despues_de_west(lineas)
+    if any(anclas_reparadas.values()):
+        print("[BLINDAJE ANCLAS EDITORIALES] Restauraciones:", anclas_reparadas)
+
     texto_final = "\n".join(lineas)
     errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
     if errores_estructura:
@@ -5703,6 +5711,117 @@ def main():
     print("  - CHILE de fuentes normales -> CHILE.")
     print("  - LATAM.m3u NO crea carpeta LATAM: sus canales se redistribuyen por país/temática; los no clasificables se omiten.")
     print("=" * 72)
+
+
+def restaurar_anclas_editoriales_protegidas(lineas, referencia):
+    """Restaura WEST/Cine Western y las dos señales Bob Esponja España.
+
+    Usa la lista previa como fuente de recuperación, conserva los bloques M3U
+    completos y repara la categoría si una sincronización movió una señal.
+    No inventa URLs ni crea canales si no existe un bloque de referencia.
+    """
+    def separar(datos):
+        prefijo, bloques, actual = [], [], None
+        for linea in datos:
+            if linea.startswith("#EXTINF"):
+                if actual is not None:
+                    bloques.append(actual)
+                actual = [linea]
+            elif actual is None:
+                prefijo.append(linea)
+            else:
+                actual.append(linea)
+        if actual is not None:
+            bloques.append(actual)
+        return prefijo, bloques
+
+    def nombre_bloque(bloque):
+        return extraer_nombre(bloque[0])
+
+    def categoria_bloque(bloque):
+        return extraer_categoria(bloque[0])
+
+    def url_bloque(bloque):
+        return next((x.strip() for x in bloque[1:] if x.strip() and not x.lstrip().startswith("#")), "")
+
+    def clave_west(nombre):
+        clave = normalizar(nombre)
+        clave = re.sub(r"\\[[^\\]]*\\]|\\([^)]*\\)", " ", clave)
+        clave = " ".join(clave.split()).strip()
+        return clave == "west" or clave.startswith("west ") or "western" in clave
+
+    prefijo, bloques = separar(lineas)
+    _, originales = separar(referencia)
+    reparados = {"west": 0, "bob_esponja": 0}
+
+    def insertar_en_categoria(bloque, categoria):
+        bloque = list(bloque)
+        bloque[0] = reemplazar_categoria(bloque[0], categoria)
+        indices = [i for i, actual in enumerate(bloques)
+                   if normalizar(categoria_bloque(actual)) == normalizar(categoria)]
+        if indices:
+            bloques.insert(indices[-1] + 1, bloque)
+        else:
+            raise RuntimeError(f"No se puede restaurar una señal protegida: falta la categoría {categoria}.")
+
+    # Mantener al menos dos señales WEST/Cine Western originales y en su carpeta.
+    candidatos_west = []
+    urls_vistas = set()
+    for bloque in originales:
+        nombre = nombre_bloque(bloque)
+        url = url_bloque(bloque)
+        if normalizar(categoria_bloque(bloque)) != "entretenimiento" or not clave_west(nombre) or not url or url in urls_vistas:
+            continue
+        urls_vistas.add(url)
+        candidatos_west.append(bloque)
+    for original in candidatos_west[:2]:
+        nombre, url = nombre_bloque(original), url_bloque(original)
+        existente = next((b for b in bloques if url_bloque(b) == url), None)
+        if existente is None:
+            existente = next((b for b in bloques
+                              if normalizar(nombre_bloque(b)) == normalizar(nombre)), None)
+        if existente is not None:
+            if normalizar(categoria_bloque(existente)) != "entretenimiento":
+                existente[0] = reemplazar_categoria(existente[0], "Entretenimiento")
+                reparados["west"] += 1
+        else:
+            insertar_en_categoria(original, "Entretenimiento")
+            reparados["west"] += 1
+
+    # Estas dos identidades deben permanecer en España, sin duplicar sus URLs.
+    bob_requeridos = ("Bob Esponja [Opción 2]", "Bob Esponja (720p)")
+    for nombre_objetivo in bob_requeridos:
+        original = next((b for b in originales
+                         if normalizar(nombre_bloque(b)) == normalizar(nombre_objetivo)
+                         and url_bloque(b)), None)
+        if original is None:
+            continue
+        url = url_bloque(original)
+        existente = next((b for b in bloques
+                          if url_bloque(b) == url
+                          or normalizar(nombre_bloque(b)) == normalizar(nombre_objetivo)), None)
+        if existente is not None:
+            cambio = False
+            if normalizar(categoria_bloque(existente)) != "espana":
+                existente[0] = reemplazar_categoria(existente[0], "España")
+                cambio = True
+            if nombre_bloque(existente) != nombre_objetivo:
+                prefijo_extinf, separador, _ = existente[0].partition(",")
+                existente[0] = prefijo_extinf + separador + nombre_objetivo
+                cambio = True
+            if cambio:
+                reparados["bob_esponja"] += 1
+        else:
+            insertar_en_categoria(original, "España")
+            # El nombre editorial queda fijado al nombre requerido.
+            prefijo_extinf, separador, _ = bloques[-1][0].partition(",")
+            bloques[-1][0] = prefijo_extinf + separador + nombre_objetivo
+            reparados["bob_esponja"] += 1
+
+    salida = list(prefijo)
+    for bloque in bloques:
+        salida.extend(bloque)
+    return salida, reparados
 
 
 def ordenar_competencia_editorial(lineas):
