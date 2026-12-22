@@ -1,0 +1,82 @@
+import unittest
+
+from scripts.alimentar_principal import ordenar_competencia_editorial
+
+
+def block(name, url, category="Competencia"):
+    return [
+        f'#EXTINF:-1 tvg-logo="logo-{name}" group-title="{category}",{name}',
+        f"#EXTVLCOPT:http-reconnect=true",
+        url,
+    ]
+
+
+class TestOrdenCompetencia(unittest.TestCase):
+    def test_aplica_orden_acordado_y_conserva_bloques(self):
+        source = [
+            "#EXTM3U",
+            *block("MasterChef Argentina [Opción 2]", "url-mca2"),
+            *block("American Gladiators", "url-ag"),
+            *block("Fear Factor [Opción 2]", "url-ff2"),
+            *block("Robot Wars by MECH+ [Opción 2]", "url-rw2"),
+            *block("Monster Jam [OPCIÓN 3]", "url-mj3"),
+            *block("MasterChef México", "url-mcm"),
+            *block("Wipeout [Opción 3]", "url-w3"),
+            *block("Pluto TV Competencias", "url-ptc"),
+            *block("American Ninja Warrior", "url-anw"),
+            *block("Hell's Kitchen", "url-hk"),
+            *block("Survivor México", "url-sm"),
+            *block("Desafío Super Humanos", "url-dsh"),
+            *block("Robot Wars by MECH+", "url-rw1"),
+            *block("Fear Factor", "url-ff1"),
+            *block("Shark Tank México", "url-st"),
+            *block("Minuto Para Ganar", "url-mpg"),
+            *block("Escape Perfecto", "url-ep"),
+            *block("Monster Jam", "url-mj1"),
+            *block("WWE NXT", "url-wwe"),
+            *block("Dog el cazarrecompensas", "url-dog"),
+            *block("MasterChef Colombia", "url-mcc"),
+            *block("Canal ajeno", "url-other", "Noticias"),
+        ]
+        result = ordenar_competencia_editorial(source)
+        names = [
+            line.split(",", 1)[1]
+            for line in result
+            if line.startswith("#EXTINF") and 'group-title="Competencia"' in line
+        ]
+        expected = [
+            "American Ninja Warrior",
+            "Pluto TV Competencias",
+            "Wipeout [Opción 3]",
+            "Robot Wars by MECH+",
+            "Robot Wars by MECH+ [Opción 2]",
+            "Fear Factor",
+            "Fear Factor [Opción 2]",
+            "Survivor México",
+            "Desafío Super Humanos",
+            "Shark Tank México",
+            "Minuto Para Ganar",
+            "Escape Perfecto",
+            "Monster Jam [OPCIÓN 3]",
+            "Monster Jam",
+            "WWE NXT",
+            "Dog el cazarrecompensas",
+            "Hell's Kitchen",
+            "MasterChef México",
+            "MasterChef Colombia",
+            "MasterChef Argentina [Opción 2]",
+            "American Gladiators",
+        ]
+        self.assertEqual(names, expected)
+        self.assertIn("url-other", result)
+        self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 22)
+        for url in ("url-anw", "url-ptc", "url-w3", "url-rw1", "url-rw2",
+                    "url-ff1", "url-ff2", "url-sm", "url-dsh", "url-st",
+                    "url-mpg", "url-ep", "url-mj1", "url-mj3", "url-wwe",
+                    "url-dog", "url-hk", "url-mcm", "url-mcc", "url-mca2",
+                    "url-ag", "url-other"):
+            self.assertIn(url, result)
+
+
+if __name__ == "__main__":
+    unittest.main()
