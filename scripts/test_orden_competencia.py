@@ -48,7 +48,7 @@ class TestOrdenCompetencia(unittest.TestCase):
             )
         ]
         self.assertEqual(len(west), 2)
-        self.assertTrue(all("https://example.com/" in url for _, url in west))
+        self.assertTrue({"https://example.com/cine-west", "https://example.com/west"}.issubset(set(url for _, url in entries)))
         self.assertEqual(len(bob), 2)
         self.assertTrue(all('group-title="España"' in line for line in bob))
         self.assertEqual(stats, {"west": 2, "bob_esponja": 2})
