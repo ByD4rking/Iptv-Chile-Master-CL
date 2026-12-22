@@ -5746,7 +5746,7 @@ def restaurar_anclas_editoriales_protegidas(lineas, referencia):
 
     def clave_west(nombre):
         clave = normalizar(nombre)
-        clave = re.sub(r"\\[[^\\]]*\\]|\\([^)]*\\)", " ", clave)
+        clave = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", clave)
         clave = " ".join(clave.split()).strip()
         return clave == "west" or clave.startswith("west ") or "western" in clave
 
