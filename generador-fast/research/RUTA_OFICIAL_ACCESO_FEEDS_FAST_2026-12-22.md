@@ -58,3 +58,28 @@ RTVC y TV Senado son candidatos vinculados a páginas oficiales y ya habían pas
 - No promover un candidato por el mero hecho de responder HTTP/HLS.
 - No exportar feeds con autorización desconocida.
 - No mezclar estos procesos, archivos ni workflows con Pluto TV o la lista maestra.
+
+
+## Resultado del lote técnico de 10 candidatos (2026-12-22)
+
+Workflow: https://github.com/ByD4rking/Iptv-Chile-Master-CL/actions/runs/50931530111  
+Artefacto: `fast-candidate-probe-report` (informe JSON del lote).
+
+| Canal | HLS | Decodificación A/V de 5 s | Observación |
+|---|---|---|---|
+| Canela TV Internacional | OK | Falló | FFprobe no encontró pistas de audio/video |
+| Canela Music Hits | Falló | No ejecutada | Error de red |
+| Canela Regional MX | Falló | No ejecutada | Error de red |
+| wedotv Amor | OK | Falló | Solo apareció pista de subtítulos |
+| Vevo Latino | OK | Falló | Sin pistas de audio/video detectadas |
+| XITE 60s & 70s Groove | OK | OK | Audio y video decodificados |
+| GE TV Brasil | OK | OK | Audio y video decodificados |
+| Señal Colombia | OK | OK | Audio y video decodificados |
+| Canal Institucional | OK | OK | Audio y video decodificados |
+| TV Senado Chile | OK | OK | Audio y video decodificados |
+
+**Resultado:** 5 de 10 candidatos superaron la decodificación A/V de una muestra de 5 segundos. El workflow terminó en `failure` porque los otros cinco no superaron todas las comprobaciones; el informe se publicó correctamente.
+
+Este resultado es únicamente técnico. No confirma continuidad prolongada, compatibilidad en el reproductor final ni derechos de redistribución. Los diez candidatos mantienen `authorization: unknown`; ninguno fue promovido al catálogo reproducible ni exportado a M3U. XITE, GE TV y los tres canales institucionales deben seguir en sus respectivas categorías de candidato hasta obtener confirmación del titular y una prueba en cliente final.
+
+El siguiente control debe priorizar pruebas prolongadas y reproducibles de los cinco candidatos A/V positivos, además de obtener feed/EPG y autorización expresa de distribución. No se debe cambiar el estado de autorización por el resultado de FFmpeg.
