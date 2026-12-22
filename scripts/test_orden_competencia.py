@@ -1,6 +1,7 @@
 import unittest
 
-from scripts.alimentar_principal import ordenar_competencia_editorial
+from scripts.alimentar_principal import ordenar_competencia_editorial, restaurar_anclas_editoriales_protegidas
+from scripts.orden_editorial import ordenar_zoom_despues_de_west
 
 
 def block(name, url, category="Competencia"):
@@ -12,6 +13,48 @@ def block(name, url, category="Competencia"):
 
 
 class TestOrdenCompetencia(unittest.TestCase):
+    def test_restaura_anclas_west_y_bob_esponja_desde_la_referencia(self):
+        referencia = ["#EXTM3U"]
+        referencia += block("Cine Western (Spain) (1080p)", "https://example.com/cine-west", "Entretenimiento")
+        referencia += block("WEST (1080p)", "https://example.com/west", "Entretenimiento")
+        referencia += block("Bob Esponja [Opción 2]", "https://example.com/bob2", "España")
+        referencia += block("Bob Esponja (720p)", "https://example.com/bob720", "España")
+
+        actual = ["#EXTM3U"]
+        # WEST fue desplazado a Películas: debe recuperarse a Entretenimiento.
+        actual += block("WEST (1080p)", "https://example.com/west", "Películas")
+        actual += block("Zoom Tecnológico Plus", "https://example.com/zoom", "Entretenimiento")
+        # La opción 2 de Bob Esponja fue desplazada a Infantiles.
+        actual += block("Bob Esponja [Opción 2]", "https://example.com/bob2", "Infantiles")
+        actual += block("Canal España", "https://example.com/espana", "España")
+
+        result, stats = restaurar_anclas_editoriales_protegidas(actual, referencia)
+        result, _ = ordenar_zoom_despues_de_west(result)
+        entries = [
+            (line, result[i + 1] if i + 1 < len(result) else "")
+            for i, line in enumerate(result)
+            if line.startswith("#EXTINF")
+        ]
+        west = [
+            (line, url) for line, url in entries
+            if 'group-title="Entretenimiento"' in line
+            and ("WEST" in line or "Western" in line)
+        ]
+        bob = [
+            line for line in result
+            if line.startswith("#EXTINF") and (
+                "Bob Esponja [Opción 2]" in line or "Bob Esponja (720p)" in line
+            )
+        ]
+        self.assertEqual(len(west), 2)
+        self.assertTrue(all("https://example.com/" in url for _, url in west))
+        self.assertEqual(len(bob), 2)
+        self.assertTrue(all('group-title="España"' in line for line in bob))
+        self.assertEqual(stats, {"west": 2, "bob_esponja": 2})
+        zoom_index = next(i for i, line in enumerate(result) if line.startswith("#EXTINF") and "Zoom Tecnológico" in line)
+        west_indices = [i for i, line in enumerate(result) if line.startswith("#EXTINF") and 'group-title="Entretenimiento"' in line and ("WEST" in line or "Western" in line)]
+        self.assertGreater(zoom_index, max(west_indices))
+
     def test_lista_principal_real_ya_cumple_el_orden_fijo(self):
         from pathlib import Path
 
