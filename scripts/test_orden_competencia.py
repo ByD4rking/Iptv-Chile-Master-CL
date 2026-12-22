@@ -30,11 +30,12 @@ class TestOrdenCompetencia(unittest.TestCase):
 
         result, stats = restaurar_anclas_editoriales_protegidas(actual, referencia)
         result, _ = ordenar_zoom_despues_de_west(result)
-        entries = [
-            (line, result[i + 1] if i + 1 < len(result) else "")
-            for i, line in enumerate(result)
-            if line.startswith("#EXTINF")
-        ]
+        entries = []
+        for i, line in enumerate(result):
+            if line.startswith("#EXTINF"):
+                url = next((value.strip() for value in result[i + 1:]
+                            if value.strip() and not value.lstrip().startswith("#")), "")
+                entries.append((line, url))
         west = [
             (line, url) for line, url in entries
             if 'group-title="Entretenimiento"' in line
