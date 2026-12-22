@@ -5746,11 +5746,15 @@ def ordenar_competencia_editorial(lineas):
             continue
         nombre = normalizar(extraer_nombre(extinf))
         prioridad = next((orden for patron, orden in prioridades if re.search(patron, nombre, re.I)), 100)
+        # Dentro de cada canal, primero la señal base y luego las opciones
+        # numeradas en orden ascendente, aunque la fuente las entregue mezcladas.
+        opcion = re.search(r"\\b(?:opcion|option)\\s*(\\d+)\\b", nombre, re.I)
+        orden_opcion = int(opcion.group(1)) if opcion else 0
         posiciones.append(indice)
-        competencia.append((prioridad, indice, bloque))
+        competencia.append((prioridad, orden_opcion, indice, bloque))
 
-    competencia.sort(key=lambda item: (item[0], item[1]))
-    for posicion, (_, _, bloque) in zip(posiciones, competencia):
+    competencia.sort(key=lambda item: (item[0], item[1], item[2]))
+    for posicion, (_, _, _, bloque) in zip(posiciones, competencia):
         bloques[posicion] = bloque
     return prefijo + [linea for bloque in bloques for linea in bloque]
 
