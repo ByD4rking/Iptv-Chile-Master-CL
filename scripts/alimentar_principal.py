@@ -2,6 +2,7 @@ from pathlib import Path
 import base64
 import json
 import re
+import sys
 import time
 import unicodedata
 import requests
@@ -27,7 +28,10 @@ try:
 except ImportError:
     from orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
 
-from playlist_sources import load_principal_settings
+try:
+    from scripts.playlist_sources import load_principal_settings
+except ImportError:
+    from playlist_sources import load_principal_settings
 
 _SOURCE_SETTINGS = load_principal_settings()
 _SPECIAL_SOURCES = _SOURCE_SETTINGS["special_sources"]
@@ -1317,75 +1321,81 @@ def obtener_ids_pluto_existentes(lineas):
     return ids
 
 
-def cargar_catalogo_pluto_propio(session):
-    """Carga LATAM/ES/MX y catálogos regionales extra solo para renovar tokens."""
+def _crear_cliente_pluto(region_code):
+    """Crea un cliente API oficial de Pluto para un mercado concreto."""
+    source_dir = str(BASE / "pluto" / "src")
+    if source_dir not in sys.path:
+        sys.path.insert(0, source_dir)
+    from client import PlutoClient
+    from regions import get_region
+    return PlutoClient(get_region(region_code))
+
+
+def cargar_catalogo_pluto_propio(session=None):
+    """Obtiene catálogos y URLs recién firmadas desde la API oficial de Pluto.
+
+    No usa las M3U publicadas como fuente de renovación: esas listas pueden
+    contener los mismos JWT vencidos que intentamos sustituir. Cada ejecución
+    inicia sesiones nuevas para MX, CL y ES y construye las URLs con esos
+    tokens recién emitidos. Si un mercado falla o devuelve catálogo vacío,
+    la cobertura queda incompleta y nunca se autoriza retirar señales.
+    """
     por_id = {}
     por_nombre = {}
     por_region = defaultdict(dict)
     errores = 0
-    fuentes_ok = 0
+    regiones_ok = set()
 
-    for fuente in FUENTES_PLUTO_CATALOGO:
+    # LATAM: México primero y Chile como complemento. España es independiente.
+    for region_code in ("mx", "cl", "es"):
         try:
-            r = session.get(fuente, timeout=30)
-            r.raise_for_status()
-            canales = parsear_m3u(r.text)
-            minimo = PLUTO_CATALOGO_MINIMOS.get(fuente, 1)
-            if len(canales) < minimo:
-                errores += 1
-                print(
-                    f"  -> Catálogo Pluto incompleto ({len(canales)}/{minimo}); "
-                    f"se protege la maestra: {fuente}"
-                )
-                continue
-            fuentes_ok += 1
+            client = _crear_cliente_pluto(region_code)
+            client.ensure_session(force=True)
+            canales = client.get_channels()
+            if not isinstance(canales, list) or not canales:
+                raise RuntimeError("Pluto devolvió un catálogo vacío o inválido")
 
-            if fuente == FUENTE_PLUTO_ALTERNATIVAS:
-                region = "mx"
-            else:
-                m_region = re.search(r"pluto_([a-z]+)\.m3u$", fuente)
-                region = m_region.group(1) if m_region else "all"
-
+            incorporados = 0
             for canal in canales:
-                url = canal["url"].strip()
-                if not url:
+                channel_id = str(canal.get("id") or canal.get("_id") or "").strip()
+                if not channel_id:
                     continue
-                nombre = normalizar(canal.get("nombre", ""))
-                m_id = re.search(r'tvg-id="([^"]+)"', canal["extinf"], re.I)
-                tvg_id = m_id.group(1).strip().lower() if m_id else ""
-                url_id = extraer_pluto_id(url)
+                nombre_original = str(canal.get("name") or canal.get("title") or "").strip()
+                stream = client.build_stream_url(channel_id)
+                if not stream or not re.search(r"(?:[?&])jwt=", stream, re.I):
+                    raise RuntimeError(
+                        f"Pluto no generó una URL firmada para el canal {channel_id}"
+                    )
+                registro = {
+                    "id": channel_id,
+                    "nombre": nombre_original,
+                    "url": stream,
+                    "region": region_code,
+                }
+                # MX/CL forman la cobertura LATAM; ES se incorpora después.
+                por_id.setdefault(channel_id, registro)
+                por_region[region_code].setdefault(channel_id, registro)
+                if region_code in {"mx", "cl"}:
+                    por_region["latam"].setdefault(channel_id, registro)
+                if nombre_original:
+                    por_nombre.setdefault(normalizar(nombre_original), registro)
+                incorporados += 1
 
-                # Guardar ambas identidades: algunos tvg-id son alias EPG y
-                # no coinciden con el channel ID real incluido en la URL.
-                ids = []
-                if tvg_id:
-                    ids.append(tvg_id)
-                if url_id and url_id not in ids:
-                    ids.append(url_id)
-
-                # El parámetro country del JWT indica el mercado de entrega,
-                # no necesariamente el nombre de la playlist regional. LATAM
-                # publica señales con country=MX y country=CL; registrar esos
-                # alias permite reconocer huérfanos expirados solo cuando el
-                # catálogo que cubre ese mercado se descargó completo.
-                regiones_cubiertas = {region}
-                country_match = re.search(r"(?:[?&])country=([A-Za-z]{2})", url, re.I)
-                if country_match:
-                    regiones_cubiertas.add(country_match.group(1).lower())
-                for cid in ids:
-                    # LATAM aparece primero y gana en el catálogo global.
-                    por_id.setdefault(cid, canal)
-                    for region_alias in regiones_cubiertas:
-                        por_region[region_alias].setdefault(cid, canal)
-                if nombre:
-                    por_nombre.setdefault(nombre, canal)
-        except Exception as e:
+            if incorporados <= 0:
+                raise RuntimeError("El catálogo no contenía canales con ID válido")
+            regiones_ok.add(region_code)
+            print(
+                f"  -> Pluto API {region_code.upper()}: "
+                f"{incorporados} canales con sesión nueva."
+            )
+        except Exception as exc:
             errores += 1
-            print(f"  -> No se pudo cargar Pluto propio: {fuente} :: {e}")
+            print(f"  -> ERROR catálogo Pluto API {region_code.upper()}: {exc}")
 
+    cobertura_requerida = {"mx", "cl", "es"}
     catalogo_completo = (
         errores == 0
-        and fuentes_ok == len(FUENTES_PLUTO_CATALOGO)
+        and regiones_ok == cobertura_requerida
         and bool(por_id)
     )
     return por_id, por_nombre, por_region, errores, catalogo_completo
