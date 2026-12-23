@@ -39,7 +39,8 @@ def base_name(value: str) -> str:
     if not re.match(r"^\s*cartoonito\s+hd\s*\(\s*opc\.?\s*\d+\s*\)\s*$", value, re.I):
         option_suffix = re.compile(
             r"\s*(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\]|"
-            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\))$",
+            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\)|"
+            r"(?:opci[oó]n|opc\.?|option)\s*\d+)$",
             re.I,
         )
         previous = None
