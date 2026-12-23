@@ -661,28 +661,35 @@ def preserve_previous_order(
     remaining = [
         channel for index, channel in enumerate(channels) if index not in used
     ]
+
+    # Agrupar por nombre en una sola pasada. La implementación anterior
+    # recorría toda la lista ordenada por cada canal restante (O(n²)); en
+    # pluto_all.m3u, con miles de entradas, podía consumir minutos sin progreso.
+    last_position_by_name: dict[str, int] = {}
+    for index, existing in enumerate(ordered):
+        name = normalize_channel_name(existing.get("name"))
+        if name:
+            last_position_by_name[name] = index
+
+    insertions_by_position: dict[int, list[dict]] = {}
     unmatched = []
     for channel in remaining:
         name = normalize_channel_name(channel.get("name"))
-        same_name = [
-            index for index, existing in enumerate(ordered)
-            if name and normalize_channel_name(existing.get("name")) == name
-        ]
-        if same_name:
-            insert_at = same_name[-1] + 1
-            while (
-                insert_at < len(ordered)
-                and normalize_channel_name(ordered[insert_at].get("name")) == name
-            ):
-                insert_at += 1
-            ordered.insert(insert_at, channel)
-        else:
+        last_position = last_position_by_name.get(name) if name else None
+        if last_position is None:
             unmatched.append(channel)
+        else:
+            insertions_by_position.setdefault(last_position, []).append(channel)
+
+    result: list[dict] = []
+    for index, existing in enumerate(ordered):
+        result.append(existing)
+        result.extend(insertions_by_position.get(index, ()))
 
     if sort_new:
         unmatched.sort(key=sort_key)
-    ordered.extend(unmatched)
-    return ordered
+    result.extend(unmatched)
+    return result
 
 
 def previous_count(path: Path) -> int:
@@ -924,6 +931,7 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
             + " | ".join(errores)
         )
 
+    print("[LATAM] Iniciando consolidación de MX + CL + AR.", flush=True)
     merged_channels = []
     seen = set()
     source_counts = {}
@@ -941,8 +949,10 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
     if not seen:
         raise RuntimeError("LATAM: no hay canales válidos.")
 
+    print(f"[LATAM] Consolidación inicial: {len(merged_channels)} canales únicos.", flush=True)
     old_count = previous_count(output)
     previous = previous_entries(output)
+    print(f"[LATAM] Referencia anterior: {old_count} canales.", flush=True)
     seen_ids = {
         str(channel.get("id") or "").strip()
         for channel in merged_channels
@@ -966,11 +976,13 @@ def build_latam(fresh_regions: dict[str, list[dict]]) -> Path:
         )
         return output
 
+    print("[LATAM] Restaurando orden histórico.", flush=True)
     ordered_channels = preserve_previous_order(
         output,
         merged_channels,
         sort_new=False,
     )
+    print(f"[LATAM] Orden restaurado: {len(ordered_channels)} canales.", flush=True)
     lines = ["#EXTM3U"]
     for channel in ordered_channels:
         entry = channel_to_m3u(channel, REGIONS["mx"])
@@ -1018,6 +1030,7 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
     PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
     output = PLAYLIST_DIR / "pluto_all.m3u"
     region_order = REGION_ORDER
+    print(f"[ALL] Iniciando consolidación mundial de {len(region_order)} mercados.", flush=True)
     missing = [code.upper() for code in region_order if not fresh_regions.get(code)]
     if missing:
         raise RuntimeError(
@@ -1051,6 +1064,7 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
     if not merged:
         raise RuntimeError("ALL: no hay canales válidos para la lista Mundial.")
 
+    print(f"[ALL] Consolidación inicial: {len(merged)} canales únicos.", flush=True)
     old_count = previous_count(output)
     new_count = len(merged)
     if old_count and new_count < max(1, int(old_count * MIN_PREVIOUS_RATIO)):
@@ -1059,7 +1073,9 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
             "se conserva el archivo anterior y se cancela la publicación."
         )
 
+    print("[ALL] Restaurando orden histórico mundial.", flush=True)
     ordered = preserve_previous_order(output, merged, sort_new=False)
+    print(f"[ALL] Orden restaurado: {len(ordered)} canales.", flush=True)
     lines = ["#EXTM3U"]
     for channel in ordered:
         code = str(channel.get("_pluto_source_region") or "").lower()
@@ -1123,8 +1139,11 @@ def main() -> None:
             "para todas las regiones: " + ", ".join(failed_regions)
         )
 
+    print("[PLUTO] Catálogos regionales completos; iniciando LATAM.", flush=True)
     build_latam(fresh_regions)
+    print("[PLUTO] LATAM completada; iniciando lista mundial.", flush=True)
     build_all(fresh_regions)
+    print("[PLUTO] Lista mundial completada.", flush=True)
 
     # Optional live-integration mode writes only to a temporary output directory
     # and skips the expensive stream-by-stream health sweep. The publisher workflow
@@ -1136,7 +1155,9 @@ def main() -> None:
             for entry in previous_entries(path):
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
+        print(f"[PLUTO] Iniciando auditoría HLS: {len(all_channels)} canales, 24 workers.", flush=True)
         health = audit_hls(all_channels, workers=24)
+        print("[PLUTO] Auditoría HLS terminada; evaluando barrera de publicación.", flush=True)
         guard = publication_guard(health)
         print(
             f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / "

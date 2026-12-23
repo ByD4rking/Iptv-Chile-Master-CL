@@ -416,10 +416,10 @@ class FamilyGroupingTests(unittest.TestCase):
             "Minuto Para Ganar",
             "Escape Perfecto",
             "Monster Jam",
+            "American Gladiators",
             "WWE NXT",
             "Dog el cazarrecompensas",
             "Hell's Kitchen",
-            "American Gladiators",
         ])
         self.assertEqual(sorted(line for line in result if line.startswith("https://")),
                          sorted(url for _, url in sequence))

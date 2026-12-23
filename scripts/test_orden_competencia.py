@@ -89,6 +89,8 @@ class TestOrdenCompetencia(unittest.TestCase):
             *block("Minuto Para Ganar", "url-mpg"),
             *block("Escape Perfecto", "url-ep"),
             *block("Monster Jam", "url-mj1"),
+            *block("American Gladiators [Opción 2]", "url-ag2"),
+            *block("American Gladiators OPCIÓN 3", "url-ag3"),
             *block("WWE NXT", "url-wwe"),
             *block("Dog el cazarrecompensas", "url-dog"),
             *block("MasterChef Colombia", "url-mcc"),
@@ -115,17 +117,19 @@ class TestOrdenCompetencia(unittest.TestCase):
             "Escape Perfecto",
             "Monster Jam",
             "Monster Jam [OPCIÓN 3] (720p)",
+            "American Gladiators",
+            "American Gladiators [Opción 2]",
+            "American Gladiators OPCIÓN 3",
             "WWE NXT",
             "Dog el cazarrecompensas",
             "Hell's Kitchen",
             "MasterChef México",
             "MasterChef Colombia",
             "MasterChef Argentina [Opción 2]",
-            "American Gladiators",
         ]
         self.assertEqual(names, expected)
         self.assertIn("url-other", result)
-        self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 22)
+        self.assertEqual(sum(line.startswith("#EXTINF") for line in result), 24)
         # Los bloques ajenos a Competencia conservan su posición relativa y contenido.
         other_block = block("Canal ajeno", "url-other", "Noticias")
         self.assertEqual(result[result.index(other_block[0]):result.index(other_block[0]) + len(other_block)], other_block)
@@ -133,7 +137,7 @@ class TestOrdenCompetencia(unittest.TestCase):
         self.assertEqual(ordenar_competencia_editorial(result), result)
         for url in ("url-anw", "url-ptc", "url-w3", "url-rw1", "url-rw2",
                     "url-ff1", "url-ff2", "url-sm", "url-dsh", "url-st",
-                    "url-mpg", "url-ep", "url-mj1", "url-mj3", "url-wwe",
+                    "url-mpg", "url-ep", "url-mj1", "url-mj3", "url-ag", "url-ag2", "url-ag3", "url-wwe",
                     "url-dog", "url-hk", "url-mcm", "url-mcc", "url-mca2",
                     "url-ag", "url-other"):
             self.assertIn(url, result)
