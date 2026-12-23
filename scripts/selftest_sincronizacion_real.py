@@ -282,6 +282,11 @@ def main(args: argparse.Namespace) -> None:
     after_urls_by_id = defaultdict(set)
     after_urls = {item["url"] for item in after_playable}
     for item in after_playable:
+        # La identidad tvg-id por sí sola no demuestra que la URL final sea
+        # una señal Pluto: algunos proveedores reutilizan alias EPG. Para
+        # auditar la renovación, solo se agrupan URLs Pluto identificables.
+        if not ap.es_url_pluto(item["url"]):
+            continue
         channel_id = stream_id({"id": item["id"], "extinf": item["extinf"], "url": item["url"]})
         if channel_id:
             after_urls_by_id[channel_id].add(item["url"])
@@ -317,6 +322,11 @@ def main(args: argparse.Namespace) -> None:
                 continue
             final_urls = after_urls_by_id[channel_id]
             final_jwts = [url for url in final_urls if "jwt=" in url.lower()]
+            # jmp2.uk publica una alternativa estable por channel ID, sin JWT
+            # propio. Se conserva como respaldo; no puede evaluarse como token
+            # renovable. Las URLs directas de Pluto sí deben llevar JWT fresco.
+            if not final_jwts and all("jmp2.uk/plu-" in url.lower() for url in final_urls):
+                continue
             if not final_jwts:
                 raise AssertionError(
                     f"La maestra no contiene una URL JWT propia de Pluto {source_name} para ID {channel_id}."
