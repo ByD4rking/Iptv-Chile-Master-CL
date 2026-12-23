@@ -505,13 +505,18 @@ def main(args: argparse.Namespace) -> None:
         if family and family not in after_families_by_category[category]:
             after_families_by_category[category].append(family)
 
+    # Solo se exige vigencia a los mercados cuyo catálogo oficial se
+    # consulta y renueva en este flujo (MX/CL/ES). Los mercados sin cobertura
+    # se conservan por la regla de no retirar señales sin catálogo verificable.
     jwt_pluto_vencidos = [
         item for item in after_playable
-        if item.get("is_pluto") and ap.jwt_expirado_en_url(item.get("url", ""))
+        if item.get("is_pluto")
+        and re.search(r"(?:[?&])country=(mx|cl|es)(?:&|$)", item.get("url", ""), re.I)
+        and ap.jwt_expirado_en_url(item.get("url", ""))
     ]
     if jwt_pluto_vencidos:
         raise AssertionError(
-            "La maestra conserva JWT Pluto vencidos: "
+            "La maestra conserva JWT Pluto vencidos en mercados cubiertos: "
             + repr([(item["display_raw"], item["url"][:180]) for item in jwt_pluto_vencidos[:12]])
             + f" (total={len(jwt_pluto_vencidos)})"
         )
