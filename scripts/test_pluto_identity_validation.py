@@ -375,12 +375,13 @@ class PlutoIdentityValidationTests(unittest.TestCase):
                 session=None,
             )
         self.assertEqual(client.requested_id, channel_id)
-        self.assertEqual(result[-1], fresh_url)
-        self.assertEqual(stats["reemplazados"], 1)
+        self.assertNotIn("Canal recuperable AR", "\\n".join(result))
+        self.assertEqual(stats["reemplazados"], 0)
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
 
 
 
-    def test_missing_id_searches_other_spanish_markets_before_blocking(self):
+    def test_missing_id_is_removed_when_absent_from_complete_official_catalog(self):
         channel_id = "1234567890abcdef12345678"
         future_exp = int(__import__("time").time()) + 6 * 60 * 60
         payload = base64.urlsafe_b64encode(
