@@ -441,6 +441,12 @@ def publication_guard(summary: dict) -> dict:
 
 
 def audit(channels: list[dict], workers: int = 12) -> dict:
+    """Audit each distinct stream URL once, then fan its result out to channels.
+
+    Pluto often exposes the same stream URL in several regional catalogs.
+    Probing it once per region multiplies network traffic and can trigger
+    rate limits. Health history remains keyed per region/channel.
+    """
     OUTPUT.mkdir(parents=True, exist_ok=True)
     old = {}
     if HISTORY.exists():
@@ -455,33 +461,44 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     recoveries = 0
     new_failures = 0
 
+    # Keep all channel identities for each URL; only the network probe is shared.
+    by_stream: dict[str, list[tuple[str, str, str]]] = {}
+    for ch in channels:
+        stream_url = str(ch.get("stream") or "").strip()
+        if not stream_url:
+            continue
+        key = str(ch.get("health_key") or ch.get("id") or ch.get("name") or "")
+        by_stream.setdefault(stream_url, []).append((
+            key, str(ch.get("name") or ""), str(ch.get("category") or "")
+        ))
+
+    total = len(by_stream)
+    print(
+        f"HLS HEALTH: {len(channels)} entradas, {total} URLs únicas; "
+        f"{max(1, workers)} workers.",
+        flush=True,
+    )
+    stream_results = {}
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {
-            pool.submit(probe, str(ch.get("stream") or "")): (
-                str(ch.get("health_key") or ch.get("id") or ch.get("name") or ""),
-                str(ch.get("name") or ""),
-                str(ch.get("category") or ""),
-                str(ch.get("stream") or ""),
-            )
-            for ch in channels
-            if ch.get("stream")
-        }
-        total = len(futures)
+        futures = {pool.submit(probe, url): url for url in by_stream}
         completed = 0
-        print(f"HLS HEALTH: iniciando {total} comprobaciones con {max(1, workers)} workers.", flush=True)
         for future in as_completed(futures):
+            url = futures[future]
             completed += 1
-            if completed == 1 or completed % 100 == 0 or completed == total:
-                print(f"HLS HEALTH: progreso {completed}/{total}.", flush=True)
-            key, channel_name, category, stream_url = futures[future]
-            result = future.result()
-            previous = old.get(key, {})
+            if completed == 1 or completed % 50 == 0 or completed == total:
+                print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
+            try:
+                result = future.result()
+            except Exception as exc:
+                result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
+
+            # Confirm a failed URL only once, regardless of how many regional
+            # channel entries reference it. This preserves the two-pass guard.
             if not result.get("ok"):
-                # Confirmar TODAS las señales fallidas, no solo las que tenían
-                # historial saludable. Concurrencia alta puede provocar 429,
-                # 5xx y timeouts transitorios; no deben contarse como regresión
-                # o fallo nuevo hasta superar una segunda ronda completa.
-                confirmation = probe(stream_url)
+                try:
+                    confirmation = probe(url)
+                except Exception as exc:
+                    confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
                 if confirmation.get("ok") is True:
                     result = {
                         **confirmation,
@@ -490,49 +507,58 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                 else:
                     result = {
                         **confirmation,
-                        "message": f"Falló la prueba inicial y la confirmación: {confirmation.get('message', 'error HLS')}",
+                        "message": (
+                            "Falló la prueba inicial y la confirmación: "
+                            f"{confirmation.get('message', 'error HLS')}"
+                        ),
                     }
-                    if previous.get("ok") is True:
-                        regressions += 1
-                    elif not previous and old:
-                        new_failures += 1
+            stream_results[url] = result
+
+    # Apply the shared network result independently to each channel's history.
+    for stream_url, identities in by_stream.items():
+        result = stream_results[stream_url]
+        for key, channel_name, category in identities:
+            previous = old.get(key, {})
+            channel_result = dict(result)
+            if not channel_result.get("ok"):
+                if previous.get("ok") is True:
+                    regressions += 1
+                elif not previous and old:
+                    new_failures += 1
             elif previous.get("ok") is False:
                 recoveries += 1
-            failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
-            if result["ok"]:
-                failures = 0
+
+            failures = 0 if channel_result.get("ok") else int(previous.get("consecutive_failures", 0)) + 1
             cooldown = _cooldown_seconds(failures)
             previous_checked = int(previous.get("checked_at", 0) or 0)
-            cooldown_until = now + cooldown if cooldown else 0
-            scored = {**result, "consecutive_failures": failures}
+            scored = {**channel_result, "consecutive_failures": failures}
             results[key] = {
-                **result,
+                **channel_result,
                 "channel_name": channel_name,
                 "category": category,
                 "consecutive_failures": failures,
                 "health_score": _health_score(scored, previous),
                 "cooldown_seconds": cooldown,
-                "cooldown_until": cooldown_until,
-                "state": "COOLDOWN" if cooldown else ("HEALTHY" if result.get("ok") else "DEGRADED"),
+                "cooldown_until": now + cooldown if cooldown else 0,
+                "state": "COOLDOWN" if cooldown else ("HEALTHY" if channel_result.get("ok") else "DEGRADED"),
                 "previous_checked_at": previous_checked,
                 "checked_at": now,
             }
 
-    # Bound the persisted history so it cannot grow without limit. Keep only
-    # the latest record per currently audited channel; consecutive failures are
-    # carried forward from the previous run.
     tmp = HISTORY.with_suffix(".json.tmp")
-    tmp.write_text(
-        json.dumps(results, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    tmp.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(HISTORY)
-    ok = sum(1 for x in results.values() if x.get("ok"))
+    ok = sum(1 for item in results.values() if item.get("ok"))
     failed = len(results) - ok
     return {
-        "checked": len(results), "ok": ok, "failed": failed,
-        "regressions": regressions, "recoveries": recoveries,
-        "new_failures": new_failures, "history": str(HISTORY),
+        "checked": len(results),
+        "unique_streams": total,
+        "ok": ok,
+        "failed": failed,
+        "regressions": regressions,
+        "recoveries": recoveries,
+        "new_failures": new_failures,
+        "history": str(HISTORY),
     }
 
 
