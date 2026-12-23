@@ -73,5 +73,34 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
         self.assertEqual(summary["failed"], 1)
 
 
+    def test_duplicate_regional_stream_is_probed_and_confirmed_only_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+            recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
+            channels = [
+                {"health_key": "cl:channel-1", "id": "channel-1", "name": "Canal CL",
+                 "category": "Chile", "stream": "https://example.test/master.m3u8"},
+                {"health_key": "mx:channel-1", "id": "channel-1", "name": "Canal MX",
+                 "category": "México", "stream": "https://example.test/master.m3u8"},
+            ]
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", side_effect=[failed, recovered]) as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=2)
+
+            self.assertEqual(mocked_probe.call_count, 2)
+            self.assertEqual(summary["checked"], 2)
+            self.assertEqual(summary["unique_streams"], 1)
+            self.assertEqual(summary["ok"], 2)
+            self.assertEqual(summary["regressions"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
