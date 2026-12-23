@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2026-12-23T13:53:24.340216+00:00",
+  "checked_at": "2026-12-23T14:06:42.856378+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
   "sources_checked": 33,
@@ -13,13 +13,13 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 4,
+  "changed_sources": 0,
   "new_sources": 0,
-  "total_added_channels": 23,
-  "total_removed_channels": 6,
-  "total_changed_stream_urls": 19,
-  "writable_changed_sources": 4,
-  "writable_changed_stream_urls": 19,
+  "total_added_channels": 0,
+  "total_removed_channels": 0,
+  "total_changed_stream_urls": 0,
+  "writable_changed_sources": 0,
+  "writable_changed_stream_urls": 0,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -140,7 +140,7 @@
     },
     {
       "source": "PRINCIPAL/M3UCL-CL",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [
         "línea 742: URL suelta"
@@ -151,7 +151,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 1,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 1,
       "unassociated_endpoints_added": 0,
@@ -162,19 +162,13 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
+      "content_hash_changed": false,
       "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "1743",
-            "before_fingerprint": "f897c798946b52dd",
-            "after_fingerprint": "e27f91bf28d345d3"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
@@ -560,7 +554,7 @@
     },
     {
       "source": "PRINCIPAL/M3UCL-TOP",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -580,8 +574,8 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
@@ -593,7 +587,7 @@
     },
     {
       "source": "PRINCIPAL/M3UCL-TOTAL",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -602,7 +596,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 1,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -613,19 +607,13 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "1743",
-            "before_fingerprint": "f897c798946b52dd",
-            "after_fingerprint": "e27f91bf28d345d3"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
@@ -1096,17 +1084,17 @@
     },
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 23,
-      "removed_channels": 6,
+      "added_channels": 0,
+      "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 17,
-      "changed_categories": 8,
+      "changed_stream_urls": 0,
+      "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
       "unassociated_endpoints_removed": 0,
@@ -1116,172 +1104,14 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "BET.us@East",
-          "DisneyChannel.us@East",
-          "DisneyXD.us@East",
-          "ESPN2.us@SD",
-          "ESPNU.us@SD",
-          "FX.us@East",
-          "FanDuelTV.us@SD",
-          "Fox.us@East",
-          "FoxNewsInternational.us@SD",
-          "FoxSports2.us@HD",
-          "HBOComedy.us@East",
-          "NESN.us@SD",
-          "NFLNetwork.us@SD",
-          "OxygenTrueCrime.us@East",
-          "STARRADIOSHOWTV.us@HD",
-          "Showtime2.us@East",
-          "ShowtimeShowcase.us@East",
-          "Starz.us@East",
-          "StarzEdge.us@East",
-          "StarzEncore.us@East",
-          "SundanceTV.us@East",
-          "TLC.us@East",
-          "TheMovieChannel.us@East"
-        ],
-        "removed": [
-          "BYUTV.us@SD",
-          "EKeepingUp.us@SD",
-          "FoxNewsChannel.us@SD",
-          "KetchupTV.us@SD",
-          "PopstarTV.us@SD",
-          "RVTV.us@HD"
-        ],
+        "added": [],
+        "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "AmericanHeroesChannel.us@SD",
-            "before_fingerprint": "17aed452dfca3890",
-            "after_fingerprint": "24ef614bad89b208"
-          },
-          {
-            "key": "BigTenNetwork.us@SD",
-            "before_fingerprint": "d51583fdcfcb3f0d",
-            "after_fingerprint": "0fd8ac24f8e1194f"
-          },
-          {
-            "key": "CMT.us@East",
-            "before_fingerprint": "6668067894ea179b",
-            "after_fingerprint": "244a6435d27955d9"
-          },
-          {
-            "key": "DisneyJunior.us@East",
-            "before_fingerprint": "3b78969b5a9b9acd",
-            "after_fingerprint": "8088afb8b4a056ab"
-          },
-          {
-            "key": "ESPN.us@SD",
-            "before_fingerprint": "27c7d377b094832c",
-            "after_fingerprint": "c6353b2132f488b9"
-          },
-          {
-            "key": "ElectricNow.us@SD",
-            "before_fingerprint": "db15ae0cd9290688",
-            "after_fingerprint": "43f104786b2a6f8b"
-          },
-          {
-            "key": "FXX.us@East",
-            "before_fingerprint": "29abeda66480a6e5",
-            "after_fingerprint": "1488980c8535e592"
-          },
-          {
-            "key": "IONTV.us@East",
-            "before_fingerprint": "6d70162e3f947642",
-            "after_fingerprint": "79facac0cd9eca8f"
-          },
-          {
-            "key": "JoelOsteenNetwork.us@HD",
-            "before_fingerprint": "8b24935a10209935",
-            "after_fingerprint": "fc24d712a2d36340"
-          },
-          {
-            "key": "LifetimeMovies.us@East",
-            "before_fingerprint": "14e02a1657d8c3f1",
-            "after_fingerprint": "283c0d1e9f3d5f19"
-          },
-          {
-            "key": "NickJr.us@East",
-            "before_fingerprint": "fe1eb9a307128337",
-            "after_fingerprint": "7715b6efc0345629"
-          },
-          {
-            "key": "Reelz.us@SD",
-            "before_fingerprint": "b27a42ec368f7c50",
-            "after_fingerprint": "4ebe2118ccd2dc6a"
-          },
-          {
-            "key": "SYFY.us@East",
-            "before_fingerprint": "a75d6623ec6f2282",
-            "after_fingerprint": "7e76d6632d69ac4c"
-          },
-          {
-            "key": "TVEInternacionalAmerica.es@SD",
-            "before_fingerprint": "8cf697042da5bb46",
-            "after_fingerprint": "e32400e33320fead"
-          },
-          {
-            "key": "TheChatShowChannel.uk@SD",
-            "before_fingerprint": "3017b790d8d9aacc",
-            "after_fingerprint": "328f5e495c78f46a"
-          },
-          {
-            "key": "ToonGoggles.us@SD",
-            "before_fingerprint": "173dc37c9972e4cd",
-            "after_fingerprint": "c448e54745a28a6b"
-          },
-          {
-            "key": "WillowSports.us@SD",
-            "before_fingerprint": "affbeb30f9ef3948",
-            "after_fingerprint": "c5e51a1ee501e76e"
-          }
-        ],
-        "categories": [
-          {
-            "key": "Bounce.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "ceaa553e838fb9f1"
-          },
-          {
-            "key": "PursuitChannel.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "9aac1455b8cf2c41"
-          },
-          {
-            "key": "Revolt.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "6eb00b4b2614a144"
-          },
-          {
-            "key": "TCT.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "d6416a486a977538"
-          },
-          {
-            "key": "TheGrioTV.us@FAST",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "ceaa553e838fb9f1"
-          },
-          {
-            "key": "TheGrioTV.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "ceaa553e838fb9f1"
-          },
-          {
-            "key": "WorldHarvestTV.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "d6416a486a977538"
-          },
-          {
-            "key": "YesNetwork.us@SD",
-            "before_fingerprint": "c910d474dcd724bf",
-            "after_fingerprint": "9b1f5daf0a3d610e"
-          }
-        ]
+        "stream_urls": [],
+        "categories": []
       },
       "readonly": false
     },
