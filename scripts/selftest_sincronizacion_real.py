@@ -301,31 +301,29 @@ def main(args: argparse.Namespace) -> None:
             f"Ejemplos: {', '.join(missing_names[:8])}"
         )
 
-    # Verificar que la maestra contiene el JWT recién generado en LATAM/ES
-    # y que conserva el margen operativo acordado de al menos 5 horas.
-    expected_token_urls = defaultdict(set)
+    # Los M3U de origen pueden estar cacheados y traer JWT antiguos.
+    # La prueba valida la URL que terminó en la maestra, no exige que el
+    # token de la fuente remota siga vigente. La identidad se compara por
+    # channel ID porque la renovación rota deliberadamente el JWT y la URL.
+    now_epoch = int(time.time())
     for source_name, channels in (("LATAM", pluto_latam), ("ES", pluto_es)):
         for channel in channels:
-            # Anime no renueva URL ni JWT automáticamente: el bloque está
-            # congelado y conserva exactamente las URLs de la maestra de entrada.
             if norm(channel.get("categoria", "")) == "anime":
                 continue
             if source_name == "ES" and channel_name_key(channel.get("nombre", "")).startswith("lospitufos"):
                 continue
-            url = channel.get("url", "")
             channel_id = stream_id(channel)
-            if not channel_id or "jwt=" not in url.lower():
+            if not channel_id or channel_id not in after_urls_by_id:
                 continue
-            expiry = jwt_expiry(url)
-            if expiry - int(time.time()) < 5 * 60 * 60:
-                raise AssertionError(f"JWT de Pluto {source_name} no fue renovado con suficiente anticipación.")
-            expected_token_urls[channel_id].add(url)
-    for channel_id, urls in expected_token_urls.items():
-        if channel_id in after_urls_by_id:
-            missing_urls = urls - after_urls_by_id[channel_id]
-            if missing_urls:
+            final_urls = after_urls_by_id[channel_id]
+            final_jwts = [url for url in final_urls if "jwt=" in url.lower()]
+            if not final_jwts:
                 raise AssertionError(
-                    f"La maestra no contiene el JWT actual de Pluto para ID {channel_id}."
+                    f"La maestra no contiene una URL JWT propia de Pluto {source_name} para ID {channel_id}."
+                )
+            if not any(jwt_expiry(url) - now_epoch >= 5 * 60 * 60 for url in final_jwts):
+                raise AssertionError(
+                    f"JWT final de Pluto {source_name} para ID {channel_id} tiene menos de 5 horas de vigencia."
                 )
     after_nonpluto_all = [
         item for item in after_playable if not ap.es_url_pluto(item["url"])
