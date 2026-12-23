@@ -6096,13 +6096,13 @@ def ordenar_competencia_editorial(lineas):
         (r"^minuto para ganar", 8),
         (r"^(?:sony one )?escape perfecto", 9),
         (r"^monster jam", 10),
-        (r"^(?:cw presents )?wwe(?: nxt)?", 11),
-        (r"^dog el cazarrecompensas", 12),
-        (r"^hell'?s? kitchen", 13),
-        (r"^masterchef mexico", 14),
-        (r"^masterchef colombia", 15),
-        (r"^masterchef argentina", 16),
-        (r"^american gladiators", 17),
+        (r"^american gladiators", 11),
+        (r"^(?:cw presents )?wwe(?: nxt)?", 12),
+        (r"^dog el cazarrecompensas", 13),
+        (r"^hell'?s? kitchen", 14),
+        (r"^masterchef mexico", 15),
+        (r"^masterchef colombia", 16),
+        (r"^masterchef argentina", 17),
     )
     bloques, prefijo, actual = [], [], None
     for linea in lineas:
