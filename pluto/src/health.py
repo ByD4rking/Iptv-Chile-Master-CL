@@ -150,6 +150,33 @@ def _collect_media_candidates(
     return [], (errors[0] if errors else "playlist sin segmentos disponibles")
 
 
+def _is_hls_playlist(content_type: str, sample: bytes) -> bool:
+    """Recognize HLS manifests by MIME type or payload, not MIME type alone."""
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
+    if "mpegurl" in media_type:
+        return True
+    prefix = bytes(sample or b"").lstrip(b"\\xef\\xbb\\xbf\\r\\n\\t ")
+    return prefix.startswith(b"#EXTM3U")
+
+
+def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -> bytes:
+    """Read a manifest only after its first bytes identify it as HLS."""
+    chunks = [bytes(first_chunk or b"")]
+    size = len(chunks[0])
+    for chunk in response.iter_content(65536):
+        if not chunk:
+            continue
+        remaining = limit - size
+        if remaining <= 0:
+            break
+        piece = bytes(chunk[:remaining])
+        chunks.append(piece)
+        size += len(piece)
+        if size >= limit:
+            break
+    return b"".join(chunks)
+
+
 def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
     if not sample:
         return False
@@ -300,11 +327,16 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                 sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
                 sr.raise_for_status()
                 content_type = sr.headers.get("Content-Type", "")
-                media_type = content_type.split(";", 1)[0].strip().lower()
-                if "mpegurl" in media_type or media_type in {
-                    "application/vnd.apple.mpegurl", "application/x-mpegurl",
-                }:
-                    nested_body = sr.text[:2_000_000]
+                sample = next(sr.iter_content(8192), b"")
+                if _is_hls_playlist(content_type, sample):
+                    # Some CDNs mislabel a nested M3U8 as video/octet-stream.
+                    # Sniff its payload and recurse instead of rejecting it as
+                    # an invalid media segment.
+                    nested_bytes = _read_bounded_stream(sr, sample)
+                    nested_body = nested_bytes.decode(
+                        getattr(sr, "encoding", None) or "utf-8",
+                        errors="replace",
+                    )
                     nested_url = sr.url or segment
                     sr.close()
                     nested, nested_error = _collect_media_candidates(
@@ -317,7 +349,6 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                     continue
 
                 media_candidates += 1
-                sample = next(sr.iter_content(8192), b"")
                 sr.close()
                 if not sample:
                     last_error = "segmento vacío"
