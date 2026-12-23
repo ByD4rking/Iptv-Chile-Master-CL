@@ -109,7 +109,9 @@ def parse_entries(path: Path) -> list[dict]:
             is_pluto_es_stream or explicit_pluto_es
         )
         option_match = re.search(
-            r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\]|\(\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\))$",
+            r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\]|"
+            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\)|"
+            r"\s+(?:opci[oó]n|opc\.?|option)\s*(\d+))$",
             display_raw,
             re.I,
         )
@@ -122,7 +124,7 @@ def parse_entries(path: Path) -> list[dict]:
             "tvg_name": tvg_name,
             "display_raw": display_raw,
             "is_option": bool(option_match),
-            "option_number": int(option_match.group(1) or option_match.group(2)) if option_match else 1,
+            "option_number": int(next(group for group in option_match.groups() if group)) if option_match else 1,
             "logo": logo_match.group(1).strip() if logo_match else "",
             "is_pitufos": is_pitufos,
             "is_pitufos_es": is_pitufos_es,
