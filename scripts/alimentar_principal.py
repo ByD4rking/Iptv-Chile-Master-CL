@@ -5250,6 +5250,12 @@ def main():
                     urls_pluto_fuentes.add(url_pluto_fuente)
 
                 identidad = identidad_pluto(canal.get("extinf", ""), url_pluto_fuente)
+                # Una exclusión autorizada no debe entrar al inventario obligatorio
+                # de IDs fuente; tampoco se debe importar desde otra región.
+                id_pluto_fuente = identidad.rsplit(":", 1)[-1].lower() if identidad else ""
+                if id_pluto_fuente in PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL:
+                    omitidos_duplicados += 1
+                    continue
                 if identidad:
                     urls_pluto_fuentes_por_id[identidad].add(canal.get("url", "").strip())
                     canales_pluto_fuentes_por_id[identidad].append(canal)
