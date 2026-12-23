@@ -505,13 +505,29 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                         "message": "HLS recuperado en comprobación confirmatoria",
                     }
                 else:
-                    result = {
-                        **confirmation,
-                        "message": (
-                            "Falló la prueba inicial y la confirmación: "
-                            f"{confirmation.get('message', 'error HLS')}"
-                        ),
-                    }
+                    # A third independent pass filters intermittent CDN/API
+                    # failures without weakening the publication guard.
+                    try:
+                        final_confirmation = probe(url)
+                    except Exception as exc:
+                        final_confirmation = {
+                            "ok": False,
+                            "message": f"Error en confirmación final: {exc}",
+                            "attempts": 0,
+                        }
+                    if final_confirmation.get("ok") is True:
+                        result = {
+                            **final_confirmation,
+                            "message": "HLS recuperado en tercera comprobación independiente",
+                        }
+                    else:
+                        result = {
+                            **final_confirmation,
+                            "message": (
+                                "Fallaron la prueba inicial y dos confirmaciones: "
+                                f"{final_confirmation.get('message', 'error HLS')}"
+                            ),
+                        }
             stream_results[url] = result
 
     # Apply the shared network result independently to each channel's history.
