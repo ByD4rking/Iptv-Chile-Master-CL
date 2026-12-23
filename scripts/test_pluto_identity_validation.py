@@ -353,13 +353,27 @@ class PlutoIdentityValidationTests(unittest.TestCase):
             "https://service.pluto.test/channel/" + channel_id
             + "/master.m3u8?country=MX&jwt=expired"
         )
+
         class FakeClient:
             def build_stream_url(self, requested_id):
                 self.requested_id = requested_id
                 return fresh_url
+
         client = FakeClient()
         catalog = (
-            {}, {}, {"mx": {"__client__": client, "__ids__": {channel_id}, "__loaded__": True}, "cl": {}, "es": {}}, 0, True
+            {},
+            {},
+            {
+                "mx": {
+                    "__client__": client,
+                    "__ids__": {channel_id},
+                    "__loaded__": True,
+                },
+                "cl": {},
+                "es": {},
+            },
+            0,
+            True,
         )
         with (
             patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog),
@@ -374,66 +388,55 @@ class PlutoIdentityValidationTests(unittest.TestCase):
                 ],
                 session=None,
             )
-        self.assertEqual(client.requested_id, channel_id)
-        self.assertNotIn("Canal recuperable AR", "\\n".join(result))
-        self.assertEqual(stats["reemplazados"], 0)
-        self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
 
+        self.assertEqual(client.requested_id, channel_id)
+        self.assertEqual(result[-1], fresh_url)
+        self.assertEqual(stats["reemplazados"], 1)
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 0)
 
 
     def test_missing_id_is_removed_when_absent_from_complete_official_catalog(self):
         channel_id = "1234567890abcdef12345678"
-        future_exp = int(__import__("time").time()) + 6 * 60 * 60
-        payload = base64.urlsafe_b64encode(
-            json.dumps({"exp": future_exp}).encode("utf-8")
-        ).decode("ascii").rstrip("=")
-        fresh_url = (
-            "https://fresh.pluto.test/channel/" + channel_id
-            + "/master.m3u8?jwt=header." + payload + ".signature"
-        )
         old_url = (
             "https://service.pluto.test/channel/" + channel_id
             + "/master.m3u8?country=MX&jwt=expired"
         )
+
         class CoreClient:
             def build_stream_url(self, requested_id):
-                return "https://unused.test/" + requested_id + ".m3u8"
-        class ArgentinaClient:
-            def ensure_session(self, *, force=False):
-                self.forced = force
-            def get_channels(self):
-                return [{"id": channel_id, "name": "Canal recuperable AR"}]
-            def build_stream_url(self, requested_id):
-                return fresh_url
+                raise AssertionError("No se debe reconstruir un ID ausente del catálogo")
+
         core = {"__client__": CoreClient(), "__ids__": set(), "__loaded__": True}
         catalog = (
-            {}, {},
+            {},
+            {},
             {"mx": dict(core), "cl": dict(core), "es": dict(core)},
-            0, True,
+            0,
+            True,
         )
-        def client_factory(code):
-            if code == "ar":
-                return ArgentinaClient()
-            raise AssertionError(f"Región inesperada consultada antes de AR: {code}")
         with (
             patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog),
-            patch("alimentar_principal._crear_cliente_pluto", side_effect=client_factory),
+            patch(
+                "alimentar_principal._crear_cliente_pluto",
+                side_effect=AssertionError("No se deben consultar mercados fuera del catálogo oficial cubierto"),
+            ),
             patch(
                 "alimentar_principal._probar_url_pluto",
-                side_effect=[{"ok": False, "message": "HTTP 404"}, {"ok": False, "message": "HTTP 404"}, {"ok": True, "message": "HLS OK"}],
+                side_effect=AssertionError("No se debe probar una URL para un ID ausente del catálogo"),
             ),
-            patch("alimentar_principal.jwt_expirado_en_url", side_effect=lambda url: "jwt=expired" in url),
         ):
             result, stats = reemplazar_pluto_tercero_por_propio(
                 [
                     "#EXTM3U",
-                    '#EXTINF:-1 tvg-id="historical.alias" group-title="Infantiles",Canal recuperable AR',
+                    '#EXTINF:-1 tvg-id="historical.alias" group-title="Infantiles",Canal retirado',
                     old_url,
                 ],
                 session=None,
             )
-        self.assertEqual(result[-1], fresh_url)
-        self.assertEqual(stats["reemplazados"], 1)
+
+        self.assertEqual(result, ["#EXTM3U"])
+        self.assertEqual(stats["reemplazados"], 0)
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
 
 
 
