@@ -1546,8 +1546,36 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         # Si el ID ya no aparece en MX/CL/ES, el canal se retira sin
         # fallback por nombre ni recuperación histórica fuera del catálogo.
         reemplazo = None
-        id_catalogo = next((cid for cid in ids if cid in por_id), "")
         region_cubierta = region in {"mx", "cl", "es"}
+        id_catalogo = next((cid for cid in ids if cid in por_id), "")
+
+        # Algunos clientes/plataformas pueden devolver el ID oficial en el
+        # inventario regional, pero fallar al construir la URL durante la carga
+        # inicial. En ese caso se solicita una URL nueva al cliente de ESA misma
+        # región y se valida HLS antes de conservar el canal. No se consulta un
+        # mercado externo ni se recuperan IDs ausentes del catálogo.
+        datos_region = por_region.get(region, {}) if region else {}
+        ids_region = datos_region.get("__ids__", set())
+        cliente_region = datos_region.get("__client__")
+        id_region = next((cid for cid in ids if cid in ids_region), "")
+        if not id_catalogo and id_region and cliente_region:
+            try:
+                url_fresca = cliente_region.build_stream_url(id_region)
+                prueba = _probar_url_pluto(url_fresca)
+                if prueba.get("ok") and url_es_valida(url_fresca):
+                    reemplazo = {
+                        "id": id_region,
+                        "nombre": nombre,
+                        "url": url_fresca,
+                        "region": region,
+                    }
+                    id_catalogo = id_region
+            except Exception as error:
+                print(
+                    f"  -> No se pudo reconstruir URL Pluto para {nombre} "
+                    f"desde catálogo {region.upper()}: {error}"
+                )
+
         if catalogo_completo and region_cubierta and ids and not id_catalogo:
             expirados_eliminados += 1
             print(
@@ -1557,10 +1585,11 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             i = j
             continue
 
-        for cid in ids:
-            reemplazo = por_id.get(cid)
-            if reemplazo is not None:
-                break
+        if reemplazo is None:
+            for cid in ids:
+                reemplazo = por_id.get(cid)
+                if reemplazo is not None:
+                    break
         if reemplazo is None and region in por_region:
             for cid in ids:
                 reemplazo = por_region[region].get(cid)
