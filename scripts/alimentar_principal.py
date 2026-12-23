@@ -1158,6 +1158,76 @@ def deduplicar_urls_exactas(lineas):
     return salida, eliminados
 
 
+def renumerar_alternativas_consecutivas(lineas):
+    """Renumerar opciones consecutivas del mismo canal sin cambiar URLs ni orden.
+
+    La identidad se limita a tvg-id + categoría para no fusionar canales
+    homónimos. Solo reescribe el sufijo visible de los bloques ya agrupados.
+    """
+    bloques = []
+    actual = []
+    for linea in lineas:
+        if linea.startswith("#EXTINF") and actual:
+            bloques.append(actual)
+            actual = []
+        actual.append(linea)
+    if actual:
+        bloques.append(actual)
+
+    patron_opcion = re.compile(
+        r"\s*(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\]|"
+        r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\)|"
+        r"(?:opci[oó]n|opc\.?|option)\s*\d+)\s*$",
+        re.I,
+    )
+
+    def datos(bloque):
+        if not bloque or not bloque[0].startswith("#EXTINF"):
+            return "", ""
+        extinf = bloque[0]
+        id_match = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
+        cat_match = re.search(r'group-title="([^"]*)"', extinf, re.I)
+        return (
+            id_match.group(1).strip().lower() if id_match else "",
+            normalizar(cat_match.group(1)) if cat_match else "",
+        )
+
+    def renombrar(bloque, numero):
+        extinf = bloque[0]
+        coma = extinf.find(",")
+        if coma < 0:
+            return
+        nombre = patron_opcion.sub("", extinf[coma + 1:]).rstrip()
+        if numero > 1:
+            nombre += f" (OPCIÓN {numero})"
+        bloque[0] = extinf[:coma + 1] + nombre
+
+    i = 0
+    cambios = 0
+    while i < len(bloques):
+        identidad = datos(bloques[i])
+        if not identidad[0]:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(bloques) and datos(bloques[j]) == identidad:
+            j += 1
+        grupo = bloques[i:j]
+        if len(grupo) > 1:
+            for numero, bloque in enumerate(grupo, start=1):
+                antes = bloque[0]
+                renombrar(bloque, numero)
+                cambios += bloque[0] != antes
+        i = j
+
+    salida = []
+    for bloque in bloques:
+        salida.extend(bloque)
+    if cambios:
+        print(f"[ALTERNATIVAS] Numeración consecutiva reparada: {cambios} etiquetas.")
+    return salida
+
+
 def deduplicar_pluto_por_prioridad(lineas, canales_por_id):
     """
     Consolida bloques del mismo channel ID sin perder URLs alternativas.
@@ -5736,6 +5806,10 @@ def main():
             f"{competencia_reparados_final} entradas corregidas al finalizar."
         )
     validar_categoria_competencia_protegida(lineas)
+
+    # Última normalización: reparaciones/integraciones tardías pueden reinsertar
+    # opciones con numeración antigua (p. ej. OPCIÓN 3 sin OPCIÓN 2).
+    lineas = renumerar_alternativas_consecutivas(lineas)
 
     texto_final = "\n".join(lineas)
     if not texto_final.endswith("\n"):
