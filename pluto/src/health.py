@@ -466,7 +466,13 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
             for ch in channels
             if ch.get("stream")
         }
+        total = len(futures)
+        completed = 0
+        print(f"HLS HEALTH: iniciando {total} comprobaciones con {max(1, workers)} workers.", flush=True)
         for future in as_completed(futures):
+            completed += 1
+            if completed == 1 or completed % 100 == 0 or completed == total:
+                print(f"HLS HEALTH: progreso {completed}/{total}.", flush=True)
             key, channel_name, category, stream_url = futures[future]
             result = future.result()
             previous = old.get(key, {})
