@@ -8,6 +8,8 @@ on:
       - "IPTV-CHILE-MAESTRA_GOD.m3u"
       - "IPTV-CHILE-GENERADOR/**"
       - ".github/workflows/proteger-listas-logos.yml"
+      - ".github/CODEOWNERS"
+      - "scripts/test_robotwars_admin_protection.py"
       - ".github/workflows/generador.yml"
       - ".github/workflows/generador-tests.yml"
       - ".github/workflows/validar-generador.yml"
@@ -28,6 +30,8 @@ on:
       - ".github/workflows/pluto.yml"
       - ".github/workflows/generador.yml"
       - ".github/workflows/proteger-listas-logos.yml"
+      - ".github/CODEOWNERS"
+      - "scripts/test_robotwars_admin_protection.py"
 
 permissions:
   contents: read
@@ -46,6 +50,8 @@ jobs:
           fetch-depth: 0
       - name: Verificar blindaje de los tres logos Robot Wars
         run: python -m unittest scripts.test_robotwars_logos -v
+      - name: Verificar asignación de revisión administrativa para logos
+        run: python -m unittest scripts.test_robotwars_admin_protection -v
       - name: Bloquear cambios en listas y generador protegidos
         shell: bash
         run: |
