@@ -476,12 +476,11 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
             key, channel_name, category, stream_url = futures[future]
             result = future.result()
             previous = old.get(key, {})
-            if previous.get("ok") is True and not result.get("ok"):
-                # Una única respuesta fallida no debe convertir una señal
-                # saludable en regresión de publicación. Confirmar de nuevo
-                # solo ese canal reduce falsos positivos por 429/5xx/timeouts
-                # transitorios, sin relajar el guard: dos fallos consecutivos
-                # siguen contando como regresión real.
+            if not result.get("ok"):
+                # Confirmar TODAS las señales fallidas, no solo las que tenían
+                # historial saludable. Concurrencia alta puede provocar 429,
+                # 5xx y timeouts transitorios; no deben contarse como regresión
+                # o fallo nuevo hasta superar una segunda ronda completa.
                 confirmation = probe(stream_url)
                 if confirmation.get("ok") is True:
                     result = {
@@ -489,11 +488,16 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                         "message": "HLS recuperado en comprobación confirmatoria",
                     }
                 else:
-                    regressions += 1
-            elif previous.get("ok") is False and result.get("ok"):
+                    result = {
+                        **confirmation,
+                        "message": f"Falló la prueba inicial y la confirmación: {confirmation.get('message', 'error HLS')}",
+                    }
+                    if previous.get("ok") is True:
+                        regressions += 1
+                    elif not previous and old:
+                        new_failures += 1
+            elif previous.get("ok") is False:
                 recoveries += 1
-            elif not previous and old and not result["ok"]:
-                new_failures += 1
             failures = 0 if result["ok"] else int(previous.get("consecutive_failures", 0)) + 1
             if result["ok"]:
                 failures = 0
