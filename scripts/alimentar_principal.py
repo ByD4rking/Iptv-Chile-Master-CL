@@ -42,6 +42,10 @@ FUENTE_FEAR_FACTOR = _SPECIAL_SOURCES.get("fear_factor", "")
 # Identidad histórica de Pluto TV Anime España; se mantiene fuera de Anime.
 PLUTO_ES_ANIME_IDS_HISTORICOS = {"608035b8d8705f0007260287"}
 
+# Exclusión autorizada por el usuario: Barça 24H causa una familia Pluto
+# inconsistente (base + OPCIÓN 3). No afecta a TOP BARÇA ni a otros canales.
+PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL = {"67a52c8397782f00081879aa"}
+
 # La principal conserva su orden: estas fuentes solo complementan.
 FUENTES = _SOURCE_SETTINGS["sources"]
 FUENTES_PLUTO = _SOURCE_SETTINGS["pluto_sources"]
@@ -1156,6 +1160,35 @@ def deduplicar_urls_exactas(lineas):
         i = j
 
     return salida, eliminados
+
+
+def excluir_canales_pluto_autorizados(lineas):
+    """Retira solo IDs cuya exclusión de la principal fue autorizada explícitamente."""
+    ids_excluidos = PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL
+    salida = []
+    bloque = []
+    retirados = 0
+
+    def emitir(actual):
+        nonlocal retirados
+        if not actual:
+            return
+        extinf = actual[0] if actual[0].startswith("#EXTINF") else ""
+        match = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
+        channel_id = match.group(1).strip().lower() if match else ""
+        if channel_id in ids_excluidos:
+            retirados += 1
+        else:
+            salida.extend(actual)
+
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            emitir(bloque)
+            bloque = [linea]
+        else:
+            bloque.append(linea)
+    emitir(bloque)
+    return salida, retirados
 
 
 def renumerar_alternativas_consecutivas(lineas):
@@ -5806,6 +5839,12 @@ def main():
             f"{competencia_reparados_final} entradas corregidas al finalizar."
         )
     validar_categoria_competencia_protegida(lineas)
+
+    # Exclusión puntual autorizada: retirar todas las variantes del ID problemático
+    # Barça 24H. Se filtra por tvg-id exacto; TOP BARÇA tiene otro ID y permanece.
+    lineas, barca24h_excluido = excluir_canales_pluto_autorizados(lineas)
+    if barca24h_excluido:
+        print(f"[EXCLUSIÓN AUTORIZADA] Barça 24H: {barca24h_excluido} entradas retiradas.")
 
     # Última normalización: reparaciones/integraciones tardías pueden reinsertar
     # opciones con numeración antigua (p. ej. OPCIÓN 3 sin OPCIÓN 2).
