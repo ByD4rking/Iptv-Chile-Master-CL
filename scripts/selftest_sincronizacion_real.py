@@ -295,7 +295,11 @@ def main(args: argparse.Namespace) -> None:
             after_urls_by_id[channel_id].add(item["url"])
 
     # Pluto MX externo es una URL estable jmp2, no un JWT propio.
-    mx_source_channels = [channel for channel in pluto_mx if channel.get("url")]
+    mx_source_channels = [
+        channel for channel in pluto_mx
+        if channel.get("url")
+        and norm(stream_id(channel)) not in ap.PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL
+    ]
     mx_source_urls = {channel["url"] for channel in mx_source_channels}
     missing_mx_urls = mx_source_urls - after_urls
     if missing_mx_urls:
