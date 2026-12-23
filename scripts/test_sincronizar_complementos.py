@@ -1079,6 +1079,18 @@ class AuditIdentityRegressionTests(unittest.TestCase):
 
 
 class AlternativeGroupingRegressionTests(unittest.TestCase):
+    def test_final_renumber_repairs_missing_option_two_without_changing_urls(self):
+        lines = [
+            '#EXTINF:-1 tvg-id="barca24h" group-title="Deportes",Barça 24H',
+            "https://stream.example/main.m3u8",
+            '#EXTINF:-1 tvg-id="barca24h" group-title="Deportes",Barça 24H (OPCIÓN 3)',
+            "https://stream.example/backup.m3u8",
+        ]
+        result = ap.renumerar_alternativas_consecutivas(lines)
+        self.assertIn(",Barça 24H (OPCIÓN 2)", result[2])
+        self.assertEqual(result[1], "https://stream.example/main.m3u8")
+        self.assertEqual(result[3], "https://stream.example/backup.m3u8")
+
     def test_nested_option_suffixes_are_regrouped_with_sequential_labels(self):
         lines = ["#EXTM3U"]
         lines += entry("", "Infantiles", "Nick JR SD", "https://nick.example/one.m3u8")
@@ -1430,6 +1442,24 @@ class InformativosClassificationTests(unittest.TestCase):
 
 
 class IPTVSVConflictQuarantineTests(unittest.TestCase):
+    def test_reclassifier_does_not_choose_first_category_for_ambiguous_url(self):
+        ambiguous_url = "https://source.example/shared/channel.m3u8"
+        original = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="historic" group-title="Entretenimiento",Canal histórico',
+            ambiguous_url,
+        ]
+        channels = [
+            {"url": ambiguous_url, "categoria": "Argentina", "nombre": "Canal A"},
+            {"url": ambiguous_url, "categoria": "Chile", "nombre": "Canal B"},
+        ]
+        output, moved, conflicts = ap.reclasificar_iptvsv_existente(
+            original, channels, ["Argentina", "Chile", "Entretenimiento"]
+        )
+        self.assertEqual(output[1], original[1])
+        self.assertEqual(moved, 0)
+        self.assertEqual(conflicts, 1)
+
     def test_known_duplicate_url_with_conflicting_categories_is_quarantined(self):
         ambiguous_url = "https://183.giatvcdn.com/giatvplayout7/giatv-209474/playlist.m3u8"
         channels = [
@@ -1444,6 +1474,28 @@ class IPTVSVConflictQuarantineTests(unittest.TestCase):
         self.assertEqual(channels, [])
         self.assertEqual(result["conflictos_fuente"], 0)
         self.assertEqual(result["urls_cuarentena"], 2)
+
+    def test_unlisted_conflicting_url_is_quarantined_without_blocking_source(self):
+        ambiguous_url = "https://source.example/shared/channel.m3u8"
+        channels = [
+            {"url": ambiguous_url, "categoria": "Argentina", "nombre": "Canal A"},
+            {"url": ambiguous_url, "categoria": "Chile", "nombre": "Canal B"},
+            {"url": "https://source.example/valid.m3u8", "categoria": "Anime", "nombre": "Anime válido"},
+        ]
+        original_lines = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="historic" group-title="Entretenimiento",Canal histórico',
+            ambiguous_url,
+        ]
+        result = ap.validar_integridad_iptvsv(
+            original_lines,
+            channels,
+            ["Anime", "Entretenimiento", "Noticieros"],
+        )
+        self.assertEqual([item["url"] for item in channels], ["https://source.example/valid.m3u8"])
+        self.assertEqual(result["conflictos_fuente"], 1)
+        self.assertEqual(result["urls_cuarentena"], 2)
+        self.assertIn("group-title=\"Entretenimiento\"", original_lines[1])
 
 
 
@@ -1687,3 +1739,52 @@ class ProtectedCompetitionPlacementTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(RuntimeError, "BLINDAJE COMPETENCIA FALLIDO"):
             ap.validar_categoria_competencia_protegida(lines)
+
+
+class PlutoAdditionalRegionRefreshTests(unittest.TestCase):
+    def test_refreshes_unknown_market_jwt_from_its_own_official_catalog(self):
+        from collections import defaultdict
+        from unittest.mock import patch
+
+        channel_id = "67a52c8397782f00081879aa"
+        old_url = (
+            "https://stitcher.pluto.tv/channel/"
+            f"{channel_id}/master.m3u8?country=US&jwt=expired"
+        )
+        fresh_url = (
+            "https://stitcher.pluto.tv/channel/"
+            f"{channel_id}/master.m3u8?country=US&jwt=fresh"
+        )
+
+        class FakeClient:
+            def ensure_session(self, *, force=False):
+                self.forced = force
+
+            def get_channels(self):
+                return [{"id": channel_id, "name": "Canal de prueba"}]
+
+            def build_stream_url(self, requested_id):
+                self.asserted_id = requested_id
+                return fresh_url
+
+        fake_client = FakeClient()
+        base = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Deportes",Canal de prueba',
+            old_url,
+        ]
+        with patch.object(
+            ap, "cargar_catalogo_pluto_propio",
+            return_value=({}, {}, defaultdict(dict), 0, True),
+        ), patch.object(
+            ap, "_crear_cliente_pluto", return_value=fake_client
+        ), patch.object(
+            ap, "_probar_url_pluto", return_value={"ok": True}
+        ):
+            output, stats = ap.reemplazar_pluto_tercero_por_propio(base, None)
+
+        self.assertIn(fresh_url, output)
+        self.assertNotIn(old_url, output)
+        self.assertEqual(stats["reemplazados"], 1)
+        self.assertEqual(fake_client.forced, True)
+

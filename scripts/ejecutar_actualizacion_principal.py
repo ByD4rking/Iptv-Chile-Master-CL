@@ -259,7 +259,11 @@ def main():
         # Bloquear JWT vencidos o próximos a vencer en mercados cubiertos
         # por los catálogos: LATAM (MX/CL), España y Brasil. Mercados ajenos
         # al catálogo se preservan para no borrar canales históricos.
-        if country_match and country_match.group(1).lower() not in {"mx", "cl", "es", "br"}:
+        # Solo MX/CL (LATAM) y ES tienen catálogo oficial cargado para
+        # reconstruir URLs en esta ejecución. BR y URLs sin country no se
+        # pueden validar ni renovar con esos catálogos: se preservan y no
+        # bloquean la publicación por una expiración que no podemos corregir.
+        if not country_match or country_match.group(1).lower() not in {"mx", "cl", "es"}:
             continue
         if alimentador.jwt_necesita_renovacion_en_url(url):
             jwt_pendientes.append(url)
@@ -340,6 +344,10 @@ def main():
     print("[ORQUESTADOR] Blindaje final de logos:", blindaje_logos_final_stats)
     print("[ORQUESTADOR] Logos CHILE: congelados y validados por URL, channelId, tvg-id y nombre.")
     print("[ORQUESTADOR] Logos TVN HD (LOCAL) y TV Chile 1080p: copiados y validados.")
+
+    # Última transformación de canales antes de escribir: el orden de Competencia
+    # queda fijado después de reconciliaciones, categorías y blindaje de logos.
+    ordered_lines = alimentador.ordenar_competencia_editorial(ordered_lines)
 
     _trace_pitufos_mx("antes de escribir", ordered_lines)
     temporary = PRINCIPAL.with_name(PRINCIPAL.name + ".orden.tmp")

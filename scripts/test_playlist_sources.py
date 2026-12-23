@@ -2,6 +2,7 @@ import base64
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -274,24 +275,7 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
             [*ap.FUENTES_PLUTO_REGIONALES[:2], ap.FUENTE_PLUTO_ALTERNATIVAS, *ap.FUENTES_PLUTO_REGIONALES[2:], *ap.FUENTES_PLUTO_CATALOGO_EXTRA],
         )
 
-    def test_pluto_refresh_prefers_stable_mx_and_removes_only_expired_orphans(self):
-        class Response:
-            def __init__(self, text):
-                self.text = text
-
-            def raise_for_status(self):
-                return None
-
-        class Session:
-            def __init__(self, contents, failing=None):
-                self.contents = contents
-                self.failing = failing
-
-            def get(self, url, timeout=30):
-                if url == self.failing:
-                    raise RuntimeError("fuente temporalmente no disponible")
-                return Response(self.contents[url])
-
+    def test_pluto_refresh_matches_official_catalog_and_removes_confirmed_retirements(self):
         def token_url(channel_id, exp, country="MX"):
             payload = base64.urlsafe_b64encode(
                 json.dumps({"exp": exp}).encode("utf-8")
@@ -308,84 +292,84 @@ class PlaylistSourceRegistryTests(unittest.TestCase):
                 f"{url}\n"
             )
 
+        now = int(__import__("time").time())
         latam_id = "aaaaaaaaaaaaaaaaaaaaaaaa"
-        es_id = "bbbbbbbbbbbbbbbbbbbbbbbb"
         mx_id = "cccccccccccccccccccccccc"
+        internal_id = "ffffffffffffffffffffffff"
         orphan_id = "dddddddddddddddddddddddd"
-        live_orphan_id = "eeeeeeeeeeeeeeeeeeeeeeee"
-        internal_only_id = "ffffffffffffffffffffffff"
         br_id = "999999999999999999999999"
-
-        sources = list(ap.FUENTES_PLUTO_CATALOGO)
-        self.assertEqual(len(sources), 13)
-        contents = {
-            sources[0]: "#EXTM3U\n" + m3u(latam_id, "Canal LATAM", f"https://jmp2.uk/plu-{latam_id}.m3u8"),
-            sources[1]: "#EXTM3U\n" + m3u(es_id, "Canal ES", f"https://jmp2.uk/plu-{es_id}.m3u8"),
-            sources[2]: "#EXTM3U\n" + m3u(mx_id, "Canal MX estable", f"https://jmp2.uk/plu-{mx_id}.m3u8"),
-            # El catálogo MX interno trae un duplicado tokenizado y un canal
-            # exclusivo con JWT vencido; el externo estable debe ganar.
-            sources[3]: (
-                "#EXTM3U\n"
-                + m3u(mx_id, "Canal MX tokenizado", token_url(mx_id, 1))
-                + m3u(internal_only_id, "Canal MX solo interno", token_url(internal_only_id, 1))
-            ),
-            # Brasil se consulta solo para renovar IDs ya presentes; no alimenta altas.
-            sources[4]: "#EXTM3U\n" + m3u(br_id, "Canal Brasil", f"https://jmp2.uk/plu-{br_id}.m3u8"),
+        live_orphan_id = "eeeeeeeeeeeeeeeeeeeeeeee"
+        fresh = {
+            channel_id: {
+                "url": token_url(channel_id, now + 6 * 60 * 60),
+                "nombre": f"Canal {channel_id}",
+            }
+            for channel_id in (latam_id, mx_id, internal_id)
         }
-        # Los catálogos regionales adicionales son solo de renovación; cada uno
-        # aporta una identidad independiente para probar la lectura completa.
-        for index, source in enumerate(sources[5:], start=1):
-            regional_id = f"{index:024x}"
-            contents[source] = (
-                "#EXTM3U\n"
-                + m3u(regional_id, f"Canal regional {index}", f"https://jmp2.uk/plu-{regional_id}.m3u8")
-            )
-
-        lineas = ["#EXTM3U"]
-        lineas += [
+        catalog = (
+            fresh,
+            {},
+            {
+                "latam": {latam_id: fresh[latam_id], mx_id: fresh[mx_id], internal_id: fresh[internal_id]},
+                "mx": {mx_id: fresh[mx_id], internal_id: fresh[internal_id]},
+                "cl": {latam_id: fresh[latam_id]},
+                "es": {},
+            },
+            0,
+            True,
+        )
+        lines = ["#EXTM3U"]
+        lines += [
             f'#EXTINF:-1 tvg-id="{latam_id}" group-title="Pluto",Canal LATAM',
             token_url(latam_id, 1, "CL"),
             f'#EXTINF:-1 tvg-id="{mx_id}" group-title="Pluto",Canal MX',
             token_url(mx_id, 1, "MX"),
-            f'#EXTINF:-1 tvg-id="{orphan_id}" group-title="Pluto",Canal retirado',
-            token_url(orphan_id, 1, "MX"),
-            f'#EXTINF:-1 tvg-id="{internal_only_id}" group-title="Pluto",Canal MX solo interno',
-            token_url(internal_only_id, 1, "MX"),
+            f'#EXTINF:-1 tvg-id="{internal_id}" group-title="Pluto",Canal interno',
+            token_url(internal_id, 1, "MX"),
             f'#EXTINF:-1 tvg-id="{br_id}" group-title="Brasil",Canal Brasil',
             token_url(br_id, 1, "BR"),
             f'#EXTINF:-1 tvg-id="{live_orphan_id}" group-title="Pluto",Canal temporal aún vigente',
-            token_url(live_orphan_id, 4102444800, "MX"),
-            '#EXTINF:-1 tvg-id="no-pluto" group-title="Test",Canal no Pluto',
+            token_url(live_orphan_id, now + 6 * 60 * 60, "MX"),
+            '#EXTINF:-1 tvg-id="external" group-title="Test",Alternativa externa',
             "https://example.com/live.m3u8",
         ]
+        with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog):
+            result, stats = ap.reemplazar_pluto_tercero_por_propio(lines, session=None)
+        joined = "\n".join(result)
+        self.assertTrue(stats["catalogo_completo"])
+        self.assertEqual(stats["reemplazados"], 3)
+        self.assertIn(fresh[latam_id]["url"], joined)
+        self.assertIn(fresh[mx_id]["url"], joined)
+        self.assertIn(fresh[internal_id]["url"], joined)
+        self.assertIn("Canal Brasil", joined)
+        self.assertNotIn("Canal temporal aún vigente", joined)
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
+        self.assertIn("https://example.com/live.m3u8", joined)
+        self.assertNotIn(token_url(latam_id, 1, "CL"), joined)
 
-        original_minimos = ap.PLUTO_CATALOGO_MINIMOS
-        ap.PLUTO_CATALOGO_MINIMOS = {fuente: 1 for fuente in sources}
-        try:
-            result, stats = ap.reemplazar_pluto_tercero_por_propio(
-                lineas, Session(contents)
+        # Un ID ausente del catálogo completo se elimina, aunque su JWT siga vigente.
+        orphan_lines = lines + [
+            f'#EXTINF:-1 tvg-id="{orphan_id}" group-title="Pluto",Canal retirado',
+            token_url(orphan_id, now + 6 * 60 * 60, "MX"),
+        ]
+        with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog):
+            removed, removed_stats = ap.reemplazar_pluto_tercero_por_propio(
+                orphan_lines, session=None
             )
-            joined = "\n".join(result)
-            self.assertTrue(stats["catalogo_completo"])
-            self.assertEqual(stats["expirados_eliminados"], 2)
-            self.assertIn(f"https://jmp2.uk/plu-{latam_id}.m3u8", joined)
-            self.assertIn(f"https://jmp2.uk/plu-{mx_id}.m3u8", joined)
-            self.assertIn(f"https://jmp2.uk/plu-{br_id}.m3u8", joined)
-            self.assertNotIn("Canal retirado", joined)
-            self.assertNotIn("Canal MX solo interno", joined)
-            self.assertIn("Canal temporal aún vigente", joined)
-            self.assertIn("https://example.com/live.m3u8", joined)
-    
-            # Si falla una fuente, no se retiran canales sin reemplazo aunque su
-            # token esté vencido: se prioriza conservarlos hasta recuperar catálogo.
+        removed_text = "\\n".join(removed)
+        self.assertNotIn("Canal retirado", removed_text)
+        self.assertNotIn("Canal temporal aún vigente", removed_text)
+        self.assertEqual(removed_stats["eliminados_sin_reemplazo"], 2)
+
+        # Si la cobertura API está incompleta, no se elimina ningún canal.
+        partial_catalog = (*catalog[:4], False)
+        with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=partial_catalog):
             partial, partial_stats = ap.reemplazar_pluto_tercero_por_propio(
-                lineas, Session(contents, failing=sources[-1])
+                orphan_lines, session=None
             )
-            self.assertFalse(partial_stats["catalogo_completo"])
-            self.assertIn("Canal retirado", "\n".join(partial))
-            self.assertIn("Canal MX solo interno", "\n".join(partial))
-        finally:
-            ap.PLUTO_CATALOGO_MINIMOS = original_minimos
+        self.assertFalse(partial_stats["catalogo_completo"])
+        self.assertIn("Canal retirado", "\\n".join(partial))
+        self.assertIn("Canal temporal aún vigente", "\\n".join(partial))
 
 
     def test_god_only_references_existing_regional_pluto_outputs(self):

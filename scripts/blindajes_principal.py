@@ -467,6 +467,10 @@ def ordenar_categorias_definitivo(lineas):
             return (0, priority_index[key], key)
         if key in extra_index:
             return (1, extra_index[key], key)
+        # España debe permanecer siempre al inicio del bloque de países,
+        # incluso si una fuente la introduce con un alias o módulo importado.
+        if key == "espana":
+            return (3, -1, key)
         if key in countries or key.startswith("el salvador"):
             canonical = ALIASES_PAISES_ORDEN.get(key, key)
             if canonical in country_order_index:

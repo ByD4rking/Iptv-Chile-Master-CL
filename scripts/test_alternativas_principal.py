@@ -48,7 +48,7 @@ class TestAlternativasPrincipal(unittest.TestCase):
         kid_names = []
         for item in kids:
             base_name = re.sub(
-                r"\s*\[(?:opci[oó]n|opc\.?|option)\s*\d+\]$",
+                r"\s*(?:\[(?:opci[oó]n|opc\.?|option)\s*\d+\]|\((?:opci[oó]n|opc\.?|option)\s*\d+\)|(?:opci[oó]n|opc\.?)\s*\d+)$",
                 "",
                 item[1],
                 flags=re.I,

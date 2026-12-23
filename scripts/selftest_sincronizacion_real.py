@@ -39,7 +39,8 @@ def base_name(value: str) -> str:
     if not re.match(r"^\s*cartoonito\s+hd\s*\(\s*opc\.?\s*\d+\s*\)\s*$", value, re.I):
         option_suffix = re.compile(
             r"\s*(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\]|"
-            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\))$",
+            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\)|"
+            r"(?:opci[oó]n|opc\.?|option)\s*\d+)$",
             re.I,
         )
         previous = None
@@ -109,7 +110,9 @@ def parse_entries(path: Path) -> list[dict]:
             is_pluto_es_stream or explicit_pluto_es
         )
         option_match = re.search(
-            r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\]|\(\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\))$",
+            r"(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\]|"
+            r"\(\s*(?:opci[oó]n|opc\.?|option)\s*(\d+)\s*\)|"
+            r"\s+(?:opci[oó]n|opc\.?|option)\s*(\d+))$",
             display_raw,
             re.I,
         )
@@ -122,7 +125,7 @@ def parse_entries(path: Path) -> list[dict]:
             "tvg_name": tvg_name,
             "display_raw": display_raw,
             "is_option": bool(option_match),
-            "option_number": int(option_match.group(1) or option_match.group(2)) if option_match else 1,
+            "option_number": int(next(group for group in option_match.groups() if group)) if option_match else 1,
             "logo": logo_match.group(1).strip() if logo_match else "",
             "is_pitufos": is_pitufos,
             "is_pitufos_es": is_pitufos_es,
@@ -282,12 +285,21 @@ def main(args: argparse.Namespace) -> None:
     after_urls_by_id = defaultdict(set)
     after_urls = {item["url"] for item in after_playable}
     for item in after_playable:
+        # La identidad tvg-id por sí sola no demuestra que la URL final sea
+        # una señal Pluto: algunos proveedores reutilizan alias EPG. Para
+        # auditar la renovación, solo se agrupan URLs Pluto identificables.
+        if not ap.es_url_pluto(item["url"]):
+            continue
         channel_id = stream_id({"id": item["id"], "extinf": item["extinf"], "url": item["url"]})
         if channel_id:
             after_urls_by_id[channel_id].add(item["url"])
 
     # Pluto MX externo es una URL estable jmp2, no un JWT propio.
-    mx_source_channels = [channel for channel in pluto_mx if channel.get("url")]
+    mx_source_channels = [
+        channel for channel in pluto_mx
+        if channel.get("url")
+        and norm(stream_id(channel)) not in ap.PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL
+    ]
     mx_source_urls = {channel["url"] for channel in mx_source_channels}
     missing_mx_urls = mx_source_urls - after_urls
     if missing_mx_urls:
@@ -301,31 +313,34 @@ def main(args: argparse.Namespace) -> None:
             f"Ejemplos: {', '.join(missing_names[:8])}"
         )
 
-    # Verificar que la maestra contiene el JWT recién generado en LATAM/ES
-    # y que conserva el margen operativo acordado de al menos 5 horas.
-    expected_token_urls = defaultdict(set)
+    # Los M3U de origen pueden estar cacheados y traer JWT antiguos.
+    # La prueba valida la URL que terminó en la maestra, no exige que el
+    # token de la fuente remota siga vigente. La identidad se compara por
+    # channel ID porque la renovación rota deliberadamente el JWT y la URL.
+    now_epoch = int(time.time())
     for source_name, channels in (("LATAM", pluto_latam), ("ES", pluto_es)):
         for channel in channels:
-            # Anime no renueva URL ni JWT automáticamente: el bloque está
-            # congelado y conserva exactamente las URLs de la maestra de entrada.
             if norm(channel.get("categoria", "")) == "anime":
                 continue
             if source_name == "ES" and channel_name_key(channel.get("nombre", "")).startswith("lospitufos"):
                 continue
-            url = channel.get("url", "")
             channel_id = stream_id(channel)
-            if not channel_id or "jwt=" not in url.lower():
+            if not channel_id or channel_id not in after_urls_by_id:
                 continue
-            expiry = jwt_expiry(url)
-            if expiry - int(time.time()) < 5 * 60 * 60:
-                raise AssertionError(f"JWT de Pluto {source_name} no fue renovado con suficiente anticipación.")
-            expected_token_urls[channel_id].add(url)
-    for channel_id, urls in expected_token_urls.items():
-        if channel_id in after_urls_by_id:
-            missing_urls = urls - after_urls_by_id[channel_id]
-            if missing_urls:
+            final_urls = after_urls_by_id[channel_id]
+            final_jwts = [url for url in final_urls if "jwt=" in url.lower()]
+            # jmp2.uk publica una alternativa estable por channel ID, sin JWT
+            # propio. Se conserva como respaldo; no puede evaluarse como token
+            # renovable. Las URLs directas de Pluto sí deben llevar JWT fresco.
+            if not final_jwts and all("jmp2.uk/plu-" in url.lower() for url in final_urls):
+                continue
+            if not final_jwts:
                 raise AssertionError(
-                    f"La maestra no contiene el JWT actual de Pluto para ID {channel_id}."
+                    f"La maestra no contiene una URL JWT propia de Pluto {source_name} para ID {channel_id}."
+                )
+            if not any(jwt_expiry(url) - now_epoch >= 5 * 60 * 60 for url in final_jwts):
+                raise AssertionError(
+                    f"JWT final de Pluto {source_name} para ID {channel_id} tiene menos de 5 horas de vigencia."
                 )
     after_nonpluto_all = [
         item for item in after_playable if not ap.es_url_pluto(item["url"])
@@ -505,13 +520,18 @@ def main(args: argparse.Namespace) -> None:
         if family and family not in after_families_by_category[category]:
             after_families_by_category[category].append(family)
 
+    # Solo se exige vigencia a los mercados cuyo catálogo oficial se
+    # consulta y renueva en este flujo (MX/CL/ES). Los mercados sin cobertura
+    # se conservan por la regla de no retirar señales sin catálogo verificable.
     jwt_pluto_vencidos = [
         item for item in after_playable
-        if item.get("is_pluto") and ap.jwt_expirado_en_url(item.get("url", ""))
+        if item.get("is_pluto")
+        and re.search(r"(?:[?&])country=(mx|cl|es)(?:&|$)", item.get("url", ""), re.I)
+        and ap.jwt_expirado_en_url(item.get("url", ""))
     ]
     if jwt_pluto_vencidos:
         raise AssertionError(
-            "La maestra conserva JWT Pluto vencidos: "
+            "La maestra conserva JWT Pluto vencidos en mercados cubiertos: "
             + repr([(item["display_raw"], item["url"][:180]) for item in jwt_pluto_vencidos[:12]])
             + f" (total={len(jwt_pluto_vencidos)})"
         )

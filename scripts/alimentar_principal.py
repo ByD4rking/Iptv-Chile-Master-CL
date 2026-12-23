@@ -2,11 +2,16 @@ from pathlib import Path
 import base64
 import json
 import re
+import sys
 import time
 import unicodedata
 import requests
 from collections import defaultdict
-from sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
+# Soportar ejecución como paquete en CI y como script directo.
+try:
+    from .sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
+except ImportError:
+    from sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
 try:
     from scripts.validar_orden_carpetas import extract_groups, validate_groups, validate_special_placements
 except ImportError:
@@ -23,7 +28,10 @@ try:
 except ImportError:
     from orden_editorial import ordenar_zoom_despues_de_west, ordenar_entretenimiento
 
-from playlist_sources import load_principal_settings
+try:
+    from scripts.playlist_sources import load_principal_settings
+except ImportError:
+    from playlist_sources import load_principal_settings
 
 _SOURCE_SETTINGS = load_principal_settings()
 _SPECIAL_SOURCES = _SOURCE_SETTINGS["special_sources"]
@@ -33,6 +41,10 @@ FUENTE_FEAR_FACTOR = _SPECIAL_SOURCES.get("fear_factor", "")
 
 # Identidad histórica de Pluto TV Anime España; se mantiene fuera de Anime.
 PLUTO_ES_ANIME_IDS_HISTORICOS = {"608035b8d8705f0007260287"}
+
+# Exclusión autorizada por el usuario: Barça 24H causa una familia Pluto
+# inconsistente (base + OPCIÓN 3). No afecta a TOP BARÇA ni a otros canales.
+PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL = {"67a52c8397782f00081879aa"}
 
 # La principal conserva su orden: estas fuentes solo complementan.
 FUENTES = _SOURCE_SETTINGS["sources"]
@@ -450,12 +462,30 @@ def validar_integridad_iptvsv(lineas, canales, categorias):
         for url, cats in por_url.items()
         if len({normalizar(c) for c in cats}) > 1
     }
+    # Una URL duplicada bajo países/categorías incompatibles no tiene un
+    # destino demostrable. Se ponen en cuarentena TODOS sus registros para
+    # esta ejecución: no se elige una categoría, no se importa y no se mueve
+    # el bloque histórico de la principal. El resto de IPTVSV sigue validándose.
     if conflictos_fuente:
+        urls_ambiguas = set(conflictos_fuente)
+        antes = len(canales)
+        canales[:] = [
+            canal for canal in canales
+            if (canal.get("url") or "").strip() not in urls_ambiguas
+        ]
+        urls_cuarentena += antes - len(canales)
         muestra = list(conflictos_fuente.items())[:10]
-        raise RuntimeError(
-            "IPTVSV BLOQUEADO: una misma URL trae categorías distintas en la fuente: "
+        print(
+            "[IPTVSV][CUARENTENA] URLs con categorías incompatibles omitidas "
+            "sin reclasificar canales existentes: "
             + "; ".join(f"{u} => {cats}" for u, cats in muestra)
         )
+        por_url = defaultdict(set)
+        for canal in canales:
+            url = (canal.get("url") or "").strip()
+            categoria = (canal.get("categoria") or "").strip()
+            if url and categoria:
+                por_url[url].add(categoria)
 
     # Construir mapa URL -> categorías actuales de la principal.
     actual_por_url = defaultdict(set)
@@ -531,11 +561,12 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
     esas carpetas fueron definidas como canónicas para sus enlaces.
     """
     destino_por_url = {}
+    urls_ambiguas = set()
     conflictos = 0
 
     for canal in canales:
         url = (canal.get("url") or "").strip()
-        if not url:
+        if not url or url in urls_ambiguas:
             continue
         destino = determinar_destino_iptvsv(
             canal.get("categoria", ""),
@@ -547,6 +578,10 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
         anterior = destino_por_url.get(url)
         if anterior and normalizar(anterior) != normalizar(destino):
             conflictos += 1
+            # Eliminar el primer destino también: no dejar que la primera
+            # categoría recibida gane por orden de aparición.
+            destino_por_url.pop(url, None)
+            urls_ambiguas.add(url)
             continue
         destino_por_url[url] = destino
 
@@ -1127,6 +1162,105 @@ def deduplicar_urls_exactas(lineas):
     return salida, eliminados
 
 
+def excluir_canales_pluto_autorizados(lineas):
+    """Retira solo IDs cuya exclusión de la principal fue autorizada explícitamente."""
+    ids_excluidos = PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL
+    salida = []
+    bloque = []
+    retirados = 0
+
+    def emitir(actual):
+        nonlocal retirados
+        if not actual:
+            return
+        extinf = actual[0] if actual[0].startswith("#EXTINF") else ""
+        match = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
+        channel_id = match.group(1).strip().lower() if match else ""
+        if channel_id in ids_excluidos:
+            retirados += 1
+        else:
+            salida.extend(actual)
+
+    for linea in lineas:
+        if linea.startswith("#EXTINF"):
+            emitir(bloque)
+            bloque = [linea]
+        else:
+            bloque.append(linea)
+    emitir(bloque)
+    return salida, retirados
+
+
+def renumerar_alternativas_consecutivas(lineas):
+    """Renumerar opciones consecutivas del mismo canal sin cambiar URLs ni orden.
+
+    La identidad se limita a tvg-id + categoría para no fusionar canales
+    homónimos. Solo reescribe el sufijo visible de los bloques ya agrupados.
+    """
+    bloques = []
+    actual = []
+    for linea in lineas:
+        if linea.startswith("#EXTINF") and actual:
+            bloques.append(actual)
+            actual = []
+        actual.append(linea)
+    if actual:
+        bloques.append(actual)
+
+    patron_opcion = re.compile(
+        r"\s*(?:\[\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\]|"
+        r"\(\s*(?:opci[oó]n|opc\.?|option)\s*\d+\s*\)|"
+        r"(?:opci[oó]n|opc\.?|option)\s*\d+)\s*$",
+        re.I,
+    )
+
+    def datos(bloque):
+        if not bloque or not bloque[0].startswith("#EXTINF"):
+            return "", ""
+        extinf = bloque[0]
+        id_match = re.search(r'tvg-id="([^"]+)"', extinf, re.I)
+        cat_match = re.search(r'group-title="([^"]*)"', extinf, re.I)
+        return (
+            id_match.group(1).strip().lower() if id_match else "",
+            normalizar(cat_match.group(1)) if cat_match else "",
+        )
+
+    def renombrar(bloque, numero):
+        extinf = bloque[0]
+        coma = extinf.find(",")
+        if coma < 0:
+            return
+        nombre = patron_opcion.sub("", extinf[coma + 1:]).rstrip()
+        if numero > 1:
+            nombre += f" (OPCIÓN {numero})"
+        bloque[0] = extinf[:coma + 1] + nombre
+
+    i = 0
+    cambios = 0
+    while i < len(bloques):
+        identidad = datos(bloques[i])
+        if not identidad[0]:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(bloques) and datos(bloques[j]) == identidad:
+            j += 1
+        grupo = bloques[i:j]
+        if len(grupo) > 1:
+            for numero, bloque in enumerate(grupo, start=1):
+                antes = bloque[0]
+                renombrar(bloque, numero)
+                cambios += bloque[0] != antes
+        i = j
+
+    salida = []
+    for bloque in bloques:
+        salida.extend(bloque)
+    if cambios:
+        print(f"[ALTERNATIVAS] Numeración consecutiva reparada: {cambios} etiquetas.")
+    return salida
+
+
 def deduplicar_pluto_por_prioridad(lineas, canales_por_id):
     """
     Consolida bloques del mismo channel ID sin perder URLs alternativas.
@@ -1313,75 +1447,98 @@ def obtener_ids_pluto_existentes(lineas):
     return ids
 
 
-def cargar_catalogo_pluto_propio(session):
-    """Carga LATAM/ES/MX y catálogos regionales extra solo para renovar tokens."""
+def _crear_cliente_pluto(region_code):
+    """Crea un cliente API oficial de Pluto para un mercado concreto."""
+    source_dir = str(BASE / "pluto" / "src")
+    if source_dir not in sys.path:
+        sys.path.insert(0, source_dir)
+    from client import PlutoClient
+    from regions import get_region
+    return PlutoClient(get_region(region_code))
+
+
+def _probar_url_pluto(url):
+    """Comprueba una URL HLS recién firmada antes de recuperar un ID ausente."""
+    source_dir = str(BASE / "pluto" / "src")
+    if source_dir not in sys.path:
+        sys.path.insert(0, source_dir)
+    from health import probe
+    return probe(url)
+
+
+def cargar_catalogo_pluto_propio(session=None):
+    """Obtiene catálogos y URLs recién firmadas desde la API oficial de Pluto.
+
+    No usa las M3U publicadas como fuente de renovación: esas listas pueden
+    contener los mismos JWT vencidos que intentamos sustituir. Cada ejecución
+    inicia sesiones nuevas para MX, CL y ES y construye las URLs con esos
+    tokens recién emitidos. Si un mercado falla o devuelve catálogo vacío,
+    la cobertura queda incompleta y nunca se autoriza retirar señales.
+    """
     por_id = {}
     por_nombre = {}
     por_region = defaultdict(dict)
     errores = 0
-    fuentes_ok = 0
+    regiones_ok = set()
 
-    for fuente in FUENTES_PLUTO_CATALOGO:
+    # LATAM: México primero y Chile como complemento. España es independiente.
+    for region_code in ("mx", "cl", "es"):
         try:
-            r = session.get(fuente, timeout=30)
-            r.raise_for_status()
-            canales = parsear_m3u(r.text)
-            minimo = PLUTO_CATALOGO_MINIMOS.get(fuente, 1)
-            if len(canales) < minimo:
-                errores += 1
-                print(
-                    f"  -> Catálogo Pluto incompleto ({len(canales)}/{minimo}); "
-                    f"se protege la maestra: {fuente}"
-                )
-                continue
-            fuentes_ok += 1
+            client = _crear_cliente_pluto(region_code)
+            client.ensure_session(force=True)
+            canales = client.get_channels()
+            if not isinstance(canales, list) or not canales:
+                raise RuntimeError("Pluto devolvió un catálogo vacío o inválido")
 
-            if fuente == FUENTE_PLUTO_ALTERNATIVAS:
-                region = "mx"
-            else:
-                m_region = re.search(r"pluto_([a-z]+)\.m3u$", fuente)
-                region = m_region.group(1) if m_region else "all"
-
+            incorporados = 0
+            ids_region = set()
             for canal in canales:
-                url = canal["url"].strip()
-                if not url:
+                channel_id = str(canal.get("id") or canal.get("_id") or "").strip()
+                if not channel_id:
                     continue
-                nombre = normalizar(canal.get("nombre", ""))
-                m_id = re.search(r'tvg-id="([^"]+)"', canal["extinf"], re.I)
-                tvg_id = m_id.group(1).strip().lower() if m_id else ""
-                url_id = extraer_pluto_id(url)
+                nombre_original = str(canal.get("name") or canal.get("title") or "").strip()
+                stream = client.build_stream_url(channel_id)
+                if not stream or not re.search(r"(?:[?&])jwt=", stream, re.I):
+                    raise RuntimeError(
+                        f"Pluto no generó una URL firmada para el canal {channel_id}"
+                    )
+                registro = {
+                    "id": channel_id,
+                    "nombre": nombre_original,
+                    "url": stream,
+                    "region": region_code,
+                }
+                # MX/CL forman la cobertura LATAM; ES se incorpora después.
+                por_id.setdefault(channel_id, registro)
+                por_region[region_code].setdefault(channel_id, registro)
+                ids_region.add(channel_id)
+                if region_code in {"mx", "cl"}:
+                    por_region["latam"].setdefault(channel_id, registro)
+                if nombre_original:
+                    por_nombre.setdefault(normalizar(nombre_original), registro)
+                incorporados += 1
 
-                # Guardar ambas identidades: algunos tvg-id son alias EPG y
-                # no coinciden con el channel ID real incluido en la URL.
-                ids = []
-                if tvg_id:
-                    ids.append(tvg_id)
-                if url_id and url_id not in ids:
-                    ids.append(url_id)
-
-                # El parámetro country del JWT indica el mercado de entrega,
-                # no necesariamente el nombre de la playlist regional. LATAM
-                # publica señales con country=MX y country=CL; registrar esos
-                # alias permite reconocer huérfanos expirados solo cuando el
-                # catálogo que cubre ese mercado se descargó completo.
-                regiones_cubiertas = {region}
-                country_match = re.search(r"(?:[?&])country=([A-Za-z]{2})", url, re.I)
-                if country_match:
-                    regiones_cubiertas.add(country_match.group(1).lower())
-                for cid in ids:
-                    # LATAM aparece primero y gana en el catálogo global.
-                    por_id.setdefault(cid, canal)
-                    for region_alias in regiones_cubiertas:
-                        por_region[region_alias].setdefault(cid, canal)
-                if nombre:
-                    por_nombre.setdefault(nombre, canal)
-        except Exception as e:
+            if incorporados <= 0:
+                raise RuntimeError("El catálogo no contenía canales con ID válido")
+            # Mantener el cliente con su sesión recién emitida permite probar
+            # IDs históricos que ya no aparecen en el catálogo, sin inventar
+            # endpoints ni reutilizar tokens vencidos.
+            por_region[region_code]["__client__"] = client
+            por_region[region_code]["__ids__"] = ids_region
+            por_region[region_code]["__loaded__"] = True
+            regiones_ok.add(region_code)
+            print(
+                f"  -> Pluto API {region_code.upper()}: "
+                f"{incorporados} canales con sesión nueva."
+            )
+        except Exception as exc:
             errores += 1
-            print(f"  -> No se pudo cargar Pluto propio: {fuente} :: {e}")
+            print(f"  -> ERROR catálogo Pluto API {region_code.upper()}: {exc}")
 
+    cobertura_requerida = {"mx", "cl", "es"}
     catalogo_completo = (
         errores == 0
-        and fuentes_ok == len(FUENTES_PLUTO_CATALOGO)
+        and regiones_ok == cobertura_requerida
         and bool(por_id)
     )
     return por_id, por_nombre, por_region, errores, catalogo_completo
@@ -1406,8 +1563,16 @@ def jwt_expirado_en_url(url, ahora=None):
     except Exception:
         return False
 
-def jwt_necesita_renovacion_en_url(url, margen_segundos=5 * 60 * 60, ahora=None):
-    """True si el JWT vence ahora o dentro del margen preventivo configurado."""
+PLUTO_JWT_REFRESH_MARGIN_SECONDS = 5 * 60 * 60
+
+
+def jwt_necesita_renovacion_en_url(url, margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS, ahora=None):
+    """True si el JWT vence ahora o dentro del margen operativo de cinco minutos.
+
+    La auditoría puede avisar con cinco horas de anticipación, pero una URL
+    recién emitida por Pluto no debe rechazarse por tener menos de cinco horas
+    restantes: su sesión normalmente dura alrededor de seis horas.
+    """
     m = re.search(r"(?:[?&])jwt=([^&]+)", url or "", re.I)
     if not m:
         return False
@@ -1431,8 +1596,8 @@ def jwt_necesita_renovacion_en_url(url, margen_segundos=5 * 60 * 60, ahora=None)
 def reemplazar_pluto_tercero_por_propio(lineas, session):
     """
     Renueva las URLs Pluto con LATAM > ES > MX.
-    Si un JWT expiró y no existe en ningún catálogo completo, retira ese canal
-    obsoleto. Si alguna fuente falla, conserva los canales sin correspondencia.
+    Los IDs ausentes en un catálogo oficial completo se retiran; los presentes
+    reciben URL recién firmada. Si el catálogo falla, no se elimina nada.
     Todo lo que no sea Pluto se conserva exactamente.
     """
     por_id, por_nombre, por_region, errores_catalogo, catalogo_completo = (
@@ -1446,6 +1611,9 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
     ya_propios = 0
     sin_jwt_conservados = 0
     no_pluto = 0
+    # Mercados fuera de MX/CL/ES se consultan solo si la principal contiene
+    # una URL JWT de ese país. El cliente/catálogo se reutiliza por región.
+    catalogos_regionales_adicionales = {}
 
     i = 0
     while i < len(lineas):
@@ -1503,39 +1671,109 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         country = re.search(r'(?:[?&])country=([A-Za-z]{2})', url, re.I)
         region = country.group(1).lower() if country else ""
 
-        # La prioridad real es LATAM > ES > MX, no el parámetro country
-        # del JWT. Pluto LATAM suele emitir URLs con country=MX incluso para
-        # canales agregados desde Chile o Argentina; consultar primero por
-        # región convertía esas señales a la variante MX y podía degradar la
-        # reproducción respecto de la lista LATAM independiente.
+        # El catálogo oficial completo es la única fuente de verdad.
+        # Si el ID ya no aparece en MX/CL/ES, el canal se retira sin
+        # fallback por nombre ni recuperación histórica fuera del catálogo.
         reemplazo = None
-        for cid in ids:
-            reemplazo = por_id.get(cid)
-            if reemplazo is not None:
-                break
+        region_cubierta = region in {"mx", "cl", "es"}
+        id_catalogo = next((cid for cid in ids if cid in por_id), "")
+
+        # Algunos clientes/plataformas pueden devolver el ID oficial en el
+        # inventario regional, pero fallar al construir la URL durante la carga
+        # inicial. En ese caso se solicita una URL nueva al cliente de ESA misma
+        # región y se valida HLS antes de conservar el canal. No se consulta un
+        # mercado externo ni se recuperan IDs ausentes del catálogo.
+        datos_region = por_region.get(region, {}) if region else {}
+
+        # Las listas principales pueden contener Pluto de mercados distintos
+        # de MX/CL/ES. Consultar el catálogo oficial de ESA región evita dejar
+        # JWT vencidos por falta de cobertura; nunca se elimina un canal de un
+        # mercado adicional por una ausencia aislada.
+        if region and region not in {"mx", "cl", "es"} and region not in por_region:
+            try:
+                if region not in catalogos_regionales_adicionales:
+                    cliente_extra = _crear_cliente_pluto(region)
+                    cliente_extra.ensure_session(force=True)
+                    canales_extra = cliente_extra.get_channels()
+                    if not isinstance(canales_extra, list) or not canales_extra:
+                        raise RuntimeError("catálogo regional vacío o inválido")
+                    ids_extra = {
+                        str(canal.get("id") or canal.get("_id") or "").strip()
+                        for canal in canales_extra
+                        if str(canal.get("id") or canal.get("_id") or "").strip()
+                    }
+                    catalogos_regionales_adicionales[region] = {
+                        "__client__": cliente_extra,
+                        "__ids__": ids_extra,
+                    }
+                    print(
+                        f"  -> Pluto API {region.upper()}: "
+                        f"{len(ids_extra)} canales con sesión nueva."
+                    )
+                por_region[region].update(catalogos_regionales_adicionales[region])
+                datos_region = por_region[region]
+            except Exception as error:
+                # Fallo de consulta = cobertura desconocida; conservar la URL
+                # anterior y reportarla, nunca inferir una baja.
+                print(
+                    f"  -> ERROR catálogo Pluto API {region.upper()} "
+                    f"para {nombre}: {error}"
+                )
+
+        ids_region = datos_region.get("__ids__", set())
+        cliente_region = datos_region.get("__client__")
+        id_region = next((cid for cid in ids if cid in ids_region), "")
+        if id_region and cliente_region and (
+            not id_catalogo or region not in {"mx", "cl", "es"}
+        ):
+            try:
+                url_fresca = cliente_region.build_stream_url(id_region)
+                prueba = _probar_url_pluto(url_fresca)
+                if prueba.get("ok") and url_es_valida(url_fresca):
+                    reemplazo = {
+                        "id": id_region,
+                        "nombre": nombre,
+                        "url": url_fresca,
+                        "region": region,
+                    }
+                    id_catalogo = id_region
+            except Exception as error:
+                print(
+                    f"  -> No se pudo reconstruir URL Pluto para {nombre} "
+                    f"desde catálogo {region.upper()}: {error}"
+                )
+
+        if catalogo_completo and region_cubierta and ids and not id_catalogo:
+            expirados_eliminados += 1
+            print(
+                f"  -> Pluto retirado según catálogo oficial: {nombre} "
+                f"[{ids[0]}, región={region}]."
+            )
+            i = j
+            continue
+
+        if reemplazo is None:
+            for cid in ids:
+                reemplazo = por_id.get(cid)
+                if reemplazo is not None:
+                    break
         if reemplazo is None and region in por_region:
             for cid in ids:
                 reemplazo = por_region[region].get(cid)
                 if reemplazo is not None:
                     break
-        if reemplazo is None:
+        if reemplazo is None and not ids:
             reemplazo = por_nombre.get(normalizar(nombre))
-
-        if reemplazo is not None and jwt_necesita_renovacion_en_url(reemplazo["url"].strip()):
+        if reemplazo is not None and jwt_necesita_renovacion_en_url(
+            reemplazo["url"].strip(), margen_segundos=PLUTO_JWT_REFRESH_MARGIN_SECONDS
+        ):
             reemplazo = None
 
         if reemplazo is None:
-            # Solo se retiran canales expirados de regiones efectivamente
-            # cubiertas por los catálogos cargados. BR/US u otras regiones no
-            # incluidas nunca se consideran ausentes por una falsa cobertura.
-            if (
-                catalogo_completo
-                and region in por_region
-                and jwt_expirado_en_url(url)
-            ):
-                expirados_eliminados += 1
-                i = j
-                continue
+            # Si la región está cubierta y el catálogo completo no contiene
+            # ninguno de los IDs del bloque, la baja ya fue confirmada arriba.
+            # Las regiones no consultadas (BR/US/etc.) y bloques sin ID se
+            # conservan: ausencia de cobertura nunca equivale a retirada.
             conservados_sin_reemplazo += 1
             salida.extend(bloque)
             i = j
@@ -1545,6 +1783,7 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         salida.append(reemplazo["url"].strip())
         reemplazados += 1
         i = j
+
 
     return salida, {
         "reemplazados": reemplazados,
@@ -5011,6 +5250,12 @@ def main():
                     urls_pluto_fuentes.add(url_pluto_fuente)
 
                 identidad = identidad_pluto(canal.get("extinf", ""), url_pluto_fuente)
+                # Una exclusión autorizada no debe entrar al inventario obligatorio
+                # de IDs fuente; tampoco se debe importar desde otra región.
+                id_pluto_fuente = identidad.rsplit(":", 1)[-1].lower() if identidad else ""
+                if id_pluto_fuente in PLUTO_IDS_EXCLUIDOS_AUTORIZADOS_PRINCIPAL:
+                    omitidos_duplicados += 1
+                    continue
                 if identidad:
                     urls_pluto_fuentes_por_id[identidad].add(canal.get("url", "").strip())
                     canales_pluto_fuentes_por_id[identidad].append(canal)
@@ -5192,6 +5437,19 @@ def main():
     lineas = ordenar_categorias_definitivo(lineas)
 
     lineas = ordenar_competencia_editorial(lineas)
+
+    # Barrera terminal: ninguna reconciliación puede desplazar o eliminar las
+    # anclas editoriales protegidas. Recupera únicamente desde la lista previa.
+    lineas, anclas_reparadas = restaurar_anclas_editoriales_protegidas(lineas, lineas_iniciales)
+    # Las restauraciones pueden reintroducir bloques de una carpeta cuyo grupo
+    # haya sido fragmentado por la reconciliación; consolidar y ordenar otra vez.
+    lineas, _ = consolidar_bloques_por_categoria(lineas)
+    lineas = ordenar_categorias_definitivo(lineas)
+    lineas, _ = consolidar_bloques_por_categoria(lineas)
+    lineas, _ = ordenar_zoom_despues_de_west(lineas)
+    if any(anclas_reparadas.values()):
+        print("[BLINDAJE ANCLAS EDITORIALES] Restauraciones:", anclas_reparadas)
+
     texto_final = "\n".join(lineas)
     errores_estructura = validate_groups(extract_groups(texto_final)) + validate_special_placements(texto_final)
     if errores_estructura:
@@ -5588,6 +5846,16 @@ def main():
         )
     validar_categoria_competencia_protegida(lineas)
 
+    # Exclusión puntual autorizada: retirar todas las variantes del ID problemático
+    # Barça 24H. Se filtra por tvg-id exacto; TOP BARÇA tiene otro ID y permanece.
+    lineas, barca24h_excluido = excluir_canales_pluto_autorizados(lineas)
+    if barca24h_excluido:
+        print(f"[EXCLUSIÓN AUTORIZADA] Barça 24H: {barca24h_excluido} entradas retiradas.")
+
+    # Última normalización: reparaciones/integraciones tardías pueden reinsertar
+    # opciones con numeración antigua (p. ej. OPCIÓN 3 sin OPCIÓN 2).
+    lineas = renumerar_alternativas_consecutivas(lineas)
+
     texto_final = "\n".join(lineas)
     if not texto_final.endswith("\n"):
         texto_final += "\n"
@@ -5701,25 +5969,140 @@ def main():
     print("=" * 72)
 
 
+def restaurar_anclas_editoriales_protegidas(lineas, referencia):
+    """Restaura WEST/Cine Western y las dos señales Bob Esponja España.
+
+    Usa la lista previa como fuente de recuperación, conserva los bloques M3U
+    completos y repara la categoría si una sincronización movió una señal.
+    No inventa URLs ni crea canales si no existe un bloque de referencia.
+    """
+    def separar(datos):
+        prefijo, bloques, actual = [], [], None
+        for linea in datos:
+            if linea.startswith("#EXTINF"):
+                if actual is not None:
+                    bloques.append(actual)
+                actual = [linea]
+            elif actual is None:
+                prefijo.append(linea)
+            else:
+                actual.append(linea)
+        if actual is not None:
+            bloques.append(actual)
+        return prefijo, bloques
+
+    def nombre_bloque(bloque):
+        return extraer_nombre(bloque[0])
+
+    def categoria_bloque(bloque):
+        return extraer_categoria(bloque[0])
+
+    def url_bloque(bloque):
+        return next((x.strip() for x in bloque[1:] if x.strip() and not x.lstrip().startswith("#")), "")
+
+    def clave_west(nombre):
+        clave = normalizar(nombre)
+        clave = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", clave)
+        clave = " ".join(clave.split()).strip()
+        return clave == "west" or clave.startswith("west ") or "western" in clave
+
+    prefijo, bloques = separar(lineas)
+    _, originales = separar(referencia)
+    reparados = {"west": 0, "bob_esponja": 0}
+
+    def insertar_en_categoria(bloque, categoria):
+        bloque = list(bloque)
+        bloque[0] = reemplazar_categoria(bloque[0], categoria)
+        indices = [i for i, actual in enumerate(bloques)
+                   if normalizar(categoria_bloque(actual)) == normalizar(categoria)]
+        if indices:
+            bloques.insert(indices[-1] + 1, bloque)
+            return bloque
+        raise RuntimeError(f"No se puede restaurar una señal protegida: falta la categoría {categoria}.")
+
+    # Mantener al menos dos señales WEST/Cine Western originales y en su carpeta.
+    candidatos_west = []
+    urls_vistas = set()
+    for bloque in originales:
+        nombre = nombre_bloque(bloque)
+        url = url_bloque(bloque)
+        if normalizar(categoria_bloque(bloque)) != "entretenimiento" or not clave_west(nombre) or not url or url in urls_vistas:
+            continue
+        urls_vistas.add(url)
+        candidatos_west.append(bloque)
+    for original in candidatos_west[:2]:
+        nombre, url = nombre_bloque(original), url_bloque(original)
+        existente = next((b for b in bloques if url_bloque(b) == url), None)
+        if existente is None:
+            existente = next((b for b in bloques
+                              if normalizar(nombre_bloque(b)) == normalizar(nombre)), None)
+        if existente is not None:
+            if normalizar(categoria_bloque(existente)) != "entretenimiento":
+                existente[0] = reemplazar_categoria(existente[0], "Entretenimiento")
+                reparados["west"] += 1
+        else:
+            insertar_en_categoria(original, "Entretenimiento")
+            reparados["west"] += 1
+
+    # Estas dos identidades deben permanecer en España, sin duplicar sus URLs.
+    bob_requeridos = ("Bob Esponja [Opción 2]", "Bob Esponja (720p)")
+    for nombre_objetivo in bob_requeridos:
+        original = next((b for b in originales
+                         if normalizar(nombre_bloque(b)) == normalizar(nombre_objetivo)
+                         and url_bloque(b)), None)
+        if original is None:
+            continue
+        url = url_bloque(original)
+        existente = next((b for b in bloques
+                          if url_bloque(b) == url
+                          or normalizar(nombre_bloque(b)) == normalizar(nombre_objetivo)), None)
+        if existente is not None:
+            cambio = False
+            if normalizar(categoria_bloque(existente)) != "espana":
+                existente[0] = reemplazar_categoria(existente[0], "España")
+                cambio = True
+            if nombre_bloque(existente) != nombre_objetivo:
+                prefijo_extinf, separador, _ = existente[0].partition(",")
+                existente[0] = prefijo_extinf + separador + nombre_objetivo
+                cambio = True
+            if cambio:
+                reparados["bob_esponja"] += 1
+        else:
+            restaurado = insertar_en_categoria(original, "España")
+            # El nombre editorial queda fijado al nombre requerido.
+            prefijo_extinf, separador, _ = restaurado[0].partition(",")
+            restaurado[0] = prefijo_extinf + separador + nombre_objetivo
+            reparados["bob_esponja"] += 1
+
+    salida = list(prefijo)
+    for bloque in bloques:
+        salida.extend(bloque)
+    return salida, reparados
+
+
 def ordenar_competencia_editorial(lineas):
     """Ordena solo los bloques de Competencia y conserva íntegro cada bloque M3U."""
+    # Orden editorial fijo acordado. Las opciones de cada canal se mantienen
+    # contiguas y los bloques no incluidos se conservan al final sin eliminarse.
     prioridades = (
-        (r"american ninja warrior", 0),
-        (r"robot wars", 1),
-        (r"fear factor", 2),
-        (r"pluto tv\s+competencias", 3),
-        (r"^wipe ?out", 4),
-        (r"survivor mexico", 5),
-        (r"desafio super humanos", 6),
-        (r"american gladiators", 7),
-        (r"shark tank mexico", 8),
-        (r"minuto para ganar", 9),
-        (r"escape perfecto", 10),
-        (r"monster jam", 11),
-        (r"wwe nxt", 12),
-        (r"dog el cazarrecompensas", 13),
-        (r"masterchef", 14),
-        (r"hell'?s? kitchen", 15),
+        (r"^american ninja warrior", 0),
+        (r"^pluto tv\s+competencias", 1),
+        (r"^wipe ?out", 2),
+        (r"^robot wars", 3),
+        (r"^fear factor", 4),
+        (r"^survivor mexico", 5),
+        (r"^desafio super humanos", 6),
+        (r"^(?:sony one )?shark tank mexico", 7),
+        (r"^minuto para ganar", 8),
+        (r"^(?:sony one )?escape perfecto", 9),
+        (r"^monster jam", 10),
+        (r"^(?:cw presents )?wwe(?: nxt)?", 11),
+        (r"^dog el cazarrecompensas", 12),
+        (r"^hell'?s? kitchen", 13),
+        (r"^masterchef mexico", 14),
+        (r"^masterchef colombia", 15),
+        (r"^masterchef argentina", 16),
+        (r"^american gladiators", 17),
     )
     bloques, prefijo, actual = [], [], None
     for linea in lineas:
@@ -5742,11 +6125,15 @@ def ordenar_competencia_editorial(lineas):
             continue
         nombre = normalizar(extraer_nombre(extinf))
         prioridad = next((orden for patron, orden in prioridades if re.search(patron, nombre, re.I)), 100)
+        # Dentro de cada canal, primero la señal base y luego las opciones
+        # numeradas en orden ascendente, aunque la fuente las entregue mezcladas.
+        opcion = re.search(r"\b(?:opcion|option)\s*(\d+)\b", nombre, re.I)
+        orden_opcion = int(opcion.group(1)) if opcion else 0
         posiciones.append(indice)
-        competencia.append((prioridad, indice, bloque))
+        competencia.append((prioridad, orden_opcion, indice, bloque))
 
-    competencia.sort(key=lambda item: (item[0], item[1]))
-    for posicion, (_, _, bloque) in zip(posiciones, competencia):
+    competencia.sort(key=lambda item: (item[0], item[1], item[2]))
+    for posicion, (_, _, _, bloque) in zip(posiciones, competencia):
         bloques[posicion] = bloque
     return prefijo + [linea for bloque in bloques for linea in bloque]
 
