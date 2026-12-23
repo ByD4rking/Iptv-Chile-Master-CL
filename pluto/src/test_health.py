@@ -63,11 +63,11 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
     def test_existing_failure_is_not_recounted_as_a_new_failure(self):
         failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
         summary, calls = self._run_audit(
-            [failed],
+            [failed, failed],
             previous_ok=False,
             consecutive_failures=1,
         )
-        self.assertEqual(calls, 1)
+        self.assertEqual(calls, 2)
         self.assertEqual(summary["regressions"], 0)
         self.assertEqual(summary["new_failures"], 0)
         self.assertEqual(summary["failed"], 1)

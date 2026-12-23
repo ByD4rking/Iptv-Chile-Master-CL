@@ -1155,8 +1155,8 @@ def main() -> None:
             for entry in previous_entries(path):
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
-        print(f"[PLUTO] Iniciando auditoría HLS: {len(all_channels)} canales, 24 workers.", flush=True)
-        health = audit_hls(all_channels, workers=24)
+        print(f"[PLUTO] Iniciando auditoría HLS: {len(all_channels)} canales, 6 workers.", flush=True)
+        health = audit_hls(all_channels, workers=6)
         print("[PLUTO] Auditoría HLS terminada; evaluando barrera de publicación.", flush=True)
         guard = publication_guard(health)
         print(
