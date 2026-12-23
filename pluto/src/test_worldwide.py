@@ -100,6 +100,53 @@ class WorldwidePlaylistTests(unittest.TestCase):
                 ["Pluto TV Cine Acción", "Pluto TV Cine Acción", "Otro canal", "DAZN Combat"],
             )
 
+    def test_previous_order_is_preserved_with_duplicate_names_and_new_channels(self):
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path(directory) / "previous.m3u"
+            previous.write_text(
+                '#EXTM3U\\n'
+                '#EXTINF:-1 tvg-id="a1" tvg-name="Canal A" tvg-logo="" group-title="Series",Canal A\\n'
+                'https://example.test/a1/master.m3u8\\n'
+                '#EXTINF:-1 tvg-id="b" tvg-name="Canal B" tvg-logo="" group-title="Series",Canal B\\n'
+                'https://example.test/b/master.m3u8\\n'
+                '#EXTINF:-1 tvg-id="a2" tvg-name="Canal A" tvg-logo="" group-title="Series",Canal A\\n'
+                'https://example.test/a2/master.m3u8\\n',
+                encoding="utf-8",
+            )
+            channels = [
+                self.sample("a1", "Canal A"),
+                self.sample("b", "Canal B"),
+                self.sample("a2", "Canal A"),
+                self.sample("a3", "Canal A"),
+                self.sample("new-z", "Nuevo Z"),
+                self.sample("new-a", "Nuevo A"),
+            ]
+            ordered = generator.preserve_previous_order(previous, channels, sort_new=False)
+            self.assertEqual(
+                [channel["id"] for channel in ordered],
+                ["a1", "b", "a2", "a3", "new-z", "new-a"],
+            )
+
+    def test_previous_order_handles_large_worldwide_catalog_without_quadratic_scans(self):
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path(directory) / "previous.m3u"
+            old_channels = [self.sample(f"old-{i}", f"Canal {i}") for i in range(2500)]
+            lines = ["#EXTM3U"]
+            for channel in old_channels:
+                lines.extend([
+                    f'#EXTINF:-1 tvg-id="{channel["id"]}" tvg-name="{channel["name"]}" tvg-logo="" group-title="Series",{channel["name"]}',
+                    channel["stream"],
+                ])
+            previous.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+            channels = old_channels + [
+                self.sample(f"new-{i}", f"Canal nuevo {i}") for i in range(2500)
+            ]
+            ordered = generator.preserve_previous_order(previous, channels, sort_new=False)
+            self.assertEqual(len(ordered), 5000)
+            self.assertEqual(ordered[0]["id"], "old-0")
+            self.assertEqual(ordered[2499]["id"], "old-2499")
+            self.assertEqual(ordered[-1]["id"], "new-2499")
+
     def test_english_only_candidates_stay_out_of_latam_but_remain_in_worldwide(self):
         with tempfile.TemporaryDirectory() as directory:
             regions = {
