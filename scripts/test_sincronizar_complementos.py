@@ -1079,6 +1079,18 @@ class AuditIdentityRegressionTests(unittest.TestCase):
 
 
 class AlternativeGroupingRegressionTests(unittest.TestCase):
+    def test_final_renumber_repairs_missing_option_two_without_changing_urls(self):
+        lines = [
+            '#EXTINF:-1 tvg-id="barca24h" group-title="Deportes",Barça 24H',
+            "https://stream.example/main.m3u8",
+            '#EXTINF:-1 tvg-id="barca24h" group-title="Deportes",Barça 24H (OPCIÓN 3)',
+            "https://stream.example/backup.m3u8",
+        ]
+        result = ap.renumerar_alternativas_consecutivas(lines)
+        self.assertIn(",Barça 24H (OPCIÓN 2)", result[2])
+        self.assertEqual(result[1], "https://stream.example/main.m3u8")
+        self.assertEqual(result[3], "https://stream.example/backup.m3u8")
+
     def test_nested_option_suffixes_are_regrouped_with_sequential_labels(self):
         lines = ["#EXTM3U"]
         lines += entry("", "Infantiles", "Nick JR SD", "https://nick.example/one.m3u8")
