@@ -1508,6 +1508,9 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
     ya_propios = 0
     sin_jwt_conservados = 0
     no_pluto = 0
+    # Mercados fuera de MX/CL/ES se consultan solo si la principal contiene
+    # una URL JWT de ese país. El cliente/catálogo se reutiliza por región.
+    catalogos_regionales_adicionales = {}
 
     i = 0
     while i < len(lineas):
@@ -1578,10 +1581,48 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
         # región y se valida HLS antes de conservar el canal. No se consulta un
         # mercado externo ni se recuperan IDs ausentes del catálogo.
         datos_region = por_region.get(region, {}) if region else {}
+
+        # Las listas principales pueden contener Pluto de mercados distintos
+        # de MX/CL/ES. Consultar el catálogo oficial de ESA región evita dejar
+        # JWT vencidos por falta de cobertura; nunca se elimina un canal de un
+        # mercado adicional por una ausencia aislada.
+        if region and region not in {"mx", "cl", "es"} and region not in por_region:
+            try:
+                if region not in catalogos_regionales_adicionales:
+                    cliente_extra = _crear_cliente_pluto(region)
+                    cliente_extra.ensure_session(force=True)
+                    canales_extra = cliente_extra.get_channels()
+                    if not isinstance(canales_extra, list) or not canales_extra:
+                        raise RuntimeError("catálogo regional vacío o inválido")
+                    ids_extra = {
+                        str(canal.get("id") or canal.get("_id") or "").strip()
+                        for canal in canales_extra
+                        if str(canal.get("id") or canal.get("_id") or "").strip()
+                    }
+                    catalogos_regionales_adicionales[region] = {
+                        "__client__": cliente_extra,
+                        "__ids__": ids_extra,
+                    }
+                    print(
+                        f"  -> Pluto API {region.upper()}: "
+                        f"{len(ids_extra)} canales con sesión nueva."
+                    )
+                por_region[region].update(catalogos_regionales_adicionales[region])
+                datos_region = por_region[region]
+            except Exception as error:
+                # Fallo de consulta = cobertura desconocida; conservar la URL
+                # anterior y reportarla, nunca inferir una baja.
+                print(
+                    f"  -> ERROR catálogo Pluto API {region.upper()} "
+                    f"para {nombre}: {error}"
+                )
+
         ids_region = datos_region.get("__ids__", set())
         cliente_region = datos_region.get("__client__")
         id_region = next((cid for cid in ids if cid in ids_region), "")
-        if not id_catalogo and id_region and cliente_region:
+        if id_region and cliente_region and (
+            not id_catalogo or region not in {"mx", "cl", "es"}
+        ):
             try:
                 url_fresca = cliente_region.build_stream_url(id_region)
                 prueba = _probar_url_pluto(url_fresca)
