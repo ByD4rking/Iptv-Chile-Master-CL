@@ -54,8 +54,8 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
 
     def test_two_consecutive_failures_remain_a_real_regression(self):
         failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
-        summary, calls = self._run_audit([failed, failed])
-        self.assertEqual(calls, 2)
+        summary, calls = self._run_audit([failed, failed, failed])
+        self.assertEqual(calls, 3)
         self.assertEqual(summary["regressions"], 1)
         self.assertEqual(summary["ok"], 0)
         self.assertEqual(summary["failed"], 1)
@@ -63,14 +63,23 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
     def test_existing_failure_is_not_recounted_as_a_new_failure(self):
         failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
         summary, calls = self._run_audit(
-            [failed, failed],
+            [failed, failed, failed],
             previous_ok=False,
             consecutive_failures=1,
         )
-        self.assertEqual(calls, 2)
+        self.assertEqual(calls, 3)
         self.assertEqual(summary["regressions"], 0)
         self.assertEqual(summary["new_failures"], 0)
         self.assertEqual(summary["failed"], 1)
+
+    def test_third_independent_confirmation_recovers_transient_failure(self):
+        failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+        recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
+        summary, calls = self._run_audit([failed, failed, recovered])
+        self.assertEqual(calls, 3)
+        self.assertEqual(summary["regressions"], 0)
+        self.assertEqual(summary["ok"], 1)
+        self.assertEqual(summary["failed"], 0)
 
 
     def test_duplicate_regional_stream_is_probed_and_confirmed_only_once(self):
