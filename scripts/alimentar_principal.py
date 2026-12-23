@@ -458,12 +458,30 @@ def validar_integridad_iptvsv(lineas, canales, categorias):
         for url, cats in por_url.items()
         if len({normalizar(c) for c in cats}) > 1
     }
+    # Una URL duplicada bajo países/categorías incompatibles no tiene un
+    # destino demostrable. Se ponen en cuarentena TODOS sus registros para
+    # esta ejecución: no se elige una categoría, no se importa y no se mueve
+    # el bloque histórico de la principal. El resto de IPTVSV sigue validándose.
     if conflictos_fuente:
+        urls_ambiguas = set(conflictos_fuente)
+        antes = len(canales)
+        canales[:] = [
+            canal for canal in canales
+            if (canal.get("url") or "").strip() not in urls_ambiguas
+        ]
+        urls_cuarentena += antes - len(canales)
         muestra = list(conflictos_fuente.items())[:10]
-        raise RuntimeError(
-            "IPTVSV BLOQUEADO: una misma URL trae categorías distintas en la fuente: "
+        print(
+            "[IPTVSV][CUARENTENA] URLs con categorías incompatibles omitidas "
+            "sin reclasificar canales existentes: "
             + "; ".join(f"{u} => {cats}" for u, cats in muestra)
         )
+        por_url = defaultdict(set)
+        for canal in canales:
+            url = (canal.get("url") or "").strip()
+            categoria = (canal.get("categoria") or "").strip()
+            if url and categoria:
+                por_url[url].add(categoria)
 
     # Construir mapa URL -> categorías actuales de la principal.
     actual_por_url = defaultdict(set)
