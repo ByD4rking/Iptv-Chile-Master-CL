@@ -113,3 +113,46 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HLSManifestParsingTests(unittest.TestCase):
+    def test_init_map_and_preload_hint_are_not_media_segments(self):
+        body = """#EXTM3U
+#EXT-X-TARGETDURATION:6
+#EXT-X-MAP:URI="init.mp4"
+#EXT-X-PRELOAD-HINT:TYPE=PART,URI="future-part.m4s"
+"""
+        self.assertEqual(
+            health._playlist_uri_candidates(body, "https://cdn.test/live/index.m3u8"),
+            [],
+        )
+
+    def test_low_latency_parts_are_valid_media_candidates(self):
+        body = """#EXTM3U
+#EXT-X-PART:DURATION=0.5,URI="part-1.m4s"
+#EXT-X-PART:DURATION=0.5,URI="part-2.m4s"
+"""
+        self.assertEqual(
+            health._playlist_uri_candidates(body, "https://cdn.test/live/index.m3u8"),
+            [
+                "https://cdn.test/live/part-1.m4s",
+                "https://cdn.test/live/part-2.m4s",
+            ],
+        )
+
+    def test_mislabelled_hls_manifest_is_detected_from_payload(self):
+        self.assertTrue(
+            health._is_hls_playlist("video/mp2t", b"\\xef\\xbb\\xbf\\r\\n#EXTM3U\\n")
+        )
+
+    def test_hls_mime_is_case_insensitive(self):
+        self.assertTrue(
+            health._is_hls_playlist("application/x-mpegURL; charset=utf-8", b"")
+        )
+
+    def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist("video/mp2t", b"\\x47\\x40\\x00\\x10")
+        )
+
+
