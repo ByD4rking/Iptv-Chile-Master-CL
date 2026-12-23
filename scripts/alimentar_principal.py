@@ -557,11 +557,12 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
     esas carpetas fueron definidas como canónicas para sus enlaces.
     """
     destino_por_url = {}
+    urls_ambiguas = set()
     conflictos = 0
 
     for canal in canales:
         url = (canal.get("url") or "").strip()
-        if not url:
+        if not url or url in urls_ambiguas:
             continue
         destino = determinar_destino_iptvsv(
             canal.get("categoria", ""),
@@ -573,6 +574,10 @@ def reclasificar_iptvsv_existente(lineas, canales, categorias):
         anterior = destino_por_url.get(url)
         if anterior and normalizar(anterior) != normalizar(destino):
             conflictos += 1
+            # Eliminar el primer destino también: no dejar que la primera
+            # categoría recibida gane por orden de aparición.
+            destino_por_url.pop(url, None)
+            urls_ambiguas.add(url)
             continue
         destino_por_url[url] = destino
 
