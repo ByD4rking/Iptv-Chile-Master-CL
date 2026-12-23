@@ -327,12 +327,17 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
             if not segment.lower().startswith(("http://", "https://")):
                 last_error = "segmento con esquema no permitido"
                 continue
+            # Count the requested media URI even when its HTTP request fails;
+            # otherwise a 404/timeout silently lowers the required continuity
+            # sample count and can make a partially broken stream pass.
+            media_candidates += 1
             try:
                 sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
                 sr.raise_for_status()
                 content_type = sr.headers.get("Content-Type", "")
                 sample = next(sr.iter_content(8192), b"")
                 if _is_hls_playlist(content_type, sample):
+                    media_candidates -= 1
                     # Some CDNs mislabel a nested M3U8 as video/octet-stream.
                     # Sniff its payload and recurse instead of rejecting it as
                     # an invalid media segment.
@@ -352,7 +357,6 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                         last_error = nested_error
                     continue
 
-                media_candidates += 1
                 sr.close()
                 if not sample:
                     last_error = "segmento vacío"
