@@ -30,7 +30,7 @@ concurrency:
 jobs:
   validar-pluto:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -51,7 +51,7 @@ jobs:
         run: python -m unittest discover -v -p 'test_*.py'
 
       - name: Generación real contra la API Pluto (sin publicar)
-        timeout-minutes: 35
+        timeout-minutes: 55
         env:
           PLUTO_OUTPUT_DIR: ${{ runner.temp }}/pluto-live-output
         run: |
