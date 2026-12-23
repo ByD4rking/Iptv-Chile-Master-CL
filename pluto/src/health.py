@@ -46,10 +46,14 @@ def _playlist_uri_candidates(body: str, base_url: str) -> list[str]:
         line = line.strip()
         if not line:
             continue
-        if line.startswith(("#EXT-X-PART:", "#EXT-X-PRELOAD-HINT:", "#EXT-X-MAP:")):
+        # PART is playable media. MAP is only an initialization object and
+        # PRELOAD-HINT is speculative; neither counts as a media segment.
+        if line.startswith("#EXT-X-PART:"):
             uri = _uri_attribute(line)
             if uri:
                 candidates.append(urljoin(base_url, uri))
+            continue
+        if line.startswith(("#EXT-X-PRELOAD-HINT:", "#EXT-X-MAP:")):
             continue
         if not line.startswith("#"):
             candidates.append(urljoin(base_url, line))
@@ -155,7 +159,7 @@ def _is_hls_playlist(content_type: str, sample: bytes) -> bool:
     media_type = (content_type or "").split(";", 1)[0].strip().lower()
     if "mpegurl" in media_type:
         return True
-    prefix = bytes(sample or b"").lstrip(b"\\xef\\xbb\\xbf\\r\\n\\t ")
+    prefix = bytes(sample or b"").lstrip(b"\xef\xbb\xbf\r\n\t ")
     return prefix.startswith(b"#EXTM3U")
 
 
