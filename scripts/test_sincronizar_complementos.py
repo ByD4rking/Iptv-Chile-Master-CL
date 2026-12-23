@@ -1727,3 +1727,52 @@ class ProtectedCompetitionPlacementTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(RuntimeError, "BLINDAJE COMPETENCIA FALLIDO"):
             ap.validar_categoria_competencia_protegida(lines)
+
+
+class PlutoAdditionalRegionRefreshTests(unittest.TestCase):
+    def test_refreshes_unknown_market_jwt_from_its_own_official_catalog(self):
+        from collections import defaultdict
+        from unittest.mock import patch
+
+        channel_id = "67a52c8397782f00081879aa"
+        old_url = (
+            "https://stitcher.pluto.tv/channel/"
+            f"{channel_id}/master.m3u8?country=US&jwt=expired"
+        )
+        fresh_url = (
+            "https://stitcher.pluto.tv/channel/"
+            f"{channel_id}/master.m3u8?country=US&jwt=fresh"
+        )
+
+        class FakeClient:
+            def ensure_session(self, *, force=False):
+                self.forced = force
+
+            def get_channels(self):
+                return [{"id": channel_id, "name": "Canal de prueba"}]
+
+            def build_stream_url(self, requested_id):
+                self.asserted_id = requested_id
+                return fresh_url
+
+        fake_client = FakeClient()
+        base = [
+            "#EXTM3U",
+            f'#EXTINF:-1 tvg-id="{channel_id}" group-title="Deportes",Canal de prueba',
+            old_url,
+        ]
+        with patch.object(
+            ap, "cargar_catalogo_pluto_propio",
+            return_value=({}, {}, defaultdict(dict), 0, True),
+        ), patch.object(
+            ap, "_crear_cliente_pluto", return_value=fake_client
+        ), patch.object(
+            ap, "_probar_url_pluto", return_value={"ok": True}
+        ):
+            output, stats = ap.reemplazar_pluto_tercero_por_propio(base, None)
+
+        self.assertIn(fresh_url, output)
+        self.assertNotIn(old_url, output)
+        self.assertEqual(stats["reemplazados"], 1)
+        self.assertEqual(fake_client.forced, True)
+
