@@ -1,15 +1,56 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T23:24:43.041073+00:00",
+  "generated_at": "2026-12-23T06:21:30.318939+00:00",
   "mode": "discovery_only",
   "published_automatically": false,
   "profiles": {
     "anime_kids": [
       {
+        "name": "Cartoon Network Latin America South Pacific (576p)",
+        "group": "Animation;Kids",
+        "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
+        "url": "http://45.167.1.138:8000/play/a00w",
+        "source": "IPTV-ORG-CHILE",
+        "matched_terms": [
+          "animation",
+          "cartoon",
+          "cartoon network",
+          "kids"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
+        "name": "Discovery Kids Latin America Chile (1080p)",
+        "group": "Kids",
+        "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Discovery_Kids_2021_2D_sin_wordmark.svg/960px-Discovery_Kids_2021_2D_sin_wordmark.svg.png",
+        "url": "http://38.224.231.176:8000/play/a01j/index.m3u8",
+        "source": "IPTV-ORG-CHILE",
+        "matched_terms": [
+          "kids"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
         "name": "Disney Channel Latin America (1080p)",
         "group": "Animation;Kids",
         "logo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg",
         "url": "http://45.185.163.75:8000/play/a02j/index.m3u8",
+        "source": "IPTV-ORG-CHILE",
+        "matched_terms": [
+          "animation",
+          "disney",
+          "kids"
+        ],
+        "requires_validation": true,
+        "safe_to_publish_automatically": false
+      },
+      {
+        "name": "like Gecko) Chrome/154.0.0.0 Safari/537.36 VLC/3.0.18 LibVLC/3.0.18\" group-title=\"Animation;Kids\",Disney Channel Latin America South",
+        "group": "Animation;Kids",
+        "logo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg",
+        "url": "https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/disney-channel-key/chunks.m3u8",
         "source": "IPTV-ORG-CHILE",
         "matched_terms": [
           "animation",
@@ -29,18 +70,6 @@
           "animation",
           "disney",
           "disney jr",
-          "kids"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "Discovery Kids Latin America Chile (1080p)",
-        "group": "Kids",
-        "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Discovery_Kids_2021_2D_sin_wordmark.svg/960px-Discovery_Kids_2021_2D_sin_wordmark.svg.png",
-        "url": "http://38.224.231.176:8000/play/a01j/index.m3u8",
-        "source": "IPTV-ORG-CHILE",
-        "matched_terms": [
           "kids"
         ],
         "requires_validation": true,
@@ -81,35 +110,6 @@
         "source": "IPTV-ORG-CHILE",
         "matched_terms": [
           "animation",
-          "kids"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36\" group-title=\"Animation;Kids\",Cartoon Network Latin America South Pacific (1080p)",
-        "group": "Animation;Kids",
-        "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
-        "url": "https://cdnbarinas.tvzamora.com/cartoon_network/index.m3u8",
-        "source": "IPTV-ORG-CHILE",
-        "matched_terms": [
-          "animation",
-          "cartoon",
-          "cartoon network",
-          "kids"
-        ],
-        "requires_validation": true,
-        "safe_to_publish_automatically": false
-      },
-      {
-        "name": "like Gecko) Chrome/154.0.0.0 Safari/537.36 VLC/3.0.18 LibVLC/3.0.18\" group-title=\"Animation;Kids\",Disney Channel Latin America South",
-        "group": "Animation;Kids",
-        "logo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg",
-        "url": "https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/disney-channel-key/chunks.m3u8",
-        "source": "IPTV-ORG-CHILE",
-        "matched_terms": [
-          "animation",
-          "disney",
           "kids"
         ],
         "requires_validation": true,

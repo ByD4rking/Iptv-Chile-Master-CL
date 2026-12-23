@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "generador",
-  "checked_at": "2026-12-22T23:24:38.207930+00:00",
+  "checked_at": "2026-12-23T06:21:22.856800+00:00",
   "sources_configured": 31,
   "sources_unique_urls": 31,
   "sources_checked": 16,
@@ -13,12 +13,12 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 3,
+  "changed_sources": 1,
   "new_sources": 0,
   "total_added_channels": 0,
-  "total_removed_channels": 0,
+  "total_removed_channels": 2,
   "total_changed_stream_urls": 4,
-  "writable_changed_sources": 3,
+  "writable_changed_sources": 1,
   "writable_changed_stream_urls": 4,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
@@ -27,24 +27,9 @@
   "removed_sources": [],
   "errors": [
     {
-      "source": "GENERADOR/M3UCL-EC",
-      "url": "https://m3u.cl/lista/EC.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
-    },
-    {
       "source": "GENERADOR/M3UCL-PY",
       "url": "https://m3u.cl/lista/PY.m3u",
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-VE",
-      "url": "https://m3u.cl/lista/VE.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-ES",
-      "url": "https://m3u.cl/lista/ES.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-PE",
@@ -52,8 +37,23 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
     },
     {
+      "source": "GENERADOR/M3UCL-ES",
+      "url": "https://m3u.cl/lista/ES.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
+    },
+    {
       "source": "GENERADOR/M3UCL-MX",
       "url": "https://m3u.cl/lista/MX.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-VE",
+      "url": "https://m3u.cl/lista/VE.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-DO",
+      "url": "https://m3u.cl/lista/DO.m3u",
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
@@ -62,14 +62,14 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://srv.panelcast.net/humor247/humor247/playlist.m3u8?PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-DO",
-      "url": "https://m3u.cl/lista/DO.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-CL",
+      "url": "https://m3u.cl/lista/CL.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-CO",
-      "url": "https://m3u.cl/lista/CO.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-BO",
+      "url": "https://m3u.cl/lista/BO.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://614013e273786.streamlock.net:443/XtoTv/XtoTv/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-BR",
@@ -82,14 +82,14 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-CL",
-      "url": "https://m3u.cl/lista/CL.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-EC",
+      "url": "https://m3u.cl/lista/EC.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-BO",
-      "url": "https://m3u.cl/lista/BO.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://614013e273786.streamlock.net:443/XtoTv/XtoTv/playlist.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-CO",
+      "url": "https://m3u.cl/lista/CO.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/JMIGUE-IPTVSV",
@@ -105,61 +105,12 @@
   "changes": [
     {
       "source": "GENERADOR/DEARBULUT-CHILE",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://dearbulut.github.io/iptv/playlists/country/cl.m3u",
       "new_source_url": "https://dearbulut.github.io/iptv/playlists/country/cl.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 3,
-      "changed_categories": 0,
-      "unassociated_endpoints": 0,
-      "unassociated_endpoints_added": 0,
-      "unassociated_endpoints_removed": 0,
-      "unassociated_endpoints_url_changed": 0,
-      "unassociated_endpoint_samples": {
-        "added": [],
-        "removed": [],
-        "url_changed": []
-      },
-      "content_hash_changed": true,
-      "channel_order_changed": false,
-      "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [
-          {
-            "key": "RadioSuyaiTV.cl",
-            "before_fingerprint": "945df91a0df765e4",
-            "after_fingerprint": "f3114774ec0838e2"
-          },
-          {
-            "key": "RitoqueTV.cl",
-            "before_fingerprint": "3fa9ef435cf7443d",
-            "after_fingerprint": "489ac8d33231a431"
-          },
-          {
-            "key": "Tevex.cl",
-            "before_fingerprint": "1084d90b4cf5458f",
-            "after_fingerprint": "44fc1dc774e011de"
-          }
-        ],
-        "categories": []
-      },
-      "readonly": false
-    },
-    {
-      "source": "GENERADOR/IPTV-ORG-CHILE",
-      "status": "unchanged",
-      "source_complete": true,
-      "partial_warnings": [],
-      "source_url_changed": false,
-      "old_source_url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
-      "new_source_url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
@@ -181,6 +132,139 @@
         "removed": [],
         "renamed": [],
         "stream_urls": [],
+        "categories": []
+      },
+      "readonly": false
+    },
+    {
+      "source": "GENERADOR/IPTV-ORG-CHILE",
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
+      "new_source_url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
+      "added_channels": 0,
+      "removed_channels": 2,
+      "renamed_channels": 15,
+      "changed_stream_urls": 4,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": true,
+      "samples": {
+        "added": [],
+        "removed": [
+          "Space.ar@Alternate",
+          "TVChile.cl@SD"
+        ],
+        "renamed": [
+          {
+            "key": "24Horas.cl@SD",
+            "before_fingerprint": "b2a1789854071934",
+            "after_fingerprint": "60eb097631de33cb"
+          },
+          {
+            "key": "CRTV.cl@SD",
+            "before_fingerprint": "759e0a9feb9634e3",
+            "after_fingerprint": "002ec1b9c58ff109"
+          },
+          {
+            "key": "Canal13.cl@SD",
+            "before_fingerprint": "abb351b7ea904f43",
+            "after_fingerprint": "4ca6f93b4fab7eb9"
+          },
+          {
+            "key": "CartoonNetworkLatinAmerica.us@SouthPacific",
+            "before_fingerprint": "0074f9eda27bb08b",
+            "after_fingerprint": "46563da7d8273958"
+          },
+          {
+            "key": "CentralTV.cl@SD",
+            "before_fingerprint": "b85b96617647dd93",
+            "after_fingerprint": "7e38a7f3c52e03da"
+          },
+          {
+            "key": "JuntosTV.cl@SD",
+            "before_fingerprint": "7a33d47130c22a30",
+            "after_fingerprint": "0b59bfd07010bdca"
+          },
+          {
+            "key": "Mega.cl@SD",
+            "before_fingerprint": "e52af33c48e75b28",
+            "after_fingerprint": "db49a4edb09ec037"
+          },
+          {
+            "key": "OliTV.cl@SD",
+            "before_fingerprint": "8654a7557ed17cd1",
+            "after_fingerprint": "4bdf3e1f373f27a2"
+          },
+          {
+            "key": "PolarTV.cl@SD",
+            "before_fingerprint": "466b417251005fa9",
+            "after_fingerprint": "01459b6d65e04711"
+          },
+          {
+            "key": "StarChannel.cl@SD",
+            "before_fingerprint": "a0041b6d7a721bde",
+            "after_fingerprint": "e7cef9488729c9e9"
+          },
+          {
+            "key": "TVN.cl@SD",
+            "before_fingerprint": "cb94d0a68ba9960c",
+            "after_fingerprint": "7f59ba5dda9bc82e"
+          },
+          {
+            "key": "TVR.cl@SD",
+            "before_fingerprint": "4cc15c7fc396610e",
+            "after_fingerprint": "422a1d5c859c96aa"
+          },
+          {
+            "key": "TVSenado.cl@SD",
+            "before_fingerprint": "ec09640e439319b5",
+            "after_fingerprint": "18e796b82ee6fff7"
+          },
+          {
+            "key": "Televida.cl@SD",
+            "before_fingerprint": "5c5efa96f0681087",
+            "after_fingerprint": "57e041967a6a8b8f"
+          },
+          {
+            "key": "UTV.cl@SD",
+            "before_fingerprint": "1db761f4666c3661",
+            "after_fingerprint": "89b76bc04213b5b2"
+          }
+        ],
+        "stream_urls": [
+          {
+            "key": "AnimalPlanetLatinAmerica.us@HD",
+            "before_fingerprint": "4b3f1b1a3712f58a",
+            "after_fingerprint": "c6ca1a496c1985a8"
+          },
+          {
+            "key": "CartoonNetworkLatinAmerica.us@SouthPacific",
+            "before_fingerprint": "8876508b7c5b2f73",
+            "after_fingerprint": "b2611f7e509261ce"
+          },
+          {
+            "key": "ESPN3LatinAmerica.us@South",
+            "before_fingerprint": "c61fd747d866b868",
+            "after_fingerprint": "b63add1eca32f263"
+          },
+          {
+            "key": "TNTLatinAmerica.us@Pacific",
+            "before_fingerprint": "9de212410f11c464",
+            "after_fingerprint": "a4a21ad7ad24068f"
+          }
+        ],
         "categories": []
       },
       "readonly": false
@@ -583,7 +667,7 @@
     },
     {
       "source": "GENERADOR/M3UCL-TOP",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -603,8 +687,8 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
@@ -616,7 +700,7 @@
     },
     {
       "source": "GENERADOR/M3UCL-TOTAL",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -625,7 +709,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 1,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -636,19 +720,13 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
         "renamed": [],
-        "stream_urls": [
-          {
-            "key": "1743",
-            "before_fingerprint": "f897c798946b52dd",
-            "after_fingerprint": "e27f91bf28d345d3"
-          }
-        ],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
