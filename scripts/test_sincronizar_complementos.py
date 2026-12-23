@@ -1445,6 +1445,28 @@ class IPTVSVConflictQuarantineTests(unittest.TestCase):
         self.assertEqual(result["conflictos_fuente"], 0)
         self.assertEqual(result["urls_cuarentena"], 2)
 
+    def test_unlisted_conflicting_url_is_quarantined_without_blocking_source(self):
+        ambiguous_url = "https://source.example/shared/channel.m3u8"
+        channels = [
+            {"url": ambiguous_url, "categoria": "Argentina", "nombre": "Canal A"},
+            {"url": ambiguous_url, "categoria": "Chile", "nombre": "Canal B"},
+            {"url": "https://source.example/valid.m3u8", "categoria": "Anime", "nombre": "Anime válido"},
+        ]
+        original_lines = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="historic" group-title="Entretenimiento",Canal histórico',
+            ambiguous_url,
+        ]
+        result = ap.validar_integridad_iptvsv(
+            original_lines,
+            channels,
+            ["Anime", "Entretenimiento", "Noticieros"],
+        )
+        self.assertEqual([item["url"] for item in channels], ["https://source.example/valid.m3u8"])
+        self.assertEqual(result["conflictos_fuente"], 1)
+        self.assertEqual(result["urls_cuarentena"], 2)
+        self.assertIn("group-title=\"Entretenimiento\"", original_lines[1])
+
 
 
 
