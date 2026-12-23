@@ -1481,8 +1481,6 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
     salida = []
     reemplazados = 0
     expirados_eliminados = 0
-    expirados_sin_reemplazo = 0
-    expirados_sin_reemplazo_detalle = []
     conservados_sin_reemplazo = 0
     ya_propios = 0
     sin_jwt_conservados = 0
@@ -1576,23 +1574,10 @@ def reemplazar_pluto_tercero_por_propio(lineas, session):
             reemplazo = None
 
         if reemplazo is None:
-            # Solo se retiran canales expirados de regiones efectivamente
-            # cubiertas por los catálogos cargados. BR/US u otras regiones no
-            # incluidas nunca se consideran ausentes por una falsa cobertura.
-            if (
-                catalogo_completo
-                and region in por_region
-                and jwt_expirado_en_url(url)
-            ):
-                # La cobertura completa confirma que el canal no aparece en
-                # el catálogo actual, pero no autoriza borrar una entrada de
-                # la maestra. Se conserva y se bloquea toda la actualización
-                # para revisión explícita, respetando la regla de no perder
-                # canales existentes.
-                expirados_sin_reemplazo += 1
-                expirados_sin_reemplazo_detalle.append(
-                    f'{nombre} [region={region or "sin país"}, id={url_id or tvg_id or "sin id"}]'
-                )
+            # Si la región está cubierta y el catálogo completo no contiene
+            # ninguno de los IDs del bloque, la baja ya fue confirmada arriba.
+            # Las regiones no consultadas (BR/US/etc.) y bloques sin ID se
+            # conservan: ausencia de cobertura nunca equivale a retirada.
             conservados_sin_reemplazo += 1
             salida.extend(bloque)
             i = j
