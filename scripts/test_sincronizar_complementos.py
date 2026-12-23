@@ -1430,6 +1430,24 @@ class InformativosClassificationTests(unittest.TestCase):
 
 
 class IPTVSVConflictQuarantineTests(unittest.TestCase):
+    def test_reclassifier_does_not_choose_first_category_for_ambiguous_url(self):
+        ambiguous_url = "https://source.example/shared/channel.m3u8"
+        original = [
+            "#EXTM3U",
+            '#EXTINF:-1 tvg-id="historic" group-title="Entretenimiento",Canal histórico',
+            ambiguous_url,
+        ]
+        channels = [
+            {"url": ambiguous_url, "categoria": "Argentina", "nombre": "Canal A"},
+            {"url": ambiguous_url, "categoria": "Chile", "nombre": "Canal B"},
+        ]
+        output, moved, conflicts = ap.reclasificar_iptvsv_existente(
+            original, channels, ["Argentina", "Chile", "Entretenimiento"]
+        )
+        self.assertEqual(output[1], original[1])
+        self.assertEqual(moved, 0)
+        self.assertEqual(conflicts, 1)
+
     def test_known_duplicate_url_with_conflicting_categories_is_quarantined(self):
         ambiguous_url = "https://183.giatvcdn.com/giatvplayout7/giatv-209474/playlist.m3u8"
         channels = [
