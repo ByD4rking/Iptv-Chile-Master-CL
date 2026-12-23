@@ -254,26 +254,38 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertIn(channel_id, by_region["latam"])
 
 
-    def test_expired_chile_jwt_orphan_is_preserved_and_blocks_update(self):
+    def test_retired_chile_channel_is_removed_when_official_catalog_is_complete(self):
         old_url = (
             "https://service.pluto.tv/channel/"
             "abcdef0123456789abcdef0123/master.m3u8?country=CL&jwt=old"
         )
         extinf = '#EXTINF:-1 tvg-id="old.cl" group-title="Infantiles",Canal antiguo CL'
         catalog = (
-            {}, {}, {"latam": {}, "cl": {"different.id": {"url": "https://example.test/new.m3u8"}}},
+            {}, {}, {"latam": {}, "mx": {}, "cl": {"different.id": {"url": "https://example.test/new.m3u8"}}, "es": {}},
             0, True,
         )
-        with (
-            patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog),
-            patch("alimentar_principal.jwt_necesita_renovacion_en_url", return_value=True),
-            patch("alimentar_principal.jwt_expirado_en_url", return_value=True),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "no se elimina ningún canal"):
-                reemplazar_pluto_tercero_por_propio(
-                    ["#EXTM3U", extinf, old_url],
-                    session=None,
-                )
+        with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog):
+            result, stats = reemplazar_pluto_tercero_por_propio(
+                ["#EXTM3U", extinf, old_url],
+                session=None,
+            )
+        self.assertNotIn("Canal antiguo CL", "\\n".join(result))
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
+
+    def test_retired_channel_is_preserved_when_official_catalog_is_incomplete(self):
+        old_url = (
+            "https://service.pluto.tv/channel/"
+            "abcdef0123456789abcdef0123/master.m3u8?country=CL&jwt=old"
+        )
+        extinf = '#EXTINF:-1 tvg-id="old.cl" group-title="Infantiles",Canal antiguo CL'
+        catalog = ({}, {}, {"latam": {}, "mx": {}, "cl": {}, "es": {}}, 1, False)
+        with patch("alimentar_principal.cargar_catalogo_pluto_propio", return_value=catalog):
+            result, stats = reemplazar_pluto_tercero_por_propio(
+                ["#EXTM3U", extinf, old_url],
+                session=None,
+            )
+        self.assertIn("Canal antiguo CL", "\\n".join(result))
+        self.assertEqual(stats["eliminados_sin_reemplazo"], 0)
 
 
 
