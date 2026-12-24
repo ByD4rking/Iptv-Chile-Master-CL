@@ -169,15 +169,25 @@ mod tests {
     #[test]
     fn playlist_guard_rejects_bad_header_and_non_hls_url() {
         assert!(
-            validate_playlist_content("#EXTM3U\n#EXTINF:-1 tvg-id=\"canal-1\",Canal\nhttps://cdn.test/a.m3u8\n", 1)
-                .is_ok()
+            validate_playlist_content(
+                "#EXTM3U\n#EXTINF:-1 tvg-id=\"canal-1\",Canal\nhttps://cdn.test/a.m3u8\n",
+                1
+            )
+            .is_ok()
         );
         assert!(
-            validate_playlist_content("#EXTM3U\n#EXTINF:-1 tvg-id=\"canal-2\",Canal\nhttps://cdn.test/a.mp4\n", 1)
-                .is_err()
+            validate_playlist_content(
+                "#EXTM3U\n#EXTINF:-1 tvg-id=\"canal-2\",Canal\nhttps://cdn.test/a.mp4\n",
+                1
+            )
+            .is_err()
         );
         assert!(
-            validate_playlist_content("#EXTINF:-1 tvg-id=\"canal-3\",Canal\nhttps://cdn.test/a.m3u8\n", 1).is_err()
+            validate_playlist_content(
+                "#EXTINF:-1 tvg-id=\"canal-3\",Canal\nhttps://cdn.test/a.m3u8\n",
+                1
+            )
+            .is_err()
         );
         assert!(validate_playlist_content("#EXTM3U\nhttps://cdn.test/orphan.m3u8\n", 1).is_err());
         assert!(validate_playlist_content(
