@@ -84,7 +84,7 @@ impl PlutoClient {
         let response = self.http.get(BOOT_URL)
             .query(&params)
             .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
-            .header("X-Forwarded-For", &self.region.forwarded_ip)
+            .header("X-Forwarded-For", self.region.forwarded_ip.as_str())
             .timeout(Duration::from_secs(25))
             .send().await?.error_for_status().context("Boot regional Pluto falló")?;
         let data: Value = response.json().await.context("Respuesta boot Pluto no es JSON")?;
@@ -120,7 +120,7 @@ impl PlutoClient {
             .header(ACCEPT, "application/json")
             .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
             .timeout(Duration::from_secs(25));
-        if forwarded { request = request.header("X-Forwarded-For", &self.region.forwarded_ip); }
+        if forwarded { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
         let response = request.send().await?;
         let response = if response.status() == reqwest::StatusCode::UNAUTHORIZED
             || response.status() == reqwest::StatusCode::FORBIDDEN {
@@ -132,7 +132,7 @@ impl PlutoClient {
                 .header(ACCEPT, "application/json")
                 .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
                 .timeout(Duration::from_secs(25));
-            if forwarded { retry = retry.header("X-Forwarded-For", &self.region.forwarded_ip); }
+            if forwarded { retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
             retry.send().await?
         } else { response };
         let data: Value = response.error_for_status()?.json().await?;
@@ -163,7 +163,7 @@ impl PlutoClient {
             let token = self.session_token.clone().ok_or_else(|| anyhow::anyhow!("No existe JWT para guía US"))?;
             let mut request = self.http.get(LEGACY_GUIDE_URL).query(&params)
                 .bearer_auth(token).header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
-            if use_forwarded_ip { request = request.header("X-Forwarded-For", &self.region.forwarded_ip); }
+            if use_forwarded_ip { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
             let response = request.send().await?;
             let response = if response.status() == reqwest::StatusCode::UNAUTHORIZED
                 || response.status() == reqwest::StatusCode::FORBIDDEN {
@@ -171,7 +171,7 @@ impl PlutoClient {
                 let token = self.session_token.clone().ok_or_else(|| anyhow::anyhow!("Renovación US sin JWT"))?;
                 let mut retry = self.http.get(LEGACY_GUIDE_URL).query(&params)
                     .bearer_auth(token).header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
-                if use_forwarded_ip { retry = retry.header("X-Forwarded-For", &self.region.forwarded_ip); }
+                if use_forwarded_ip { retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
                 retry.send().await?
             } else { response };
             if !response.status().is_success() { continue; }
@@ -194,7 +194,7 @@ impl PlutoClient {
         ];
         let mut request = self.http.get(LEGACY_CHANNELS_URL).query(&params)
             .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
-        if use_forwarded_ip { request = request.header("X-Forwarded-For", &self.region.forwarded_ip); }
+        if use_forwarded_ip { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
         let data: Value = request.send().await?.error_for_status()?.json().await?;
         let mut channels = Vec::new();
         if let Some(rows) = data.as_array() {
