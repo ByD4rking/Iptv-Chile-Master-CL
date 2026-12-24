@@ -79,6 +79,7 @@ fn previous_entries(content: &str) -> Vec<PreviousEntry> {
         let mut next = index + 1;
         while next < lines.len() && lines[next].trim_start().starts_with('#') { next += 1; }
         let stream = lines.get(next).copied().unwrap_or_default().trim().to_owned();
+        if !crate::validation::valid_hls_url(&stream) { continue; }
         entries.push(PreviousEntry {
             id, name, stream,
             group: attribute(line, "group-title"),
