@@ -689,7 +689,7 @@ mod tests {
             test_region_run("cl", "CL", &[("cl", "Chile", "https://cdn.test/cl.m3u8")]),
             test_region_run("ar", "AR", &[("ar", "Argentina", "https://cdn.test/ar.m3u8")]),
         ];
-        let old = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old-1\" tvg-name=\"Uno\",Uno\nhttps://old.test/1.m3u8\n#EXTINF:-1 tvg-id=\"old-2\" tvg-name=\"Dos\",Dos\nhttps://old.test/2.m3u8\n#EXTINF:-1 tvg-id=\"old-3\" tvg-name=\"Tres\",Tres\nhttps://old.test/3.m3u8\n#EXTINF:-1 tvg-id=\"old-4\" tvg-name=\"Cuatro\",Cuatro\nhttps://old.test/4.m3u8\n#EXTINF:-1 tvg-id=\"old-5\" tvg-name=\"Cinco\",Cinco\nhttps://old.test/5.m3u8\n#EXTINF:-1 tvg-id=\"old-6\" tvg-name=\"Seis\",Seis\nhttps://old.test/6.m3u8\n";
+        let old = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old-1\" tvg-name=\"Uno\",Uno\nhttps://old.test/1.m3u8\n#EXTINF:-1 tvg-id=\"old-2\" tvg-name=\"Dos\",Dos\nhttps://old.test/2.m3u8\n#EXTINF:-1 tvg-id=\"old-3\" tvg-name=\"Tres\",Tres\nhttps://old.test/3.m3u8\n#EXTINF:-1 tvg-id=\"old-4\" tvg-name=\"Cuatro\",Cuatro\nhttps://old.test/4.m3u8\n#EXTINF:-1 tvg-id=\"old-5\" tvg-name=\"Cinco\",Cinco\nhttps://old.test/5.m3u8\n#EXTINF:-1 tvg-id=\"old-6\" tvg-name=\"Seis\",Seis\nhttps://old.test/6.m3u8\n#EXTINF:-1 tvg-id=\"old-7\" tvg-name=\"Siete\",Siete\nhttps://old.test/7.m3u8\n#EXTINF:-1 tvg-id=\"old-8\" tvg-name=\"Ocho\",Ocho\nhttps://old.test/8.m3u8\n";
         assert!(build_aggregate_playlists_from_references(&regions, old, "").is_err());
     }
 
