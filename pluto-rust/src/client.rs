@@ -1,12 +1,21 @@
 use anyhow::{Context, Result, bail};
-use base64::{Engine as _, engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD}};
+use base64::{
+    Engine as _,
+    engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD},
+};
 use chrono::{Duration as ChronoDuration, Timelike, Utc};
-use reqwest::{Client, RequestBuilder, Response, header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, ORIGIN, REFERER, USER_AGENT}};
+use reqwest::{
+    Client, RequestBuilder, Response,
+    header::{ACCEPT, ACCEPT_LANGUAGE, HeaderMap, HeaderValue, ORIGIN, REFERER, USER_AGENT},
+};
 use serde_json::Value;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
 
-use crate::{catalog::{Channel, NormalizedChannel, normalize_channel}, regions::Region};
+use crate::{
+    catalog::{Channel, NormalizedChannel, normalize_channel},
+    regions::Region,
+};
 
 const BOOT_URL: &str = "https://boot.pluto.tv/v4/start";
 const CHANNELS_URL: &str = "https://service-channels.clusters.pluto.tv/v2/guide/channels";
@@ -22,7 +31,9 @@ fn bounded_retry_after(value: Option<&str>) -> Option<u64> {
         .and_then(|raw| {
             raw.parse::<u64>().ok().or_else(|| {
                 httpdate::parse_http_date(raw).ok().and_then(|date| {
-                    date.duration_since(SystemTime::now()).ok().map(|delay| delay.as_secs())
+                    date.duration_since(SystemTime::now())
+                        .ok()
+                        .map(|delay| delay.as_secs())
                 })
             })
         })
@@ -45,7 +56,9 @@ impl PlutoClient {
     async fn send_with_retry(&self, request: RequestBuilder) -> Result<Response> {
         let mut pending = Some(request);
         for attempt in 0..=MAX_RETRIES {
-            let builder = pending.take().ok_or_else(|| anyhow::anyhow!("request builder agotado"))?;
+            let builder = pending
+                .take()
+                .ok_or_else(|| anyhow::anyhow!("request builder agotado"))?;
             let retry_builder = builder.try_clone();
             match builder.send().await {
                 Ok(response) => {
@@ -55,21 +68,26 @@ impl PlutoClient {
                     if !retryable || attempt == MAX_RETRIES {
                         return Ok(response);
                     }
-                    let retry_after = response.headers().get(reqwest::header::RETRY_AFTER)
+                    let retry_after = response
+                        .headers()
+                        .get(reqwest::header::RETRY_AFTER)
                         .and_then(|value| value.to_str().ok())
                         .and_then(|value| bounded_retry_after(Some(value)));
                     drop(response);
                     let delay = retry_after.unwrap_or(1_u64 << attempt);
                     tokio::time::sleep(Duration::from_secs(delay)).await;
-                    pending = Some(retry_builder
-                        .ok_or_else(|| anyhow::anyhow!("request no clonable para reintento"))?);
+                    pending =
+                        Some(retry_builder.ok_or_else(|| {
+                            anyhow::anyhow!("request no clonable para reintento")
+                        })?);
                 }
                 Err(error) => {
                     if attempt == MAX_RETRIES {
                         return Err(error.into());
                     }
-                    let builder = retry_builder
-                        .ok_or_else(|| anyhow::anyhow!("request no clonable tras error transitorio"))?;
+                    let builder = retry_builder.ok_or_else(|| {
+                        anyhow::anyhow!("request no clonable tras error transitorio")
+                    })?;
                     tokio::time::sleep(Duration::from_secs(1_u64 << attempt)).await;
                     pending = Some(builder);
                 }
@@ -104,12 +122,17 @@ impl PlutoClient {
 
     pub fn decode_token_expiry(token: &str) -> Result<i64> {
         let parts: Vec<&str> = token.split('.').collect();
-        if parts.len() != 3 { bail!("Pluto devolvió un JWT mal formado"); }
-        let payload = URL_SAFE_NO_PAD.decode(parts[1])
+        if parts.len() != 3 {
+            bail!("Pluto devolvió un JWT mal formado");
+        }
+        let payload = URL_SAFE_NO_PAD
+            .decode(parts[1])
             .or_else(|_| URL_SAFE.decode(parts[1]))
             .context("No se pudo decodificar el payload JWT")?;
         let claims: Value = serde_json::from_slice(&payload)?;
-        claims.get("exp").and_then(Value::as_i64)
+        claims
+            .get("exp")
+            .and_then(Value::as_i64)
             .ok_or_else(|| anyhow::anyhow!("JWT sin claim exp verificable"))
     }
 
@@ -137,20 +160,37 @@ impl PlutoClient {
             ("marketingRegion", self.region.marketing_region.clone()),
             ("preferredLanguage", self.region.language.clone()),
         ];
-        let request = self.http.get(BOOT_URL)
+        let request = self
+            .http
+            .get(BOOT_URL)
             .query(&params)
-            .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
+            .header(
+                ACCEPT_LANGUAGE,
+                format!("{},es-419,es,en;q=0.1", self.region.language),
+            )
             .header("X-Forwarded-For", self.region.forwarded_ip.as_str())
             .timeout(Duration::from_secs(25));
-        let response = self.send_with_retry(request).await?
-            .error_for_status().context("Boot regional Pluto falló")?;
-        let data: Value = response.json().await.context("Respuesta boot Pluto no es JSON")?;
-        let token = data.get("sessionToken").and_then(Value::as_str)
+        let response = self
+            .send_with_retry(request)
+            .await?
+            .error_for_status()
+            .context("Boot regional Pluto falló")?;
+        let data: Value = response
+            .json()
+            .await
+            .context("Respuesta boot Pluto no es JSON")?;
+        let token = data
+            .get("sessionToken")
+            .and_then(Value::as_str)
             .filter(|value| !value.is_empty())
-            .ok_or_else(|| anyhow::anyhow!("Pluto no devolvió sessionToken"))?.to_owned();
-        let stitcher = data.pointer("/servers/stitcher").and_then(Value::as_str)
+            .ok_or_else(|| anyhow::anyhow!("Pluto no devolvió sessionToken"))?
+            .to_owned();
+        let stitcher = data
+            .pointer("/servers/stitcher")
+            .and_then(Value::as_str)
             .filter(|value| !value.is_empty())
-            .ok_or_else(|| anyhow::anyhow!("Pluto no devolvió servidor stitcher"))?.to_owned();
+            .ok_or_else(|| anyhow::anyhow!("Pluto no devolvió servidor stitcher"))?
+            .to_owned();
         let expiry = Self::decode_token_expiry(&token)?;
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
         if expiry <= now + TOKEN_REFRESH_MARGIN_SECONDS as i64 {
@@ -159,8 +199,11 @@ impl PlutoClient {
         self.session_token = Some(token);
         self.token_expiry = expiry;
         self.stitcher_url = Some(stitcher);
-        self.stitcher_params = data.get("stitcherParams").and_then(Value::as_str)
-            .unwrap_or_default().to_owned();
+        self.stitcher_params = data
+            .get("stitcherParams")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
         Ok(())
     }
 
@@ -169,45 +212,89 @@ impl PlutoClient {
     }
 
     async fn fetch_service_catalog(&mut self, forwarded: bool) -> Result<Vec<Channel>> {
-        if self.session_token.is_none() { self.boot_fresh_session().await?; }
-        let token = self.session_token.clone().ok_or_else(|| anyhow::anyhow!("No existe sessionToken"))?;
-        let mut request = self.http.get(CHANNELS_URL)
-            .query(&[("channelIds", ""), ("offset", "0"), ("limit", "1000"), ("sort", "number:asc")])
+        if self.session_token.is_none() {
+            self.boot_fresh_session().await?;
+        }
+        let token = self
+            .session_token
+            .clone()
+            .ok_or_else(|| anyhow::anyhow!("No existe sessionToken"))?;
+        let mut request = self
+            .http
+            .get(CHANNELS_URL)
+            .query(&[
+                ("channelIds", ""),
+                ("offset", "0"),
+                ("limit", "1000"),
+                ("sort", "number:asc"),
+            ])
             .bearer_auth(&token)
             .header(ACCEPT, "application/json")
-            .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
+            .header(
+                ACCEPT_LANGUAGE,
+                format!("{},es-419,es,en;q=0.1", self.region.language),
+            )
             .timeout(Duration::from_secs(25));
-        if forwarded { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
+        if forwarded {
+            request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str());
+        }
         let response = self.send_with_retry(request).await?;
         let response = if response.status() == reqwest::StatusCode::UNAUTHORIZED
-            || response.status() == reqwest::StatusCode::FORBIDDEN {
+            || response.status() == reqwest::StatusCode::FORBIDDEN
+        {
             self.boot_fresh_session().await?;
-            let renewed = self.session_token.clone().ok_or_else(|| anyhow::anyhow!("Renovación sin JWT"))?;
-            let mut retry = self.http.get(CHANNELS_URL)
-                .query(&[("channelIds", ""), ("offset", "0"), ("limit", "1000"), ("sort", "number:asc")])
+            let renewed = self
+                .session_token
+                .clone()
+                .ok_or_else(|| anyhow::anyhow!("Renovación sin JWT"))?;
+            let mut retry = self
+                .http
+                .get(CHANNELS_URL)
+                .query(&[
+                    ("channelIds", ""),
+                    ("offset", "0"),
+                    ("limit", "1000"),
+                    ("sort", "number:asc"),
+                ])
                 .bearer_auth(renewed)
                 .header(ACCEPT, "application/json")
-                .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
+                .header(
+                    ACCEPT_LANGUAGE,
+                    format!("{},es-419,es,en;q=0.1", self.region.language),
+                )
                 .timeout(Duration::from_secs(25));
-            if forwarded { retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
+            if forwarded {
+                retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str());
+            }
             self.send_with_retry(retry).await?
-        } else { response };
+        } else {
+            response
+        };
         let data: Value = response.error_for_status()?.json().await?;
-        let rows = data.get("data").and_then(Value::as_array)
+        let rows = data
+            .get("data")
+            .and_then(Value::as_array)
             .ok_or_else(|| anyhow::anyhow!("Respuesta de catálogo Pluto inválida"))?;
         let mut channels = Vec::new();
         let mut seen = std::collections::HashSet::new();
         for row in rows {
-            if let Ok(channel) = Channel::from_pluto(row, &self.region.country, &self.region.language) {
-                if seen.insert(channel.id.clone()) { channels.push(channel); }
+            if let Ok(channel) =
+                Channel::from_pluto(row, &self.region.country, &self.region.language)
+            {
+                if seen.insert(channel.id.clone()) {
+                    channels.push(channel);
+                }
             }
         }
         Ok(channels)
     }
 
     async fn get_us_legacy_channels(&mut self, use_forwarded_ip: bool) -> Result<Vec<Channel>> {
-        let now = Utc::now().with_minute(0).and_then(|v| v.with_second(0))
-            .and_then(|v| v.with_nanosecond(0)).context("No se pudo calcular ventana UTC")?;
+        let now = Utc::now()
+            .with_minute(0)
+            .and_then(|v| v.with_second(0))
+            .and_then(|v| v.with_nanosecond(0))
+            .context("No se pudo calcular ventana UTC")?;
         for hours in [24_i64, 48_i64] {
             let start = now;
             let stop = now + ChronoDuration::hours(hours);
@@ -217,28 +304,58 @@ impl PlutoClient {
                 ("sid", Uuid::new_v4().simple().to_string()),
                 ("deviceId", Uuid::new_v4().simple().to_string()),
             ];
-            let token = self.session_token.clone().ok_or_else(|| anyhow::anyhow!("No existe JWT para guía US"))?;
-            let mut request = self.http.get(LEGACY_GUIDE_URL).query(&params)
-                .bearer_auth(token).header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
-            if use_forwarded_ip { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
+            let token = self
+                .session_token
+                .clone()
+                .ok_or_else(|| anyhow::anyhow!("No existe JWT para guía US"))?;
+            let mut request = self
+                .http
+                .get(LEGACY_GUIDE_URL)
+                .query(&params)
+                .bearer_auth(token)
+                .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
+            if use_forwarded_ip {
+                request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str());
+            }
             let response = self.send_with_retry(request).await?;
             let response = if response.status() == reqwest::StatusCode::UNAUTHORIZED
-                || response.status() == reqwest::StatusCode::FORBIDDEN {
+                || response.status() == reqwest::StatusCode::FORBIDDEN
+            {
                 self.boot_fresh_session().await?;
-                let token = self.session_token.clone().ok_or_else(|| anyhow::anyhow!("Renovación US sin JWT"))?;
-                let mut retry = self.http.get(LEGACY_GUIDE_URL).query(&params)
-                    .bearer_auth(token).header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
-                if use_forwarded_ip { retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
+                let token = self
+                    .session_token
+                    .clone()
+                    .ok_or_else(|| anyhow::anyhow!("Renovación US sin JWT"))?;
+                let mut retry = self
+                    .http
+                    .get(LEGACY_GUIDE_URL)
+                    .query(&params)
+                    .bearer_auth(token)
+                    .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
+                if use_forwarded_ip {
+                    retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str());
+                }
                 self.send_with_retry(retry).await?
-            } else { response };
-            if !response.status().is_success() { continue; }
-            let data: Value = match response.json().await { Ok(value) => value, Err(_) => continue };
+            } else {
+                response
+            };
+            if !response.status().is_success() {
+                continue;
+            }
+            let data: Value = match response.json().await {
+                Ok(value) => value,
+                Err(_) => continue,
+            };
             if let Some(rows) = data.as_array() {
                 let mut channels = Vec::new();
                 for row in rows {
-                    if let Ok(channel) = Channel::from_pluto(row, "US", "en-US") { channels.push(channel); }
+                    if let Ok(channel) = Channel::from_pluto(row, "US", "en-US") {
+                        channels.push(channel);
+                    }
                 }
-                if !channels.is_empty() { return Ok(channels); }
+                if !channels.is_empty() {
+                    return Ok(channels);
+                }
             }
         }
         Ok(Vec::new())
@@ -249,21 +366,35 @@ impl PlutoClient {
             ("sid", Uuid::new_v4().simple().to_string()),
             ("deviceId", Uuid::new_v4().simple().to_string()),
         ];
-        let mut request = self.http.get(LEGACY_CHANNELS_URL).query(&params)
+        let mut request = self
+            .http
+            .get(LEGACY_CHANNELS_URL)
+            .query(&params)
             .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
-        if use_forwarded_ip { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
-        let data: Value = self.send_with_retry(request).await?.error_for_status()?.json().await?;
+        if use_forwarded_ip {
+            request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str());
+        }
+        let data: Value = self
+            .send_with_retry(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await?;
         let mut channels = Vec::new();
         if let Some(rows) = data.as_array() {
             for row in rows {
-                if let Ok(channel) = Channel::from_pluto(row, "US", "en-US") { channels.push(channel); }
+                if let Ok(channel) = Channel::from_pluto(row, "US", "en-US") {
+                    channels.push(channel);
+                }
             }
         }
         Ok(channels)
     }
 
     pub async fn get_channels(&mut self) -> Result<Vec<Channel>> {
-        if self.session_token.is_none() { self.boot_fresh_session().await?; }
+        if self.session_token.is_none() {
+            self.boot_fresh_session().await?;
+        }
         let mut channels = self.fetch_service_catalog(true).await?;
         if channels.is_empty() && self.region.code == "us" {
             self.boot_fresh_session().await?;
@@ -271,20 +402,29 @@ impl PlutoClient {
             if channels.is_empty() {
                 for forwarded in [true, false] {
                     if let Ok(found) = self.get_us_legacy_channels(forwarded).await {
-                        if !found.is_empty() { channels = found; break; }
+                        if !found.is_empty() {
+                            channels = found;
+                            break;
+                        }
                     }
                 }
             }
             if channels.is_empty() {
                 for forwarded in [true, false] {
                     if let Ok(found) = self.get_us_legacy_catalog(forwarded).await {
-                        if !found.is_empty() { channels = found; break; }
+                        if !found.is_empty() {
+                            channels = found;
+                            break;
+                        }
                     }
                 }
             }
         }
         if channels.is_empty() {
-            bail!("{}: Pluto devolvió 0 canales tras todos los fallbacks", self.region.code.to_uppercase());
+            bail!(
+                "{}: Pluto devolvió 0 canales tras todos los fallbacks",
+                self.region.code.to_uppercase()
+            );
         }
         Ok(channels)
     }
@@ -294,7 +434,9 @@ impl PlutoClient {
         let mut normalized = Vec::new();
         let mut seen = std::collections::HashSet::new();
         for channel in channels {
-            if !seen.insert(channel.id.clone()) { continue; }
+            if !seen.insert(channel.id.clone()) {
+                continue;
+            }
             let stream = self.build_stream_url(&channel.id)?;
             normalized.push(normalize_channel(channel, stream));
         }
@@ -302,17 +444,35 @@ impl PlutoClient {
     }
 
     pub fn build_stream_url(&self, channel_id: &str) -> Result<String> {
-        if channel_id.trim().is_empty() { bail!("channel_id vacío"); }
-        let token = self.session_token.as_ref().ok_or_else(|| anyhow::anyhow!("No existe sessionToken"))?;
-        let stitcher = self.stitcher_url.as_ref().ok_or_else(|| anyhow::anyhow!("No existe servidor stitcher"))?;
-        let mut url = format!("{}/v2/stitch/hls/channel/{}/master.m3u8?jwt={}&masterJWTPassthrough=true",
-            stitcher.trim_end_matches('/'), channel_id, token);
+        if channel_id.trim().is_empty() {
+            bail!("channel_id vacío");
+        }
+        let token = self
+            .session_token
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("No existe sessionToken"))?;
+        let stitcher = self
+            .stitcher_url
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("No existe servidor stitcher"))?;
+        let mut url = format!(
+            "{}/v2/stitch/hls/channel/{}/master.m3u8?jwt={}&masterJWTPassthrough=true",
+            stitcher.trim_end_matches('/'),
+            channel_id,
+            token
+        );
         if !self.stitcher_params.is_empty() {
             url.push('&');
-            url.push_str(self.stitcher_params.trim_start_matches('?').trim_start_matches('&'));
+            url.push_str(
+                self.stitcher_params
+                    .trim_start_matches('?')
+                    .trim_start_matches('&'),
+            );
         }
-        url.push_str(&format!("&country={}&marketingRegion={}&preferredLanguage={}",
-            self.region.country, self.region.marketing_region, self.region.language));
+        url.push_str(&format!(
+            "&country={}&marketingRegion={}&preferredLanguage={}",
+            self.region.country, self.region.marketing_region, self.region.language
+        ));
         Ok(url)
     }
 }
@@ -323,7 +483,10 @@ mod tests {
 
     #[test]
     fn retry_after_is_parsed_and_capped() {
-        assert_eq!(bounded_retry_after(Some("30")), Some(MAX_RETRY_AFTER_SECONDS));
+        assert_eq!(
+            bounded_retry_after(Some("30")),
+            Some(MAX_RETRY_AFTER_SECONDS)
+        );
         assert_eq!(bounded_retry_after(Some("invalid")), None);
         let date = httpdate::fmt_http_date(SystemTime::now() + Duration::from_secs(3));
         let delay = bounded_retry_after(Some(&date)).unwrap();
