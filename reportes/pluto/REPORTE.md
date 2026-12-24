@@ -41,9 +41,9 @@
 
 ## Audio y subtítulos detectados en manifiestos HLS
 - Canales con pistas de audio alternativas declaradas: **2224**
-- Canales con pistas de subtítulos declaradas: **6240**
+- Canales con pistas de subtítulos declaradas: **6236**
 - Canales con closed captions declarados: **0**
-- Idiomas/pistas por clasificación: español sin región especificada: 3419, idioma no identificado: 40, inglés: 5290, portugués: 188
+- Idiomas/pistas por clasificación: español sin región especificada: 3419, idioma no identificado: 38, inglés: 5288, portugués: 188
 
 ### Ejemplos de audio
 - `cl:5ffcc21a432945000762d06b` **Comedy Central Pluto TV**: English [Original]
