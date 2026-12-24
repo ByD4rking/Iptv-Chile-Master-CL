@@ -12,13 +12,6 @@ on:
       - "pluto/requirements.txt"
       - ".github/workflows/validar-pluto.yml"
   workflow_dispatch:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "pluto/src/**"
-      - "pluto/requirements.txt"
-      - ".github/workflows/validar-pluto.yml"
 
 permissions:
   contents: read
