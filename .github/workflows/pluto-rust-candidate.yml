@@ -1,0 +1,44 @@
+name: Pluto Rust candidate (non-publishing)
+
+on:
+  pull_request:
+    paths:
+      - "pluto-rust/**"
+      - ".github/workflows/pluto-rust-candidate.yml"
+  push:
+    branches:
+      - "work/pluto-rust-migration-audit-20261224"
+    paths:
+      - "pluto-rust/**"
+      - ".github/workflows/pluto-rust-candidate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pluto-rust-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-candidate:
+    name: Compile and self-check (no Pluto calls, no publishing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pluto-rust
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Compile
+        run: cargo check --locked
+      - name: Unit tests
+        run: cargo test --locked
+      - name: CLI self-check
+        run: cargo run --locked -- self-check
