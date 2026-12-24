@@ -4,13 +4,19 @@
 
 use anyhow::{Context, Result, bail};
 use futures::{StreamExt, stream};
-use std::collections::HashSet;
-use std::time::Duration;
+use std::{
+    collections::{BTreeMap, HashSet},
+    fs,
+    path::PathBuf,
+    time::Duration,
+};
 
 use crate::{
     client::PlutoClient,
     config::RuntimeConfig,
+    health::{AuditChannel, HealthAuditSummary, audit_channels},
     playlist::{PlaylistEntry, render_m3u},
+    preservation::{apply_reference_metadata, preserve_previous_order},
     regions::{Region, all_regions},
     validation::{validate_fresh_jwt_urls, validate_playlist_content},
 };
@@ -21,12 +27,14 @@ pub struct RegionRun {
     pub channel_count: usize,
     pub playlist: String,
     pub minimum_jwt_expiry: i64,
+    audit_channels: Vec<AuditChannel>,
 }
 
 #[derive(Debug, Clone)]
 pub struct FullRun {
     pub regions: Vec<RegionRun>,
     pub total_channels: usize,
+    pub health: HealthAuditSummary,
 }
 
 /// Fetch and validate all configured markets without touching production files.
@@ -69,9 +77,51 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
         );
     }
     let total_channels = completed.iter().map(|r| r.channel_count).sum();
+    let audit: Vec<AuditChannel> = completed
+        .iter()
+        .flat_map(|region| region.audit_channels.iter().cloned())
+        .collect();
+
+    // Read the Python production history as a baseline, but write the candidate
+    // snapshot only to a unique temporary file. The production output is read-only.
+    let output_dir = repository_root().join("pluto").join("output");
+    let production_history = output_dir.join("health").join("streams.json");
+    let candidate_history = std::env::temp_dir().join(format!(
+        "pluto-rust-health-{}.json",
+        uuid::Uuid::new_v4()
+    ));
+    if production_history.is_file() {
+        fs::copy(&production_history, &candidate_history)
+            .with_context(|| format!("copiar historial de referencia {}", production_history.display()))?;
+    }
+    let preverified = BTreeMap::new();
+    let health_result = audit_channels(
+        &audit,
+        config.max_concurrent_hls_probes,
+        &candidate_history,
+        &preverified,
+    )
+    .await;
+    let _ = fs::remove_file(&candidate_history);
+    let (_history, health) = health_result.context("auditoría HLS integral de los 30 mercados")?;
+    if !health.verification_complete || health.checked != audit.len() {
+        bail!(
+            "HLS incompleto: {} de {} identidades verificadas",
+            health.checked,
+            audit.len()
+        );
+    }
+    if !health.publication_guard.ok {
+        bail!(
+            "PUBLICATION GUARD bloqueó el candidato: {}",
+            health.publication_guard.reasons.join("; ")
+        );
+    }
+
     Ok(FullRun {
         regions: completed,
         total_channels,
+        health,
     })
 }
 
@@ -92,7 +142,7 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         bail!("{}: catálogo vacío", code);
     }
 
-    let entries: Vec<PlaylistEntry> = channels
+    let mut entries: Vec<PlaylistEntry> = channels
         .iter()
         .map(|item| PlaylistEntry {
             channel: item.channel.clone(),
@@ -108,6 +158,17 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
             },
         })
         .collect();
+
+    // Reuse only this repository's previous regional playlist as presentation
+    // reference. No third-party playlist is consulted and no file is modified.
+    let previous_path = repository_root()
+        .join("pluto")
+        .join("output")
+        .join("playlists")
+        .join(format!("pluto_{code}.m3u"));
+    let previous_m3u = fs::read_to_string(&previous_path).unwrap_or_default();
+    entries = apply_reference_metadata(&previous_m3u, entries);
+    entries = preserve_previous_order(&previous_m3u, entries, true);
 
     let urls: Vec<String> = entries
         .iter()
@@ -135,12 +196,34 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
     let minimum_jwt_expiry = validate_fresh_jwt_urls(&urls, now, 300)
         .with_context(|| format!("{}: validar JWT recién emitidos", code))?;
 
+    let audit_channels = entries
+        .iter()
+        .map(|entry| AuditChannel {
+            health_key: format!("{}:{}", code, entry.channel.id),
+            name: entry.channel.name.clone(),
+            category: entry.group_title.clone(),
+            stream_url: entry.stream_url.clone(),
+        })
+        .collect();
+
     Ok(RegionRun {
         code,
         channel_count: entries.len(),
         playlist,
         minimum_jwt_expiry,
+        audit_channels,
     })
+}
+
+fn repository_root() -> PathBuf {
+    let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    if current.join("pluto-rust").is_dir() {
+        current
+    } else if current.file_name().is_some_and(|name| name == "pluto-rust") {
+        current.parent().unwrap_or(&current).to_path_buf()
+    } else {
+        current
+    }
 }
 
 #[cfg(test)]
