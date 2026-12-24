@@ -16,6 +16,7 @@ use crate::{
     client::PlutoClient,
     config::RuntimeConfig,
     health::{AuditChannel, HealthAuditSummary, audit_channels},
+    hls::{HlsProbeResult, audit_url_detailed},
     playlist::{PlaylistEntry, render_m3u, render_worldwide_m3u},
     preservation::{
         PreservationRecord, apply_reference_metadata, preserve_previous_channels,
@@ -36,6 +37,7 @@ pub struct RegionRun {
     pub entries: Vec<PlaylistEntry>,
     pub minimum_jwt_expiry: i64,
     audit_channels: Vec<AuditChannel>,
+    preverified_hls: BTreeMap<String, HlsProbeResult>,
 }
 
 #[derive(Debug, Clone)]
@@ -113,7 +115,11 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
             )
         })?;
     }
-    let preverified = BTreeMap::new();
+    let preverified: BTreeMap<String, HlsProbeResult> = completed
+        .iter()
+        .flat_map(|region| region.preverified_hls.iter())
+        .map(|(url, result)| (url.clone(), result.clone()))
+        .collect();
     let health_result = audit_channels(
         &audit,
         config.max_concurrent_hls_probes,
@@ -183,6 +189,8 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
             },
         })
         .collect();
+
+    let preverified_hls = add_verified_candidates(&client, &mut entries).await;
 
     // Reuse only this repository's previous regional playlist and JSON
     // snapshot. Both are read-only inputs; this candidate never writes to output.
@@ -280,6 +288,76 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
     })
 }
 
+
+
+async fn add_verified_candidates(
+    client: &PlutoClient,
+    entries: &mut Vec<PlaylistEntry>,
+) -> BTreeMap<String, HlsProbeResult> {
+    let candidates: &[(&str, &str, &str)] = match client.region.code.as_str() {
+        "cl" => &[
+            ("Nikita", "6ae9d1faa0c7adad77acf7e4", "Series"),
+            ("Nip/Tuck", "6ae9d256d2ae5a36b3d3103d", "Series"),
+            ("Third Watch", "6ae9d288aae217e85689f5e1", "Series"),
+            ("The First 48", "6ad9003ec7dcaeb9825ded70", "Investigación"),
+            ("Crime 360", "6ad9015156079f3c4aa1df01", "Investigación"),
+            ("TNA Wrestling", "62ea4dadce395f0007086df2", "Deportes"),
+            ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+            ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+            ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+            ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+        ],
+        "mx" | "ar" => &[
+            ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
+            ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+            ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
+            ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
+        ],
+        _ => &[],
+    };
+    let existing_ids: HashSet<String> =
+        entries.iter().map(|entry| entry.channel.id.clone()).collect();
+    let mut verified = BTreeMap::new();
+    let mut seen_urls: HashSet<String> =
+        entries.iter().map(|entry| entry.stream_url.clone()).collect();
+
+    for (name, id, category) in candidates {
+        if existing_ids.contains(*id) {
+            continue;
+        }
+        let stream = match client.build_stream_url(id) {
+            Ok(url) if seen_urls.insert(url.clone()) => url,
+            _ => continue,
+        };
+        match audit_url_detailed(&stream).await {
+            Ok(result) => {
+                let channel = Channel {
+                    id: (*id).to_owned(),
+                    name: (*name).to_owned(),
+                    slug: String::new(),
+                    description: String::new(),
+                    number: None,
+                    category: (*category).to_owned(),
+                    logo: format!("https://images.pluto.tv/channels/{id}/colorLogoPNG.png"),
+                    country: client.region.country.clone(),
+                    region: client.region.code.to_uppercase(),
+                    language: client.region.language.clone(),
+                };
+                entries.push(PlaylistEntry {
+                    channel,
+                    stream_url: stream.clone(),
+                    group_title: (*category).to_owned(),
+                    logo_url: format!("https://images.pluto.tv/channels/{id}/colorLogoPNG.png"),
+                });
+                verified.insert(stream, result);
+            }
+            Err(error) => {
+                tracing::warn!(region = %client.region.code, channel = %name, id = %id, error = %error, "verified candidate omitted: HLS probe failed");
+            }
+        }
+    }
+    verified
+}
 
 fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> {
     const EXCLUDED: &[&str] = &[
