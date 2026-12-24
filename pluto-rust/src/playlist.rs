@@ -28,7 +28,7 @@ fn valid_stream(stream: &str) -> bool {
     }).unwrap_or(false)
 }
 
-fn group_index(group: &str) -> usize {
+fn number_key(channel: &Channel) -> i64 {\n    channel.number.as_ref().and_then(|value| value.as_i64().or_else(|| value.as_str().and_then(|raw| raw.parse::<i64>().ok()))).unwrap_or(999_999)\n}\n\nfn group_index(group: &str) -> usize {
     GROUPS.iter().position(|candidate| *candidate == group).unwrap_or(GROUPS.len())
 }
 
@@ -39,9 +39,7 @@ pub fn render_m3u(entries: &[PlaylistEntry]) -> anyhow::Result<String> {
         let bg = if b.group_title.is_empty() { "Otros" } else { &b.group_title };
         group_index(ag).cmp(&group_index(bg))
             .then_with(|| {
-                let an = a.channel.number.as_ref().and_then(|v| v.as_i64()).unwrap_or(999_999);
-                let bn = b.channel.number.as_ref().and_then(|v| v.as_i64()).unwrap_or(999_999);
-                an.cmp(&bn)
+                number_key(&a.channel).cmp(&number_key(&b.channel))
             })
             .then_with(|| a.channel.name.to_lowercase().cmp(&b.channel.name.to_lowercase()))
     });
