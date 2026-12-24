@@ -90,13 +90,15 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
     // snapshot only to a unique temporary file. The production output is read-only.
     let output_dir = repository_root().join("pluto").join("output");
     let production_history = output_dir.join("health").join("streams.json");
-    let candidate_history = std::env::temp_dir().join(format!(
-        "pluto-rust-health-{}.json",
-        uuid::Uuid::new_v4()
-    ));
+    let candidate_history =
+        std::env::temp_dir().join(format!("pluto-rust-health-{}.json", uuid::Uuid::new_v4()));
     if production_history.is_file() {
-        fs::copy(&production_history, &candidate_history)
-            .with_context(|| format!("copiar historial de referencia {}", production_history.display()))?;
+        fs::copy(&production_history, &candidate_history).with_context(|| {
+            format!(
+                "copiar historial de referencia {}",
+                production_history.display()
+            )
+        })?;
     }
     let preverified = BTreeMap::new();
     let health_result = audit_channels(
@@ -180,9 +182,8 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         Ok(content) => content,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(error) => {
-            return Err(error).with_context(|| {
-                format!("leer referencia regional {}", previous_path.display())
-            });
+            return Err(error)
+                .with_context(|| format!("leer referencia regional {}", previous_path.display()));
         }
     };
     entries = apply_reference_metadata(&previous_m3u, entries);
@@ -193,12 +194,9 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         .join(format!("channels_{code}.json"));
     let previous_state = load_preservation_state(&state_path)?;
     let (preserved_entries, _next_state, preserved_count) =
-        preserve_previous_channels(
-            &previous_m3u,
-            &previous_state,
-            entries,
-            |channel_id| client.build_stream_url(channel_id),
-        )
+        preserve_previous_channels(&previous_m3u, &previous_state, entries, |channel_id| {
+            client.build_stream_url(channel_id)
+        })
         .with_context(|| format!("{}: preservar canales temporalmente omitidos", code))?;
     entries = preserved_entries;
 
