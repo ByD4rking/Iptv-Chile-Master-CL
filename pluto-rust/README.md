@@ -20,14 +20,14 @@ This is an isolated, non-publishing Rust implementation. Python remains the prod
 - HLS manifest traversal, variant selection, partial-segment handling, nested-manifest detection, media-signature checks, and the Python connect/read timeout envelope.
 - HLS probe retry and independent confirmation entrypoints, with regression tests for playlist and track parsing.
 - Health-history model with atomic JSON persistence, diagnostic scoring, exponential cooldown, regression/recovery accounting, and publication-guard thresholds.
-- Concurrent global HLS audit primitive: validates every channel identity and signed URL, probes each distinct URL once, fans shared results back to per-channel history, reuses only successful preverified results from the same run, preserves audio/subtitle/caption metadata, and fails closed on incomplete/corrupt history. Includes tests for URL fan-out, identity validation, and atomic persistence.
+- Historical playlist-order preservation ported from Python: exact channel IDs retain their slots, unique unchanged names handle ID rotation, same-name alternatives stay beside the original, and unmatched additions follow canonical category/number ordering. Regression tests cover order, alternatives, ID rotation, and ambiguous names.\n- Concurrent global HLS audit primitive: validates every channel identity and signed URL, probes each distinct URL once, fans shared results back to per-channel history, reuses only successful preverified results from the same run, preserves audio/subtitle/caption metadata, and fails closed on incomplete/corrupt history. Includes tests for URL fan-out, identity validation, and atomic persistence.
 - Catalog floor, channel-ID comparison, and JWT URL validation helpers.
 - `self-check`, `regions`, and live `region-check --region <code>` CLI commands. The live command fetches one regional catalog, renders and validates an M3U in memory, checks JWT expiry, and never writes or publishes files.
 
 ## Still required before migration can be called complete
 
 1. Port and verify the full Python regional orchestration, including all 30 regions, retry/rate-limit behavior, and US fallback semantics.
-2. Port historical channel preservation and exact ordering behavior; do not rely on a simple category/number sort as a substitute.
+2. Port historical channel absence confirmation/state, reference-playlist metadata/logo/category restoration, and wire ordering/preservation into the full regional generation path; do not rely on a simple category/number sort as a substitute.
 3. Complete HLS parity: bounded retries and confirmations, all distinct signed URLs, audio/subtitle metadata, and integrate the health primitives into a full concurrent audit with Python-equivalent identity/history semantics.
 4. Implement a non-publishing full-run orchestrator with controlled concurrency and temporary outputs.
 5. Add mock-server tests for boot, fresh JWT per region/run, 401/403 renewal, 429, 5xx, timeouts, empty/partial catalogs, and HLS failure modes.
