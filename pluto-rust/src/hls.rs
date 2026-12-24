@@ -371,14 +371,28 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
 }
 
 
+/// Result metadata matching Python probe(): attempts within the successful
+/// probe pass and latency of the successful _probe_once equivalent.
+#[derive(Debug, Clone)]
+pub struct HlsProbeResult {
+    pub audit: HlsAudit,
+    pub attempts: u32,
+    pub latency_ms: u64,
+}
+
 /// Mirrors Python health.probe(): three attempts with bounded exponential backoff.
-pub async fn audit_url(url: &str) -> Result<HlsAudit> {
+pub async fn audit_url_detailed(url: &str) -> Result<HlsProbeResult> {
     const ATTEMPTS: usize = 3;
     const BACKOFF_BASE_SECONDS: u64 = 1;
     let mut last_error = None;
     for attempt in 0..ATTEMPTS {
+        let started = std::time::Instant::now();
         match audit_url_once(url).await {
-            Ok(audit) => return Ok(audit),
+            Ok(audit) => return Ok(HlsProbeResult {
+                audit,
+                attempts: (attempt + 1) as u32,
+                latency_ms: started.elapsed().as_millis().min(u64::MAX as u128) as u64,
+            }),
             Err(error) => last_error = Some(error),
         }
         if attempt + 1 < ATTEMPTS {
@@ -389,13 +403,17 @@ pub async fn audit_url(url: &str) -> Result<HlsAudit> {
     Err(last_error.unwrap_or_else(|| anyhow::anyhow!("auditoría HLS sin intentos")))
 }
 
+pub async fn audit_url(url: &str) -> Result<HlsAudit> {
+    audit_url_detailed(url).await.map(|result| result.audit)
+}
+
 /// Mirrors Python audit.probe_with_confirmations(): after the initial probe
 /// exhausts its retries, perform two independent confirmation probes.
-pub async fn audit_url_with_confirmations(url: &str) -> Result<HlsAudit> {
+pub async fn audit_url_with_confirmations_detailed(url: &str) -> Result<HlsProbeResult> {
     let mut last_error = None;
     for confirmation in 0..3 {
-        match audit_url(url).await {
-            Ok(audit) => return Ok(audit),
+        match audit_url_detailed(url).await {
+            Ok(result) => return Ok(result),
             Err(error) => last_error = Some(error),
         }
         if confirmation < 2 {
@@ -406,6 +424,10 @@ pub async fn audit_url_with_confirmations(url: &str) -> Result<HlsAudit> {
         }
     }
     Err(last_error.unwrap_or_else(|| anyhow::anyhow!("HLS falló en prueba y confirmaciones")))
+}
+
+pub async fn audit_url_with_confirmations(url: &str) -> Result<HlsAudit> {
+    audit_url_with_confirmations_detailed(url).await.map(|result| result.audit)
 }
 
 #[cfg(test)]
