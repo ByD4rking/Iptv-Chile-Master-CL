@@ -128,6 +128,13 @@ async fn main() -> anyhow::Result<()> {
                 full.regions.len(),
                 full.total_channels
             );
+            println!(
+                "HLS HEALTH: {} OK / {} fallos / {} URLs únicas / guard={}",
+                full.health.ok,
+                full.health.failed,
+                full.health.unique_streams,
+                if full.health.publication_guard.ok { "OK" } else { "BLOQUEADO" }
+            );
             for region in &full.regions {
                 println!(
                     "{}: {} canales | JWT expira en {}",
