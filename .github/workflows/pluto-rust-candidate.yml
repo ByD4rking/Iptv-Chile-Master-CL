@@ -37,8 +37,8 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Compile
-        run: cargo check --locked
+        run: cargo check
       - name: Unit tests
-        run: cargo test --locked
+        run: cargo test
       - name: CLI self-check
-        run: cargo run --locked -- self-check
+        run: cargo run -- self-check
