@@ -1146,6 +1146,8 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
     return output
 
 def main() -> None:
+    # The cache is strictly run-scoped; never carry probe results between runs.
+    PREVERIFIED_HLS_RESULTS.clear()
     print("================================")
     print("PLUTO TV MULTIRREGIONAL")
     print("================================")
