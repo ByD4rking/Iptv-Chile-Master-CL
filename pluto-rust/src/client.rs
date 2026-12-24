@@ -266,7 +266,7 @@ mod tests {
 
     #[test]
     fn rejects_malformed_or_unverifiable_jwt() {
-        assert!(PlutoClient::token_expiry("not-a-jwt").is_err());
-        assert!(PlutoClient::token_expiry("a.e30.c").is_err());
+        assert!(PlutoClient::decode_token_expiry("not-a-jwt").is_err());
+        assert!(PlutoClient::decode_token_expiry("a.e30.c").is_err());
     }
 }
