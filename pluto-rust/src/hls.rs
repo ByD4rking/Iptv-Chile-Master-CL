@@ -1,4 +1,13 @@
+use anyhow::{Context, Result, bail};
+use reqwest::Client;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+use url::Url;
+
+const MANIFEST_LIMIT: usize = 2_000_000;
+const MAX_DEPTH: usize = 4;
+const MAX_VARIANTS: usize = 6;
+const CONTINUITY_SAMPLES: usize = 3;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct HlsAudit {
@@ -9,8 +18,181 @@ pub struct HlsAudit {
     pub errors: Vec<String>,
 }
 
-pub async fn audit_url(_url: &str) -> anyhow::Result<HlsAudit> {
-    // No permissive fallback: HLS parity rules must be ported from Python
-    // health.py before this function can approve any stream.
-    anyhow::bail!("HLS audit not implemented yet")
+fn is_manifest(content_type: &str, body: &[u8]) -> bool {
+    let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    mime.contains("mpegurl") || body.starts_with(b"#EXTM3U") || body.starts_with(b"\xef\xbb\xbf#EXTM3U")
+}
+
+fn resolve(base: &Url, uri: &str) -> Option<String> {
+    base.join(uri.trim()).ok().map(|url| url.to_string())
+}
+
+fn attr_uri(line: &str) -> Option<String> {
+    let marker = "URI=\"";
+    let start = line.find(marker)? + marker.len();
+    let end = line[start..].find('"')? + start;
+    Some(line[start..end].to_owned())
+}
+
+fn variant_uris(body: &str, base: &Url) -> Vec<String> {
+    let lines: Vec<&str> = body.lines().collect();
+    let mut variants = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        if line.trim().starts_with("#EXT-X-STREAM-INF:") {
+            if let Some(uri) = lines.get(index + 1).map(|v| v.trim()).filter(|v| !v.is_empty() && !v.starts_with('#')) {
+                if let Some(url) = resolve(base, uri) { variants.push(url); }
+            }
+        }
+    }
+    variants.sort();
+    variants.dedup();
+    variants
+}
+
+fn media_uris(body: &str, base: &Url) -> (Vec<String>, usize) {
+    let mut uris = Vec::new();
+    let mut partials = 0;
+    for line in body.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if line.starts_with("#EXT-X-PART:") {
+            if let Some(uri) = attr_uri(line).and_then(|v| resolve(base, &v)) {
+                uris.push(uri);
+                partials += 1;
+            }
+        } else if line.starts_with("#EXT-X-MAP:") || line.starts_with("#EXT-X-PRELOAD-HINT:") {
+            continue;
+        } else if !line.starts_with('#') {
+            if let Some(uri) = resolve(base, line) { uris.push(uri); }
+        }
+    }
+    (uris, partials)
+}
+
+fn valid_media_signature(bytes: &[u8], content_type: &str) -> bool {
+    if bytes.is_empty() { return false; }
+    if bytes.len() > 1 && bytes[0] == 0x47 { return true; }
+    if bytes.len() >= 8 && [&b"ftyp"[..], &b"styp"[..], &b"moof"[..]].contains(&&bytes[4..8]) { return true; }
+    if bytes.len() >= 2 && bytes[0] == 0xff && (bytes[1] & 0xf6) == 0xf0 { return true; }
+    let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    ["video/mp2t", "video/mp4", "audio/aac", "audio/mp4", "application/mp4", "application/octet-stream"].contains(&mime.as_str())
+}
+
+async fn fetch_manifest(client: &Client, url: &str) -> Result<(String, Url)> {
+    let response = client.get(url).send().await?.error_for_status()?;
+    let final_url = response.url().clone();
+    let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
+    let bytes = response.bytes().await?;
+    if bytes.len() > MANIFEST_LIMIT { bail!("manifiesto supera límite de 2 MB"); }
+    if !is_manifest(&content_type, &bytes) { bail!("respuesta no identificada como manifiesto HLS"); }
+    let body = String::from_utf8_lossy(&bytes).into_owned();
+    if !body.contains("#EXT-X-") { bail!("manifiesto sin etiquetas HLS"); }
+    Ok((body, final_url))
+}
+
+async fn collect_media(
+    client: &Client,
+    url: &str,
+    depth: usize,
+    visited: &mut HashSet<String>,
+    audit: &mut HlsAudit,
+) -> Result<Vec<String>> {
+    if depth > MAX_DEPTH { bail!("profundidad HLS anidada excedida"); }
+    if !visited.insert(url.to_owned()) { return Ok(Vec::new()); }
+    let (body, base) = fetch_manifest(client, url).await?;
+    let variants = variant_uris(&body, &base);
+    if !variants.is_empty() {
+        let mut found = Vec::new();
+        for variant in variants.into_iter().take(MAX_VARIANTS) {
+            audit.variants_checked += 1;
+            match collect_media(client, &variant, depth + 1, visited, audit).await {
+                Ok(items) => found.extend(items),
+                Err(error) => audit.errors.push(error.to_string()),
+            }
+        }
+        if !found.is_empty() { return Ok(found); }
+    }
+    let (uris, partials) = media_uris(&body, &base);
+    audit.partial_segments_checked += partials;
+    if uris.is_empty() { bail!("playlist sin segmentos multimedia"); }
+    Ok(uris)
+}
+
+pub async fn audit_url(url: &str) -> Result<HlsAudit> {
+    let client = Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .user_agent("Mozilla/5.0 Pluto-HLS-Health/2.0")
+        .build()?;
+    let mut audit = HlsAudit {
+        master_manifest_valid: false,
+        variants_checked: 0,
+        segments_checked: 0,
+        partial_segments_checked: 0,
+        errors: Vec::new(),
+    };
+    let mut visited = HashSet::new();
+    let media = collect_media(&client, url, 0, &mut visited, &mut audit).await?;
+    audit.master_manifest_valid = true;
+    let mut valid = 0;
+    let mut seen = HashSet::new();
+    let required = media.len().min(CONTINUITY_SAMPLES);
+    for uri in media {
+        if valid >= required { break; }
+        if !seen.insert(uri.clone()) { continue; }
+        audit.segments_checked += 1;
+        let response = match client.get(&uri).send().await {
+            Ok(response) => match response.error_for_status() {
+                Ok(response) => response,
+                Err(error) => { audit.errors.push(error.to_string()); continue; }
+            },
+            Err(error) => { audit.errors.push(error.to_string()); continue; }
+        };
+        let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
+        let bytes = response.bytes().await?;
+        if is_manifest(&content_type, &bytes) {
+            let nested = String::from_utf8_lossy(&bytes).into_owned();
+            let base = Url::parse(&uri)?;
+            let (nested_uris, partials) = media_uris(&nested, &base);
+            audit.partial_segments_checked += partials;
+            for nested_uri in nested_uris {
+                if valid >= required { break; }
+                let segment = client.get(&nested_uri).send().await?.error_for_status()?;
+                let mime = segment.headers().get(reqwest::header::CONTENT_TYPE)
+                    .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
+                let sample = segment.bytes().await?;
+                audit.segments_checked += 1;
+                if valid_media_signature(&sample, &mime) { valid += 1; }
+            }
+        } else if valid_media_signature(&bytes, &content_type) {
+            valid += 1;
+        } else {
+            audit.errors.push("segmento multimedia sin firma reconocible".into());
+        }
+    }
+    if required == 0 || valid < required {
+        bail!("continuidad HLS insuficiente: {valid}/{required} muestras válidas; {:?}", audit.errors);
+    }
+    Ok(audit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn partial_segments_are_media_but_map_and_preload_are_not() {
+        let base = Url::parse("https://cdn.example/live/index.m3u8").unwrap();
+        let body = "#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXT-X-PRELOAD-HINT:TYPE=PART,URI=\"next.m4s\"\n#EXT-X-PART:DURATION=0.2,URI=\"part1.m4s\"\nsegment.ts\n";
+        let (items, partials) = media_uris(body, &base);
+        assert_eq!(partials, 1);
+        assert_eq!(items.len(), 2);
+        assert!(items[0].ends_with("part1.m4s"));
+    }
+
+    #[test]
+    fn recognizes_transport_stream_and_fragmented_mp4_signatures() {
+        assert!(valid_media_signature(&[0x47, 0, 0], "application/octet-stream"));
+        assert!(valid_media_signature(&[0, 0, 0, 1, b'f', b't', b'y', b'p'], ""));
+        assert!(!valid_media_signature(&[], "video/mp2t"));
+    }
 }
