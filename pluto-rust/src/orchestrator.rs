@@ -175,8 +175,13 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
 
     let mut entries: Vec<PlaylistEntry> = channels
         .iter()
-        .map(|item| PlaylistEntry {
-            channel: item.channel.clone(),
+        .map(|item| {
+            let mut channel = item.channel.clone();
+            channel.country = client.region.country.clone();
+            channel.region = client.region.code.to_uppercase();
+            channel.language = client.region.language.clone();
+            PlaylistEntry {
+            channel,
             stream_url: item.stream.clone(),
             group_title: item.category.clone(),
             logo_url: if item.channel.logo.is_empty() {
@@ -290,7 +295,6 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
 }
 
 
-
 async fn add_verified_candidates(
     client: &PlutoClient,
     entries: &mut Vec<PlaylistEntry>,
@@ -304,7 +308,11 @@ async fn add_verified_candidates(
             ("Crime 360", "6ad9015156079f3c4aa1df01", "Investigación"),
             ("TNA Wrestling", "62ea4dadce395f0007086df2", "Deportes"),
             ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
-            ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+            (
+                "Nickelodeon Clásico",
+                "5ddd7c348520b40009c347e2",
+                "Infantil",
+            ),
             ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
             ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
         ],
@@ -316,11 +324,15 @@ async fn add_verified_candidates(
         ],
         _ => &[],
     };
-    let mut existing_ids: HashSet<String> =
-        entries.iter().map(|entry| entry.channel.id.clone()).collect();
+    let mut existing_ids: HashSet<String> = entries
+        .iter()
+        .map(|entry| entry.channel.id.clone())
+        .collect();
     let mut verified = BTreeMap::new();
-    let mut seen_urls: HashSet<String> =
-        entries.iter().map(|entry| entry.stream_url.clone()).collect();
+    let mut seen_urls: HashSet<String> = entries
+        .iter()
+        .map(|entry| entry.stream_url.clone())
+        .collect();
 
     for (name, id, category) in candidates {
         if existing_ids.contains(*id) {
