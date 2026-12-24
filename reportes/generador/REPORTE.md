@@ -2,8 +2,8 @@
 
 - Canales publicados: **189**
 - URLs únicas: **189**
-- Candidatos evaluados: **331**
-- Playback OK: **215**
+- Candidatos evaluados: **330**
+- Playback OK: **218**
 - Manifest generado: **189 canales**
 - Teleon candidatos validados: **0**
 - Teleon playback OK: **0**
