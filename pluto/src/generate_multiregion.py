@@ -1205,10 +1205,20 @@ def main() -> None:
         print(f"[PLUTO] Iniciando auditoría HLS: {len(all_channels)} canales, 6 workers.", flush=True)
         health = audit_hls(all_channels, workers=6)
         print("[PLUTO] Auditoría HLS terminada; evaluando barrera de publicación.", flush=True)
+        if (
+            not health.get("verification_complete")
+            or health.get("checked") != len(all_channels)
+            or health.get("probed_urls") != health.get("unique_streams")
+        ):
+            raise RuntimeError(
+                "PUBLICACIÓN BLOQUEADA: la auditoría no confirmó cada identidad y cada URL HLS única."
+            )
         guard = publication_guard(health)
         print(
             f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / "
-            f"{health['checked']} comprobados; recuperados={health['recoveries']}; "
+            f"{health['checked']} canales comprobados; "
+            f"{health['probed_urls']} URLs HLS únicas verificadas; "
+            f"recuperados={health['recoveries']}; "
             f"regresiones={health['regressions']}; fallos nuevos={health['new_failures']}"
         )
         if not guard["ok"]:
