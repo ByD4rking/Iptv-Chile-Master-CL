@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail};
 use base64::{Engine as _, engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD}};
 use chrono::{Duration as ChronoDuration, Timelike, Utc};
-use reqwest::{Client, header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, ORIGIN, REFERER, USER_AGENT}};
+use reqwest::{Client, RequestBuilder, Response, header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, ORIGIN, REFERER, USER_AGENT}};
 use serde_json::Value;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
@@ -14,6 +14,8 @@ const LEGACY_CHANNELS_URL: &str = "https://api.pluto.tv/v2/channels.json";
 const LEGACY_GUIDE_URL: &str = "https://api.pluto.tv/v2/channels";
 const APP_VERSION: &str = "8.1.0";
 const TOKEN_REFRESH_MARGIN_SECONDS: u64 = 300;
+const MAX_RETRIES: usize = 2;
+const MAX_RETRY_AFTER_SECONDS: u64 = 8;
 
 pub struct PlutoClient {
     pub http: Client,
@@ -26,6 +28,45 @@ pub struct PlutoClient {
 }
 
 impl PlutoClient {
+    /// Bounded GET retry policy matching Python client.py: two retries for
+    /// transient transport failures and 429/5xx, with Retry-After capped at 8s.
+    async fn send_with_retry(&self, request: RequestBuilder) -> Result<Response> {
+        let mut pending = Some(request);
+        for attempt in 0..=MAX_RETRIES {
+            let builder = pending.take().ok_or_else(|| anyhow::anyhow!("request builder agotado"))?;
+            let retry_builder = builder.try_clone();
+            match builder.send().await {
+                Ok(response) => {
+                    let status = response.status();
+                    let retryable = status == reqwest::StatusCode::TOO_MANY_REQUESTS
+                        || matches!(status.as_u16(), 500 | 502 | 503 | 504);
+                    if !retryable || attempt == MAX_RETRIES {
+                        return Ok(response);
+                    }
+                    let retry_after = response.headers().get(reqwest::header::RETRY_AFTER)
+                        .and_then(|value| value.to_str().ok())
+                        .and_then(|value| value.parse::<u64>().ok())
+                        .map(|seconds| seconds.min(MAX_RETRY_AFTER_SECONDS));
+                    drop(response);
+                    let delay = retry_after.unwrap_or(1_u64 << attempt);
+                    tokio::time::sleep(Duration::from_secs(delay)).await;
+                    pending = Some(retry_builder
+                        .ok_or_else(|| anyhow::anyhow!("request no clonable para reintento"))?);
+                }
+                Err(error) => {
+                    if attempt == MAX_RETRIES {
+                        return Err(error.into());
+                    }
+                    let builder = retry_builder
+                        .ok_or_else(|| anyhow::anyhow!("request no clonable tras error transitorio"))?;
+                    tokio::time::sleep(Duration::from_secs(1_u64 << attempt)).await;
+                    pending = Some(builder);
+                }
+            }
+        }
+        bail!("reintentos HTTP agotados")
+    }
+
     pub fn new(region: Region, timeout: Duration) -> Result<Self> {
         let mut headers = HeaderMap::new();
         headers.insert(USER_AGENT, HeaderValue::from_static(
@@ -81,12 +122,13 @@ impl PlutoClient {
             ("marketingRegion", self.region.marketing_region.clone()),
             ("preferredLanguage", self.region.language.clone()),
         ];
-        let response = self.http.get(BOOT_URL)
+        let request = self.http.get(BOOT_URL)
             .query(&params)
             .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
             .header("X-Forwarded-For", self.region.forwarded_ip.as_str())
-            .timeout(Duration::from_secs(25))
-            .send().await?.error_for_status().context("Boot regional Pluto falló")?;
+            .timeout(Duration::from_secs(25));
+        let response = self.send_with_retry(request).await?
+            .error_for_status().context("Boot regional Pluto falló")?;
         let data: Value = response.json().await.context("Respuesta boot Pluto no es JSON")?;
         let token = data.get("sessionToken").and_then(Value::as_str)
             .filter(|value| !value.is_empty())
@@ -121,7 +163,7 @@ impl PlutoClient {
             .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
             .timeout(Duration::from_secs(25));
         if forwarded { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
-        let response = request.send().await?;
+        let response = self.send_with_retry(request).await?;
         let response = if response.status() == reqwest::StatusCode::UNAUTHORIZED
             || response.status() == reqwest::StatusCode::FORBIDDEN {
             self.boot_fresh_session().await?;
@@ -133,7 +175,7 @@ impl PlutoClient {
                 .header(ACCEPT_LANGUAGE, format!("{},es-419,es,en;q=0.1", self.region.language))
                 .timeout(Duration::from_secs(25));
             if forwarded { retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
-            retry.send().await?
+            self.send_with_retry(retry).await?
         } else { response };
         let data: Value = response.error_for_status()?.json().await?;
         let rows = data.get("data").and_then(Value::as_array)
@@ -164,7 +206,7 @@ impl PlutoClient {
             let mut request = self.http.get(LEGACY_GUIDE_URL).query(&params)
                 .bearer_auth(token).header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
             if use_forwarded_ip { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
-            let response = request.send().await?;
+            let response = self.send_with_retry(request).await?;
             let response = if response.status() == reqwest::StatusCode::UNAUTHORIZED
                 || response.status() == reqwest::StatusCode::FORBIDDEN {
                 self.boot_fresh_session().await?;
@@ -172,7 +214,7 @@ impl PlutoClient {
                 let mut retry = self.http.get(LEGACY_GUIDE_URL).query(&params)
                     .bearer_auth(token).header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
                 if use_forwarded_ip { retry = retry.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
-                retry.send().await?
+                self.send_with_retry(retry).await?
             } else { response };
             if !response.status().is_success() { continue; }
             let data: Value = match response.json().await { Ok(value) => value, Err(_) => continue };
