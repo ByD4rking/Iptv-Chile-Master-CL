@@ -154,5 +154,88 @@ class HLSManifestParsingTests(unittest.TestCase):
 
 
 
+class HLSAuditCoverageTests(unittest.TestCase):
+    def test_every_distinct_signed_url_is_probed_and_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            channels = [
+                {
+                    "health_key": "cl:channel-1",
+                    "id": "channel-1",
+                    "name": "Canal uno",
+                    "category": "Entretenimiento",
+                    "stream": "https://cdn.test/channel-1/master.m3u8?jwt=token-a",
+                },
+                {
+                    "health_key": "cl:channel-2",
+                    "id": "channel-2",
+                    "name": "Canal dos",
+                    "category": "Entretenimiento",
+                    "stream": "https://cdn.test/channel-2/master.m3u8?jwt=token-b",
+                },
+            ]
+            healthy = {"ok": True, "message": "HLS OK", "attempts": 1}
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", return_value=healthy) as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=2)
+
+            self.assertEqual(mocked_probe.call_count, 2)
+            self.assertEqual(summary["checked"], 2)
+            self.assertEqual(summary["unique_streams"], 2)
+            self.assertEqual(summary["probed_urls"], 2)
+            self.assertTrue(summary["verification_complete"])
+
+    def test_audit_fails_closed_when_a_channel_has_no_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe") as mocked_probe,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "no tiene URL"):
+                    health.audit(
+                        [{
+                            "health_key": "cl:channel-1",
+                            "id": "channel-1",
+                            "name": "Canal sin URL",
+                            "stream": "",
+                        }],
+                        workers=1,
+                    )
+            mocked_probe.assert_not_called()
+
+    def test_audit_fails_closed_on_duplicate_channel_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            channels = [
+                {"health_key": "cl:duplicate", "stream": "https://cdn.test/a.m3u8"},
+                {"health_key": "cl:duplicate", "stream": "https://cdn.test/b.m3u8"},
+            ]
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe") as mocked_probe,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "identidad duplicada"):
+                    health.audit(channels, workers=1)
+            mocked_probe.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
