@@ -180,7 +180,7 @@ mod tests {
         );
         assert!(validate_playlist_content("#EXTM3U\nhttps://cdn.test/orphan.m3u8\n", 1).is_err());
         assert!(validate_playlist_content(
-            "#EXTM3U\n#EXTINF:-1 tvg-id=\\"a\\",Uno\nhttps://cdn.test/a.m3u8\n#EXTINF:-1 tvg-id=\\"a\\",Dos\nhttps://cdn.test/b.m3u8\n",
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"a\",Uno\nhttps://cdn.test/a.m3u8\n#EXTINF:-1 tvg-id=\"a\",Dos\nhttps://cdn.test/b.m3u8\n",
             1
         ).is_err());
     }
