@@ -410,6 +410,36 @@ pub async fn audit_url_with_confirmations(url: &str) -> Result<HlsAudit> {
 mod tests {
     use super::*;
 
+    #[tokio::test]
+    async fn reads_full_nested_manifest_after_sniffing_first_8k() {
+        use wiremock::{Mock, MockServer, ResponseTemplate, matchers::{method, path}};
+        let server = MockServer::start().await;
+        let body = format!(
+            "#EXTM3U\\n#EXT-X-VERSION:3\\n{}#EXT-X-ENDLIST\\n",
+            "# padding\\n".repeat(1400)
+        );
+        Mock::given(method("GET"))
+            .and(path("/nested.m3u8"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .insert_header("content-type", "application/octet-stream")
+                    .set_body_string(body.clone())
+            )
+            .mount(&server)
+            .await;
+        let response = Client::new().get(server.uri() + "/nested.m3u8")
+            .send().await.unwrap();
+        let mime = response.headers().get(reqwest::header::CONTENT_TYPE)
+            .unwrap().to_str().unwrap().to_owned();
+        let (prefix, response) = read_prefix(response, SAMPLE_LIMIT).await.unwrap();
+        assert!(is_manifest(&mime, &prefix));
+        assert_eq!(prefix.len(), SAMPLE_LIMIT);
+        let complete = read_bounded(response, MANIFEST_LIMIT, prefix).await.unwrap();
+        assert!(complete.len() > SAMPLE_LIMIT);
+        assert!(String::from_utf8_lossy(&complete).contains("#EXT-X-ENDLIST"));
+        assert_eq!(complete, body.as_bytes());
+    }
+
     #[test]
     fn partial_segments_are_media_but_map_and_preload_are_not() {
         let base = Url::parse("https://cdn.example/live/index.m3u8").unwrap();
