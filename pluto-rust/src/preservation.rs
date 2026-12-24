@@ -3,8 +3,10 @@
 //! same unique name are placed beside that channel, and other new entries are
 //! appended in the canonical category/number order.
 
-use crate::playlist::PlaylistEntry;
-use std::collections::{HashMap, HashSet};
+use crate::{catalog::Channel, playlist::PlaylistEntry};
+use anyhow::{Result, bail};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 const GROUPS: &[&str] = &[
     "Anime", "Comedia", "Competencia", "Cultura", "Curiosidad", "Deportes",
@@ -17,6 +19,17 @@ const GROUPS: &[&str] = &[
 struct PreviousEntry {
     id: String,
     name: String,
+    stream: String,
+    group: String,
+    logo: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct PreservationRecord {
+    pub channel: Channel,
+    pub group_title: String,
+    pub logo_url: String,
+    pub consecutive_absences: u32,
 }
 
 fn normalize_name(value: &str) -> String {
@@ -56,13 +69,23 @@ fn attribute(line: &str, wanted: &str) -> String {
 }
 
 fn previous_entries(content: &str) -> Vec<PreviousEntry> {
-    content.lines().filter(|line| line.trim_start().starts_with("#EXTINF:"))
-        .filter_map(|line| {
-            let id = attribute(line, "tvg-id");
-            let name = attribute(line, "tvg-name");
-            if id.is_empty() || name.is_empty() { None }
-            else { Some(PreviousEntry { id, name }) }
-        }).collect()
+    let lines: Vec<&str> = content.lines().collect();
+    let mut entries = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        if !line.trim_start().starts_with("#EXTINF:") { continue; }
+        let id = attribute(line, "tvg-id");
+        let name = attribute(line, "tvg-name");
+        if id.is_empty() || name.is_empty() { continue; }
+        let mut next = index + 1;
+        while next < lines.len() && lines[next].trim_start().starts_with('#') { next += 1; }
+        let stream = lines.get(next).copied().unwrap_or_default().trim().to_owned();
+        entries.push(PreviousEntry {
+            id, name, stream,
+            group: attribute(line, "group-title"),
+            logo: attribute(line, "tvg-logo"),
+        });
+    }
+    entries
 }
 
 fn number_key(entry: &PlaylistEntry) -> i64 {
@@ -75,6 +98,99 @@ fn sort_new_key(entry: &PlaylistEntry) -> (usize, i64, String) {
     let group = if entry.group_title.is_empty() { "Otros" } else { &entry.group_title };
     let group_index = GROUPS.iter().position(|candidate| *candidate == group).unwrap_or(GROUPS.len());
     (group_index, number_key(entry), entry.channel.name.to_lowercase())
+}
+
+/// Retain temporarily omitted channels only while the regional API response
+/// is complete enough to count absences. Every retained channel receives a new
+/// signed stream URL through refresh_stream; old JWT URLs are never reused.
+pub fn preserve_previous_channels<F>(
+    previous_m3u: &str,
+    previous_state: &BTreeMap<String, PreservationRecord>,
+    mut current: Vec<PlaylistEntry>,
+    mut refresh_stream: F,
+) -> Result<(Vec<PlaylistEntry>, BTreeMap<String, PreservationRecord>, usize)>
+where
+    F: FnMut(&str) -> Result<String>,
+{
+    const MIN_COVERAGE: f64 = 0.80;
+    const ABSENCE_CONFIRMATION_RUNS: u32 = 3;
+
+    let previous = previous_entries(previous_m3u);
+    if previous.is_empty() {
+        let state = current.iter().map(|entry| (entry.channel.id.clone(), PreservationRecord {
+            channel: entry.channel.clone(), group_title: entry.group_title.clone(),
+            logo_url: entry.logo_url.clone(), consecutive_absences: 0,
+        })).collect();
+        return Ok((current, state, 0));
+    }
+
+    let mut current_ids: HashSet<String> = current.iter().map(|entry| entry.channel.id.trim().to_owned())
+        .filter(|id| !id.is_empty()).collect();
+    let current_streams: HashSet<String> = current.iter().map(|entry| entry.stream_url.trim().to_owned())
+        .filter(|url| !url.is_empty()).collect();
+    let response_complete = current_ids.len() as f64 / previous.len() as f64 >= MIN_COVERAGE;
+    let mut current_names: HashMap<String, usize> = HashMap::new();
+    for entry in &current {
+        let name = normalize_name(&entry.channel.name);
+        if !name.is_empty() { *current_names.entry(name).or_default() += 1; }
+    }
+
+    let mut next_state = BTreeMap::new();
+    for entry in &current {
+        next_state.insert(entry.channel.id.clone(), PreservationRecord {
+            channel: entry.channel.clone(), group_title: entry.group_title.clone(),
+            logo_url: entry.logo_url.clone(), consecutive_absences: 0,
+        });
+    }
+
+    let mut preserved = 0usize;
+    for old in previous {
+        if current_ids.contains(&old.id) || (!old.stream.is_empty() && current_streams.contains(&old.stream)) {
+            continue;
+        }
+        let old_name = normalize_name(&old.name);
+        if !old_name.is_empty() && current_names.get(&old_name) == Some(&1) {
+            continue;
+        }
+
+        let prior = previous_state.get(&old.id);
+        let mut absences = prior.map_or(0, |record| record.consecutive_absences);
+        if response_complete { absences = absences.saturating_add(1); }
+        if absences >= ABSENCE_CONFIRMATION_RUNS { continue; }
+
+        let mut channel = prior.map(|record| record.channel.clone()).unwrap_or_else(|| Channel {
+            id: old.id.clone(), name: old.name.clone(), slug: String::new(),
+            description: String::new(), number: None, category: old.group.clone(),
+            logo: old.logo.clone(), country: String::new(), region: String::new(),
+            language: String::new(),
+        });
+        channel.id = old.id.clone();
+        if channel.name.is_empty() { channel.name = old.name.clone(); }
+        if channel.logo.is_empty() { channel.logo = old.logo.clone(); }
+        let group = prior.map(|record| record.group_title.clone())
+            .filter(|value| !value.is_empty()).unwrap_or_else(|| old.group.clone());
+        let logo = prior.map(|record| record.logo_url.clone())
+            .filter(|value| !value.is_empty()).unwrap_or_else(|| old.logo.clone());
+        let fresh_url = refresh_stream(&channel.id)?;
+        if !crate::validation::valid_hls_url(&fresh_url) {
+            bail!("URL HLS renovada inválida para canal preservado {}", channel.id);
+        }
+        current.push(PlaylistEntry {
+            channel: channel.clone(), stream_url: fresh_url,
+            group_title: if group.is_empty() { "Entretenimiento".into() } else { group.clone() },
+            logo_url: logo.clone(),
+        });
+        current_ids.insert(old.id.clone());
+        if !old_name.is_empty() { *current_names.entry(old_name).or_default() += 1; }
+        next_state.insert(old.id.clone(), PreservationRecord {
+            channel, group_title: group, logo_url: logo, consecutive_absences: absences,
+        });
+        preserved += 1;
+    }
+    if next_state.len() != current.len() {
+        bail!("estado de preservación incompleto: {} registros para {} canales", next_state.len(), current.len());
+    }
+    Ok((current, next_state, preserved))
 }
 
 /// Restore presentation metadata from this repository's previous regional
@@ -203,6 +319,54 @@ mod tests {
             group_title: group.into(),
             logo_url: String::new(),
         }
+    }
+
+    #[test]
+    fn preserves_missing_channel_for_two_complete_runs_then_removes_on_third() {
+        let previous = "#EXTM3U\\n#EXTINF:-1 tvg-id=\\"old\\" tvg-name=\\"Anterior\\" tvg-logo=\\"https://logo.test/old.png\\" group-title=\\"Series\\",Anterior\\nhttps://cdn.test/old/master.m3u8\\n";
+        let mut state = BTreeMap::new();
+        let mut current = vec![entry("stay", "Permanece", "Series", 1)];
+        for expected in [1_u32, 2] {
+            let (next, snapshot, count) = preserve_previous_channels(
+                previous, &state, current, |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
+            ).unwrap();
+            assert_eq!(count, 1);
+            assert_eq!(next.len(), 2);
+            let retained = next.iter().find(|item| item.channel.id == "old").unwrap();
+            assert!(retained.stream_url.contains("fresh.test"));
+            assert_eq!(snapshot["old"].consecutive_absences, expected);
+            state = snapshot;
+            current = vec![entry("stay", "Permanece", "Series", 1)];
+        }
+        let (next, _, count) = preserve_previous_channels(
+            previous, &state, current, |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
+        ).unwrap();
+        assert_eq!(count, 0);
+        assert_eq!(next.len(), 1);
+    }
+
+    #[test]
+    fn partial_catalog_does_not_increment_absence_counter() {
+        let mut lines = vec!["#EXTM3U".to_owned()];
+        for index in 0..10 {
+            lines.push(format!("#EXTINF:-1 tvg-id=\\"id-{index}\\" tvg-name=\\"Canal {index}\\",Canal {index}"));
+            lines.push(format!("https://cdn.test/{index}/master.m3u8"));
+        }
+        let previous = lines.join("\\n");
+        let mut state = BTreeMap::new();
+        for index in 1..10 {
+            state.insert(format!("id-{index}"), PreservationRecord {
+                channel: entry(&format!("id-{index}"), &format!("Canal {index}"), "Series", index).channel,
+                group_title: "Series".into(), logo_url: String::new(), consecutive_absences: 2,
+            });
+        }
+        let current = vec![entry("id-0", "Canal 0", "Series", 0)];
+        let (next, snapshot, count) = preserve_previous_channels(
+            &previous, &state, current, |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
+        ).unwrap();
+        assert_eq!(count, 9);
+        assert_eq!(snapshot["id-1"].consecutive_absences, 2);
+        assert_eq!(next.len(), 10);
     }
 
     #[test]
