@@ -73,7 +73,7 @@ def main() -> int:
     py_keywords = assignment(py_channels, "KEYWORDS")
     # Parse the Rust slice with balanced delimiters. A non-greedy regex is
     # insufficient here because the type and value both contain nested slices.
-    declaration = re.search(r"const KEYWORDS\\s*:", rust_categories)
+    declaration = re.search(r"const\s+KEYWORDS\s*:", rust_categories)
     if not declaration:
         raise AssertionError("No se encontró const KEYWORDS en Rust")
     equals = rust_categories.find("=", declaration.end())
@@ -90,7 +90,7 @@ def main() -> int:
         if in_string:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == '"':
                 in_string = False
@@ -109,46 +109,13 @@ def main() -> int:
 
     body = rust_categories[opening + 1:closing]
     rust_keywords = {}
-    cursor = 0
-    while cursor < len(body):
-        tuple_start = body.find('("', cursor)
-        if tuple_start < 0:
-            break
-        group_match = re.match(r'\\("((?:[^"\\\\]|\\\\.)*)"\\s*,\\s*&\\[', body[tuple_start:])
-        if not group_match:
-            cursor = tuple_start + 2
-            continue
-        group = bytes(group_match.group(1), "utf-8").decode("unicode_escape")
-        values_start = tuple_start + group_match.end()
-        value_end = values_start
-        list_depth = 1
-        in_string = False
-        escaped = False
-        while value_end < len(body) and list_depth:
-            char = body[value_end]
-            if in_string:
-                if escaped:
-                    escaped = False
-                elif char == "\\\\":
-                    escaped = True
-                elif char == '"':
-                    in_string = False
-            elif char == '"':
-                in_string = True
-            elif char == "[":
-                list_depth += 1
-            elif char == "]":
-                list_depth -= 1
-            value_end += 1
-        if list_depth:
-            raise AssertionError(f"Lista de palabras clave sin cierre: {group}")
-        raw_values = body[values_start:value_end - 1]
-        values = re.findall(r'"((?:[^"\\\\]|\\\\.)*)"', raw_values)
-        rust_keywords[group] = [
-            bytes(value, "utf-8").decode("unicode_escape").lower()
-            for value in values
-        ]
-        cursor = value_end
+    tuple_pattern = re.compile(r'\(\s*"([^"]+)"\s*,\s*&\[(.*?)\]\s*\)', re.S)
+    for group, raw_values in tuple_pattern.findall(body):
+        values = re.findall(r'"((?:[^"\\]|\\.)*)"', raw_values)
+        rust_keywords[group] = [value.lower() for value in values]
+    if not rust_keywords:
+        raise AssertionError("No se pudieron analizar las entradas de KEYWORDS en Rust")
+
     normalized_python_keywords = {
         group: [str(value).lower() for value in values]
         for group, values in py_keywords.items()
