@@ -78,7 +78,13 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
         completed.push(result?);
     }
     let region_priority = ["cl", "mx", "ar", "es", "br", "us"];
-    completed.sort_by_key(|run| region_priority.iter().position(|code| *code == run.code).map(|index| (0usize, index, run.code.clone())).unwrap_or_else(|| (1usize, 0usize, run.code.clone())));
+    completed.sort_by_key(|run| {
+        region_priority
+            .iter()
+            .position(|code| *code == run.code)
+            .map(|index| (0usize, index, run.code.clone()))
+            .unwrap_or_else(|| (1usize, 0usize, run.code.clone()))
+    });
 
     let actual: HashSet<String> = completed.iter().map(|r| r.code.clone()).collect();
     if actual != expected || completed.len() != 30 {
@@ -135,7 +141,13 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
     }
 
     let (latam_playlist, worldwide_playlist) = build_aggregate_playlists(&completed)?;
-    Ok(FullRun { regions: completed, total_channels, health, latam_playlist, worldwide_playlist })
+    Ok(FullRun {
+        regions: completed,
+        total_channels,
+        health,
+        latam_playlist,
+        worldwide_playlist,
+    })
 }
 
 async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
@@ -271,26 +283,44 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
 
 fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> {
     const EXCLUDED: &[&str] = &[
-        "6ae9d1faa0c7adad77acf7e4", "6ae9d256d2ae5a36b3d3103d",
-        "6ae9d288aae217e85689f5e1", "6ad9003ec7dcaeb9825ded70",
-        "6ad9015156079f3c4aa1df01", "62ea4dadce395f0007086df2",
+        "6ae9d1faa0c7adad77acf7e4",
+        "6ae9d256d2ae5a36b3d3103d",
+        "6ae9d288aae217e85689f5e1",
+        "6ad9003ec7dcaeb9825ded70",
+        "6ad9015156079f3c4aa1df01",
+        "62ea4dadce395f0007086df2",
         "64df7a9a44fe100009b6ac5a",
     ];
-    let by_code: BTreeMap<&str, &RegionRun> = regions.iter().map(|run| (run.code.as_str(), run)).collect();
-    let output_dir = repository_root().join("pluto").join("output").join("playlists");
+    let by_code: BTreeMap<&str, &RegionRun> =
+        regions.iter().map(|run| (run.code.as_str(), run)).collect();
+    let output_dir = repository_root()
+        .join("pluto")
+        .join("output")
+        .join("playlists");
     let mut latam = Vec::new();
     let mut ids = HashSet::new();
     let mut urls = HashSet::new();
     for code in ["mx", "cl", "ar"] {
-        let run = by_code.get(code).ok_or_else(|| anyhow::anyhow!("LATAM: falta catálogo fresco {code}"))?;
+        let run = by_code
+            .get(code)
+            .ok_or_else(|| anyhow::anyhow!("LATAM: falta catálogo fresco {code}"))?;
         for entry in &run.entries {
-            if EXCLUDED.contains(&entry.channel.id.as_str()) { continue; }
-            if ids.insert(entry.channel.id.clone()) && urls.insert(entry.stream_url.clone()) { latam.push(entry.clone()); }
+            if EXCLUDED.contains(&entry.channel.id.as_str()) {
+                continue;
+            }
+            if ids.insert(entry.channel.id.clone()) && urls.insert(entry.stream_url.clone()) {
+                latam.push(entry.clone());
+            }
         }
     }
-    if latam.is_empty() { bail!("LATAM: no hay canales válidos"); }
+    if latam.is_empty() {
+        bail!("LATAM: no hay canales válidos");
+    }
     let old_latam = read_optional_reference(&output_dir.join("pluto_latam.m3u"))?;
-    let old_count = old_latam.lines().filter(|line| line.starts_with("#EXTINF:")).count();
+    let old_count = old_latam
+        .lines()
+        .filter(|line| line.starts_with("#EXTINF:"))
+        .count();
     enforce_previous_catalog_floor(old_count, latam.len()).context("LATAM: catálogo parcial")?;
     latam = preserve_previous_order(&old_latam, latam, false);
     let latam_content = render_m3u(&latam)?;
@@ -298,14 +328,24 @@ fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> 
 
     let mut codes: Vec<String> = regions.iter().map(|run| run.code.clone()).collect();
     let priority = ["cl", "mx", "ar", "es", "br", "us"];
-    codes.sort_by_key(|code| priority.iter().position(|item| *item == code).map(|i| (0usize, i, code.clone())).unwrap_or_else(|| (1usize, 0usize, code.clone())));
+    codes.sort_by_key(|code| {
+        priority
+            .iter()
+            .position(|item| *item == code)
+            .map(|i| (0usize, i, code.clone()))
+            .unwrap_or_else(|| (1usize, 0usize, code.clone()))
+    });
     let mut worldwide = Vec::new();
     let mut world_ids = HashSet::new();
     let mut world_urls = HashSet::new();
     for code in codes {
-        let run = by_code.get(code.as_str()).ok_or_else(|| anyhow::anyhow!("ALL: falta catálogo fresco {code}"))?;
+        let run = by_code
+            .get(code.as_str())
+            .ok_or_else(|| anyhow::anyhow!("ALL: falta catálogo fresco {code}"))?;
         for entry in &run.entries {
-            if world_ids.contains(&entry.channel.id) || world_urls.contains(&entry.stream_url) { continue; }
+            if world_ids.contains(&entry.channel.id) || world_urls.contains(&entry.stream_url) {
+                continue;
+            }
             let mut item = entry.clone();
             item.channel.region = code.to_uppercase();
             world_ids.insert(item.channel.id.clone());
@@ -313,9 +353,14 @@ fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> 
             worldwide.push(item);
         }
     }
-    if worldwide.is_empty() { bail!("ALL: no hay canales válidos"); }
+    if worldwide.is_empty() {
+        bail!("ALL: no hay canales válidos");
+    }
     let old_world = read_optional_reference(&output_dir.join("pluto_all.m3u"))?;
-    let old_count = old_world.lines().filter(|line| line.starts_with("#EXTINF:")).count();
+    let old_count = old_world
+        .lines()
+        .filter(|line| line.starts_with("#EXTINF:"))
+        .count();
     enforce_previous_catalog_floor(old_count, worldwide.len()).context("ALL: catálogo parcial")?;
     worldwide = preserve_previous_order(&old_world, worldwide, false);
     let world_content = render_worldwide_m3u(&worldwide)?;
