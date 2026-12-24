@@ -129,6 +129,22 @@ mod tests {
         assert!(b < a, "renderer changed the historical order");
     }
 
+
+    #[test]
+    fn worldwide_renderer_includes_original_country_and_region_metadata() {
+        let mut row = entry(
+            "cl-one",
+            "Canal Chile",
+            "https://cdn.test/cl-one/master.m3u8",
+            "Competencia",
+        );
+        row.channel.country = "CL".into();
+        row.channel.region = "CL".into();
+        let output = render_worldwide_m3u(&[row]).unwrap();
+        assert!(output.contains("tvg-country=\"CL\""));
+        assert!(output.contains("tvg-region=\"CL\""));
+    }
+
     #[test]
     fn rejects_non_hls_streams() {
         let rows = vec![entry(
