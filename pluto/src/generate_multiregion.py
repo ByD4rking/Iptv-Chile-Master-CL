@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -1152,10 +1153,13 @@ def main() -> None:
     print("PLUTO TV MULTIRREGIONAL")
     print("================================")
 
-    results = {}
+    # Consultar varios mercados en paralelo reduce el tiempo total de la
+    # generación sin saltarse regiones ni auditorías. El límite bajo evita
+    # abrir 30 sesiones simultáneas contra Pluto y reduce el riesgo de 429.
+    results = {code: (0, False) for code in REGION_ORDER}
     fresh_regions: dict[str, list[dict]] = {}
 
-    for code in REGION_ORDER:
+    def process_region(code: str) -> tuple[str, int, bool, list[dict] | None, str | None]:
         region = REGIONS[code]
         try:
             channels, client = fetch_region(region)
@@ -1165,20 +1169,49 @@ def main() -> None:
             # LATAM consume exactamente el catálogo que quedó publicado tras
             # la preservación de canales anteriores. Así una rotación/omisión
             # temporal de Pluto no provoca pérdidas indirectas en LATAM.
-            if count > 0:
-                fresh_regions[code] = published_channels if published_channels else previous_entries(path)
-            results[code] = (count, updated)
+            preserved = (
+                published_channels if published_channels else previous_entries(path)
+            ) if count > 0 else None
+            return code, count, updated, preserved, None
         except Exception as exc:
-            existing = previous_count(PLAYLIST_DIR / f"pluto_{code}.m3u")
-            if existing:
-                print(
-                    f"[{code.upper()}] ERROR: {exc}. "
-                    f"Se conserva la lista existente ({existing} canales) y se continúa."
-                )
-                results[code] = (existing, False)
-            else:
-                print(f"[{code.upper()}] ERROR: {exc}. No existe una lista previa segura.")
-                results[code] = (0, False)
+            return code, 0, False, None, f"{type(exc).__name__}: {exc}"
+
+    with ThreadPoolExecutor(max_workers=3, thread_name_prefix="pluto-region") as pool:
+        futures = {
+            pool.submit(process_region, code): code
+            for code in REGION_ORDER
+        }
+        for future in as_completed(futures):
+            code = futures[future]
+            try:
+                result_code, count, updated, published, error = future.result()
+            except Exception as exc:
+                result_code, count, updated, published = code, 0, False, None
+                error = f"{type(exc).__name__}: {exc}"
+
+            if error:
+                existing = previous_count(PLAYLIST_DIR / f"pluto_{code}.m3u")
+                if existing:
+                    print(
+                        f"[{code.upper()}] ERROR: {error}. "
+                        f"Se conserva la lista existente ({existing} canales) y se continúa."
+                    )
+                    results[code] = (existing, False)
+                else:
+                    print(
+                        f"[{code.upper()}] ERROR: {error}. "
+                        "No existe una lista previa segura."
+                    )
+                    results[code] = (0, False)
+                continue
+
+            results[result_code] = (count, updated)
+            if count > 0 and published is not None:
+                fresh_regions[result_code] = published
+            print(
+                f"[{result_code.upper()}] Región terminada: "
+                f"{count} canales; {'actualizada' if updated else 'sin cambios'}."
+            )
 
     # No declarar éxito ni construir/publicar LATAM si alguna región conservó
     # una M3U anterior: eso significaría que no se confirmó la renovación de
