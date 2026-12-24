@@ -19,7 +19,8 @@ This is an isolated, non-publishing Rust implementation. Python remains the prod
 - M3U serialization and structural validation.
 - HLS manifest traversal, variant selection, partial-segment handling, nested-manifest detection, media-signature checks, and the Python connect/read timeout envelope.
 - HLS probe retry and independent confirmation entrypoints, with regression tests for playlist and track parsing.
-- Health-history data model, atomic JSON persistence, diagnostic scoring, exponential cooldown policy, and publication-guard thresholds ported as isolated primitives with unit tests; the complete concurrent URL audit/orchestration is still pending.
+- Health-history model with atomic JSON persistence, diagnostic scoring, exponential cooldown, regression/recovery accounting, and publication-guard thresholds.
+- Concurrent global HLS audit primitive: validates every channel identity and signed URL, probes each distinct URL once, fans shared results back to per-channel history, reuses only successful preverified results from the same run, preserves audio/subtitle/caption metadata, and fails closed on incomplete/corrupt history. Includes tests for URL fan-out, identity validation, and atomic persistence.
 - Catalog floor, channel-ID comparison, and JWT URL validation helpers.
 - `self-check`, `regions`, and live `region-check --region <code>` CLI commands. The live command fetches one regional catalog, renders and validates an M3U in memory, checks JWT expiry, and never writes or publishes files.
 
