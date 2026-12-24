@@ -327,7 +327,11 @@ mod tests {
             partial_segments_checked: 0, audio_tracks: Vec::new(), subtitle_tracks: Vec::new(),
             closed_caption_tracks: Vec::new(), errors: Vec::new(),
         };
-        merge_tracks(&mut audit, "#EXTM3U\\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\\"aud\\",NAME=\\"Español, Latino\\",LANGUAGE=\\"es-419\\",DEFAULT=YES,AUTOSELECT=YES,URI=\\"audio.m3u8\\"\\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\\"sub\\",NAME=\\"English\\",LANGUAGE=\\"en\\",FORCED=YES");
+        let body = r#"#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Español, Latino",LANGUAGE="es-419",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="sub",NAME="English",LANGUAGE="en",FORCED=YES
+"#;
+        merge_tracks(&mut audit, body);
         assert_eq!(audit.audio_tracks.len(), 1);
         assert_eq!(audit.audio_tracks[0].name, "Español, Latino");
         assert_eq!(audit.audio_tracks[0].language_class, "español latino");
@@ -339,7 +343,10 @@ mod tests {
     #[test]
     fn rendition_report_uri_is_resolved() {
         let base = Url::parse("https://cdn.example/live/index.m3u8").unwrap();
-        let urls = rendition_report_uris("#EXTM3U\\n#EXT-X-RENDITION-REPORT:URI=\\"../audio/live.m3u8\\"\\n", &base);
+        let body = r#"#EXTM3U
+#EXT-X-RENDITION-REPORT:URI="../audio/live.m3u8"
+"#;
+        let urls = rendition_report_uris(body, &base);
         assert_eq!(urls.len(), 1);
         assert!(urls[0].ends_with("/audio/live.m3u8"));
     }
