@@ -503,6 +503,15 @@ def refresh_channel_streams(
     return channels
 
 
+def refresh_preserved_streams(
+    region: Region,
+    channels: list[dict],
+    client: PlutoClient | None = None,
+) -> list[dict]:
+    """Compatibility guard: refresh both current and preserved channel URLs."""
+    return refresh_channel_streams(region, channels, client=client)
+
+
 def validate_fresh_pluto_tokens(channels: list[dict], region: Region) -> dict:
     """Require a fresh, decodable Pluto JWT in every channel URL before writing."""
     now = int(time.time())
