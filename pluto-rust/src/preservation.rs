@@ -129,12 +129,20 @@ where
         .filter(|id| !id.is_empty()).collect();
     let current_streams: HashSet<String> = current.iter().map(|entry| entry.stream_url.trim().to_owned())
         .filter(|url| !url.is_empty()).collect();
-    let response_complete = current_ids.len() as f64 / previous.len() as f64 >= MIN_COVERAGE;
     let mut current_names: HashMap<String, usize> = HashMap::new();
     for entry in &current {
         let name = normalize_name(&entry.channel.name);
         if !name.is_empty() { *current_names.entry(name).or_default() += 1; }
     }
+    // Coverage must measure overlap with the previous catalogue, not the
+    // raw size of the new catalogue. New IDs cannot disguise a partial API
+    // response; unique-name matches still account for legitimate ID rotation.
+    let covered_previous = previous.iter().filter(|old| {
+        current_ids.contains(&old.id)
+            || (!normalize_name(&old.name).is_empty()
+                && current_names.get(&normalize_name(&old.name)) == Some(&1))
+    }).count();
+    let response_complete = covered_previous as f64 / previous.len() as f64 >= MIN_COVERAGE;
 
     let mut next_state = BTreeMap::new();
     for entry in &current {
@@ -344,6 +352,31 @@ mod tests {
         ).unwrap();
         assert_eq!(count, 0);
         assert_eq!(next.len(), 1);
+    }
+
+    #[test]
+    fn many_new_channels_cannot_hide_a_partial_previous_catalog() {
+        let mut lines = vec!["#EXTM3U".to_owned()];
+        for index in 0..10 {
+            lines.push(format!("#EXTINF:-1 tvg-id="id-{index}" tvg-name="Canal {index}",Canal {index}"));
+            lines.push(format!("https://cdn.test/{index}/master.m3u8"));
+        }
+        let previous = lines.join("\n");
+        let mut current: Vec<PlaylistEntry> = (0..7)
+            .map(|index| entry(&format!("id-{index}"), &format!("Canal {index}"), "Series", index))
+            .collect();
+        current.extend((0..20).map(|index| entry(
+            &format!("new-{index}"), &format!("Nuevo {index}"), "Series", 100 + index
+        )));
+        let (next, snapshot, preserved) = preserve_previous_channels(
+            &previous, &BTreeMap::new(), current,
+            |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
+        ).unwrap();
+        assert_eq!(preserved, 3);
+        assert_eq!(next.len(), 30);
+        for index in 7..10 {
+            assert_eq!(snapshot[&format!("id-{index}")].consecutive_absences, 0);
+        }
     }
 
     #[test]
