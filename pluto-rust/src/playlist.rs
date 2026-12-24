@@ -9,32 +9,6 @@ pub struct PlaylistEntry {
     pub logo_url: String,
 }
 
-const GROUPS: &[&str] = &[
-    "Anime",
-    "Comedia",
-    "Competencia",
-    "Cultura",
-    "Curiosidad",
-    "Deportes",
-    "Documentales",
-    "Entretenimiento",
-    "Estilo De Vida",
-    "Investigación",
-    "Infantil",
-    "Noticieros",
-    "Música",
-    "Noticias",
-    "Novelas",
-    "Cine",
-    "Reality",
-    "Retro",
-    "Series",
-    "South Park",
-    "Teen",
-    "Zona Paranormal",
-    "Otros",
-];
-
 fn esc(value: &str) -> String {
     value.replace('"', "'").trim().to_owned()
 }
@@ -148,6 +122,18 @@ mod tests {
         let output = render_m3u(&rows).unwrap();
         assert!(output.starts_with("#EXTM3U\n"));
         assert_eq!(output.matches("#EXTINF").count(), 1);
+    }
+
+    #[test]
+    fn renderer_keeps_the_order_supplied_by_the_orchestrator() {
+        let rows = vec![
+            entry("b", "Canal B", "https://cdn.test/b.m3u8?jwt=1", "Series"),
+            entry("a", "Canal A", "https://cdn.test/a.m3u8?jwt=1", "Anime"),
+        ];
+        let output = render_m3u(&rows).unwrap();
+        let b = output.find("tvg-id=\\\"b\\\"").unwrap();
+        let a = output.find("tvg-id=\\\"a\\\"").unwrap();
+        assert!(b < a, "renderer changed the historical order");
     }
 
     #[test]
