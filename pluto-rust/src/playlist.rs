@@ -129,7 +129,6 @@ mod tests {
         assert!(b < a, "renderer changed the historical order");
     }
 
-
     #[test]
     fn worldwide_renderer_includes_original_country_and_region_metadata() {
         let mut row = entry(
