@@ -13,5 +13,6 @@ pub mod config;
 pub mod health;
 pub mod hls;
 pub mod playlist;
+pub mod preservation;
 pub mod regions;
 pub mod validation;
