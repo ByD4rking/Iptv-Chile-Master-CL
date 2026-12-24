@@ -7,7 +7,7 @@ use anyhow::{Context, Result, bail};
 use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, HashMap, HashSet}, fs, path::Path, time::{SystemTime, UNIX_EPOCH}};
-use crate::hls::{HlsAudit, audit_url_with_confirmations};
+use crate::hls::{HlsAudit, audit_url_with_confirmations_detailed};
 
 pub const MAX_COOLDOWN_SECONDS: u64 = 6 * 60 * 60;
 pub const FAILURE_COOLDOWN_THRESHOLD: u32 = 5;
@@ -218,15 +218,14 @@ pub async fn audit_channels(
         .cloned().collect();
     let concurrency = workers.max(1);
     let probed: HashMap<String, StreamResult> = stream::iter(pending.into_iter().map(|url| async move {
-        let started = std::time::Instant::now();
-        let result = audit_url_with_confirmations(&url).await;
+        let result = audit_url_with_confirmations_detailed(&url).await;
         let value = match result {
-            Ok(audit) => StreamResult {
+            Ok(probe) => StreamResult {
                 ok: true,
-                message: format!("master+variantes+{} muestras HLS+media OK", audit.segments_checked),
-                attempts: 1,
-                latency_ms: Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64),
-                tracks: Some(audit),
+                message: format!("master+variantes+{} muestras HLS+media OK", probe.audit.segments_checked),
+                attempts: probe.attempts,
+                latency_ms: Some(probe.latency_ms),
+                tracks: Some(probe.audit),
             },
             Err(error) => StreamResult {
                 ok: false,
