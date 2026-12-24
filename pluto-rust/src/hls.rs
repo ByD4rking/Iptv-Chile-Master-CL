@@ -238,7 +238,7 @@ fn collect_media<'a>(
     })
 }
 
-pub async fn audit_url(url: &str) -> Result<HlsAudit> {
+async fn audit_url_once(url: &str) -> Result<HlsAudit> {
     let client = Client::builder()
         .timeout(std::time::Duration::from_secs(20))
         .user_agent("Mozilla/5.0 Pluto-HLS-Health/2.0")
@@ -297,6 +297,44 @@ pub async fn audit_url(url: &str) -> Result<HlsAudit> {
         bail!("continuidad HLS insuficiente: {valid}/{required} muestras válidas; {:?}", audit.errors);
     }
     Ok(audit)
+}
+
+
+/// Mirrors Python health.probe(): three attempts with bounded exponential backoff.
+pub async fn audit_url(url: &str) -> Result<HlsAudit> {
+    const ATTEMPTS: usize = 3;
+    const BACKOFF_BASE_SECONDS: u64 = 1;
+    let mut last_error = None;
+    for attempt in 0..ATTEMPTS {
+        match audit_url_once(url).await {
+            Ok(audit) => return Ok(audit),
+            Err(error) => last_error = Some(error),
+        }
+        if attempt + 1 < ATTEMPTS {
+            let delay = BACKOFF_BASE_SECONDS.saturating_mul(1_u64 << attempt);
+            tokio::time::sleep(std::time::Duration::from_secs(delay)).await;
+        }
+    }
+    Err(last_error.unwrap_or_else(|| anyhow::anyhow!("auditoría HLS sin intentos")))
+}
+
+/// Mirrors Python audit.probe_with_confirmations(): after the initial probe
+/// exhausts its retries, perform two independent confirmation probes.
+pub async fn audit_url_with_confirmations(url: &str) -> Result<HlsAudit> {
+    let mut last_error = None;
+    for confirmation in 0..3 {
+        match audit_url(url).await {
+            Ok(audit) => return Ok(audit),
+            Err(error) => last_error = Some(error),
+        }
+        if confirmation < 2 {
+            tracing::warn!(
+                confirmation = confirmation + 1,
+                "HLS failed; starting an independent confirmation probe"
+            );
+        }
+    }
+    Err(last_error.unwrap_or_else(|| anyhow::anyhow!("HLS falló en prueba y confirmaciones")))
 }
 
 #[cfg(test)]
