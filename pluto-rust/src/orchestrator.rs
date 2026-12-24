@@ -285,6 +285,7 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         entries,
         minimum_jwt_expiry,
         audit_channels,
+        preverified_hls,
     })
 }
 
@@ -315,7 +316,7 @@ async fn add_verified_candidates(
         ],
         _ => &[],
     };
-    let existing_ids: HashSet<String> =
+    let mut existing_ids: HashSet<String> =
         entries.iter().map(|entry| entry.channel.id.clone()).collect();
     let mut verified = BTreeMap::new();
     let mut seen_urls: HashSet<String> =
@@ -343,6 +344,7 @@ async fn add_verified_candidates(
                     region: client.region.code.to_uppercase(),
                     language: client.region.language.clone(),
                 };
+                existing_ids.insert((*id).to_owned());
                 entries.push(PlaylistEntry {
                     channel,
                     stream_url: stream.clone(),
