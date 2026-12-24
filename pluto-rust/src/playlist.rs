@@ -23,39 +23,31 @@ fn valid_stream(stream: &str) -> bool {
         .unwrap_or(false)
 }
 
-pub fn render_m3u(entries: &[PlaylistEntry]) -> anyhow::Result<String> {
-    // Ordering is decided by preserve_previous_order before rendering.
-    // Keep this serializer order-stable so historical slots are not silently lost.
-    let ordered: Vec<&PlaylistEntry> = entries.iter().collect();
+pub fn render_m3u(entries: &[PlaylistEntry]) -> anyhow::Result<String> { render_m3u_inner(entries, false) }
 
-    let mut output = String::from("#EXTM3U\n");
+pub fn render_worldwide_m3u(entries: &[PlaylistEntry]) -> anyhow::Result<String> { render_m3u_inner(entries, true) }
+
+fn render_m3u_inner(entries: &[PlaylistEntry], include_region: bool) -> anyhow::Result<String> {
+    let mut output = String::from("#EXTM3U\\n");
     let mut seen_streams = std::collections::HashSet::new();
     let mut count = 0usize;
-    for entry in ordered {
+    for entry in entries {
         let id = esc(&entry.channel.id);
         let name = esc(&entry.channel.name);
         let stream = esc(&entry.stream_url);
         let logo = esc(&entry.logo_url);
-        let group = esc(if entry.group_title.is_empty() {
-            "Otros"
+        let group = esc(if entry.group_title.is_empty() { "Otros" } else { &entry.group_title });
+        if id.is_empty() || name.is_empty() || !valid_stream(&stream) || !seen_streams.insert(stream.clone()) { continue; }
+        if include_region {
+            let country = esc(&entry.channel.country);
+            let region = esc(&entry.channel.region);
+            output.push_str(&format!("#EXTINF:-1 tvg-id=\\\"{id}\\\" tvg-name=\\\"{name}\\\" tvg-logo=\\\"{logo}\\\" tvg-country=\\\"{country}\\\" tvg-region=\\\"{region}\\\" group-title=\\\"{group}\\\",{name}\\n{stream}\\n"));
         } else {
-            &entry.group_title
-        });
-        if id.is_empty()
-            || name.is_empty()
-            || !valid_stream(&stream)
-            || !seen_streams.insert(stream.clone())
-        {
-            continue;
+            output.push_str(&format!("#EXTINF:-1 tvg-id=\\\"{id}\\\" tvg-name=\\\"{name}\\\" tvg-logo=\\\"{logo}\\\" group-title=\\\"{group}\\\",{name}\\n{stream}\\n"));
         }
-        output.push_str(&format!(
-            "#EXTINF:-1 tvg-id=\"{id}\" tvg-name=\"{name}\" tvg-logo=\"{logo}\" group-title=\"{group}\",{name}\n{stream}\n"
-        ));
         count += 1;
     }
-    if count == 0 {
-        anyhow::bail!("No se pudo generar ningún canal válido.");
-    }
+    if count == 0 { anyhow::bail!("No se pudo generar ningún canal válido."); }
     Ok(output)
 }
 
