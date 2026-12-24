@@ -46,7 +46,7 @@ impl PlutoClient {
         })
     }
 
-    fn token_expiry(token: &str) -> Result<i64> {
+    pub fn decode_token_expiry(token: &str) -> Result<i64> {
         let parts: Vec<&str> = token.split('.').collect();
         if parts.len() != 3 { bail!("Pluto devolvió un JWT mal formado"); }
         let payload = URL_SAFE_NO_PAD.decode(parts[1])
@@ -94,7 +94,7 @@ impl PlutoClient {
         let stitcher = data.pointer("/servers/stitcher").and_then(Value::as_str)
             .filter(|value| !value.is_empty())
             .ok_or_else(|| anyhow::anyhow!("Pluto no devolvió servidor stitcher"))?.to_owned();
-        let expiry = Self::token_expiry(&token)?;
+        let expiry = Self::decode_token_expiry(&token)?;
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
         if expiry <= now + TOKEN_REFRESH_MARGIN_SECONDS as i64 {
             bail!("Pluto devolvió JWT vencido o con menos de 300 segundos de vigencia");
