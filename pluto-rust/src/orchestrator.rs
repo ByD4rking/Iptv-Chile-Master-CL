@@ -111,6 +111,13 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
             audit.len()
         );
     }
+    if health.failed > 0 {
+        bail!(
+            "HLS bloqueó el candidato: {} de {} canales fallaron la auditoría",
+            health.failed,
+            health.checked
+        );
+    }
     if !health.publication_guard.ok {
         bail!(
             "PUBLICATION GUARD bloqueó el candidato: {}",
@@ -166,7 +173,15 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         .join("output")
         .join("playlists")
         .join(format!("pluto_{code}.m3u"));
-    let previous_m3u = fs::read_to_string(&previous_path).unwrap_or_default();
+    let previous_m3u = match fs::read_to_string(&previous_path) {
+        Ok(content) => content,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(error) => {
+            return Err(error).with_context(|| {
+                format!("leer referencia regional {}", previous_path.display())
+            });
+        }
+    };
     entries = apply_reference_metadata(&previous_m3u, entries);
     entries = preserve_previous_order(&previous_m3u, entries, true);
 
