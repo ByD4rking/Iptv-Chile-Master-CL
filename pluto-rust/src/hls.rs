@@ -1,10 +1,12 @@
-use anyhow::{Context, Result, bail};
-use reqwest::Client;
+use anyhow::{Result, bail};
+use futures::future::BoxFuture;
+use reqwest::{Client, Response};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use url::Url;
 
 const MANIFEST_LIMIT: usize = 2_000_000;
+const SAMPLE_LIMIT: usize = 8192;
 const MAX_DEPTH: usize = 4;
 const MAX_VARIANTS: usize = 6;
 const CONTINUITY_SAMPLES: usize = 3;
@@ -38,15 +40,19 @@ fn variant_uris(body: &str, base: &Url) -> Vec<String> {
     let lines: Vec<&str> = body.lines().collect();
     let mut variants = Vec::new();
     for (index, line) in lines.iter().enumerate() {
-        if line.trim().starts_with("#EXT-X-STREAM-INF:") {
-            if let Some(uri) = lines.get(index + 1).map(|v| v.trim()).filter(|v| !v.is_empty() && !v.starts_with('#')) {
-                if let Some(url) = resolve(base, uri) { variants.push(url); }
-            }
+        if !line.trim().starts_with("#EXT-X-STREAM-INF:") { continue; }
+        let bandwidth = line.split_once(':').and_then(|(_, attrs)| {
+            attrs.split(',').find_map(|item| item.trim().strip_prefix("AVERAGE-BANDWIDTH=")
+                .or_else(|| item.trim().strip_prefix("BANDWIDTH="))
+                .and_then(|value| value.parse::<u64>().ok()))
+        }).unwrap_or(0);
+        if let Some(uri) = lines.get(index + 1).map(|v| v.trim()).filter(|v| !v.is_empty() && !v.starts_with('#')) {
+            if let Some(url) = resolve(base, uri) { variants.push((bandwidth, url)); }
         }
     }
-    variants.sort();
-    variants.dedup();
-    variants
+    variants.sort_by(|a, b| b.0.cmp(&a.0));
+    let mut seen = HashSet::new();
+    variants.into_iter().filter_map(|(_, url)| seen.insert(url.clone()).then_some(url)).collect()
 }
 
 fn media_uris(body: &str, base: &Url) -> (Vec<String>, usize) {
@@ -70,10 +76,20 @@ fn media_uris(body: &str, base: &Url) -> (Vec<String>, usize) {
 fn valid_media_signature(bytes: &[u8], content_type: &str) -> bool {
     if bytes.is_empty() { return false; }
     if bytes.len() > 1 && bytes[0] == 0x47 { return true; }
-    if bytes.len() >= 8 && [&b"ftyp"[..], &b"styp"[..], &b"moof"[..]].contains(&&bytes[4..8]) { return true; }
+    if bytes.len() >= 8 && matches!(&bytes[4..8], b"ftyp" | b"styp" | b"moof") { return true; }
     if bytes.len() >= 2 && bytes[0] == 0xff && (bytes[1] & 0xf6) == 0xf0 { return true; }
     let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     ["video/mp2t", "video/mp4", "audio/aac", "audio/mp4", "application/mp4", "application/octet-stream"].contains(&mime.as_str())
+}
+
+async fn read_bounded(mut response: Response, limit: usize) -> Result<Vec<u8>> {
+    let mut output = Vec::new();
+    while output.len() < limit {
+        let Some(chunk) = response.chunk().await? else { break };
+        let remaining = limit - output.len();
+        output.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
+    }
+    Ok(output)
 }
 
 async fn fetch_manifest(client: &Client, url: &str) -> Result<(String, Url)> {
@@ -81,40 +97,41 @@ async fn fetch_manifest(client: &Client, url: &str) -> Result<(String, Url)> {
     let final_url = response.url().clone();
     let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-    let bytes = response.bytes().await?;
-    if bytes.len() > MANIFEST_LIMIT { bail!("manifiesto supera límite de 2 MB"); }
+    let bytes = read_bounded(response, MANIFEST_LIMIT).await?;
     if !is_manifest(&content_type, &bytes) { bail!("respuesta no identificada como manifiesto HLS"); }
     let body = String::from_utf8_lossy(&bytes).into_owned();
     if !body.contains("#EXT-X-") { bail!("manifiesto sin etiquetas HLS"); }
     Ok((body, final_url))
 }
 
-async fn collect_media(
-    client: &Client,
-    url: &str,
+fn collect_media<'a>(
+    client: &'a Client,
+    url: &'a str,
     depth: usize,
-    visited: &mut HashSet<String>,
-    audit: &mut HlsAudit,
-) -> Result<Vec<String>> {
-    if depth > MAX_DEPTH { bail!("profundidad HLS anidada excedida"); }
-    if !visited.insert(url.to_owned()) { return Ok(Vec::new()); }
-    let (body, base) = fetch_manifest(client, url).await?;
-    let variants = variant_uris(&body, &base);
-    if !variants.is_empty() {
-        let mut found = Vec::new();
-        for variant in variants.into_iter().take(MAX_VARIANTS) {
-            audit.variants_checked += 1;
-            match collect_media(client, &variant, depth + 1, visited, audit).await {
-                Ok(items) => found.extend(items),
-                Err(error) => audit.errors.push(error.to_string()),
+    visited: &'a mut HashSet<String>,
+    audit: &'a mut HlsAudit,
+) -> BoxFuture<'a, Result<Vec<String>>> {
+    Box::pin(async move {
+        if depth > MAX_DEPTH { bail!("profundidad HLS anidada excedida"); }
+        if !visited.insert(url.to_owned()) { return Ok(Vec::new()); }
+        let (body, base) = fetch_manifest(client, url).await?;
+        let variants = variant_uris(&body, &base);
+        if !variants.is_empty() {
+            let mut found = Vec::new();
+            for variant in variants.into_iter().take(MAX_VARIANTS) {
+                audit.variants_checked += 1;
+                match collect_media(client, &variant, depth + 1, visited, audit).await {
+                    Ok(items) => found.extend(items),
+                    Err(error) => audit.errors.push(error.to_string()),
+                }
             }
+            if !found.is_empty() { return Ok(found); }
         }
-        if !found.is_empty() { return Ok(found); }
-    }
-    let (uris, partials) = media_uris(&body, &base);
-    audit.partial_segments_checked += partials;
-    if uris.is_empty() { bail!("playlist sin segmentos multimedia"); }
-    Ok(uris)
+        let (uris, partials) = media_uris(&body, &base);
+        audit.partial_segments_checked += partials;
+        if uris.is_empty() { bail!("playlist sin segmentos multimedia"); }
+        Ok(uris)
+    })
 }
 
 pub async fn audit_url(url: &str) -> Result<HlsAudit> {
@@ -139,31 +156,31 @@ pub async fn audit_url(url: &str) -> Result<HlsAudit> {
         if valid >= required { break; }
         if !seen.insert(uri.clone()) { continue; }
         audit.segments_checked += 1;
-        let response = match client.get(&uri).send().await {
+        let mut response = match client.get(&uri).send().await {
             Ok(response) => match response.error_for_status() {
                 Ok(response) => response,
-                Err(error) => { audit.errors.push(error.to_string()); continue; }
+                Err(error) => { audit.errors.push(format!("HTTP/media: {error}")); continue; }
             },
-            Err(error) => { audit.errors.push(error.to_string()); continue; }
+            Err(error) => { audit.errors.push(format!("media request: {error}")); continue; }
         };
         let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-        let bytes = response.bytes().await?;
-        if is_manifest(&content_type, &bytes) {
-            let nested = String::from_utf8_lossy(&bytes).into_owned();
+        let sample = read_bounded(response, SAMPLE_LIMIT).await?;
+        if is_manifest(&content_type, &sample) {
+            let nested = String::from_utf8_lossy(&sample).into_owned();
             let base = Url::parse(&uri)?;
             let (nested_uris, partials) = media_uris(&nested, &base);
             audit.partial_segments_checked += partials;
             for nested_uri in nested_uris {
                 if valid >= required { break; }
-                let segment = client.get(&nested_uri).send().await?.error_for_status()?;
+                let mut segment = client.get(&nested_uri).send().await?.error_for_status()?;
                 let mime = segment.headers().get(reqwest::header::CONTENT_TYPE)
                     .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-                let sample = segment.bytes().await?;
+                let bytes = read_bounded(segment, SAMPLE_LIMIT).await?;
                 audit.segments_checked += 1;
-                if valid_media_signature(&sample, &mime) { valid += 1; }
+                if valid_media_signature(&bytes, &mime) { valid += 1; }
             }
-        } else if valid_media_signature(&bytes, &content_type) {
+        } else if valid_media_signature(&sample, &content_type) {
             valid += 1;
         } else {
             audit.errors.push("segmento multimedia sin firma reconocible".into());
@@ -194,5 +211,13 @@ mod tests {
         assert!(valid_media_signature(&[0x47, 0, 0], "application/octet-stream"));
         assert!(valid_media_signature(&[0, 0, 0, 1, b'f', b't', b'y', b'p'], ""));
         assert!(!valid_media_signature(&[], "video/mp2t"));
+    }
+
+    #[test]
+    fn variants_are_ordered_by_bandwidth() {
+        let base = Url::parse("https://cdn.example/master.m3u8").unwrap();
+        let body = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=900\nhigh.m3u8\n";
+        let urls = variant_uris(body, &base);
+        assert!(urls[0].ends_with("high.m3u8"));
     }
 }
