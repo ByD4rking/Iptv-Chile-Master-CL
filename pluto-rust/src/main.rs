@@ -148,8 +148,14 @@ async fn main() -> anyhow::Result<()> {
                     region.minimum_jwt_expiry
                 );
             }
-            println!("AGREGADOS: LATAM={} | Mundial={}", full.latam_playlist.matches("#EXTINF:").count(), full.worldwide_playlist.matches("#EXTINF:").count());
-            println!("Las 30 M3U y ambos agregados se validaron en memoria. No se escribió ningún archivo ni se publicó nada.");
+            println!(
+                "AGREGADOS: LATAM={} | Mundial={}",
+                full.latam_playlist.matches("#EXTINF:").count(),
+                full.worldwide_playlist.matches("#EXTINF:").count()
+            );
+            println!(
+                "Las 30 M3U y ambos agregados se validaron en memoria. No se escribió ningún archivo ni se publicó nada."
+            );
         }
     }
     Ok(())
