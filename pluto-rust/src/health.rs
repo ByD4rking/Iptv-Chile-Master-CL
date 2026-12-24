@@ -100,7 +100,7 @@ pub fn health_score(current_ok: bool, latency_ms: Option<u64>, previous_ok: Opti
         None => 60.0,
     };
     let score = stability * 0.35 + continuity * 0.25 + latency * 0.15 + recent * 0.15 + consistency * 0.10;
-    score.round().clamp(0.0, 100.0) as u8
+    score.round_ties_even().clamp(0.0, 100.0) as u8
 }
 
 /// Match Python publication_guard thresholds. Existing failures are not
@@ -317,7 +317,8 @@ pub async fn audit_channels(
         checked: next.len(),
         channel_entries: channels.len(),
         unique_streams: by_stream.len(),
-        probed_urls: probed.len(),
+        // Python reports all resolved unique URLs here, including same-run preverified URLs.
+        probed_urls: unique_urls.len(),
         reused_preverified_urls: preverified_count,
         verification_complete: next.len() == channels.len() && probed.len() + preverified_count == by_stream.len(),
         ok,
@@ -357,6 +358,9 @@ mod tests {
     #[test]
     fn score_is_bounded_and_rewards_healthy_low_latency() {
         assert_eq!(health_score(true, Some(100), Some(true), 0), 100);
+        // Python round() uses ties-to-even; Rust round() rounds halves away from zero.
+        assert_eq!(91.5_f64.round_ties_even(), 92.0);
+        assert_eq!(90.5_f64.round_ties_even(), 90.0);
         assert!(health_score(false, None, Some(true), 5) < 50);
         assert!(health_score(true, Some(5000), Some(false), 0) <= 100);
     }
