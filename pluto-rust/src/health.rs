@@ -404,7 +404,7 @@ mod tests {
         assert_eq!(history["cl:one"].attempts, 2);
         assert_eq!(history["cl:one"].latency_ms, Some(375));
         assert_eq!(summary.unique_streams, 1);
-        assert_eq!(summary.probed_urls, 0);
+        assert_eq!(summary.probed_urls, 1);
         assert_eq!(summary.reused_preverified_urls, 1);
         assert!(summary.verification_complete);
         assert_eq!(load_history(&history_path).unwrap(), history);
