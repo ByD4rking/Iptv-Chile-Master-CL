@@ -119,7 +119,7 @@ fn rendition_report_uris(body: &str, base: &Url) -> Vec<String> {
 fn is_manifest(content_type: &str, body: &[u8]) -> bool {
     let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     if mime.contains("mpegurl") { return true; }
-    let without_bom = body.strip_prefix(b"\\xef\\xbb\\xbf").unwrap_or(body);
+    let without_bom = body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(body);
     let prefix = without_bom.iter().position(|byte| !byte.is_ascii_whitespace())
         .map(|index| &without_bom[index..]).unwrap_or(&[]);
     prefix.starts_with(b"#EXTM3U")
@@ -460,7 +460,7 @@ mod tests {
 
     #[test]
     fn manifest_detection_accepts_bom_and_leading_whitespace() {
-        assert!(is_manifest("", b"\\xef\\xbb\\xbf \\r\\n#EXTM3U\\n#EXT-X-VERSION:3"));
+        assert!(is_manifest("", b"\xef\xbb\xbf \r\n#EXTM3U\n#EXT-X-VERSION:3"));
     }
 
     #[test]
