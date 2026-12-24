@@ -192,8 +192,9 @@ async fn read_prefix(mut response: Response, limit: usize) -> Result<(Vec<u8>, R
     let mut output = Vec::new();
     while output.len() < limit {
         let Some(chunk) = response.chunk().await? else { break };
-        let remaining = limit - output.len();
-        output.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
+        // reqwest::Response::chunk consumes the entire chunk. Keep any bytes
+        // beyond the sniff limit so a nested manifest is not silently truncated.
+        output.extend_from_slice(&chunk);
     }
     Ok((output, response))
 }
@@ -312,11 +313,12 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
         let final_url = response.url().clone();
         let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-        let (sample, response) = read_prefix(response, SAMPLE_LIMIT).await?;
+        let (prefix, response) = read_prefix(response, SAMPLE_LIMIT).await?;
+        let sample = &prefix[..prefix.len().min(SAMPLE_LIMIT)];
 
-        if is_manifest(&content_type, &sample) {
-            // Read the full bounded nested manifest only after identifying it.
-            let manifest_bytes = read_bounded(response, MANIFEST_LIMIT, sample).await?;
+        if is_manifest(&content_type, sample) {
+            // Continue reading the full bounded nested manifest after identifying it.
+            let manifest_bytes = read_bounded(response, MANIFEST_LIMIT, prefix).await?;
             // A nested playlist is a container, not a media sample.
             media_candidates = media_candidates.saturating_sub(1);
             let nested_body = String::from_utf8_lossy(&manifest_bytes).into_owned();
@@ -432,8 +434,8 @@ mod tests {
         let mime = response.headers().get(reqwest::header::CONTENT_TYPE)
             .unwrap().to_str().unwrap().to_owned();
         let (prefix, response) = read_prefix(response, SAMPLE_LIMIT).await.unwrap();
-        assert!(is_manifest(&mime, &prefix));
-        assert_eq!(prefix.len(), SAMPLE_LIMIT);
+        assert!(is_manifest(&mime, &prefix[..prefix.len().min(SAMPLE_LIMIT)]));
+        assert!(prefix.len() >= SAMPLE_LIMIT);
         let complete = read_bounded(response, MANIFEST_LIMIT, prefix).await.unwrap();
         assert!(complete.len() > SAMPLE_LIMIT);
         assert!(String::from_utf8_lossy(&complete).contains("#EXT-X-ENDLIST"));
