@@ -382,6 +382,10 @@ async fn add_verified_candidates(
 }
 
 fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> {
+    let output_dir = repository_root()
+        .join("pluto")
+        .join("output")
+        .join("playlists");
     let old_latam = read_optional_reference(&output_dir.join("pluto_latam.m3u"))?;
     let old_world = read_optional_reference(&output_dir.join("pluto_all.m3u"))?;
     build_aggregate_playlists_from_references(regions, &old_latam, &old_world)
@@ -403,10 +407,6 @@ fn build_aggregate_playlists_from_references(
     ];
     let by_code: BTreeMap<&str, &RegionRun> =
         regions.iter().map(|run| (run.code.as_str(), run)).collect();
-    let output_dir = repository_root()
-        .join("pluto")
-        .join("output")
-        .join("playlists");
     let mut latam = Vec::new();
     let mut ids = HashSet::new();
     let mut urls = HashSet::new();
