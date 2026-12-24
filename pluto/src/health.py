@@ -547,8 +547,55 @@ def audit(
         if url in preverified and preverified[url].get("ok") is True
     }
     pending_urls = [url for url in by_stream if url not in stream_results]
+    def probe_with_confirmations(url: str) -> dict:
+        # Keep the full verification policy, but run each URL's confirmation
+        # inside its worker. The coordinator must never perform network I/O:
+        # doing so left worker slots idle while a failed URL was retried twice.
+        try:
+            result = probe(url)
+        except Exception as exc:
+            result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
+
+        if result.get("ok"):
+            return result
+
+        try:
+            confirmation = probe(url)
+        except Exception as exc:
+            confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
+        if confirmation.get("ok") is True:
+            return {
+                **confirmation,
+                "message": "HLS recuperado en comprobación confirmatoria",
+            }
+
+        # Preserve the independent third pass; no retries or audit checks are
+        # removed. This work remains bounded by the same per-request timeouts.
+        try:
+            final_confirmation = probe(url)
+        except Exception as exc:
+            final_confirmation = {
+                "ok": False,
+                "message": f"Error en confirmación final: {exc}",
+                "attempts": 0,
+            }
+        if final_confirmation.get("ok") is True:
+            return {
+                **final_confirmation,
+                "message": "HLS recuperado en tercera comprobación independiente",
+            }
+        return {
+            **final_confirmation,
+            "message": (
+                "Fallaron la prueba inicial y dos confirmaciones: "
+                f"{final_confirmation.get('message', 'error HLS')}"
+            ),
+        }
+
+    # Each worker owns the complete probe + confirmation sequence for one URL.
+    # This keeps all workers productive even when many URLs fail transiently.
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(probe, url): url for url in pending_urls}
+        futures = {pool.submit(probe_with_confirmations, url): url for url in pending_urls}
         completed = len(stream_results)
         for future in as_completed(futures):
             url = futures[future]
@@ -556,47 +603,13 @@ def audit(
             if completed == 1 or completed % 50 == 0 or completed == total:
                 print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
             try:
-                result = future.result()
+                stream_results[url] = future.result()
             except Exception as exc:
-                result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
-
-            # Confirm a failed URL only once, regardless of how many regional
-            # channel entries reference it. This preserves the two-pass guard.
-            if not result.get("ok"):
-                try:
-                    confirmation = probe(url)
-                except Exception as exc:
-                    confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
-                if confirmation.get("ok") is True:
-                    result = {
-                        **confirmation,
-                        "message": "HLS recuperado en comprobación confirmatoria",
-                    }
-                else:
-                    # A third independent pass filters intermittent CDN/API
-                    # failures without weakening the publication guard.
-                    try:
-                        final_confirmation = probe(url)
-                    except Exception as exc:
-                        final_confirmation = {
-                            "ok": False,
-                            "message": f"Error en confirmación final: {exc}",
-                            "attempts": 0,
-                        }
-                    if final_confirmation.get("ok") is True:
-                        result = {
-                            **final_confirmation,
-                            "message": "HLS recuperado en tercera comprobación independiente",
-                        }
-                    else:
-                        result = {
-                            **final_confirmation,
-                            "message": (
-                                "Fallaron la prueba inicial y dos confirmaciones: "
-                                f"{final_confirmation.get('message', 'error HLS')}"
-                            ),
-                        }
-            stream_results[url] = result
+                stream_results[url] = {
+                    "ok": False,
+                    "message": f"Error de auditoría: {type(exc).__name__}",
+                    "attempts": 0,
+                }
 
     if len(stream_results) != total:
         raise RuntimeError(
