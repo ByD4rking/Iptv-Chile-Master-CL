@@ -12,11 +12,15 @@ use std::{
 };
 
 use crate::{
+    catalog::Channel,
     client::PlutoClient,
     config::RuntimeConfig,
     health::{AuditChannel, HealthAuditSummary, audit_channels},
     playlist::{PlaylistEntry, render_m3u},
-    preservation::{apply_reference_metadata, preserve_previous_order},
+    preservation::{
+        PreservationRecord, apply_reference_metadata, preserve_previous_channels,
+        preserve_previous_order,
+    },
     regions::{Region, all_regions},
     validation::{validate_fresh_jwt_urls, validate_playlist_content},
 };
@@ -166,11 +170,10 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         })
         .collect();
 
-    // Reuse only this repository's previous regional playlist as presentation
-    // reference. No third-party playlist is consulted and no file is modified.
-    let previous_path = repository_root()
-        .join("pluto")
-        .join("output")
+    // Reuse only this repository's previous regional playlist and JSON
+    // snapshot. Both are read-only inputs; this candidate never writes to output.
+    let output_dir = repository_root().join("pluto").join("output");
+    let previous_path = output_dir
         .join("playlists")
         .join(format!("pluto_{code}.m3u"));
     let previous_m3u = match fs::read_to_string(&previous_path) {
@@ -184,6 +187,20 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
     };
     entries = apply_reference_metadata(&previous_m3u, entries);
     entries = preserve_previous_order(&previous_m3u, entries, true);
+
+    let state_path = output_dir
+        .join("regional")
+        .join(format!("channels_{code}.json"));
+    let previous_state = load_preservation_state(&state_path)?;
+    let (preserved_entries, _next_state, preserved_count) =
+        preserve_previous_channels(
+            &previous_m3u,
+            &previous_state,
+            entries,
+            |channel_id| client.build_stream_url(channel_id),
+        )
+        .with_context(|| format!("{}: preservar canales temporalmente omitidos", code))?;
+    entries = preserved_entries;
 
     let urls: Vec<String> = entries
         .iter()
@@ -239,6 +256,59 @@ fn repository_root() -> PathBuf {
     } else {
         current
     }
+}
+
+/// Read Python's persisted per-region channel snapshot without mutating it.
+/// The JSON list is converted to the Rust preservation state model.
+fn load_preservation_state(path: &std::path::Path) -> Result<BTreeMap<String, PreservationRecord>> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(error) => {
+            return Err(error).with_context(|| format!("leer estado regional {}", path.display()));
+        }
+    };
+    let value: serde_json::Value =
+        serde_json::from_slice(&bytes).with_context(|| format!("parsear {}", path.display()))?;
+    let rows = value
+        .as_array()
+        .ok_or_else(|| anyhow::anyhow!("estado regional no es una lista: {}", path.display()))?;
+    let mut state = BTreeMap::new();
+    for row in rows {
+        let id = row
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .filter(|id| !id.trim().is_empty())
+            .ok_or_else(|| anyhow::anyhow!("registro regional sin ID en {}", path.display()))?
+            .to_owned();
+        let channel: Channel = serde_json::from_value(row.clone())
+            .with_context(|| format!("canal {id} inválido en {}", path.display()))?;
+        let group_title = row
+            .get("category")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let logo_url = row
+            .get("logo")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let consecutive_absences = row
+            .get("consecutive_absences")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or(0)
+            .min(u32::MAX as u64) as u32;
+        state.insert(
+            id,
+            PreservationRecord {
+                channel,
+                group_title,
+                logo_url,
+                consecutive_absences,
+            },
+        );
+    }
+    Ok(state)
 }
 
 #[cfg(test)]
