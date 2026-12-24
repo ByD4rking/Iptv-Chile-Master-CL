@@ -24,6 +24,8 @@ fn normalize_name(value: &str) -> String {
 }
 
 fn attribute(line: &str, wanted: &str) -> String {
+    // EXTINF begins with "#EXTINF:-1"; attributes start after that prefix.
+    let line = line.find(char::is_whitespace).map(|index| &line[index..]).unwrap_or(line);
     let bytes = line.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
