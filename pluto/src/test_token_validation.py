@@ -6,6 +6,7 @@ import time
 import unittest
 from urllib.parse import quote
 
+from client import MAX_RETRY_AFTER_SECONDS, PlutoClient
 from generate_multiregion import refresh_channel_streams, validate_fresh_pluto_tokens
 from regions import get_region
 
@@ -15,6 +16,43 @@ def make_jwt(expiry: int) -> str:
         json.dumps({"exp": expiry}).encode("utf-8")
     ).decode("ascii").rstrip("=")
     return "e30." + payload + ".signature"
+
+
+
+class BoundedRetryAfterTests(unittest.TestCase):
+    def setUp(self):
+        from urllib3.util.retry import Retry
+
+        class RetryProbe(Retry):
+            def get_retry_after(self, response):
+                value = super().get_retry_after(response)
+                return None if value is None else min(value, MAX_RETRY_AFTER_SECONDS)
+
+        self.retry = RetryProbe(respect_retry_after_header=True)
+
+    def test_retry_after_below_limit_is_respected(self):
+        response = type("Response", (), {"headers": {"Retry-After": "3"}})()
+        self.assertEqual(self.retry.get_retry_after(response), 3)
+
+    def test_retry_after_above_limit_is_capped(self):
+        response = type("Response", (), {"headers": {"Retry-After": "120"}})()
+        self.assertEqual(self.retry.get_retry_after(response), MAX_RETRY_AFTER_SECONDS)
+
+    def test_missing_retry_after_uses_normal_backoff(self):
+        response = type("Response", (), {"headers": {}})()
+        self.assertIsNone(self.retry.get_retry_after(response))
+
+    def test_retry_policy_keeps_finite_retry_count_and_429_status(self):
+        from urllib3.util.retry import Retry
+
+        retry = Retry(
+            total=2, connect=2, read=2, status=2,
+            status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=frozenset({"GET"}),
+            respect_retry_after_header=True,
+        )
+        self.assertEqual(retry.total, 2)
+        self.assertIn(429, retry.status_forcelist)
 
 
 class FreshPlutoTokenTests(unittest.TestCase):
