@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, bail};
 use base64::{Engine as _, engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD}};
-use chrono::{Duration as ChronoDuration, Utc};
+use chrono::{Duration as ChronoDuration, Timelike, Utc};
 use reqwest::{Client, header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, ORIGIN, REFERER, USER_AGENT}};
 use serde_json::Value;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -141,8 +141,9 @@ impl PlutoClient {
         let mut channels = Vec::new();
         let mut seen = std::collections::HashSet::new();
         for row in rows {
-            let channel = Channel::from_pluto(row, &self.region.country, &self.region.language)?;
-            if seen.insert(channel.id.clone()) { channels.push(channel); }
+            if let Ok(channel) = Channel::from_pluto(row, &self.region.country, &self.region.language) {
+                if seen.insert(channel.id.clone()) { channels.push(channel); }
+            }
         }
         Ok(channels)
     }
