@@ -17,7 +17,97 @@ pub struct HlsAudit {
     pub variants_checked: usize,
     pub segments_checked: usize,
     pub partial_segments_checked: usize,
+    pub audio_tracks: Vec<HlsTrack>,
+    pub subtitle_tracks: Vec<HlsTrack>,
+    pub closed_caption_tracks: Vec<HlsTrack>,
     pub errors: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct HlsTrack {
+    pub group_id: String,
+    pub name: String,
+    pub language: String,
+    pub language_class: String,
+    pub default: bool,
+    pub autoselect: bool,
+    pub forced: bool,
+    pub uri_declared: bool,
+    pub instream_id: String,
+}
+
+fn parse_attributes(raw: &str) -> Vec<(String, String)> {
+    let mut output = Vec::new();
+    let mut key = String::new();
+    let mut value = String::new();
+    let mut in_value = false;
+    let mut quoted = false;
+    for ch in raw.chars().chain(std::iter::once(',')) {
+        if !in_value {
+            if ch == '=' { in_value = true; }
+            else if ch != ',' { key.push(ch); }
+        } else if ch == '"' {
+            quoted = !quoted;
+            value.push(ch);
+        } else if ch == ',' && !quoted {
+            let clean = value.trim().trim_matches('"').to_owned();
+            if !key.trim().is_empty() { output.push((key.trim().to_ascii_uppercase(), clean)); }
+            key.clear(); value.clear(); in_value = false;
+        } else { value.push(ch); }
+    }
+    output
+}
+
+fn language_class(language: &str, name: &str) -> String {
+    let lang = language.trim().replace('_', "-").to_ascii_lowercase();
+    let label = name.to_ascii_lowercase();
+    if lang == "es-es" { "español de España".into() }
+    else if lang == "es-419" || (lang.starts_with("es-") && [
+        "mx","ar","cl","co","pe","ec","ve","bo","uy","py","cr","pa","gt","hn","sv","ni","do","pr"
+    ].contains(&lang.split_once('-').map(|(_, v)| v).unwrap_or(""))) {
+        "español latino".into()
+    } else if lang == "es" || label.contains("spanish") || label.contains("español") {
+        "español sin región especificada".into()
+    } else if lang.starts_with("en") { "inglés".into() }
+    else if lang.starts_with("pt") { "portugués".into() }
+    else { "idioma no identificado".into() }
+}
+
+fn merge_tracks(audit: &mut HlsAudit, body: &str) {
+    for line in body.lines().map(str::trim).filter(|line| line.starts_with("#EXT-X-MEDIA:")) {
+        let attrs: std::collections::HashMap<String, String> =
+            parse_attributes(line.split_once(':').map(|(_, v)| v).unwrap_or(""))
+                .into_iter().collect();
+        let kind = attrs.get("TYPE").map(String::as_str).unwrap_or("");
+        let target = match kind {
+            "AUDIO" => &mut audit.audio_tracks,
+            "SUBTITLES" => &mut audit.subtitle_tracks,
+            "CLOSED-CAPTIONS" => &mut audit.closed_caption_tracks,
+            _ => continue,
+        };
+        let language = attrs.get("LANGUAGE").cloned().unwrap_or_default();
+        let name = attrs.get("NAME").cloned().unwrap_or_default();
+        let track = HlsTrack {
+            group_id: attrs.get("GROUP-ID").cloned().unwrap_or_default(),
+            name: name.clone(),
+            language: language.clone(),
+            language_class: language_class(&language, &name),
+            default: attrs.get("DEFAULT").is_some_and(|v| v.eq_ignore_ascii_case("YES")),
+            autoselect: attrs.get("AUTOSELECT").is_some_and(|v| v.eq_ignore_ascii_case("YES")),
+            forced: attrs.get("FORCED").is_some_and(|v| v.eq_ignore_ascii_case("YES")),
+            uri_declared: attrs.contains_key("URI"),
+            instream_id: attrs.get("INSTREAM-ID").cloned().unwrap_or_default(),
+        };
+        if !target.contains(&track) { target.push(track); }
+    }
+}
+
+fn rendition_report_uris(body: &str, base: &Url) -> Vec<String> {
+    body.lines().map(str::trim)
+        .filter(|line| line.starts_with("#EXT-X-RENDITION-REPORT:"))
+        .filter_map(|line| attr_uri(line))
+        .filter_map(|uri| resolve(base, &uri))
+        .collect()
 }
 
 fn is_manifest(content_type: &str, body: &[u8]) -> bool {
@@ -120,6 +210,7 @@ fn collect_media<'a>(
         if depth > MAX_DEPTH { bail!("profundidad HLS anidada excedida"); }
         if !visited.insert(url.to_owned()) { return Ok(Vec::new()); }
         let (body, base) = fetch_manifest(client, url).await?;
+        merge_tracks(audit, &body);
         let variants = variant_uris(&body, &base);
         if !variants.is_empty() {
             let mut found = Vec::new();
@@ -134,8 +225,16 @@ fn collect_media<'a>(
         }
         let (uris, partials) = media_uris(&body, &base);
         audit.partial_segments_checked += partials;
-        if uris.is_empty() { bail!("playlist sin segmentos multimedia"); }
-        Ok(uris)
+        if !uris.is_empty() { return Ok(uris); }
+        let mut rendition_media = Vec::new();
+        for target in rendition_report_uris(&body, &base) {
+            match collect_media(client, &target, depth + 1, visited, audit).await {
+                Ok(items) => rendition_media.extend(items),
+                Err(error) => audit.errors.push(error.to_string()),
+            }
+        }
+        if rendition_media.is_empty() { bail!("playlist sin segmentos multimedia ni rendition report utilizable"); }
+        Ok(rendition_media)
     })
 }
 
@@ -149,6 +248,9 @@ pub async fn audit_url(url: &str) -> Result<HlsAudit> {
         variants_checked: 0,
         segments_checked: 0,
         partial_segments_checked: 0,
+        audio_tracks: Vec::new(),
+        subtitle_tracks: Vec::new(),
+        closed_caption_tracks: Vec::new(),
         errors: Vec::new(),
     };
     let mut visited = HashSet::new();
@@ -216,6 +318,30 @@ mod tests {
         assert!(valid_media_signature(&[0x47, 0, 0], "application/octet-stream"));
         assert!(valid_media_signature(&[0, 0, 0, 1, b'f', b't', b'y', b'p'], ""));
         assert!(!valid_media_signature(&[], "video/mp2t"));
+    }
+
+    #[test]
+    fn parses_quoted_attributes_with_embedded_commas_and_tracks() {
+        let mut audit = HlsAudit {
+            master_manifest_valid: false, variants_checked: 0, segments_checked: 0,
+            partial_segments_checked: 0, audio_tracks: Vec::new(), subtitle_tracks: Vec::new(),
+            closed_caption_tracks: Vec::new(), errors: Vec::new(),
+        };
+        merge_tracks(&mut audit, "#EXTM3U\\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\\"aud\\",NAME=\\"Español, Latino\\",LANGUAGE=\\"es-419\\",DEFAULT=YES,AUTOSELECT=YES,URI=\\"audio.m3u8\\"\\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\\"sub\\",NAME=\\"English\\",LANGUAGE=\\"en\\",FORCED=YES");
+        assert_eq!(audit.audio_tracks.len(), 1);
+        assert_eq!(audit.audio_tracks[0].name, "Español, Latino");
+        assert_eq!(audit.audio_tracks[0].language_class, "español latino");
+        assert!(audit.audio_tracks[0].default);
+        assert_eq!(audit.subtitle_tracks[0].language_class, "inglés");
+        assert!(audit.subtitle_tracks[0].forced);
+    }
+
+    #[test]
+    fn rendition_report_uri_is_resolved() {
+        let base = Url::parse("https://cdn.example/live/index.m3u8").unwrap();
+        let urls = rendition_report_uris("#EXTM3U\\n#EXT-X-RENDITION-REPORT:URI=\\"../audio/live.m3u8\\"\\n", &base);
+        assert_eq!(urls.len(), 1);
+        assert!(urls[0].ends_with("/audio/live.m3u8"));
     }
 
     #[test]
