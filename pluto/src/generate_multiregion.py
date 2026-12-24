@@ -226,12 +226,23 @@ def apply_reference_metadata(
     matched = 0
     logos = 0
 
+    # Indexar una sola vez los nombres de referencia. Antes, cada canal sin ID
+    # coincidente recorría todos los metadatos (O(canales × referencias)), lo
+    # que podía bloquear catálogos grandes. Se mantiene la coincidencia única.
+    metadata_by_name: dict[str, list[dict]] = {}
+    for item in metadata.values():
+        reference_name = re.sub(
+            r"\s+", " ", str(item.get("reference_name") or "").strip().lower()
+        )
+        if reference_name:
+            metadata_by_name.setdefault(reference_name, []).append(item)
+
     for channel in channels:
         ref = metadata.get(channel.get("id", ""))
         if not ref:
             # Some regional Pluto IDs can change. Fall back to a unique normalized name match.
             name = re.sub(r"\s+", " ", str(channel.get("name") or "").strip().lower())
-            candidates = [m for m in metadata.values() if re.sub(r"\s+", " ", str(m.get("reference_name") or "").strip().lower()) == name]
+            candidates = metadata_by_name.get(name, ())
             if len(candidates) == 1:
                 ref = candidates[0]
         if not ref:
