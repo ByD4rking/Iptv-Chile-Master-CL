@@ -323,7 +323,7 @@ mod tests {
 
     #[test]
     fn preserves_missing_channel_for_two_complete_runs_then_removes_on_third() {
-        let previous = "#EXTM3U\\n#EXTINF:-1 tvg-id=\\"old\\" tvg-name=\\"Anterior\\" tvg-logo=\\"https://logo.test/old.png\\" group-title=\\"Series\\",Anterior\\nhttps://cdn.test/old/master.m3u8\\n";
+        let previous = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old\" tvg-name=\"Anterior\" tvg-logo=\"https://logo.test/old.png\" group-title=\"Series\",Anterior\nhttps://cdn.test/old/master.m3u8\n";
         let mut state = BTreeMap::new();
         let mut current = vec![entry("stay", "Permanece", "Series", 1)];
         for expected in [1_u32, 2] {
@@ -349,10 +349,10 @@ mod tests {
     fn partial_catalog_does_not_increment_absence_counter() {
         let mut lines = vec!["#EXTM3U".to_owned()];
         for index in 0..10 {
-            lines.push(format!("#EXTINF:-1 tvg-id=\\"id-{index}\\" tvg-name=\\"Canal {index}\\",Canal {index}"));
+            lines.push(format!("#EXTINF:-1 tvg-id=\"id-{index}\" tvg-name=\"Canal {index}\",Canal {index}"));
             lines.push(format!("https://cdn.test/{index}/master.m3u8"));
         }
-        let previous = lines.join("\\n");
+        let previous = lines.join("\n");
         let mut state = BTreeMap::new();
         for index in 1..10 {
             state.insert(format!("id-{index}"), PreservationRecord {
@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn restores_previous_group_and_logo_by_id_or_unique_name() {
-        let previous = "#EXTM3U\\n#EXTINF:-1 tvg-id=\\"old-id\\" tvg-name=\\"Canal Uno\\" tvg-logo=\\"https://logo.test/one.png\\" group-title=\\"Competencia\\",Canal Uno\\nhttps://cdn.test/old.m3u8\\n";
+        let previous = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old-id\" tvg-name=\"Canal Uno\" tvg-logo=\"https://logo.test/one.png\" group-title=\"Competencia\",Canal Uno\nhttps://cdn.test/old.m3u8\n";
         let input = vec![
             entry("old-id", "Canal Uno actualizado", "Series", 1),
             entry("rotated-id", "Canal Dos", "Entretenimiento", 2),
