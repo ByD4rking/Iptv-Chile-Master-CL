@@ -7,7 +7,7 @@ use anyhow::{Context, Result, bail};
 use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, HashMap, HashSet}, fs, path::Path, time::{SystemTime, UNIX_EPOCH}};
-use crate::hls::{HlsAudit, audit_url_with_confirmations_detailed};
+use crate::hls::{HlsAudit, HlsProbeResult, audit_url_with_confirmations_detailed};
 
 pub const MAX_COOLDOWN_SECONDS: u64 = 6 * 60 * 60;
 pub const FAILURE_COOLDOWN_THRESHOLD: u32 = 5;
@@ -192,7 +192,7 @@ pub async fn audit_channels(
     channels: &[AuditChannel],
     workers: usize,
     history_path: &Path,
-    preverified: &BTreeMap<String, HlsAudit>,
+    preverified: &BTreeMap<String, HlsProbeResult>,
 ) -> Result<(HealthHistory, HealthAuditSummary)> {
     let mut by_stream: BTreeMap<String, Vec<&AuditChannel>> = BTreeMap::new();
     let mut identities = HashSet::new();
@@ -253,14 +253,14 @@ pub async fn audit_channels(
     let mut preverified_count = 0usize;
 
     for (url, members) in &by_stream {
-        let shared = if let Some(audit) = preverified.get(url) {
+        let shared = if let Some(probe) = preverified.get(url) {
             preverified_count += 1;
             StreamResult {
                 ok: true,
-                message: format!("HLS verificado previamente en esta ejecución; {} muestras", audit.segments_checked),
-                attempts: 1,
-                latency_ms: None,
-                tracks: Some(audit.clone()),
+                message: format!("HLS verificado previamente en esta ejecución; {} muestras", probe.audit.segments_checked),
+                attempts: probe.attempts,
+                latency_ms: Some(probe.latency_ms),
+                tracks: Some(probe.audit.clone()),
             }
         } else {
             probed.get(url).cloned().context("resultado HLS único ausente")?
@@ -395,10 +395,14 @@ mod tests {
             closed_caption_tracks: Vec::new(), errors: Vec::new(),
         };
         let mut preverified = BTreeMap::new();
-        preverified.insert(channels[0].stream_url.clone(), audit);
+        preverified.insert(channels[0].stream_url.clone(), HlsProbeResult {
+            audit, attempts: 2, latency_ms: 375,
+        });
         let (history, summary) = audit_channels(&channels, 2, &history_path, &preverified).await.unwrap();
         assert_eq!(history.len(), 2);
         assert!(history["cl:one"].ok && history["mx:two"].ok);
+        assert_eq!(history["cl:one"].attempts, 2);
+        assert_eq!(history["cl:one"].latency_ms, Some(375));
         assert_eq!(summary.unique_streams, 1);
         assert_eq!(summary.probed_urls, 0);
         assert_eq!(summary.reused_preverified_urls, 1);
