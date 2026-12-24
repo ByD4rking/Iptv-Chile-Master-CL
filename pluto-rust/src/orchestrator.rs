@@ -120,13 +120,9 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
             audit.len()
         );
     }
-    if health.failed > 0 {
-        bail!(
-            "HLS bloqueó el candidato: {} de {} canales fallaron la auditoría",
-            health.failed,
-            health.checked
-        );
-    }
+    // Match Python: verified-but-failing streams remain visible in health
+    // history; publication is blocked by material regressions/new failures,
+    // not by every long-standing failure.
     if !health.publication_guard.ok {
         bail!(
             "PUBLICATION GUARD bloqueó el candidato: {}",
