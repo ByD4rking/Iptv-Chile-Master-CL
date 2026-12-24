@@ -118,7 +118,11 @@ fn rendition_report_uris(body: &str, base: &Url) -> Vec<String> {
 
 fn is_manifest(content_type: &str, body: &[u8]) -> bool {
     let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
-    mime.contains("mpegurl") || body.starts_with(b"#EXTM3U") || body.starts_with(b"\xef\xbb\xbf#EXTM3U")
+    if mime.contains("mpegurl") { return true; }
+    let without_bom = body.strip_prefix(b"\\xef\\xbb\\xbf").unwrap_or(body);
+    let prefix = without_bom.iter().position(|byte| !byte.is_ascii_whitespace())
+        .map(|index| &without_bom[index..]).unwrap_or(&[]);
+    prefix.starts_with(b"#EXTM3U")
 }
 
 fn resolve(base: &Url, uri: &str) -> Option<String> {
@@ -137,10 +141,11 @@ fn variant_uris(body: &str, base: &Url) -> Vec<String> {
     let mut variants = Vec::new();
     for (index, line) in lines.iter().enumerate() {
         if !line.trim().starts_with("#EXT-X-STREAM-INF:") { continue; }
-        let bandwidth = line.split_once(':').and_then(|(_, attrs)| {
-            attrs.split(',').find_map(|item| item.trim().strip_prefix("AVERAGE-BANDWIDTH=")
-                .or_else(|| item.trim().strip_prefix("BANDWIDTH="))
-                .and_then(|value| value.parse::<u64>().ok()))
+        let bandwidth = line.split_once(':').map(|(_, raw)| {
+            let attrs: std::collections::HashMap<String, String> =
+                parse_attributes(raw).into_iter().collect();
+            attrs.get("AVERAGE-BANDWIDTH").or_else(|| attrs.get("BANDWIDTH"))
+                .and_then(|value| value.parse::<u64>().ok()).unwrap_or(0)
         }).unwrap_or(0);
         if let Some(uri) = lines.get(index + 1).map(|v| v.trim()).filter(|v| !v.is_empty() && !v.starts_with('#')) {
             if let Some(url) = resolve(base, uri) { variants.push((bandwidth, url)); }
@@ -451,6 +456,23 @@ mod tests {
         let urls = rendition_report_uris(body, &base);
         assert_eq!(urls.len(), 1);
         assert!(urls[0].ends_with("/audio/live.m3u8"));
+    }
+
+    #[test]
+    fn manifest_detection_accepts_bom_and_leading_whitespace() {
+        assert!(is_manifest("", b"\\xef\\xbb\\xbf \\r\\n#EXTM3U\\n#EXT-X-VERSION:3"));
+    }
+
+    #[test]
+    fn variants_parse_bandwidth_after_quoted_commas() {
+        let base = Url::parse("https://cdn.example/master.m3u8").unwrap();
+        let body = r#"#EXTM3U
+#EXT-X-STREAM-INF:CODECS="avc1.4d,mp4a.40",AVERAGE-BANDWIDTH=900,BANDWIDTH=1000
+high.m3u8
+"#;
+        let urls = variant_uris(body, &base);
+        assert_eq!(urls.len(), 1);
+        assert!(urls[0].ends_with("high.m3u8"));
     }
 
     #[test]
