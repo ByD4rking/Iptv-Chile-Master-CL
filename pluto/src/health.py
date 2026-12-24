@@ -479,7 +479,12 @@ def publication_guard(summary: dict) -> dict:
 
 
 
-def audit(channels: list[dict], workers: int = 12) -> dict:
+def audit(
+    channels: list[dict],
+    workers: int = 12,
+    *,
+    preverified: dict[str, dict] | None = None,
+) -> dict:
     """Audit each distinct stream URL once, then fan its result out to channels.
 
     Pluto often exposes the same stream URL in several regional catalogs.
@@ -532,10 +537,19 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
         f"{max(1, workers)} workers.",
         flush=True,
     )
-    stream_results = {}
+    # Reuse successful probes performed earlier in this same generator run
+    # (for example, manually discovered candidates). The exact signed URL is
+    # the cache key, so a token rotation automatically invalidates the entry.
+    preverified = preverified or {}
+    stream_results = {
+        url: dict(preverified[url])
+        for url in by_stream
+        if url in preverified and preverified[url].get("ok") is True
+    }
+    pending_urls = [url for url in by_stream if url not in stream_results]
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(probe, url): url for url in by_stream}
-        completed = 0
+        futures = {pool.submit(probe, url): url for url in pending_urls}
+        completed = len(stream_results)
         for future in as_completed(futures):
             url = futures[future]
             completed += 1
@@ -635,6 +649,7 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
         "channel_entries": len(channels),
         "unique_streams": total,
         "probed_urls": len(stream_results),
+        "reused_preverified_urls": len([url for url in stream_results if url in preverified]),
         "verification_complete": len(results) == len(channels) and len(stream_results) == total,
         "ok": ok,
         "failed": failed,
