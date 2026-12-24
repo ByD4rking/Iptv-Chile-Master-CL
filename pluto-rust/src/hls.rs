@@ -144,7 +144,7 @@ fn rendition_report_uris(body: &str, base: &Url) -> Vec<String> {
     body.lines()
         .map(str::trim)
         .filter(|line| line.starts_with("#EXT-X-RENDITION-REPORT:"))
-        .filter_map(|line| attr_uri(line))
+        .filter_map(attr_uri)
         .filter_map(|uri| resolve(base, &uri))
         .collect()
 }
@@ -208,7 +208,7 @@ fn variant_uris(body: &str, base: &Url) -> Vec<String> {
             }
         }
     }
-    variants.sort_by(|a, b| b.0.cmp(&a.0));
+    variants.sort_by_key(|a| std::cmp::Reverse(a.0));
     let mut seen = HashSet::new();
     variants
         .into_iter()
@@ -463,7 +463,7 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
         }
 
         audit.segments_checked += 1;
-        if valid_media_signature(&sample, &content_type) {
+        if valid_media_signature(sample, &content_type) {
             valid_samples += 1;
         } else {
             audit.errors.push(format!(
