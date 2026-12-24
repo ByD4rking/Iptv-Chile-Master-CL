@@ -358,7 +358,7 @@ mod tests {
     fn many_new_channels_cannot_hide_a_partial_previous_catalog() {
         let mut lines = vec!["#EXTM3U".to_owned()];
         for index in 0..10 {
-            lines.push(format!("#EXTINF:-1 tvg-id="id-{index}" tvg-name="Canal {index}",Canal {index}"));
+            lines.push(format!("#EXTINF:-1 tvg-id=\"id-{index}\" tvg-name=\"Canal {index}\",Canal {index}"));
             lines.push(format!("https://cdn.test/{index}/master.m3u8"));
         }
         let previous = lines.join("\n");
