@@ -7,6 +7,7 @@
 //! - Network checks must be bounded by explicit timeouts and retry budgets.
 
 pub mod catalog;
+pub mod categories;
 pub mod client;
 pub mod config;
 pub mod hls;
