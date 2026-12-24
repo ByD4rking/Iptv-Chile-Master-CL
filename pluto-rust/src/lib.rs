@@ -11,6 +11,7 @@ pub mod categories;
 pub mod client;
 pub mod config;
 pub mod health;
+pub mod orchestrator;
 pub mod hls;
 pub mod playlist;
 pub mod preservation;
