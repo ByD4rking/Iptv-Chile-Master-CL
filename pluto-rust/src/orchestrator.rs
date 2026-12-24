@@ -601,4 +601,96 @@ mod tests {
         assert!(config.max_concurrent_regions >= 1);
         assert!(config.max_concurrent_regions <= 3);
     }
+
+    fn test_region_run(
+        code: &str,
+        country: &str,
+        rows: &[(&str, &str, &str)],
+    ) -> RegionRun {
+        let entries = rows
+            .iter()
+            .map(|(id, name, stream)| PlaylistEntry {
+                channel: Channel {
+                    id: (*id).to_owned(),
+                    name: (*name).to_owned(),
+                    slug: String::new(),
+                    description: String::new(),
+                    number: None,
+                    category: "Series".to_owned(),
+                    logo: format!("https://images.pluto.tv/channels/{id}/colorLogoPNG.png"),
+                    country: country.to_owned(),
+                    region: code.to_uppercase(),
+                    language: if code == "cl" { "es-CL" } else if code == "mx" { "es-MX" } else { "es-AR" }.to_owned(),
+                },
+                stream_url: (*stream).to_owned(),
+                group_title: "Series".to_owned(),
+                logo_url: format!("https://images.pluto.tv/channels/{id}/colorLogoPNG.png"),
+            })
+            .collect::<Vec<_>>();
+        RegionRun {
+            code: code.to_owned(),
+            channel_count: entries.len(),
+            preserved_channels: 0,
+            playlist: String::new(),
+            entries,
+            minimum_jwt_expiry: 0,
+            audit_channels: Vec::new(),
+            preverified_hls: BTreeMap::new(),
+        }
+    }
+
+    #[test]
+    fn aggregates_keep_python_latam_exclusions_order_and_worldwide_source_metadata() {
+        let regions = vec![
+            test_region_run(
+                "mx",
+                "MX",
+                &[
+                    ("mx-only", "Canal México", "https://cdn.test/mx.m3u8"),
+                    ("shared", "Canal Compartido", "https://cdn.test/shared.m3u8"),
+                    ("6ae9d1faa0c7adad77acf7e4", "Nikita", "https://cdn.test/nikita.m3u8"),
+                ],
+            ),
+            test_region_run(
+                "cl",
+                "CL",
+                &[
+                    ("cl-only", "Canal Chile", "https://cdn.test/cl.m3u8"),
+                    ("shared", "Canal Compartido", "https://cdn.test/shared-cl.m3u8"),
+                    ("cl-url-duplicate", "URL duplicada", "https://cdn.test/mx.m3u8"),
+                ],
+            ),
+            test_region_run(
+                "ar",
+                "AR",
+                &[("ar-only", "Canal Argentina", "https://cdn.test/ar.m3u8")],
+            ),
+        ];
+        let old_latam = "#EXTM3U\n#EXTINF:-1 tvg-id=\"cl-only\" tvg-name=\"Canal Chile\",Canal Chile\nhttps://old.test/cl.m3u8\n#EXTINF:-1 tvg-id=\"mx-only\" tvg-name=\"Canal México\",Canal México\nhttps://old.test/mx.m3u8\n";
+        let (latam, worldwide) =
+            build_aggregate_playlists_from_references(&regions, old_latam, "").unwrap();
+
+        assert_eq!(latam.matches("#EXTINF:").count(), 4);
+        assert!(!latam.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
+        assert!(latam.find("tvg-id=\"cl-only\"").unwrap()
+            < latam.find("tvg-id=\"mx-only\"").unwrap());
+        assert_eq!(worldwide.matches("#EXTINF:").count(), 5);
+        assert!(worldwide.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
+        assert!(worldwide.contains("tvg-id=\"cl-only\" tvg-name=\"Canal Chile\""));
+        assert!(worldwide.contains("tvg-country=\"CL\" tvg-region=\"CL\""));
+        assert!(worldwide.contains("tvg-country=\"MX\" tvg-region=\"MX\""));
+        assert!(worldwide.contains("tvg-country=\"AR\" tvg-region=\"AR\""));
+    }
+
+    #[test]
+    fn aggregate_catalog_floor_rejects_a_partial_candidate() {
+        let regions = vec![
+            test_region_run("mx", "MX", &[("mx", "México", "https://cdn.test/mx.m3u8")]),
+            test_region_run("cl", "CL", &[("cl", "Chile", "https://cdn.test/cl.m3u8")]),
+            test_region_run("ar", "AR", &[("ar", "Argentina", "https://cdn.test/ar.m3u8")]),
+        ];
+        let old = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old-1\" tvg-name=\"Uno\",Uno\nhttps://old.test/1.m3u8\n#EXTINF:-1 tvg-id=\"old-2\" tvg-name=\"Dos\",Dos\nhttps://old.test/2.m3u8\n#EXTINF:-1 tvg-id=\"old-3\" tvg-name=\"Tres\",Tres\nhttps://old.test/3.m3u8\n#EXTINF:-1 tvg-id=\"old-4\" tvg-name=\"Cuatro\",Cuatro\nhttps://old.test/4.m3u8\n#EXTINF:-1 tvg-id=\"old-5\" tvg-name=\"Cinco\",Cinco\nhttps://old.test/5.m3u8\n#EXTINF:-1 tvg-id=\"old-6\" tvg-name=\"Seis\",Seis\nhttps://old.test/6.m3u8\n";
+        assert!(build_aggregate_playlists_from_references(&regions, old, "").is_err());
+    }
+
 }
