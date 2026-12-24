@@ -69,28 +69,9 @@ fn group_index(group: &str) -> usize {
 }
 
 pub fn render_m3u(entries: &[PlaylistEntry]) -> anyhow::Result<String> {
-    let mut ordered: Vec<&PlaylistEntry> = entries.iter().collect();
-    ordered.sort_by(|a, b| {
-        let ag = if a.group_title.is_empty() {
-            "Otros"
-        } else {
-            &a.group_title
-        };
-        let bg = if b.group_title.is_empty() {
-            "Otros"
-        } else {
-            &b.group_title
-        };
-        group_index(ag)
-            .cmp(&group_index(bg))
-            .then_with(|| number_key(&a.channel).cmp(&number_key(&b.channel)))
-            .then_with(|| {
-                a.channel
-                    .name
-                    .to_lowercase()
-                    .cmp(&b.channel.name.to_lowercase())
-            })
-    });
+    // Ordering is decided by preserve_previous_order before rendering.
+    // Keep this serializer order-stable so historical slots are not silently lost.
+    let ordered: Vec<&PlaylistEntry> = entries.iter().collect();
 
     let mut output = String::from("#EXTM3U\n");
     let mut seen_streams = std::collections::HashSet::new();
