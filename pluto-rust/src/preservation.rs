@@ -77,6 +77,39 @@ fn sort_new_key(entry: &PlaylistEntry) -> (usize, i64, String) {
     (group_index, number_key(entry), entry.channel.name.to_lowercase())
 }
 
+/// Restore presentation metadata from this repository's previous regional
+/// playlist. IDs take priority; a unique normalized name handles regional ID
+/// rotation. Existing channel identity and freshly generated stream URLs remain
+/// untouched.
+pub fn apply_reference_metadata(
+    previous_m3u: &str,
+    entries: Vec<PlaylistEntry>,
+) -> Vec<PlaylistEntry> {
+    let mut by_id: HashMap<String, (String, String)> = HashMap::new();
+    let mut by_name: HashMap<String, Vec<(String, String)>> = HashMap::new();
+    for line in previous_m3u.lines().filter(|line| line.trim_start().starts_with("#EXTINF:")) {
+        let id = attribute(line, "tvg-id");
+        let name = attribute(line, "tvg-name");
+        if id.is_empty() || name.is_empty() { continue; }
+        let group = attribute(line, "group-title");
+        let logo = attribute(line, "tvg-logo");
+        by_id.insert(id, (group, logo.clone()));
+        by_name.entry(normalize_name(&name)).or_default().push((group, logo));
+    }
+    entries.into_iter().map(|mut entry| {
+        let reference = by_id.get(&entry.channel.id).cloned().or_else(|| {
+            let name = normalize_name(&entry.channel.name);
+            by_name.get(&name).filter(|matches| matches.len() == 1)
+                .and_then(|matches| matches.first().cloned())
+        });
+        if let Some((group, logo)) = reference {
+            if !group.is_empty() { entry.group_title = group; }
+            if !logo.is_empty() { entry.logo_url = logo; }
+        }
+        entry
+    }).collect()
+}
+
 /// Preserve the previous playlist order without deleting, deduplicating, or
 /// rewriting entries. Exact ID wins; a unique unchanged name handles ID rotation.
 /// New alternate IDs sharing a name are inserted directly after the prior slot.
@@ -170,6 +203,22 @@ mod tests {
             group_title: group.into(),
             logo_url: String::new(),
         }
+    }
+
+    #[test]
+    fn restores_previous_group_and_logo_by_id_or_unique_name() {
+        let previous = "#EXTM3U\\n#EXTINF:-1 tvg-id=\\"old-id\\" tvg-name=\\"Canal Uno\\" tvg-logo=\\"https://logo.test/one.png\\" group-title=\\"Competencia\\",Canal Uno\\nhttps://cdn.test/old.m3u8\\n";
+        let input = vec![
+            entry("old-id", "Canal Uno actualizado", "Series", 1),
+            entry("rotated-id", "Canal Dos", "Entretenimiento", 2),
+        ];
+        let mut input = input;
+        input[1].channel.name = "Canal Uno".into();
+        let restored = apply_reference_metadata(previous, input);
+        assert_eq!(restored[0].group_title, "Competencia");
+        assert_eq!(restored[0].logo_url, "https://logo.test/one.png");
+        assert_eq!(restored[1].group_title, "Competencia");
+        assert_eq!(restored[1].logo_url, "https://logo.test/one.png");
     }
 
     #[test]
