@@ -557,6 +557,45 @@ mod tests {
     }
 
     #[test]
+    fn loads_python_health_history_schema_without_losing_regression_baseline() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("streams.json");
+        fs::write(
+            &path,
+            r#"{
+                "cl:channel-1": {
+                    "ok": false,
+                    "message": "HTTP 503",
+                    "latency_ms": null,
+                    "attempts": 3,
+                    "audio_tracks": [],
+                    "subtitle_tracks": [],
+                    "closed_caption_tracks": [],
+                    "channel_name": "Canal Uno",
+                    "category": "Competencia",
+                    "consecutive_failures": 4,
+                    "health_score": 28,
+                    "cooldown_seconds": 0,
+                    "cooldown_until": 0,
+                    "state": "DEGRADED",
+                    "previous_checked_at": 1700000000,
+                    "checked_at": 1700000100
+                }
+            }"#,
+        )
+        .unwrap();
+
+        let history = load_history(&path).unwrap();
+        let record = &history["cl:channel-1"];
+        assert!(!record.ok);
+        assert_eq!(record.message, "HTTP 503");
+        assert_eq!(record.attempts, 3);
+        assert_eq!(record.consecutive_failures, 4);
+        assert_eq!(record.previous_checked_at, 1_700_000_000);
+        assert_eq!(record.checked_at, 1_700_000_100);
+    }
+
+    #[test]
     fn corrupt_history_fails_closed_instead_of_being_silently_discarded() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("streams.json");
