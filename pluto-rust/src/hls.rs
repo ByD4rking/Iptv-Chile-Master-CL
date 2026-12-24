@@ -2,7 +2,7 @@ use anyhow::{Result, bail};
 use futures::future::BoxFuture;
 use reqwest::{Client, Response};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use url::Url;
 
 const MANIFEST_LIMIT: usize = 2_000_000;
@@ -260,47 +260,89 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
         errors: Vec::new(),
     };
     let mut visited = HashSet::new();
-    let media = collect_media(&client, url, 0, &mut visited, &mut audit).await?;
+    let initial_media = collect_media(&client, url, 0, &mut visited, &mut audit).await?;
     audit.master_manifest_valid = true;
-    let mut valid = 0;
+
+    // Match Python _probe_once(): count unique requested media candidates,
+    // exclude nested manifests from that count, and require up to 3 valid samples.
+    let mut pending: VecDeque<String> = initial_media.into();
     let mut seen = HashSet::new();
-    let required = media.len().min(CONTINUITY_SAMPLES);
-    for uri in media {
-        if valid >= required { break; }
+    let mut media_candidates = 0usize;
+    let mut valid_samples = 0usize;
+    while let Some(uri) = pending.pop_front() {
+        if valid_samples >= CONTINUITY_SAMPLES { break; }
         if !seen.insert(uri.clone()) { continue; }
-        audit.segments_checked += 1;
-        let mut response = match client.get(&uri).send().await {
+        if !(uri.starts_with("http://") || uri.starts_with("https://")) {
+            audit.errors.push("segmento con esquema no permitido".into());
+            continue;
+        }
+        media_candidates += 1;
+        let response = match client.get(&uri).send().await {
             Ok(response) => match response.error_for_status() {
                 Ok(response) => response,
-                Err(error) => { audit.errors.push(format!("HTTP/media: {error}")); continue; }
+                Err(error) => {
+                    audit.errors.push(format!("HTTP/media: {error}"));
+                    continue;
+                }
             },
-            Err(error) => { audit.errors.push(format!("media request: {error}")); continue; }
+            Err(error) => {
+                audit.errors.push(format!("media request: {error}"));
+                continue;
+            }
         };
+        let final_url = response.url().clone();
         let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
         let sample = read_bounded(response, SAMPLE_LIMIT).await?;
+
         if is_manifest(&content_type, &sample) {
-            let nested = String::from_utf8_lossy(&sample).into_owned();
-            let base = Url::parse(&uri)?;
-            let (nested_uris, partials) = media_uris(&nested, &base);
-            audit.partial_segments_checked += partials;
-            for nested_uri in nested_uris {
-                if valid >= required { break; }
-                let mut segment = client.get(&nested_uri).send().await?.error_for_status()?;
-                let mime = segment.headers().get(reqwest::header::CONTENT_TYPE)
-                    .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-                let bytes = read_bounded(segment, SAMPLE_LIMIT).await?;
-                audit.segments_checked += 1;
-                if valid_media_signature(&bytes, &mime) { valid += 1; }
+            // A nested playlist is a container, not a media sample.
+            media_candidates = media_candidates.saturating_sub(1);
+            let nested_body = String::from_utf8_lossy(&sample).into_owned();
+            merge_tracks(&mut audit, &nested_body);
+            let variants = variant_uris(&nested_body, &final_url);
+            if !variants.is_empty() {
+                for variant in variants.into_iter().take(MAX_VARIANTS) {
+                    audit.variants_checked += 1;
+                    match collect_media(&client, &variant, 1, &mut visited, &mut audit).await {
+                        Ok(items) => pending.extend(items),
+                        Err(error) => audit.errors.push(error.to_string()),
+                    }
+                }
+            } else {
+                let (nested_uris, partials) = media_uris(&nested_body, &final_url);
+                audit.partial_segments_checked += partials;
+                if !nested_uris.is_empty() {
+                    pending.extend(nested_uris);
+                } else {
+                    for target in rendition_report_uris(&nested_body, &final_url) {
+                        match collect_media(&client, &target, 1, &mut visited, &mut audit).await {
+                            Ok(items) => pending.extend(items),
+                            Err(error) => audit.errors.push(error.to_string()),
+                        }
+                    }
+                }
             }
-        } else if valid_media_signature(&sample, &content_type) {
-            valid += 1;
+            continue;
+        }
+
+        audit.segments_checked += 1;
+        if valid_media_signature(&sample, &content_type) {
+            valid_samples += 1;
         } else {
-            audit.errors.push("segmento multimedia sin firma reconocible".into());
+            audit.errors.push(format!(
+                "segmento multimedia sin firma reconocible (Content-Type={})",
+                if content_type.is_empty() { "desconocido" } else { &content_type }
+            ));
         }
     }
-    if required == 0 || valid < required {
-        bail!("continuidad HLS insuficiente: {valid}/{required} muestras válidas; {:?}", audit.errors);
+
+    let required = media_candidates.min(CONTINUITY_SAMPLES);
+    if valid_samples == 0 || valid_samples < required {
+        bail!(
+            "continuidad HLS insuficiente: {valid_samples}/{required} muestras válidas; {:?}",
+            audit.errors
+        );
     }
     Ok(audit)
 }
