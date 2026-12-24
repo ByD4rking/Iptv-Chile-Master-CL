@@ -44,8 +44,8 @@ USER_AGENT = (
     "Chrome/133.0.0.0 Safari/537.36"
 )
 
-REQUEST_TIMEOUT = (10, 45)
-MAX_RETRIES = 3
+REQUEST_TIMEOUT = (8, 25)
+MAX_RETRIES = 2
 # Renovar antes de la expiración para que la generación/publicación no use JWT al límite.
 TOKEN_REFRESH_MARGIN_SECONDS = 5 * 60
 
@@ -71,10 +71,13 @@ class PlutoClient:
             connect=MAX_RETRIES,
             read=MAX_RETRIES,
             status=MAX_RETRIES,
-            backoff_factor=1.0,
+            backoff_factor=0.5,
+            backoff_max=4,
             status_forcelist=(429, 500, 502, 503, 504),
             allowed_methods=frozenset({"GET"}),
-            respect_retry_after_header=True,
+            # Pluto's Retry-After can be very large. Never let an upstream
+            # header suspend a regional generation for an unbounded period.
+            respect_retry_after_header=False,
         )
         adapter = HTTPAdapter(max_retries=retry)
         self.session.mount("https://", adapter)
