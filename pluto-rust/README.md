@@ -14,9 +14,11 @@ This is an isolated, non-publishing Rust implementation. Python remains the prod
 
 - Regional Pluto boot and fresh JWT validation (including expiry margin).
 - Service catalog retrieval and the US legacy guide/catalog fallbacks.
-- Channel normalization and the 163 exact-name category overrides.
+- Bounded HTTP retries for transport errors and 429/500/502/503/504, including capped numeric/HTTP-date Retry-After handling; connect timeout matches the Python client.
+- Channel normalization and all 163 exact-name category overrides; the JSON mapping was compared key-by-key with Python and had zero missing, extra, or differing entries.
 - M3U serialization and structural validation.
-- HLS manifest traversal, variant selection, partial-segment handling, and media-signature checks.
+- HLS manifest traversal, variant selection, partial-segment handling, nested-manifest detection, media-signature checks, and the Python connect/read timeout envelope.
+- HLS probe retry and independent confirmation entrypoints, with regression tests for playlist and track parsing.
 - Catalog floor, channel-ID comparison, and JWT URL validation helpers.
 - `self-check`, `regions`, and live `region-check --region <code>` CLI commands. The live command fetches one regional catalog, renders and validates an M3U in memory, checks JWT expiry, and never writes or publishes files.
 
