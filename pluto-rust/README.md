@@ -1,28 +1,36 @@
 # Pluto Rust migration candidate
 
-This directory is an isolated Rust candidate. It is **not** the production generator.
+This is an isolated, non-publishing Rust implementation. Python remains the production generator and rollback path.
 
-## Non-negotiable safety rules
+## Safety contract
 
-- The current Python generator under `pluto/src/` remains unchanged and is the production fallback.
-- This crate must not write to `pluto/output/`, publish artifacts, commit generated playlists, or modify any master M3U.
-- Do not wire this crate into `.github/workflows/pluto.yml` until parity and operational tests pass.
-- Every full generation run must obtain fresh regional Pluto JWTs, even when previous tokens are still valid. A token may be reused only within the same run and region.
-- Keep all existing region coverage, channel IDs, ordering, group metadata, logos, HLS checks, retry limits, and publication guards.
-- Any incomplete catalog, failed HLS audit, unexplained playlist diff, or failed test must fail closed.
+- Never write to `pluto/output/` or alter any master M3U from this candidate.
+- Never change the production workflow `.github/workflows/pluto.yml` until parity and operational gates pass.
+- Obtain a fresh Pluto session JWT for every region on every generation run. Reuse is allowed only inside the same run and region.
+- Preserve all 30 configured markets, catalog metadata, logos, category overrides, ordering, HLS checks, retries, and publication guards.
+- Any incomplete catalog, invalid JWT, failed HLS audit, unexplained diff, or failed test must fail closed.
 
-## Migration sequence
+## Implemented in this candidate
 
-1. Capture and document Python behavior from `pluto/src/client.py`, `generate_multiregion.py`, `health.py`, `channels.py`, `regions.py`, and `playlist.py`.
-2. Port the regional client and fresh-JWT lifecycle.
-3. Port catalog normalization and channel metadata preservation.
-4. Port HLS master/variant/segment/partial-segment auditing and bounded retries.
-5. Port playlist rendering and publication guards; initially render only to temporary test locations.
-6. Add fixture-based parity tests and mock-server tests for success, 429, 5xx, timeouts, invalid JWTs, empty catalogs, malformed manifests, and missing segments.
-7. Run Python and Rust against the same captured fixtures and compare exact channel IDs, order, metadata, logos, and URL structure. Compare signed URLs semantically where tokens are intentionally fresh.
-8. Benchmark identical workloads. Performance improvement is accepted only if correctness and coverage remain equal or better.
-9. Only after all gates pass, propose a separate reviewed workflow change. Keep Python available as rollback until Rust has completed a sustained successful production period.
+- Regional Pluto boot and fresh JWT validation (including expiry margin).
+- Service catalog retrieval and the US legacy guide/catalog fallbacks.
+- Channel normalization and the 163 exact-name category overrides.
+- M3U serialization and structural validation.
+- HLS manifest traversal, variant selection, partial-segment handling, and media-signature checks.
+- Catalog floor, channel-ID comparison, and JWT URL validation helpers.
+- `self-check`, `regions`, and live `region-check --region <code>` CLI commands. The live command fetches one regional catalog, renders and validates an M3U in memory, checks JWT expiry, and never writes or publishes files.
 
-## Current status
+## Still required before migration can be called complete
 
-Scaffold only. API boot, catalog retrieval, HLS audit, M3U rendering, parity tests, and production integration are not implemented. The CLI self-check does not contact Pluto and cannot publish anything.
+1. Port and verify the full Python regional orchestration, including all 30 regions, retry/rate-limit behavior, and US fallback semantics.
+2. Port historical channel preservation and exact ordering behavior; do not rely on a simple category/number sort as a substitute.
+3. Complete HLS parity: bounded retries and confirmations, all distinct signed URLs, audio/subtitle metadata, health history, and publication guard semantics.
+4. Implement a non-publishing full-run orchestrator with controlled concurrency and temporary outputs.
+5. Add mock-server tests for boot, fresh JWT per region/run, 401/403 renewal, 429, 5xx, timeouts, empty/partial catalogs, and HLS failure modes.
+6. Run exact fixture comparisons against Python for IDs, names, categories, order, logos, regional metadata, and M3U structure. Compare signed URLs semantically because JWTs must be fresh.
+7. Execute live regional checks and full non-publishing integration runs; measure performance only after parity is established.
+8. Keep Python as production fallback until all gates pass and a separately reviewed production cutover is approved.
+
+## Current operational state
+
+Rust is not production-ready and is not connected to the publishing workflow. The live regional command is an integration probe, not a complete 30-market generation. CI success alone does not establish parity. Do not merge this PR or switch production to Rust until every gate above is demonstrated.
