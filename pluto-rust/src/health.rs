@@ -218,13 +218,14 @@ pub async fn audit_channels(
         .cloned().collect();
     let concurrency = workers.max(1);
     let probed: HashMap<String, StreamResult> = stream::iter(pending.into_iter().map(|url| async move {
+        let started = std::time::Instant::now();
         let result = audit_url_with_confirmations(&url).await;
         let value = match result {
             Ok(audit) => StreamResult {
                 ok: true,
                 message: format!("master+variantes+{} muestras HLS+media OK", audit.segments_checked),
                 attempts: 1,
-                latency_ms: None,
+                latency_ms: Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64),
                 tracks: Some(audit),
             },
             Err(error) => StreamResult {
