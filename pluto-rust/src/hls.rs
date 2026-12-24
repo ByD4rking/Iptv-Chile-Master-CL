@@ -188,8 +188,21 @@ fn valid_media_signature(bytes: &[u8], content_type: &str) -> bool {
     ["video/mp2t", "video/mp4", "audio/aac", "audio/mp4", "application/mp4", "application/octet-stream"].contains(&mime.as_str())
 }
 
-async fn read_bounded(mut response: Response, limit: usize) -> Result<Vec<u8>> {
+async fn read_prefix(mut response: Response, limit: usize) -> Result<(Vec<u8>, Response)> {
     let mut output = Vec::new();
+    while output.len() < limit {
+        let Some(chunk) = response.chunk().await? else { break };
+        let remaining = limit - output.len();
+        output.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
+    }
+    Ok((output, response))
+}
+
+async fn read_bounded(
+    mut response: Response,
+    limit: usize,
+    mut output: Vec<u8>,
+) -> Result<Vec<u8>> {
     while output.len() < limit {
         let Some(chunk) = response.chunk().await? else { break };
         let remaining = limit - output.len();
@@ -203,7 +216,7 @@ async fn fetch_manifest(client: &Client, url: &str) -> Result<(String, Url)> {
     let final_url = response.url().clone();
     let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-    let bytes = read_bounded(response, MANIFEST_LIMIT).await?;
+    let bytes = read_bounded(response, MANIFEST_LIMIT, Vec::new()).await?;
     if !is_manifest(&content_type, &bytes) { bail!("respuesta no identificada como manifiesto HLS"); }
     let body = String::from_utf8_lossy(&bytes).into_owned();
     if !body.contains("#EXT-X-") { bail!("manifiesto sin etiquetas HLS"); }
@@ -299,12 +312,14 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
         let final_url = response.url().clone();
         let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-        let sample = read_bounded(response, SAMPLE_LIMIT).await?;
+        let (sample, response) = read_prefix(response, SAMPLE_LIMIT).await?;
 
         if is_manifest(&content_type, &sample) {
+            // Read the full bounded nested manifest only after identifying it.
+            let manifest_bytes = read_bounded(response, MANIFEST_LIMIT, sample).await?;
             // A nested playlist is a container, not a media sample.
             media_candidates = media_candidates.saturating_sub(1);
-            let nested_body = String::from_utf8_lossy(&sample).into_owned();
+            let nested_body = String::from_utf8_lossy(&manifest_bytes).into_owned();
             merge_tracks(&mut audit, &nested_body);
             let variants = variant_uris(&nested_body, &final_url);
             if !variants.is_empty() {
