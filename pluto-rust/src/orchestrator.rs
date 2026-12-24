@@ -181,17 +181,18 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
             channel.region = client.region.code.to_uppercase();
             channel.language = client.region.language.clone();
             PlaylistEntry {
-            channel,
-            stream_url: item.stream.clone(),
-            group_title: item.category.clone(),
-            logo_url: if item.channel.logo.is_empty() {
-                format!(
-                    "https://images.pluto.tv/channels/{}/colorLogoPNG.png",
-                    item.channel.id
-                )
-            } else {
-                item.channel.logo.clone()
-            },
+                channel,
+                stream_url: item.stream.clone(),
+                group_title: item.category.clone(),
+                logo_url: if item.channel.logo.is_empty() {
+                    format!(
+                        "https://images.pluto.tv/channels/{}/colorLogoPNG.png",
+                        item.channel.id
+                    )
+                } else {
+                    item.channel.logo.clone()
+                },
+            }
         })
         .collect();
 
