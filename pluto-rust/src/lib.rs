@@ -10,6 +10,7 @@ pub mod catalog;
 pub mod categories;
 pub mod client;
 pub mod config;
+pub mod health;
 pub mod hls;
 pub mod playlist;
 pub mod regions;
