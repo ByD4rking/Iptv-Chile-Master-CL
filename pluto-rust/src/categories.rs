@@ -46,6 +46,9 @@ pub fn classify(channel: &Channel) -> String {
         return group.clone();
     }
     let text = format!("{} {} {} {}", channel.name, channel.slug, channel.description, channel.category)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
         .to_lowercase();
     for group in GROUPS {
         if let Some((_, keywords)) = KEYWORDS.iter().find(|(candidate, _)| candidate == group) {
@@ -78,6 +81,17 @@ mod tests {
         };
         assert_eq!(classify(&channel), "Competencia");
         assert_eq!(overrides().len(), 163);
+    }
+
+    #[test]
+    fn whitespace_normalization_matches_python_classifier() {
+        let channel = Channel {
+            id: "x".into(), name: "Pluto   TV".into(), slug: String::new(),
+            description: "  Documentales   de naturaleza ".into(), number: None,
+            category: String::new(), logo: String::new(), country: "MX".into(),
+            region: "MX".into(), language: "es-MX".into(),
+        };
+        assert_eq!(classify(&channel), "Documentales");
     }
 
     #[test]
