@@ -76,7 +76,12 @@ fn media_uris(body: &str, base: &Url) -> (Vec<String>, usize) {
 fn valid_media_signature(bytes: &[u8], content_type: &str) -> bool {
     if bytes.is_empty() { return false; }
     if bytes.len() > 1 && bytes[0] == 0x47 { return true; }
-    if bytes.len() >= 8 {\n        let signature = &bytes[4..8];\n        if signature == b"ftyp" || signature == b"styp" || signature == b"moof" { return true; }\n    }
+    if bytes.len() >= 8 {
+        let signature = &bytes[4..8];
+        if signature == b"ftyp" || signature == b"styp" || signature == b"moof" {
+            return true;
+        }
+    }
     if bytes.len() >= 2 && bytes[0] == 0xff && (bytes[1] & 0xf6) == 0xf0 { return true; }
     let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     ["video/mp2t", "video/mp4", "audio/aac", "audio/mp4", "application/mp4", "application/octet-stream"].contains(&mime.as_str())
