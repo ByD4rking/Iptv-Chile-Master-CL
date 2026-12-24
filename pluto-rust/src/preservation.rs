@@ -210,7 +210,7 @@ pub fn apply_reference_metadata(
         if id.is_empty() || name.is_empty() { continue; }
         let group = attribute(line, "group-title");
         let logo = attribute(line, "tvg-logo");
-        by_id.insert(id, (group, logo.clone()));
+        by_id.insert(id, (group.clone(), logo.clone()));
         by_name.entry(normalize_name(&name)).or_default().push((group, logo));
     }
     entries.into_iter().map(|mut entry| {
