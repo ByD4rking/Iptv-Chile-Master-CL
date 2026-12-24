@@ -3,11 +3,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from channels import GROUPS, normalize_channel
-from client import PlutoClient
+from client import PlutoClient, TOKEN_REFRESH_MARGIN_SECONDS
 from health import audit as audit_hls, probe as probe_hls, publication_guard
 from regions import REGIONS, Region
 
@@ -33,6 +35,10 @@ ABSENCE_CONFIRMATION_RUNS = 3
 ABSENCE_MIN_COVERAGE_RATIO = 0.80
 # Preserved entries get a freshly signed Pluto HLS URL before publication.
 PRESERVE_RETRY_COUNT = 2
+
+# Successful HLS probes from this run, keyed by the exact signed URL.
+# A token rotation changes the URL and therefore cannot reuse a stale result.
+PREVERIFIED_HLS_RESULTS: dict[str, dict] = {}
 
 # Extra Pluto IDs discovered outside the regional API response. They are added
 # only after a fresh regional JWT and a full HLS master/variant/segment probe.
@@ -220,12 +226,23 @@ def apply_reference_metadata(
     matched = 0
     logos = 0
 
+    # Indexar una sola vez los nombres de referencia. Antes, cada canal sin ID
+    # coincidente recorría todos los metadatos (O(canales × referencias)), lo
+    # que podía bloquear catálogos grandes. Se mantiene la coincidencia única.
+    metadata_by_name: dict[str, list[dict]] = {}
+    for item in metadata.values():
+        reference_name = re.sub(
+            r"\s+", " ", str(item.get("reference_name") or "").strip().lower()
+        )
+        if reference_name:
+            metadata_by_name.setdefault(reference_name, []).append(item)
+
     for channel in channels:
         ref = metadata.get(channel.get("id", ""))
         if not ref:
             # Some regional Pluto IDs can change. Fall back to a unique normalized name match.
             name = re.sub(r"\s+", " ", str(channel.get("name") or "").strip().lower())
-            candidates = [m for m in metadata.values() if re.sub(r"\s+", " ", str(m.get("reference_name") or "").strip().lower()) == name]
+            candidates = metadata_by_name.get(name, ())
             if len(candidates) == 1:
                 ref = candidates[0]
         if not ref:
@@ -285,6 +302,7 @@ def add_verified_candidates(region: Region, client: PlutoClient, channels: list[
                 continue
             if stream in seen_streams:
                 continue
+            PREVERIFIED_HLS_RESULTS[stream] = dict(result)
             channels.append({
                 "id": channel_id,
                 "name": name,
@@ -324,7 +342,7 @@ def add_verified_candidates(region: Region, client: PlutoClient, channels: list[
     return channels
 
 
-def fetch_region(region: Region) -> list[dict]:
+def fetch_region(region: Region) -> tuple[list[dict], PlutoClient]:
     client = PlutoClient(region)
     # Un JWT nuevo por región y por ejecución de Actions; nunca se hereda
     # una sesión de otra corrida. get_channels() reutiliza este token dentro
@@ -357,7 +375,7 @@ def fetch_region(region: Region) -> list[dict]:
         f"[{region.code.upper()}] Canales válidos incorporables: "
         f"{len(normalized)}; rechazados: {rejected}"
     )
-    return normalized
+    return normalized, client
 
 
 def valid_stream(stream: str) -> bool:
@@ -460,54 +478,92 @@ def normalize_channel_name(value: str) -> str:
     value = re.sub(r"\s+", " ", value)
     return value
 
-def refresh_preserved_streams(region: Region, channels: list[dict]) -> list[dict]:
-    """Refresh HLS URLs for channels carried over from a previous playlist.
+def refresh_channel_streams(
+    region: Region,
+    channels: list[dict],
+    client: PlutoClient | None = None,
+) -> list[dict]:
+    """Re-sign every channel URL with this run's fresh regional JWT.
 
-    Preservation protects catalog continuity; it must never preserve an expired
-    JWT. PlutoClient owns session renewal, so every preserved channel receives
-    a newly signed master URL when its Pluto ID is still usable.
+    Reuse the same regional client used to fetch the catalog: this avoids a
+    second boot request while ensuring both new and preserved entries carry
+    the latest token. URL construction is local; it does not issue one API
+    request per channel.
     """
-    preserved = [channel for channel in channels if channel.get("preserved_previous")]
-    if not preserved:
-        return channels
+    if client is None:
+        client = PlutoClient(region)
+        client.ensure_session(force=True)
+    else:
+        client.ensure_session()
 
-    # Las URLs preservadas también reciben una sesión nueva de esta corrida.
-    client = PlutoClient(region)
-    client.ensure_session(force=True)
     refreshed = 0
-    failed = 0
+    failed = []
     for channel in channels:
-        if not channel.get("preserved_previous"):
-            continue
         channel_id = str(channel.get("id") or "").strip()
         if not channel_id:
-            failed += 1
+            failed.append(str(channel.get("name") or "canal sin ID"))
             continue
-        last_error = None
-        for _ in range(PRESERVE_RETRY_COUNT + 1):
-            try:
-                channel["stream"] = client.build_stream_url(channel_id)
-                refreshed += 1
-                break
-            except Exception as exc:
-                last_error = exc
-                try:
-                    client.boot()
-                except Exception as boot_exc:
-                    last_error = boot_exc
-        else:
-            failed += 1
-            print(f"[{region.code.upper()}] No se pudo renovar JWT de {channel_id}: {last_error}")
-    if refreshed or failed:
-        print(f"[{region.code.upper()}] JWT renovados en canales preservados: {refreshed}; fallos de renovación: {failed}")
+        try:
+            channel["stream"] = client.build_stream_url(channel_id)
+            refreshed += 1
+        except Exception as exc:
+            failed.append(f"{channel_id}: {type(exc).__name__}")
     if failed:
-        # No publicar URLs antiguas: pueden llevar un JWT vencido. La excepción
-        # hace que main conserve íntegra la playlist anterior de esta región.
         raise RuntimeError(
-            f"{region.code.upper()}: {failed} canales preservados no pudieron renovar su URL HLS; "
-            "se cancela la actualización para conservar la lista válida anterior."
+            f"{region.code.upper()}: no se pudieron renovar {len(failed)} URL HLS: "
+            + "; ".join(failed[:10])
         )
+    print(
+        f"[{region.code.upper()}] URL HLS renovadas con JWT de esta ejecución: "
+        f"{refreshed}/{len(channels)} canales."
+    )
     return channels
+
+
+def refresh_preserved_streams(
+    region: Region,
+    channels: list[dict],
+    client: PlutoClient | None = None,
+) -> list[dict]:
+    """Compatibility guard: refresh both current and preserved channel URLs."""
+    return refresh_channel_streams(region, channels, client=client)
+
+
+def validate_fresh_pluto_tokens(channels: list[dict], region: Region) -> dict:
+    """Require a fresh, decodable Pluto JWT in every channel URL before writing."""
+    now = int(time.time())
+    checked = 0
+    expiries = []
+    for channel in channels:
+        channel_id = str(channel.get("id") or "").strip()
+        stream = str(channel.get("stream") or "").strip()
+        if not valid_stream(stream):
+            raise RuntimeError(
+                f"{region.code.upper()}: URL HLS inválida para {channel_id or 'canal sin ID'}."
+            )
+        tokens = parse_qs(urlsplit(stream).query).get("jwt", [])
+        if len(tokens) != 1 or not tokens[0]:
+            raise RuntimeError(
+                f"{region.code.upper()}: falta JWT único en URL de {channel_id or 'canal sin ID'}."
+            )
+        expiry = PlutoClient._token_expiry(tokens[0])
+        if expiry <= now + TOKEN_REFRESH_MARGIN_SECONDS:
+            raise RuntimeError(
+                f"{region.code.upper()}: JWT vencido, no verificable o próximo a vencer "
+                f"en canal {channel_id or 'sin ID'}."
+            )
+        expiries.append(expiry)
+        checked += 1
+
+    if checked != len(channels):
+        raise RuntimeError(
+            f"{region.code.upper()}: validación JWT incompleta ({checked}/{len(channels)})."
+        )
+    print(
+        f"[{region.code.upper()}] JWT verificados: {checked}/{len(channels)} URL; "
+        f"vigencia mínima restante={min(expiries) - now if expiries else 0}s."
+    )
+    return {"checked": checked, "minimum_expiry": min(expiries) if expiries else 0}
 
 
 def previous_channel_state(path: Path) -> list[dict]:
@@ -775,7 +831,12 @@ def build_playlist(channels: list[dict], region: Region) -> str:
     return content
 
 
-def write_if_safe(region: Region, channels: list[dict]) -> tuple[Path, int, bool, list[dict]]:
+def write_if_safe(
+    region: Region,
+    channels: list[dict],
+    *,
+    client: PlutoClient | None = None,
+) -> tuple[Path, int, bool, list[dict]]:
     PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
     REGIONAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -792,7 +853,8 @@ def write_if_safe(region: Region, channels: list[dict]) -> tuple[Path, int, bool
     if preserved:
         print(f"[{region.code.upper()}] Conservados del catálogo anterior: {preserved} canales")
 
-    channels = refresh_preserved_streams(region, channels)
+    channels = refresh_channel_streams(region, channels, client=client)
+    validate_fresh_pluto_tokens(channels, region)
     channels = preserve_previous_order(playlist_path, channels)
     content = build_playlist(channels, region)
     new_count = validate_playlist_content(content)
@@ -1096,35 +1158,71 @@ def build_all(fresh_regions: dict[str, list[dict]]) -> Path:
     return output
 
 def main() -> None:
+    # The cache is strictly run-scoped; never carry probe results between runs.
+    PREVERIFIED_HLS_RESULTS.clear()
     print("================================")
     print("PLUTO TV MULTIRREGIONAL")
     print("================================")
 
-    results = {}
+    # Consultar varios mercados en paralelo reduce el tiempo total de la
+    # generación sin saltarse regiones ni auditorías. El límite bajo evita
+    # abrir 30 sesiones simultáneas contra Pluto y reduce el riesgo de 429.
+    results = {code: (0, False) for code in REGION_ORDER}
     fresh_regions: dict[str, list[dict]] = {}
 
-    for code in REGION_ORDER:
+    def process_region(code: str) -> tuple[str, int, bool, list[dict] | None, str | None]:
         region = REGIONS[code]
         try:
-            channels = fetch_region(region)
-            path, count, updated, published_channels = write_if_safe(region, channels)
+            channels, client = fetch_region(region)
+            path, count, updated, published_channels = write_if_safe(
+                region, channels, client=client
+            )
             # LATAM consume exactamente el catálogo que quedó publicado tras
             # la preservación de canales anteriores. Así una rotación/omisión
             # temporal de Pluto no provoca pérdidas indirectas en LATAM.
-            if count > 0:
-                fresh_regions[code] = published_channels if published_channels else previous_entries(path)
-            results[code] = (count, updated)
+            preserved = (
+                published_channels if published_channels else previous_entries(path)
+            ) if count > 0 else None
+            return code, count, updated, preserved, None
         except Exception as exc:
-            existing = previous_count(PLAYLIST_DIR / f"pluto_{code}.m3u")
-            if existing:
-                print(
-                    f"[{code.upper()}] ERROR: {exc}. "
-                    f"Se conserva la lista existente ({existing} canales) y se continúa."
-                )
-                results[code] = (existing, False)
-            else:
-                print(f"[{code.upper()}] ERROR: {exc}. No existe una lista previa segura.")
-                results[code] = (0, False)
+            return code, 0, False, None, f"{type(exc).__name__}: {exc}"
+
+    with ThreadPoolExecutor(max_workers=3, thread_name_prefix="pluto-region") as pool:
+        futures = {
+            pool.submit(process_region, code): code
+            for code in REGION_ORDER
+        }
+        for future in as_completed(futures):
+            code = futures[future]
+            try:
+                result_code, count, updated, published, error = future.result()
+            except Exception as exc:
+                result_code, count, updated, published = code, 0, False, None
+                error = f"{type(exc).__name__}: {exc}"
+
+            if error:
+                existing = previous_count(PLAYLIST_DIR / f"pluto_{code}.m3u")
+                if existing:
+                    print(
+                        f"[{code.upper()}] ERROR: {error}. "
+                        f"Se conserva la lista existente ({existing} canales) y se continúa."
+                    )
+                    results[code] = (existing, False)
+                else:
+                    print(
+                        f"[{code.upper()}] ERROR: {error}. "
+                        "No existe una lista previa segura."
+                    )
+                    results[code] = (0, False)
+                continue
+
+            results[result_code] = (count, updated)
+            if count > 0 and published is not None:
+                fresh_regions[result_code] = published
+            print(
+                f"[{result_code.upper()}] Región terminada: "
+                f"{count} canales; {'actualizada' if updated else 'sin cambios'}."
+            )
 
     # No declarar éxito ni construir/publicar LATAM si alguna región conservó
     # una M3U anterior: eso significaría que no se confirmó la renovación de
@@ -1156,12 +1254,27 @@ def main() -> None:
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
         print(f"[PLUTO] Iniciando auditoría HLS: {len(all_channels)} canales, 6 workers.", flush=True)
-        health = audit_hls(all_channels, workers=6)
+        health = audit_hls(
+            all_channels,
+            workers=6,
+            preverified=PREVERIFIED_HLS_RESULTS,
+        )
         print("[PLUTO] Auditoría HLS terminada; evaluando barrera de publicación.", flush=True)
+        if (
+            not health.get("verification_complete")
+            or health.get("checked") != len(all_channels)
+            or health.get("probed_urls") != health.get("unique_streams")
+        ):
+            raise RuntimeError(
+                "PUBLICACIÓN BLOQUEADA: la auditoría no confirmó cada identidad y cada URL HLS única."
+            )
         guard = publication_guard(health)
         print(
             f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / "
-            f"{health['checked']} comprobados; recuperados={health['recoveries']}; "
+            f"{health['checked']} canales comprobados; "
+            f"{health['probed_urls']} URLs HLS únicas verificadas "
+            f"({health.get('reused_preverified_urls', 0)} reutilizadas sin repetir consulta); "
+            f"recuperados={health['recoveries']}; "
             f"regresiones={health['regressions']}; fallos nuevos={health['new_failures']}"
         )
         if not guard["ok"]:

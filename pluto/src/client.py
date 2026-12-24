@@ -44,8 +44,9 @@ USER_AGENT = (
     "Chrome/133.0.0.0 Safari/537.36"
 )
 
-REQUEST_TIMEOUT = (10, 45)
-MAX_RETRIES = 3
+REQUEST_TIMEOUT = (8, 25)
+MAX_RETRIES = 2
+MAX_RETRY_AFTER_SECONDS = 8
 # Renovar antes de la expiración para que la generación/publicación no use JWT al límite.
 TOKEN_REFRESH_MARGIN_SECONDS = 5 * 60
 
@@ -66,12 +67,22 @@ class PlutoClient:
         from requests.adapters import HTTPAdapter
         from urllib3.util.retry import Retry
 
-        retry = Retry(
+        class BoundedRetry(Retry):
+            """Respect Retry-After without allowing upstream delays to stall a run."""
+
+            def get_retry_after(self, response):
+                retry_after = super().get_retry_after(response)
+                if retry_after is None:
+                    return None
+                return min(retry_after, MAX_RETRY_AFTER_SECONDS)
+
+        retry = BoundedRetry(
             total=MAX_RETRIES,
             connect=MAX_RETRIES,
             read=MAX_RETRIES,
             status=MAX_RETRIES,
-            backoff_factor=1.0,
+            backoff_factor=0.5,
+            backoff_max=4,
             status_forcelist=(429, 500, 502, 503, 504),
             allowed_methods=frozenset({"GET"}),
             respect_retry_after_header=True,

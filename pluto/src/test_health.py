@@ -111,5 +111,163 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
             self.assertEqual(summary["regressions"], 0)
 
 
+class HLSManifestParsingTests(unittest.TestCase):
+    def test_init_map_and_preload_hint_are_not_media_segments(self):
+        body = """#EXTM3U
+#EXT-X-TARGETDURATION:6
+#EXT-X-MAP:URI="init.mp4"
+#EXT-X-PRELOAD-HINT:TYPE=PART,URI="future-part.m4s"
+"""
+        self.assertEqual(
+            health._playlist_uri_candidates(body, "https://cdn.test/live/index.m3u8"),
+            [],
+        )
+
+    def test_low_latency_parts_are_valid_media_candidates(self):
+        body = """#EXTM3U
+#EXT-X-PART:DURATION=0.5,URI="part-1.m4s"
+#EXT-X-PART:DURATION=0.5,URI="part-2.m4s"
+"""
+        self.assertEqual(
+            health._playlist_uri_candidates(body, "https://cdn.test/live/index.m3u8"),
+            [
+                "https://cdn.test/live/part-1.m4s",
+                "https://cdn.test/live/part-2.m4s",
+            ],
+        )
+
+    def test_mislabelled_hls_manifest_is_detected_from_payload(self):
+        self.assertTrue(
+            health._is_hls_playlist("video/mp2t", b"\xef\xbb\xbf\r\n#EXTM3U\n")
+        )
+
+    def test_hls_mime_is_case_insensitive(self):
+        self.assertTrue(
+            health._is_hls_playlist("application/x-mpegURL; charset=utf-8", b"")
+        )
+
+    def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist("video/mp2t", b"\x47\x40\x00\x10")
+        )
+
+
+
+
+class HLSAuditCoverageTests(unittest.TestCase):
+    def test_every_distinct_signed_url_is_probed_and_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            channels = [
+                {
+                    "health_key": "cl:channel-1",
+                    "id": "channel-1",
+                    "name": "Canal uno",
+                    "category": "Entretenimiento",
+                    "stream": "https://cdn.test/channel-1/master.m3u8?jwt=token-a",
+                },
+                {
+                    "health_key": "cl:channel-2",
+                    "id": "channel-2",
+                    "name": "Canal dos",
+                    "category": "Entretenimiento",
+                    "stream": "https://cdn.test/channel-2/master.m3u8?jwt=token-b",
+                },
+            ]
+            healthy = {"ok": True, "message": "HLS OK", "attempts": 1}
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", return_value=healthy) as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=2)
+
+            self.assertEqual(mocked_probe.call_count, 2)
+            self.assertEqual(summary["checked"], 2)
+            self.assertEqual(summary["unique_streams"], 2)
+            self.assertEqual(summary["probed_urls"], 2)
+            self.assertTrue(summary["verification_complete"])
+
+    def test_same_run_preverified_url_is_reused_without_a_second_network_probe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            stream = "https://cdn.test/channel/master.m3u8?jwt=fresh-token"
+            channels = [{
+                "health_key": "cl:channel-1",
+                "id": "channel-1",
+                "name": "Canal candidato",
+                "category": "Competencia",
+                "stream": stream,
+            }]
+            preverified = {
+                stream: {"ok": True, "message": "HLS OK", "attempts": 1}
+            }
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe") as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=1, preverified=preverified)
+
+            mocked_probe.assert_not_called()
+            self.assertEqual(summary["checked"], 1)
+            self.assertEqual(summary["probed_urls"], 1)
+            self.assertEqual(summary["reused_preverified_urls"], 1)
+            self.assertTrue(summary["verification_complete"])
+
+
+    def test_audit_fails_closed_when_a_channel_has_no_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe") as mocked_probe,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "no tiene URL"):
+                    health.audit(
+                        [{
+                            "health_key": "cl:channel-1",
+                            "id": "channel-1",
+                            "name": "Canal sin URL",
+                            "stream": "",
+                        }],
+                        workers=1,
+                    )
+            mocked_probe.assert_not_called()
+
+    def test_audit_fails_closed_on_duplicate_channel_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            channels = [
+                {"health_key": "cl:duplicate", "stream": "https://cdn.test/a.m3u8"},
+                {"health_key": "cl:duplicate", "stream": "https://cdn.test/b.m3u8"},
+            ]
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe") as mocked_probe,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "identidad duplicada"):
+                    health.audit(channels, workers=1)
+            mocked_probe.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

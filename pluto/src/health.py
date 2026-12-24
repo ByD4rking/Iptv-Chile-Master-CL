@@ -46,10 +46,14 @@ def _playlist_uri_candidates(body: str, base_url: str) -> list[str]:
         line = line.strip()
         if not line:
             continue
-        if line.startswith(("#EXT-X-PART:", "#EXT-X-PRELOAD-HINT:", "#EXT-X-MAP:")):
+        # PART is playable media. MAP is only an initialization object and
+        # PRELOAD-HINT is speculative; neither counts as a media segment.
+        if line.startswith("#EXT-X-PART:"):
             uri = _uri_attribute(line)
             if uri:
                 candidates.append(urljoin(base_url, uri))
+            continue
+        if line.startswith(("#EXT-X-PRELOAD-HINT:", "#EXT-X-MAP:")):
             continue
         if not line.startswith("#"):
             candidates.append(urljoin(base_url, line))
@@ -148,6 +152,33 @@ def _collect_media_candidates(
     if collected:
         return list(dict.fromkeys(collected)), ""
     return [], (errors[0] if errors else "playlist sin segmentos disponibles")
+
+
+def _is_hls_playlist(content_type: str, sample: bytes) -> bool:
+    """Recognize HLS manifests by MIME type or payload, not MIME type alone."""
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
+    if "mpegurl" in media_type:
+        return True
+    prefix = bytes(sample or b"").lstrip(b"\xef\xbb\xbf\r\n\t ")
+    return prefix.startswith(b"#EXTM3U")
+
+
+def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -> bytes:
+    """Read a manifest only after its first bytes identify it as HLS."""
+    chunks = [bytes(first_chunk or b"")]
+    size = len(chunks[0])
+    for chunk in response.iter_content(65536):
+        if not chunk:
+            continue
+        remaining = limit - size
+        if remaining <= 0:
+            break
+        piece = bytes(chunk[:remaining])
+        chunks.append(piece)
+        size += len(piece)
+        if size >= limit:
+            break
+    return b"".join(chunks)
 
 
 def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
@@ -296,15 +327,25 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
             if not segment.lower().startswith(("http://", "https://")):
                 last_error = "segmento con esquema no permitido"
                 continue
+            # Count the requested media URI even when its HTTP request fails;
+            # otherwise a 404/timeout silently lowers the required continuity
+            # sample count and can make a partially broken stream pass.
+            media_candidates += 1
             try:
                 sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
                 sr.raise_for_status()
                 content_type = sr.headers.get("Content-Type", "")
-                media_type = content_type.split(";", 1)[0].strip().lower()
-                if "mpegurl" in media_type or media_type in {
-                    "application/vnd.apple.mpegurl", "application/x-mpegurl",
-                }:
-                    nested_body = sr.text[:2_000_000]
+                sample = next(sr.iter_content(8192), b"")
+                if _is_hls_playlist(content_type, sample):
+                    media_candidates -= 1
+                    # Some CDNs mislabel a nested M3U8 as video/octet-stream.
+                    # Sniff its payload and recurse instead of rejecting it as
+                    # an invalid media segment.
+                    nested_bytes = _read_bounded_stream(sr, sample)
+                    nested_body = nested_bytes.decode(
+                        getattr(sr, "encoding", None) or "utf-8",
+                        errors="replace",
+                    )
                     nested_url = sr.url or segment
                     sr.close()
                     nested, nested_error = _collect_media_candidates(
@@ -316,8 +357,6 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                         last_error = nested_error
                     continue
 
-                media_candidates += 1
-                sample = next(sr.iter_content(8192), b"")
                 sr.close()
                 if not sample:
                     last_error = "segmento vacío"
@@ -440,7 +479,12 @@ def publication_guard(summary: dict) -> dict:
 
 
 
-def audit(channels: list[dict], workers: int = 12) -> dict:
+def audit(
+    channels: list[dict],
+    workers: int = 12,
+    *,
+    preverified: dict[str, dict] | None = None,
+) -> dict:
     """Audit each distinct stream URL once, then fan its result out to channels.
 
     Pluto often exposes the same stream URL in several regional catalogs.
@@ -461,13 +505,28 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     recoveries = 0
     new_failures = 0
 
-    # Keep all channel identities for each URL; only the network probe is shared.
+    # Every channel identity must be represented in the audit. Exact duplicate
+    # URLs share one network probe because they are the same signed resource;
+    # distinct URLs (including distinct JWT query strings) are probed separately.
     by_stream: dict[str, list[tuple[str, str, str]]] = {}
-    for ch in channels:
+    seen_health_keys: set[str] = set()
+    for index, ch in enumerate(channels, 1):
         stream_url = str(ch.get("stream") or "").strip()
         if not stream_url:
-            continue
-        key = str(ch.get("health_key") or ch.get("id") or ch.get("name") or "")
+            raise RuntimeError(
+                f"HLS audit incompleto: canal {index} ({ch.get('name') or ch.get('id') or 'sin identidad'}) "
+                "no tiene URL; no se puede declarar la comprobación completa."
+            )
+        key = str(ch.get("health_key") or ch.get("id") or ch.get("name") or "").strip()
+        if not key:
+            raise RuntimeError(
+                f"HLS audit incompleto: canal {index} no tiene health_key, ID ni nombre."
+            )
+        if key in seen_health_keys:
+            raise RuntimeError(
+                f"HLS audit incompleto: identidad duplicada {key}; se rechaza para no sobrescribir resultados."
+            )
+        seen_health_keys.add(key)
         by_stream.setdefault(stream_url, []).append((
             key, str(ch.get("name") or ""), str(ch.get("category") or "")
         ))
@@ -478,57 +537,84 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
         f"{max(1, workers)} workers.",
         flush=True,
     )
-    stream_results = {}
+    # Reuse successful probes performed earlier in this same generator run
+    # (for example, manually discovered candidates). The exact signed URL is
+    # the cache key, so a token rotation automatically invalidates the entry.
+    preverified = preverified or {}
+    stream_results = {
+        url: dict(preverified[url])
+        for url in by_stream
+        if url in preverified and preverified[url].get("ok") is True
+    }
+    pending_urls = [url for url in by_stream if url not in stream_results]
+    def probe_with_confirmations(url: str) -> dict:
+        # Keep the full verification policy, but run each URL's confirmation
+        # inside its worker. The coordinator must never perform network I/O:
+        # doing so left worker slots idle while a failed URL was retried twice.
+        try:
+            result = probe(url)
+        except Exception as exc:
+            result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
+
+        if result.get("ok"):
+            return result
+
+        try:
+            confirmation = probe(url)
+        except Exception as exc:
+            confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
+        if confirmation.get("ok") is True:
+            return {
+                **confirmation,
+                "message": "HLS recuperado en comprobación confirmatoria",
+            }
+
+        # Preserve the independent third pass; no retries or audit checks are
+        # removed. This work remains bounded by the same per-request timeouts.
+        try:
+            final_confirmation = probe(url)
+        except Exception as exc:
+            final_confirmation = {
+                "ok": False,
+                "message": f"Error en confirmación final: {exc}",
+                "attempts": 0,
+            }
+        if final_confirmation.get("ok") is True:
+            return {
+                **final_confirmation,
+                "message": "HLS recuperado en tercera comprobación independiente",
+            }
+        return {
+            **final_confirmation,
+            "message": (
+                "Fallaron la prueba inicial y dos confirmaciones: "
+                f"{final_confirmation.get('message', 'error HLS')}"
+            ),
+        }
+
+    # Each worker owns the complete probe + confirmation sequence for one URL.
+    # This keeps all workers productive even when many URLs fail transiently.
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(probe, url): url for url in by_stream}
-        completed = 0
+        futures = {pool.submit(probe_with_confirmations, url): url for url in pending_urls}
+        completed = len(stream_results)
         for future in as_completed(futures):
             url = futures[future]
             completed += 1
             if completed == 1 or completed % 50 == 0 or completed == total:
                 print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
             try:
-                result = future.result()
+                stream_results[url] = future.result()
             except Exception as exc:
-                result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
+                stream_results[url] = {
+                    "ok": False,
+                    "message": f"Error de auditoría: {type(exc).__name__}",
+                    "attempts": 0,
+                }
 
-            # Confirm a failed URL only once, regardless of how many regional
-            # channel entries reference it. This preserves the two-pass guard.
-            if not result.get("ok"):
-                try:
-                    confirmation = probe(url)
-                except Exception as exc:
-                    confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
-                if confirmation.get("ok") is True:
-                    result = {
-                        **confirmation,
-                        "message": "HLS recuperado en comprobación confirmatoria",
-                    }
-                else:
-                    # A third independent pass filters intermittent CDN/API
-                    # failures without weakening the publication guard.
-                    try:
-                        final_confirmation = probe(url)
-                    except Exception as exc:
-                        final_confirmation = {
-                            "ok": False,
-                            "message": f"Error en confirmación final: {exc}",
-                            "attempts": 0,
-                        }
-                    if final_confirmation.get("ok") is True:
-                        result = {
-                            **final_confirmation,
-                            "message": "HLS recuperado en tercera comprobación independiente",
-                        }
-                    else:
-                        result = {
-                            **final_confirmation,
-                            "message": (
-                                "Fallaron la prueba inicial y dos confirmaciones: "
-                                f"{final_confirmation.get('message', 'error HLS')}"
-                            ),
-                        }
-            stream_results[url] = result
+    if len(stream_results) != total:
+        raise RuntimeError(
+            f"HLS audit incompleto: {len(stream_results)}/{total} URLs únicas recibieron resultado."
+        )
 
     # Apply the shared network result independently to each channel's history.
     for stream_url, identities in by_stream.items():
@@ -566,9 +652,18 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     tmp.replace(HISTORY)
     ok = sum(1 for item in results.values() if item.get("ok"))
     failed = len(results) - ok
+    if len(results) != len(channels):
+        raise RuntimeError(
+            f"HLS audit incompleto: {len(results)}/{len(channels)} identidades quedaron registradas."
+        )
+
     return {
         "checked": len(results),
+        "channel_entries": len(channels),
         "unique_streams": total,
+        "probed_urls": len(stream_results),
+        "reused_preverified_urls": len([url for url in stream_results if url in preverified]),
+        "verification_complete": len(results) == len(channels) and len(stream_results) == total,
         "ok": ok,
         "failed": failed,
         "regressions": regressions,

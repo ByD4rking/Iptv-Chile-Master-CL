@@ -210,59 +210,62 @@ jobs:
                   )
           PY
 
-      - name: Sondeo HLS real de muestras por región (sin guardar resultados)
-        timeout-minutes: 10
+      - name: Verificar cobertura completa de la auditoría HLS por región
         env:
           PLUTO_OUTPUT_DIR: ${{ runner.temp }}/pluto-live-output
           PYTHONPATH: pluto/src
         run: |
           python - <<'PY'
-          from concurrent.futures import ThreadPoolExecutor, as_completed
-          import os, sys
+          import json, os, re
           from pathlib import Path
-          sys.path.insert(0, "pluto/src")
           from regions import REGIONS
-          from health import probe
 
-          root = Path(os.environ["PLUTO_OUTPUT_DIR"]) / "playlists"
-          samples = {}
-          for region in ("all", *REGIONS.keys(), "latam"):
-              path = root / f"pluto_{region}.m3u"
-              streams = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()
-                         if line.strip().startswith(("http://", "https://"))]
-              samples[region] = streams[:2]
-
-          outcomes = {}
-          with ThreadPoolExecutor(max_workers=14) as pool:
-              futures = {
-                  pool.submit(probe, stream): (region, index, stream)
-                  for region, streams in samples.items()
-                  for index, stream in enumerate(streams, 1)
-              }
-              for future in as_completed(futures):
-                  region, index, stream = futures[future]
-                  try:
-                      result = future.result()
-                  except Exception as exc:
-                      result = {"ok": False, "message": type(exc).__name__, "attempts": 0}
-                  outcomes.setdefault(region, []).append(result)
-                  print(
-                      f"HLS {region.upper()} muestra {index}: "
-                      f"{'OK' if result.get('ok') else 'FALLO'}; "
-                      f"intentos={result.get('attempts')}; "
-                      f"detalle={result.get('message')}"
-                  )
+          output = Path(os.environ["PLUTO_OUTPUT_DIR"])
+          playlists = output / "playlists"
+          history_path = output / "health" / "streams.json"
+          if not history_path.is_file():
+              raise SystemExit("HLS AUDIT FAIL: no existe el informe completo de auditoría.")
+          history = json.loads(history_path.read_text(encoding="utf-8"))
+          if not isinstance(history, dict) or not history:
+              raise SystemExit("HLS AUDIT FAIL: el informe de auditoría está vacío.")
 
           failed_regions = []
-          for region in (*REGIONS.keys(), "latam"):
-              results = outcomes.get(region, [])
+          total_channels = 0
+          total_checked = 0
+          for region in REGIONS:
+              path = playlists / f"pluto_{region}.m3u"
+              text = path.read_text(encoding="utf-8-sig")
+              ids = re.findall(r'tvg-id="([^"]+)"', text)
+              missing = [channel_id for channel_id in ids
+                         if f"{region}:{channel_id}" not in history]
+              if missing:
+                  raise SystemExit(
+                      f"HLS AUDIT FAIL: {region.upper()} tiene {len(missing)} canales sin resultado individual."
+                  )
+              results = [history[f"{region}:{channel_id}"] for channel_id in ids]
               successes = sum(bool(item.get("ok")) for item in results)
-              print(f"HLS RESUMEN {region.upper()}: {successes}/{len(results)} muestras reproducibles por HTTP")
-              if successes == 0:
+              failures = len(results) - successes
+              total_channels += len(ids)
+              total_checked += len(results)
+              print(
+                  f"HLS AUDIT {region.upper()}: {len(results)}/{len(ids)} canales comprobados; "
+                  f"{successes} OK; {failures} fallidos."
+              )
+              if not successes:
                   failed_regions.append(region.upper())
+
+          if total_checked != total_channels:
+              raise SystemExit(
+                  f"HLS AUDIT FAIL: cobertura {total_checked}/{total_channels} incompleta."
+              )
           if failed_regions:
-              raise SystemExit("Sin ninguna muestra HLS funcional en: " + ", ".join(failed_regions))
-          print("HLS SAMPLE OK: al menos un master/variant/segmento funcional por cada región.")
+              raise SystemExit(
+                  "Sin ningún canal HLS reproducible en: " + ", ".join(failed_regions)
+              )
+          print(
+              f"HLS AUDIT COMPLETE: {total_checked}/{total_channels} entradas regionales "
+              "tienen resultado individual. No se repitieron sondeos de muestra."
+          )
           PY
 
       - name: Autoprueba estructural Pluto
