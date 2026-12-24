@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from channels import GROUPS, normalize_channel
-from client import PlutoClient
+from client import PlutoClient, TOKEN_REFRESH_MARGIN_SECONDS
 from health import audit as audit_hls, probe as probe_hls, publication_guard
 from regions import REGIONS, Region
 
@@ -324,7 +325,7 @@ def add_verified_candidates(region: Region, client: PlutoClient, channels: list[
     return channels
 
 
-def fetch_region(region: Region) -> list[dict]:
+def fetch_region(region: Region) -> tuple[list[dict], PlutoClient]:
     client = PlutoClient(region)
     # Un JWT nuevo por región y por ejecución de Actions; nunca se hereda
     # una sesión de otra corrida. get_channels() reutiliza este token dentro
@@ -357,7 +358,7 @@ def fetch_region(region: Region) -> list[dict]:
         f"[{region.code.upper()}] Canales válidos incorporables: "
         f"{len(normalized)}; rechazados: {rejected}"
     )
-    return normalized
+    return normalized, client
 
 
 def valid_stream(stream: str) -> bool:
@@ -460,54 +461,83 @@ def normalize_channel_name(value: str) -> str:
     value = re.sub(r"\s+", " ", value)
     return value
 
-def refresh_preserved_streams(region: Region, channels: list[dict]) -> list[dict]:
-    """Refresh HLS URLs for channels carried over from a previous playlist.
+def refresh_channel_streams(
+    region: Region,
+    channels: list[dict],
+    client: PlutoClient | None = None,
+) -> list[dict]:
+    """Re-sign every channel URL with this run's fresh regional JWT.
 
-    Preservation protects catalog continuity; it must never preserve an expired
-    JWT. PlutoClient owns session renewal, so every preserved channel receives
-    a newly signed master URL when its Pluto ID is still usable.
+    Reuse the same regional client used to fetch the catalog: this avoids a
+    second boot request while ensuring both new and preserved entries carry
+    the latest token. URL construction is local; it does not issue one API
+    request per channel.
     """
-    preserved = [channel for channel in channels if channel.get("preserved_previous")]
-    if not preserved:
-        return channels
+    if client is None:
+        client = PlutoClient(region)
+        client.ensure_session(force=True)
+    else:
+        client.ensure_session()
 
-    # Las URLs preservadas también reciben una sesión nueva de esta corrida.
-    client = PlutoClient(region)
-    client.ensure_session(force=True)
     refreshed = 0
-    failed = 0
+    failed = []
     for channel in channels:
-        if not channel.get("preserved_previous"):
-            continue
         channel_id = str(channel.get("id") or "").strip()
         if not channel_id:
-            failed += 1
+            failed.append(str(channel.get("name") or "canal sin ID"))
             continue
-        last_error = None
-        for _ in range(PRESERVE_RETRY_COUNT + 1):
-            try:
-                channel["stream"] = client.build_stream_url(channel_id)
-                refreshed += 1
-                break
-            except Exception as exc:
-                last_error = exc
-                try:
-                    client.boot()
-                except Exception as boot_exc:
-                    last_error = boot_exc
-        else:
-            failed += 1
-            print(f"[{region.code.upper()}] No se pudo renovar JWT de {channel_id}: {last_error}")
-    if refreshed or failed:
-        print(f"[{region.code.upper()}] JWT renovados en canales preservados: {refreshed}; fallos de renovación: {failed}")
+        try:
+            channel["stream"] = client.build_stream_url(channel_id)
+            refreshed += 1
+        except Exception as exc:
+            failed.append(f"{channel_id}: {type(exc).__name__}")
     if failed:
-        # No publicar URLs antiguas: pueden llevar un JWT vencido. La excepción
-        # hace que main conserve íntegra la playlist anterior de esta región.
         raise RuntimeError(
-            f"{region.code.upper()}: {failed} canales preservados no pudieron renovar su URL HLS; "
-            "se cancela la actualización para conservar la lista válida anterior."
+            f"{region.code.upper()}: no se pudieron renovar {len(failed)} URL HLS: "
+            + "; ".join(failed[:10])
         )
+    print(
+        f"[{region.code.upper()}] URL HLS renovadas con JWT de esta ejecución: "
+        f"{refreshed}/{len(channels)} canales."
+    )
     return channels
+
+
+def validate_fresh_pluto_tokens(channels: list[dict], region: Region) -> dict:
+    """Require a fresh, decodable Pluto JWT in every channel URL before writing."""
+    now = int(time.time())
+    checked = 0
+    expiries = []
+    for channel in channels:
+        channel_id = str(channel.get("id") or "").strip()
+        stream = str(channel.get("stream") or "").strip()
+        if not valid_stream(stream):
+            raise RuntimeError(
+                f"{region.code.upper()}: URL HLS inválida para {channel_id or 'canal sin ID'}."
+            )
+        tokens = parse_qs(urlsplit(stream).query).get("jwt", [])
+        if len(tokens) != 1 or not tokens[0]:
+            raise RuntimeError(
+                f"{region.code.upper()}: falta JWT único en URL de {channel_id or 'canal sin ID'}."
+            )
+        expiry = PlutoClient._token_expiry(tokens[0])
+        if expiry <= now + TOKEN_REFRESH_MARGIN_SECONDS:
+            raise RuntimeError(
+                f"{region.code.upper()}: JWT vencido, no verificable o próximo a vencer "
+                f"en canal {channel_id or 'sin ID'}."
+            )
+        expiries.append(expiry)
+        checked += 1
+
+    if checked != len(channels):
+        raise RuntimeError(
+            f"{region.code.upper()}: validación JWT incompleta ({checked}/{len(channels)})."
+        )
+    print(
+        f"[{region.code.upper()}] JWT verificados: {checked}/{len(channels)} URL; "
+        f"vigencia mínima restante={min(expiries) - now if expiries else 0}s."
+    )
+    return {"checked": checked, "minimum_expiry": min(expiries) if expiries else 0}
 
 
 def previous_channel_state(path: Path) -> list[dict]:
@@ -775,7 +805,12 @@ def build_playlist(channels: list[dict], region: Region) -> str:
     return content
 
 
-def write_if_safe(region: Region, channels: list[dict]) -> tuple[Path, int, bool, list[dict]]:
+def write_if_safe(
+    region: Region,
+    channels: list[dict],
+    *,
+    client: PlutoClient | None = None,
+) -> tuple[Path, int, bool, list[dict]]:
     PLAYLIST_DIR.mkdir(parents=True, exist_ok=True)
     REGIONAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -792,7 +827,8 @@ def write_if_safe(region: Region, channels: list[dict]) -> tuple[Path, int, bool
     if preserved:
         print(f"[{region.code.upper()}] Conservados del catálogo anterior: {preserved} canales")
 
-    channels = refresh_preserved_streams(region, channels)
+    channels = refresh_channel_streams(region, channels, client=client)
+    validate_fresh_pluto_tokens(channels, region)
     channels = preserve_previous_order(playlist_path, channels)
     content = build_playlist(channels, region)
     new_count = validate_playlist_content(content)
@@ -1106,8 +1142,10 @@ def main() -> None:
     for code in REGION_ORDER:
         region = REGIONS[code]
         try:
-            channels = fetch_region(region)
-            path, count, updated, published_channels = write_if_safe(region, channels)
+            channels, client = fetch_region(region)
+            path, count, updated, published_channels = write_if_safe(
+                region, channels, client=client
+            )
             # LATAM consume exactamente el catálogo que quedó publicado tras
             # la preservación de canales anteriores. Así una rotación/omisión
             # temporal de Pluto no provoca pérdidas indirectas en LATAM.
