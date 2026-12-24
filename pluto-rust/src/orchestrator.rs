@@ -22,7 +22,9 @@ use crate::{
         preserve_previous_order,
     },
     regions::{Region, all_regions},
-    validation::{enforce_previous_catalog_floor, validate_fresh_jwt_urls, validate_playlist_content},
+    validation::{
+        enforce_previous_catalog_floor, validate_fresh_jwt_urls, validate_playlist_content,
+    },
 };
 
 #[derive(Debug, Clone)]
@@ -188,7 +190,6 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         }
     };
     entries = apply_reference_metadata(&previous_m3u, entries);
-    entries = preserve_previous_order(&previous_m3u, entries, true);
 
     let state_path = output_dir
         .join("regional")
@@ -199,18 +200,24 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
             client.build_stream_url(channel_id)
         })
         .with_context(|| format!("{}: preservar canales temporalmente omitidos", code))?;
-    entries = preserved_entries;
+    entries = preserve_previous_order(&previous_m3u, preserved_entries, true);
 
     let previous_count = previous_m3u
         .lines()
         .filter(|line| line.starts_with("#EXTINF:"))
         .count();
-    enforce_previous_catalog_floor(previous_count, entries.len())
-        .with_context(|| format!("{}: protección frente a catálogo catastróficamente parcial", code))?;
+    enforce_previous_catalog_floor(previous_count, entries.len()).with_context(|| {
+        format!(
+            "{}: protección frente a catálogo catastróficamente parcial",
+            code
+        )
+    })?;
 
     let mut channel_ids = HashSet::new();
     for entry in &entries {
-        if entry.channel.id.trim().is_empty() || !channel_ids.insert(entry.channel.id.clone()) {
+        if entry.channel.id.trim().is_empty()
+            || !channel_ids.insert(entry.channel.id.clone())
+        {
             bail!("{}: ID de canal vacío o duplicado: {}", code, entry.channel.id);
         }
     }
