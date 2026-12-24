@@ -251,7 +251,8 @@ fn collect_media<'a>(
 
 async fn audit_url_once(url: &str) -> Result<HlsAudit> {
     let client = Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
+        .connect_timeout(std::time::Duration::from_secs(8))
+        .timeout(std::time::Duration::from_secs(23))
         .user_agent("Mozilla/5.0 Pluto-HLS-Health/2.0")
         .build()?;
     let mut audit = HlsAudit {
