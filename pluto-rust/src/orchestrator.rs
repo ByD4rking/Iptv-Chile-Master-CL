@@ -302,7 +302,6 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
     })
 }
 
-
 async fn add_verified_candidates(
     client: &PlutoClient,
     entries: &mut Vec<PlaylistEntry>,
@@ -326,7 +325,11 @@ async fn add_verified_candidates(
         ],
         "mx" | "ar" => &[
             ("DAZN Combat", "64df7a9a44fe100009b6ac5a", "Deportes"),
-            ("Nickelodeon Clásico", "5ddd7c348520b40009c347e2", "Infantil"),
+            (
+                "Nickelodeon Clásico",
+                "5ddd7c348520b40009c347e2",
+                "Infantil",
+            ),
             ("Pluto TV Cine Acción", "670edb8149c4060008e3aec8", "Cine"),
             ("Pluto TV Cine Estelar", "670ed8dfc7626f000884c3a8", "Cine"),
         ],
@@ -602,11 +605,7 @@ mod tests {
         assert!(config.max_concurrent_regions <= 3);
     }
 
-    fn test_region_run(
-        code: &str,
-        country: &str,
-        rows: &[(&str, &str, &str)],
-    ) -> RegionRun {
+    fn test_region_run(code: &str, country: &str, rows: &[(&str, &str, &str)]) -> RegionRun {
         let entries = rows
             .iter()
             .map(|(id, name, stream)| PlaylistEntry {
@@ -620,7 +619,14 @@ mod tests {
                     logo: format!("https://images.pluto.tv/channels/{id}/colorLogoPNG.png"),
                     country: country.to_owned(),
                     region: code.to_uppercase(),
-                    language: (if code == "cl" { "es-CL" } else if code == "mx" { "es-MX" } else { "es-AR" }).to_owned(),
+                    language: (if code == "cl" {
+                        "es-CL"
+                    } else if code == "mx" {
+                        "es-MX"
+                    } else {
+                        "es-AR"
+                    })
+                    .to_owned(),
                 },
                 stream_url: (*stream).to_owned(),
                 group_title: "Series".to_owned(),
@@ -648,7 +654,11 @@ mod tests {
                 &[
                     ("mx-only", "Canal México", "https://cdn.test/mx.m3u8"),
                     ("shared", "Canal Compartido", "https://cdn.test/shared.m3u8"),
-                    ("6ae9d1faa0c7adad77acf7e4", "Nikita", "https://cdn.test/nikita.m3u8"),
+                    (
+                        "6ae9d1faa0c7adad77acf7e4",
+                        "Nikita",
+                        "https://cdn.test/nikita.m3u8",
+                    ),
                 ],
             ),
             test_region_run(
@@ -656,8 +666,16 @@ mod tests {
                 "CL",
                 &[
                     ("cl-only", "Canal Chile", "https://cdn.test/cl.m3u8"),
-                    ("shared", "Canal Compartido", "https://cdn.test/shared-cl.m3u8"),
-                    ("cl-url-duplicate", "URL duplicada", "https://cdn.test/mx.m3u8"),
+                    (
+                        "shared",
+                        "Canal Compartido",
+                        "https://cdn.test/shared-cl.m3u8",
+                    ),
+                    (
+                        "cl-url-duplicate",
+                        "URL duplicada",
+                        "https://cdn.test/mx.m3u8",
+                    ),
                 ],
             ),
             test_region_run(
@@ -672,8 +690,10 @@ mod tests {
 
         assert_eq!(latam.matches("#EXTINF:").count(), 4);
         assert!(!latam.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
-        assert!(latam.find("tvg-id=\"cl-only\"").unwrap()
-            < latam.find("tvg-id=\"mx-only\"").unwrap());
+        assert!(
+            latam.find("tvg-id=\"cl-only\"").unwrap()
+                < latam.find("tvg-id=\"mx-only\"").unwrap()
+        );
         assert_eq!(worldwide.matches("#EXTINF:").count(), 5);
         assert!(worldwide.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
         assert!(worldwide.contains("tvg-id=\"cl-only\" tvg-name=\"Canal Chile\""));
@@ -687,7 +707,11 @@ mod tests {
         let regions = vec![
             test_region_run("mx", "MX", &[("mx", "México", "https://cdn.test/mx.m3u8")]),
             test_region_run("cl", "CL", &[("cl", "Chile", "https://cdn.test/cl.m3u8")]),
-            test_region_run("ar", "AR", &[("ar", "Argentina", "https://cdn.test/ar.m3u8")]),
+            test_region_run(
+                "ar",
+                "AR",
+                &[("ar", "Argentina", "https://cdn.test/ar.m3u8")],
+            ),
         ];
         let old = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old-1\" tvg-name=\"Uno\",Uno\nhttps://old.test/1.m3u8\n#EXTINF:-1 tvg-id=\"old-2\" tvg-name=\"Dos\",Dos\nhttps://old.test/2.m3u8\n#EXTINF:-1 tvg-id=\"old-3\" tvg-name=\"Tres\",Tres\nhttps://old.test/3.m3u8\n#EXTINF:-1 tvg-id=\"old-4\" tvg-name=\"Cuatro\",Cuatro\nhttps://old.test/4.m3u8\n#EXTINF:-1 tvg-id=\"old-5\" tvg-name=\"Cinco\",Cinco\nhttps://old.test/5.m3u8\n#EXTINF:-1 tvg-id=\"old-6\" tvg-name=\"Seis\",Seis\nhttps://old.test/6.m3u8\n#EXTINF:-1 tvg-id=\"old-7\" tvg-name=\"Siete\",Siete\nhttps://old.test/7.m3u8\n#EXTINF:-1 tvg-id=\"old-8\" tvg-name=\"Ocho\",Ocho\nhttps://old.test/8.m3u8\n";
         assert!(build_aggregate_playlists_from_references(&regions, old, "").is_err());
