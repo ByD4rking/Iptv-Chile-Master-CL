@@ -133,7 +133,11 @@ async fn main() -> anyhow::Result<()> {
                 full.health.ok,
                 full.health.failed,
                 full.health.unique_streams,
-                if full.health.publication_guard.ok { "OK" } else { "BLOQUEADO" }
+                if full.health.publication_guard.ok {
+                    "OK"
+                } else {
+                    "BLOQUEADO"
+                }
             );
             for region in &full.regions {
                 println!(
