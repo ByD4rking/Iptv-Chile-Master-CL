@@ -237,7 +237,7 @@ impl PlutoClient {
         let mut request = self.http.get(LEGACY_CHANNELS_URL).query(&params)
             .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
         if use_forwarded_ip { request = request.header("X-Forwarded-For", self.region.forwarded_ip.as_str()); }
-        let data: Value = request.send().await?.error_for_status()?.json().await?;
+        let data: Value = self.send_with_retry(request).await?.error_for_status()?.json().await?;
         let mut channels = Vec::new();
         if let Some(rows) = data.as_array() {
             for row in rows {
