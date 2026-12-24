@@ -23,25 +23,6 @@ fn valid_stream(stream: &str) -> bool {
         .unwrap_or(false)
 }
 
-fn number_key(channel: &Channel) -> i64 {
-    channel
-        .number
-        .as_ref()
-        .and_then(|value| {
-            value
-                .as_i64()
-                .or_else(|| value.as_str().and_then(|raw| raw.parse::<i64>().ok()))
-        })
-        .unwrap_or(999_999)
-}
-
-fn group_index(group: &str) -> usize {
-    GROUPS
-        .iter()
-        .position(|candidate| *candidate == group)
-        .unwrap_or(GROUPS.len())
-}
-
 pub fn render_m3u(entries: &[PlaylistEntry]) -> anyhow::Result<String> {
     // Ordering is decided by preserve_previous_order before rendering.
     // Keep this serializer order-stable so historical slots are not silently lost.
