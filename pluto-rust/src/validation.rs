@@ -33,36 +33,59 @@ pub fn valid_hls_url(value: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn extinf_attribute(line: &str, name: &str) -> Option<String> {
+    let marker = format!("{name}=\"");
+    let start = line.find(&marker)? + marker.len();
+    let end = line[start..].find('"')? + start;
+    let value = line[start..end].trim();
+    (!value.is_empty()).then(|| value.to_owned())
+}
+
 pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyhow::Result<usize> {
     let mut lines = content.lines();
     if lines.next().map(str::trim) != Some("#EXTM3U") {
         anyhow::bail!("M3U inválida: falta cabecera #EXTM3U");
     }
-    let mut pending_entry = false;
+    let mut pending_id: Option<String> = None;
     let mut count = 0usize;
-    let mut seen = HashSet::new();
-    for raw in lines {
+    let mut seen_ids = HashSet::new();
+    let mut seen_streams = HashSet::new();
+
+    for (line_number, raw) in lines.enumerate() {
         let line = raw.trim();
+        if line.is_empty() {
+            continue;
+        }
         if line.starts_with("#EXTINF:") {
-            if pending_entry {
+            if pending_id.is_some() {
                 anyhow::bail!("M3U inválida: EXTINF anterior sin URL");
             }
-            pending_entry = true;
-        } else if pending_entry && !line.is_empty() && !line.starts_with('#') {
+            let id = extinf_attribute(line, "tvg-id")
+                .ok_or_else(|| anyhow::anyhow!("M3U inválida: tvg-id ausente en entrada {}", count + 1))?;
+            if !seen_ids.insert(id.clone()) {
+                anyhow::bail!("M3U inválida: ID duplicado {id}");
+            }
+            pending_id = Some(id);
+        } else if line.starts_with('#') {
+            continue;
+        } else {
+            if pending_id.take().is_none() {
+                anyhow::bail!("M3U inválida: URL sin EXTINF en línea {}", line_number + 2);
+            }
             if !valid_hls_url(line) {
                 anyhow::bail!("M3U contiene una URL no HLS o no HTTP(S)");
             }
-            if seen.insert(line.to_owned()) {
-                count += 1;
+            if !seen_streams.insert(line.to_owned()) {
+                anyhow::bail!("M3U inválida: URL duplicada");
             }
-            pending_entry = false;
+            count += 1;
         }
     }
-    if pending_entry {
-        anyhow::bail!("M3U inválida: último EXTINF sin URL");
+    if let Some(id) = pending_id {
+        anyhow::bail!("M3U inválida: último EXTINF sin URL para {id}");
     }
     if count < minimum_channels {
-        anyhow::bail!("M3U insuficiente: {count} canales únicos, mínimo {minimum_channels}");
+        anyhow::bail!("M3U insuficiente: {count} canales, mínimo {minimum_channels}");
     }
     Ok(count)
 }
@@ -72,7 +95,8 @@ pub fn enforce_previous_catalog_floor(
     new_count: usize,
 ) -> anyhow::Result<()> {
     if previous_count > 0 {
-        let floor = ((previous_count as f64) * 0.50).ceil() as usize;
+        // Match Python's int(previous_count * MIN_PREVIOUS_RATIO) exactly.
+        let floor = ((previous_count as f64) * 0.50) as usize;
         if new_count < floor.max(1) {
             anyhow::bail!(
                 "Guardia de catálogo: {} canales nuevos frente a {} anteriores; mínimo permitido {}",
@@ -154,12 +178,19 @@ mod tests {
         assert!(
             validate_playlist_content("#EXTINF:-1,Canal\nhttps://cdn.test/a.m3u8\n", 1).is_err()
         );
+        assert!(validate_playlist_content("#EXTM3U\nhttps://cdn.test/orphan.m3u8\n", 1).is_err());
+        assert!(validate_playlist_content(
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\\"a\\",Uno\nhttps://cdn.test/a.m3u8\n#EXTINF:-1 tvg-id=\\"a\\",Dos\nhttps://cdn.test/b.m3u8\n",
+            1
+        ).is_err());
     }
 
     #[test]
     fn previous_catalog_floor_is_fail_closed() {
         assert!(enforce_previous_catalog_floor(100, 50).is_ok());
         assert!(enforce_previous_catalog_floor(100, 49).is_err());
+        assert!(enforce_previous_catalog_floor(5, 2).is_ok());
+        assert!(enforce_previous_catalog_floor(5, 1).is_err());
         assert!(enforce_previous_catalog_floor(0, 0).is_ok());
     }
 
