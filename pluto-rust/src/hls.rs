@@ -44,16 +44,25 @@ fn parse_attributes(raw: &str) -> Vec<(String, String)> {
     let mut quoted = false;
     for ch in raw.chars().chain(std::iter::once(',')) {
         if !in_value {
-            if ch == '=' { in_value = true; }
-            else if ch != ',' { key.push(ch); }
+            if ch == '=' {
+                in_value = true;
+            } else if ch != ',' {
+                key.push(ch);
+            }
         } else if ch == '"' {
             quoted = !quoted;
             value.push(ch);
         } else if ch == ',' && !quoted {
             let clean = value.trim().trim_matches('"').to_owned();
-            if !key.trim().is_empty() { output.push((key.trim().to_ascii_uppercase(), clean)); }
-            key.clear(); value.clear(); in_value = false;
-        } else { value.push(ch); }
+            if !key.trim().is_empty() {
+                output.push((key.trim().to_ascii_uppercase(), clean));
+            }
+            key.clear();
+            value.clear();
+            in_value = false;
+        } else {
+            value.push(ch);
+        }
     }
     output
 }
@@ -61,23 +70,38 @@ fn parse_attributes(raw: &str) -> Vec<(String, String)> {
 fn language_class(language: &str, name: &str) -> String {
     let lang = language.trim().replace('_', "-").to_ascii_lowercase();
     let label = name.to_ascii_lowercase();
-    if lang == "es-es" { "español de España".into() }
-    else if lang == "es-419" || (lang.starts_with("es-") && [
-        "mx","ar","cl","co","pe","ec","ve","bo","uy","py","cr","pa","gt","hn","sv","ni","do","pr"
-    ].contains(&lang.split_once('-').map(|(_, v)| v).unwrap_or(""))) {
+    if lang == "es-es" {
+        "español de España".into()
+    } else if lang == "es-419"
+        || (lang.starts_with("es-")
+            && [
+                "mx", "ar", "cl", "co", "pe", "ec", "ve", "bo", "uy", "py", "cr", "pa", "gt", "hn",
+                "sv", "ni", "do", "pr",
+            ]
+            .contains(&lang.split_once('-').map(|(_, v)| v).unwrap_or("")))
+    {
         "español latino".into()
     } else if lang == "es" || label.contains("spanish") || label.contains("español") {
         "español sin región especificada".into()
-    } else if lang.starts_with("en") { "inglés".into() }
-    else if lang.starts_with("pt") { "portugués".into() }
-    else { "idioma no identificado".into() }
+    } else if lang.starts_with("en") {
+        "inglés".into()
+    } else if lang.starts_with("pt") {
+        "portugués".into()
+    } else {
+        "idioma no identificado".into()
+    }
 }
 
 fn merge_tracks(audit: &mut HlsAudit, body: &str) {
-    for line in body.lines().map(str::trim).filter(|line| line.starts_with("#EXT-X-MEDIA:")) {
+    for line in body
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("#EXT-X-MEDIA:"))
+    {
         let attrs: std::collections::HashMap<String, String> =
             parse_attributes(line.split_once(':').map(|(_, v)| v).unwrap_or(""))
-                .into_iter().collect();
+                .into_iter()
+                .collect();
         let kind = attrs.get("TYPE").map(String::as_str).unwrap_or("");
         let target = match kind {
             "AUDIO" => &mut audit.audio_tracks,
@@ -92,9 +116,15 @@ fn merge_tracks(audit: &mut HlsAudit, body: &str) {
             name: name.clone(),
             language: language.clone(),
             language_class: language_class(&language, &name),
-            default: attrs.get("DEFAULT").is_some_and(|v| v.eq_ignore_ascii_case("YES")),
-            autoselect: attrs.get("AUTOSELECT").is_some_and(|v| v.eq_ignore_ascii_case("YES")),
-            forced: attrs.get("FORCED").is_some_and(|v| v.eq_ignore_ascii_case("YES")),
+            default: attrs
+                .get("DEFAULT")
+                .is_some_and(|v| v.eq_ignore_ascii_case("YES")),
+            autoselect: attrs
+                .get("AUTOSELECT")
+                .is_some_and(|v| v.eq_ignore_ascii_case("YES")),
+            forced: attrs
+                .get("FORCED")
+                .is_some_and(|v| v.eq_ignore_ascii_case("YES")),
             uri_declared: attrs.contains_key("URI"),
             instream_id: attrs.get("INSTREAM-ID").cloned().unwrap_or_default(),
         };
@@ -104,12 +134,15 @@ fn merge_tracks(audit: &mut HlsAudit, body: &str) {
                 && known.language == track.language
                 && known.instream_id == track.instream_id
         });
-        if !identity_exists { target.push(track); }
+        if !identity_exists {
+            target.push(track);
+        }
     }
 }
 
 fn rendition_report_uris(body: &str, base: &Url) -> Vec<String> {
-    body.lines().map(str::trim)
+    body.lines()
+        .map(str::trim)
         .filter(|line| line.starts_with("#EXT-X-RENDITION-REPORT:"))
         .filter_map(|line| attr_uri(line))
         .filter_map(|uri| resolve(base, &uri))
@@ -117,11 +150,21 @@ fn rendition_report_uris(body: &str, base: &Url) -> Vec<String> {
 }
 
 fn is_manifest(content_type: &str, body: &[u8]) -> bool {
-    let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
-    if mime.contains("mpegurl") { return true; }
+    let mime = content_type
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    if mime.contains("mpegurl") {
+        return true;
+    }
     let without_bom = body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(body);
-    let prefix = without_bom.iter().position(|byte| !byte.is_ascii_whitespace())
-        .map(|index| &without_bom[index..]).unwrap_or(&[]);
+    let prefix = without_bom
+        .iter()
+        .position(|byte| !byte.is_ascii_whitespace())
+        .map(|index| &without_bom[index..])
+        .unwrap_or(&[]);
     prefix.starts_with(b"#EXTM3U")
 }
 
@@ -140,20 +183,37 @@ fn variant_uris(body: &str, base: &Url) -> Vec<String> {
     let lines: Vec<&str> = body.lines().collect();
     let mut variants = Vec::new();
     for (index, line) in lines.iter().enumerate() {
-        if !line.trim().starts_with("#EXT-X-STREAM-INF:") { continue; }
-        let bandwidth = line.split_once(':').map(|(_, raw)| {
-            let attrs: std::collections::HashMap<String, String> =
-                parse_attributes(raw).into_iter().collect();
-            attrs.get("AVERAGE-BANDWIDTH").or_else(|| attrs.get("BANDWIDTH"))
-                .and_then(|value| value.parse::<u64>().ok()).unwrap_or(0)
-        }).unwrap_or(0);
-        if let Some(uri) = lines.get(index + 1).map(|v| v.trim()).filter(|v| !v.is_empty() && !v.starts_with('#')) {
-            if let Some(url) = resolve(base, uri) { variants.push((bandwidth, url)); }
+        if !line.trim().starts_with("#EXT-X-STREAM-INF:") {
+            continue;
+        }
+        let bandwidth = line
+            .split_once(':')
+            .map(|(_, raw)| {
+                let attrs: std::collections::HashMap<String, String> =
+                    parse_attributes(raw).into_iter().collect();
+                attrs
+                    .get("AVERAGE-BANDWIDTH")
+                    .or_else(|| attrs.get("BANDWIDTH"))
+                    .and_then(|value| value.parse::<u64>().ok())
+                    .unwrap_or(0)
+            })
+            .unwrap_or(0);
+        if let Some(uri) = lines
+            .get(index + 1)
+            .map(|v| v.trim())
+            .filter(|v| !v.is_empty() && !v.starts_with('#'))
+        {
+            if let Some(url) = resolve(base, uri) {
+                variants.push((bandwidth, url));
+            }
         }
     }
     variants.sort_by(|a, b| b.0.cmp(&a.0));
     let mut seen = HashSet::new();
-    variants.into_iter().filter_map(|(_, url)| seen.insert(url.clone()).then_some(url)).collect()
+    variants
+        .into_iter()
+        .filter_map(|(_, url)| seen.insert(url.clone()).then_some(url))
+        .collect()
 }
 
 fn media_uris(body: &str, base: &Url) -> (Vec<String>, usize) {
@@ -168,30 +228,53 @@ fn media_uris(body: &str, base: &Url) -> (Vec<String>, usize) {
         } else if line.starts_with("#EXT-X-MAP:") || line.starts_with("#EXT-X-PRELOAD-HINT:") {
             continue;
         } else if !line.starts_with('#') {
-            if let Some(uri) = resolve(base, line) { uris.push(uri); }
+            if let Some(uri) = resolve(base, line) {
+                uris.push(uri);
+            }
         }
     }
     (uris, partials)
 }
 
 fn valid_media_signature(bytes: &[u8], content_type: &str) -> bool {
-    if bytes.is_empty() { return false; }
-    if bytes.len() > 1 && bytes[0] == 0x47 { return true; }
+    if bytes.is_empty() {
+        return false;
+    }
+    if bytes.len() > 1 && bytes[0] == 0x47 {
+        return true;
+    }
     if bytes.len() >= 8 {
         let signature = &bytes[4..8];
         if signature == b"ftyp" || signature == b"styp" || signature == b"moof" {
             return true;
         }
     }
-    if bytes.len() >= 2 && bytes[0] == 0xff && (bytes[1] & 0xf6) == 0xf0 { return true; }
-    let mime = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
-    ["video/mp2t", "video/mp4", "audio/aac", "audio/mp4", "application/mp4", "application/octet-stream"].contains(&mime.as_str())
+    if bytes.len() >= 2 && bytes[0] == 0xff && (bytes[1] & 0xf6) == 0xf0 {
+        return true;
+    }
+    let mime = content_type
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    [
+        "video/mp2t",
+        "video/mp4",
+        "audio/aac",
+        "audio/mp4",
+        "application/mp4",
+        "application/octet-stream",
+    ]
+    .contains(&mime.as_str())
 }
 
 async fn read_prefix(mut response: Response, limit: usize) -> Result<(Vec<u8>, Response)> {
     let mut output = Vec::new();
     while output.len() < limit {
-        let Some(chunk) = response.chunk().await? else { break };
+        let Some(chunk) = response.chunk().await? else {
+            break;
+        };
         // reqwest::Response::chunk consumes the entire chunk. Keep any bytes
         // beyond the sniff limit so a nested manifest is not silently truncated.
         output.extend_from_slice(&chunk);
@@ -205,7 +288,9 @@ async fn read_bounded(
     mut output: Vec<u8>,
 ) -> Result<Vec<u8>> {
     while output.len() < limit {
-        let Some(chunk) = response.chunk().await? else { break };
+        let Some(chunk) = response.chunk().await? else {
+            break;
+        };
         let remaining = limit - output.len();
         output.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
     }
@@ -215,12 +300,20 @@ async fn read_bounded(
 async fn fetch_manifest(client: &Client, url: &str) -> Result<(String, Url)> {
     let response = client.get(url).send().await?.error_for_status()?;
     let final_url = response.url().clone();
-    let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
-        .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
+    let content_type = response
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_owned();
     let bytes = read_bounded(response, MANIFEST_LIMIT, Vec::new()).await?;
-    if !is_manifest(&content_type, &bytes) { bail!("respuesta no identificada como manifiesto HLS"); }
+    if !is_manifest(&content_type, &bytes) {
+        bail!("respuesta no identificada como manifiesto HLS");
+    }
     let body = String::from_utf8_lossy(&bytes).into_owned();
-    if !body.contains("#EXT-X-") { bail!("manifiesto sin etiquetas HLS"); }
+    if !body.contains("#EXT-X-") {
+        bail!("manifiesto sin etiquetas HLS");
+    }
     Ok((body, final_url))
 }
 
@@ -232,8 +325,12 @@ fn collect_media<'a>(
     audit: &'a mut HlsAudit,
 ) -> BoxFuture<'a, Result<Vec<String>>> {
     Box::pin(async move {
-        if depth > MAX_DEPTH { bail!("profundidad HLS anidada excedida"); }
-        if !visited.insert(url.to_owned()) { return Ok(Vec::new()); }
+        if depth > MAX_DEPTH {
+            bail!("profundidad HLS anidada excedida");
+        }
+        if !visited.insert(url.to_owned()) {
+            return Ok(Vec::new());
+        }
         let (body, base) = fetch_manifest(client, url).await?;
         merge_tracks(audit, &body);
         let variants = variant_uris(&body, &base);
@@ -246,11 +343,15 @@ fn collect_media<'a>(
                     Err(error) => audit.errors.push(error.to_string()),
                 }
             }
-            if !found.is_empty() { return Ok(found); }
+            if !found.is_empty() {
+                return Ok(found);
+            }
         }
         let (uris, partials) = media_uris(&body, &base);
         audit.partial_segments_checked += partials;
-        if !uris.is_empty() { return Ok(uris); }
+        if !uris.is_empty() {
+            return Ok(uris);
+        }
         let mut rendition_media = Vec::new();
         for target in rendition_report_uris(&body, &base) {
             match collect_media(client, &target, depth + 1, visited, audit).await {
@@ -258,7 +359,9 @@ fn collect_media<'a>(
                 Err(error) => audit.errors.push(error.to_string()),
             }
         }
-        if rendition_media.is_empty() { bail!("playlist sin segmentos multimedia ni rendition report utilizable"); }
+        if rendition_media.is_empty() {
+            bail!("playlist sin segmentos multimedia ni rendition report utilizable");
+        }
         Ok(rendition_media)
     })
 }
@@ -290,10 +393,16 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
     let mut media_candidates = 0usize;
     let mut valid_samples = 0usize;
     while let Some(uri) = pending.pop_front() {
-        if valid_samples >= CONTINUITY_SAMPLES { break; }
-        if !seen.insert(uri.clone()) { continue; }
+        if valid_samples >= CONTINUITY_SAMPLES {
+            break;
+        }
+        if !seen.insert(uri.clone()) {
+            continue;
+        }
         if !(uri.starts_with("http://") || uri.starts_with("https://")) {
-            audit.errors.push("segmento con esquema no permitido".into());
+            audit
+                .errors
+                .push("segmento con esquema no permitido".into());
             continue;
         }
         media_candidates += 1;
@@ -311,8 +420,12 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
             }
         };
         let final_url = response.url().clone();
-        let content_type = response.headers().get(reqwest::header::CONTENT_TYPE)
-            .and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
+        let content_type = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("")
+            .to_owned();
         let (prefix, response) = read_prefix(response, SAMPLE_LIMIT).await?;
         let sample = &prefix[..prefix.len().min(SAMPLE_LIMIT)];
 
@@ -355,7 +468,11 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
         } else {
             audit.errors.push(format!(
                 "segmento multimedia sin firma reconocible (Content-Type={})",
-                if content_type.is_empty() { "desconocido" } else { &content_type }
+                if content_type.is_empty() {
+                    "desconocido"
+                } else {
+                    &content_type
+                }
             ));
         }
     }
@@ -369,7 +486,6 @@ async fn audit_url_once(url: &str) -> Result<HlsAudit> {
     }
     Ok(audit)
 }
-
 
 /// Result metadata matching Python probe(): attempts within the successful
 /// probe pass and latency of the successful _probe_once equivalent.
@@ -388,11 +504,13 @@ pub async fn audit_url_detailed(url: &str) -> Result<HlsProbeResult> {
     for attempt in 0..ATTEMPTS {
         let started = std::time::Instant::now();
         match audit_url_once(url).await {
-            Ok(audit) => return Ok(HlsProbeResult {
-                audit,
-                attempts: (attempt + 1) as u32,
-                latency_ms: started.elapsed().as_millis().min(u64::MAX as u128) as u64,
-            }),
+            Ok(audit) => {
+                return Ok(HlsProbeResult {
+                    audit,
+                    attempts: (attempt + 1) as u32,
+                    latency_ms: started.elapsed().as_millis().min(u64::MAX as u128) as u64,
+                });
+            }
             Err(error) => last_error = Some(error),
         }
         if attempt + 1 < ATTEMPTS {
@@ -427,7 +545,9 @@ pub async fn audit_url_with_confirmations_detailed(url: &str) -> Result<HlsProbe
 }
 
 pub async fn audit_url_with_confirmations(url: &str) -> Result<HlsAudit> {
-    audit_url_with_confirmations_detailed(url).await.map(|result| result.audit)
+    audit_url_with_confirmations_detailed(url)
+        .await
+        .map(|result| result.audit)
 }
 
 #[cfg(test)]
@@ -436,7 +556,10 @@ mod tests {
 
     #[tokio::test]
     async fn reads_full_nested_manifest_after_sniffing_first_8k() {
-        use wiremock::{Mock, MockServer, ResponseTemplate, matchers::{method, path}};
+        use wiremock::{
+            Mock, MockServer, ResponseTemplate,
+            matchers::{method, path},
+        };
         let server = MockServer::start().await;
         let body = format!(
             "#EXTM3U\n#EXT-X-VERSION:3\n{}#EXT-X-ENDLIST\n",
@@ -447,18 +570,31 @@ mod tests {
             .respond_with(
                 ResponseTemplate::new(200)
                     .insert_header("content-type", "application/octet-stream")
-                    .set_body_string(body.clone())
+                    .set_body_string(body.clone()),
             )
             .mount(&server)
             .await;
-        let response = Client::new().get(server.uri() + "/nested.m3u8")
-            .send().await.unwrap();
-        let mime = response.headers().get(reqwest::header::CONTENT_TYPE)
-            .unwrap().to_str().unwrap().to_owned();
+        let response = Client::new()
+            .get(server.uri() + "/nested.m3u8")
+            .send()
+            .await
+            .unwrap();
+        let mime = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned();
         let (prefix, response) = read_prefix(response, SAMPLE_LIMIT).await.unwrap();
-        assert!(is_manifest(&mime, &prefix[..prefix.len().min(SAMPLE_LIMIT)]));
+        assert!(is_manifest(
+            &mime,
+            &prefix[..prefix.len().min(SAMPLE_LIMIT)]
+        ));
         assert!(prefix.len() >= SAMPLE_LIMIT);
-        let complete = read_bounded(response, MANIFEST_LIMIT, prefix).await.unwrap();
+        let complete = read_bounded(response, MANIFEST_LIMIT, prefix)
+            .await
+            .unwrap();
         assert!(complete.len() > SAMPLE_LIMIT);
         assert!(String::from_utf8_lossy(&complete).contains("#EXT-X-ENDLIST"));
         assert_eq!(complete, body.as_bytes());
@@ -476,17 +612,28 @@ mod tests {
 
     #[test]
     fn recognizes_transport_stream_and_fragmented_mp4_signatures() {
-        assert!(valid_media_signature(&[0x47, 0, 0], "application/octet-stream"));
-        assert!(valid_media_signature(&[0, 0, 0, 1, b'f', b't', b'y', b'p'], ""));
+        assert!(valid_media_signature(
+            &[0x47, 0, 0],
+            "application/octet-stream"
+        ));
+        assert!(valid_media_signature(
+            &[0, 0, 0, 1, b'f', b't', b'y', b'p'],
+            ""
+        ));
         assert!(!valid_media_signature(&[], "video/mp2t"));
     }
 
     #[test]
     fn parses_quoted_attributes_with_embedded_commas_and_tracks() {
         let mut audit = HlsAudit {
-            master_manifest_valid: false, variants_checked: 0, segments_checked: 0,
-            partial_segments_checked: 0, audio_tracks: Vec::new(), subtitle_tracks: Vec::new(),
-            closed_caption_tracks: Vec::new(), errors: Vec::new(),
+            master_manifest_valid: false,
+            variants_checked: 0,
+            segments_checked: 0,
+            partial_segments_checked: 0,
+            audio_tracks: Vec::new(),
+            subtitle_tracks: Vec::new(),
+            closed_caption_tracks: Vec::new(),
+            errors: Vec::new(),
         };
         let body = r#"#EXTM3U
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Español, Latino",LANGUAGE="es-419",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"
@@ -504,9 +651,14 @@ mod tests {
     #[test]
     fn track_merge_uses_python_identity_key_not_mutable_flags() {
         let mut audit = HlsAudit {
-            master_manifest_valid: false, variants_checked: 0, segments_checked: 0,
-            partial_segments_checked: 0, audio_tracks: Vec::new(), subtitle_tracks: Vec::new(),
-            closed_caption_tracks: Vec::new(), errors: Vec::new(),
+            master_manifest_valid: false,
+            variants_checked: 0,
+            segments_checked: 0,
+            partial_segments_checked: 0,
+            audio_tracks: Vec::new(),
+            subtitle_tracks: Vec::new(),
+            closed_caption_tracks: Vec::new(),
+            errors: Vec::new(),
         };
         let body = r#"#EXTM3U
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Español",LANGUAGE="es-419",DEFAULT=YES,URI="audio-a.m3u8"
@@ -530,7 +682,10 @@ mod tests {
 
     #[test]
     fn manifest_detection_accepts_bom_and_leading_whitespace() {
-        assert!(is_manifest("", b"\xef\xbb\xbf \r\n#EXTM3U\n#EXT-X-VERSION:3"));
+        assert!(is_manifest(
+            "",
+            b"\xef\xbb\xbf \r\n#EXTM3U\n#EXT-X-VERSION:3"
+        ));
     }
 
     #[test]
