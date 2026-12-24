@@ -316,6 +316,38 @@ mod tests {
     use super::*;
 
     #[test]
+    fn loads_python_regional_snapshot_into_preservation_state() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("channels_cl.json");
+        fs::write(
+            &path,
+            r#"[{
+                "id":"channel-1",
+                "name":"Canal Uno",
+                "category":"Competencia",
+                "logo":"https://images.test/logo.png",
+                "consecutive_absences":2
+            }]"#,
+        )
+        .unwrap();
+
+        let state = load_preservation_state(&path).unwrap();
+        assert_eq!(state.len(), 1);
+        let record = &state["channel-1"];
+        assert_eq!(record.channel.name, "Canal Uno");
+        assert_eq!(record.group_title, "Competencia");
+        assert_eq!(record.logo_url, "https://images.test/logo.png");
+        assert_eq!(record.consecutive_absences, 2);
+    }
+
+    #[test]
+    fn missing_python_regional_snapshot_starts_with_empty_state() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("missing.json");
+        assert!(load_preservation_state(&path).unwrap().is_empty());
+    }
+
+    #[test]
     fn configured_markets_are_exactly_thirty_and_unique() {
         let regions = all_regions();
         let codes: HashSet<_> = regions.iter().map(|region| region.code.as_str()).collect();
