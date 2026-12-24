@@ -332,26 +332,41 @@ mod tests {
 
     #[test]
     fn preserves_missing_channel_for_two_complete_runs_then_removes_on_third() {
-        let previous = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old\" tvg-name=\"Anterior\" tvg-logo=\"https://logo.test/old.png\" group-title=\"Series\",Anterior\nhttps://cdn.test/old/master.m3u8\n";
+        // A complete response retains 9 of 10 previous catalogue identities;
+        // the tenth channel is temporarily omitted.
+        let mut lines = vec!["#EXTM3U".to_owned()];
+        for index in 0..10 {
+            lines.push(format!(
+                "#EXTINF:-1 tvg-id=\"id-{index}\" tvg-name=\"Canal {index}\" group-title=\"Series\",Canal {index}"
+            ));
+            lines.push(format!("https://cdn.test/{index}/master.m3u8"));
+        }
+        let previous = lines.join("\n");
+        let make_current = || (0..9)
+            .map(|index| entry(&format!("id-{index}"), &format!("Canal {index}"), "Series", index))
+            .collect::<Vec<_>>();
         let mut state = BTreeMap::new();
-        let mut current = vec![entry("stay", "Permanece", "Series", 1)];
+
         for expected in [1_u32, 2] {
             let (next, snapshot, count) = preserve_previous_channels(
-                previous, &state, current, |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
+                &previous, &state, make_current(),
+                |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
             ).unwrap();
             assert_eq!(count, 1);
-            assert_eq!(next.len(), 2);
-            let retained = next.iter().find(|item| item.channel.id == "old").unwrap();
+            assert_eq!(next.len(), 10);
+            let retained = next.iter().find(|item| item.channel.id == "id-9").unwrap();
             assert!(retained.stream_url.contains("fresh.test"));
-            assert_eq!(snapshot["old"].consecutive_absences, expected);
+            assert_eq!(snapshot["id-9"].consecutive_absences, expected);
             state = snapshot;
-            current = vec![entry("stay", "Permanece", "Series", 1)];
         }
+
         let (next, _, count) = preserve_previous_channels(
-            previous, &state, current, |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
+            &previous, &state, make_current(),
+            |id| Ok(format!("https://fresh.test/{id}/master.m3u8"))
         ).unwrap();
         assert_eq!(count, 0);
-        assert_eq!(next.len(), 1);
+        assert_eq!(next.len(), 9);
+        assert!(next.iter().all(|item| item.channel.id != "id-9"));
     }
 
     #[test]
