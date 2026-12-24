@@ -41,7 +41,10 @@ fn extinf_attribute(line: &str, name: &str) -> Option<String> {
     (!value.is_empty()).then(|| value.to_owned())
 }
 
-pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyhow::Result<usize> {
+pub fn validate_playlist_content(
+    content: &str,
+    minimum_channels: usize,
+) -> anyhow::Result<usize> {
     let mut lines = content.lines();
     if lines.next().map(str::trim) != Some("#EXTM3U") {
         anyhow::bail!("M3U inválida: falta cabecera #EXTM3U");
@@ -60,8 +63,12 @@ pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyh
             if pending_id.is_some() {
                 anyhow::bail!("M3U inválida: EXTINF anterior sin URL");
             }
-            let id = extinf_attribute(line, "tvg-id")
-                .ok_or_else(|| anyhow::anyhow!("M3U inválida: tvg-id ausente en entrada {}", count + 1))?;
+            let id = extinf_attribute(line, "tvg-id").ok_or_else(|| {
+                anyhow::anyhow!(
+                    "M3U inválida: tvg-id ausente en entrada {}",
+                    count + 1
+                )
+            })?;
             if !seen_ids.insert(id.clone()) {
                 anyhow::bail!("M3U inválida: ID duplicado {id}");
             }
