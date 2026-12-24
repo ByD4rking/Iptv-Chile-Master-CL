@@ -22,13 +22,15 @@ impl ValidationSummary {
 }
 
 pub fn valid_hls_url(value: &str) -> bool {
-    Url::parse(value).map(|url| {
-        matches!(url.scheme(), "http" | "https")
-            && url.host_str().is_some()
-            && url.username().is_empty()
-            && url.password().is_none()
-            && url.path().to_ascii_lowercase().ends_with(".m3u8")
-    }).unwrap_or(false)
+    Url::parse(value)
+        .map(|url| {
+            matches!(url.scheme(), "http" | "https")
+                && url.host_str().is_some()
+                && url.username().is_empty()
+                && url.password().is_none()
+                && url.path().to_ascii_lowercase().ends_with(".m3u8")
+        })
+        .unwrap_or(false)
 }
 
 pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyhow::Result<usize> {
@@ -50,24 +52,33 @@ pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyh
             if !valid_hls_url(line) {
                 anyhow::bail!("M3U contiene una URL no HLS o no HTTP(S)");
             }
-            if seen.insert(line.to_owned()) { count += 1; }
+            if seen.insert(line.to_owned()) {
+                count += 1;
+            }
             pending_entry = false;
         }
     }
-    if pending_entry { anyhow::bail!("M3U inválida: último EXTINF sin URL"); }
+    if pending_entry {
+        anyhow::bail!("M3U inválida: último EXTINF sin URL");
+    }
     if count < minimum_channels {
         anyhow::bail!("M3U insuficiente: {count} canales únicos, mínimo {minimum_channels}");
     }
     Ok(count)
 }
 
-pub fn enforce_previous_catalog_floor(previous_count: usize, new_count: usize) -> anyhow::Result<()> {
+pub fn enforce_previous_catalog_floor(
+    previous_count: usize,
+    new_count: usize,
+) -> anyhow::Result<()> {
     if previous_count > 0 {
         let floor = ((previous_count as f64) * 0.50).ceil() as usize;
         if new_count < floor.max(1) {
             anyhow::bail!(
                 "Guardia de catálogo: {} canales nuevos frente a {} anteriores; mínimo permitido {}",
-                new_count, previous_count, floor.max(1)
+                new_count,
+                previous_count,
+                floor.max(1)
             );
         }
     }
@@ -80,20 +91,31 @@ pub fn compare_channel_ids(expected: &[String], generated: &[String]) -> Validat
     ValidationSummary {
         expected_channels: expected.len(),
         generated_channels: generated.len(),
-        missing_ids: expected_set.difference(&generated_set).map(|id| (*id).to_owned()).collect(),
-        unexpected_ids: generated_set.difference(&expected_set).map(|id| (*id).to_owned()).collect(),
+        missing_ids: expected_set
+            .difference(&generated_set)
+            .map(|id| (*id).to_owned())
+            .collect(),
+        unexpected_ids: generated_set
+            .difference(&expected_set)
+            .map(|id| (*id).to_owned())
+            .collect(),
         ..ValidationSummary::default()
     }
 }
 
-pub fn validate_fresh_jwt_urls(urls: &[String], now_unix: i64, refresh_margin_seconds: i64) -> anyhow::Result<i64> {
+pub fn validate_fresh_jwt_urls(
+    urls: &[String],
+    now_unix: i64,
+    refresh_margin_seconds: i64,
+) -> anyhow::Result<i64> {
     let mut minimum_expiry = i64::MAX;
     for (index, raw) in urls.iter().enumerate() {
         if !valid_hls_url(raw) {
             anyhow::bail!("URL HLS inválida en canal {}", index + 1);
         }
         let parsed = Url::parse(raw)?;
-        let tokens: Vec<String> = parsed.query_pairs()
+        let tokens: Vec<String> = parsed
+            .query_pairs()
             .filter(|(key, _)| key == "jwt")
             .map(|(_, value)| value.into_owned())
             .collect();
@@ -102,11 +124,16 @@ pub fn validate_fresh_jwt_urls(urls: &[String], now_unix: i64, refresh_margin_se
         }
         let expiry = crate::client::PlutoClient::decode_token_expiry(&tokens[0])?;
         if expiry <= now_unix + refresh_margin_seconds {
-            anyhow::bail!("JWT vencido, no verificable o próximo a vencer en canal {}", index + 1);
+            anyhow::bail!(
+                "JWT vencido, no verificable o próximo a vencer en canal {}",
+                index + 1
+            );
         }
         minimum_expiry = minimum_expiry.min(expiry);
     }
-    if urls.is_empty() { anyhow::bail!("No hay URLs para validar JWT"); }
+    if urls.is_empty() {
+        anyhow::bail!("No hay URLs para validar JWT");
+    }
     Ok(minimum_expiry)
 }
 
@@ -116,9 +143,17 @@ mod tests {
 
     #[test]
     fn playlist_guard_rejects_bad_header_and_non_hls_url() {
-        assert!(validate_playlist_content("#EXTM3U\n#EXTINF:-1,Canal\nhttps://cdn.test/a.m3u8\n", 1).is_ok());
-        assert!(validate_playlist_content("#EXTM3U\n#EXTINF:-1,Canal\nhttps://cdn.test/a.mp4\n", 1).is_err());
-        assert!(validate_playlist_content("#EXTINF:-1,Canal\nhttps://cdn.test/a.m3u8\n", 1).is_err());
+        assert!(
+            validate_playlist_content("#EXTM3U\n#EXTINF:-1,Canal\nhttps://cdn.test/a.m3u8\n", 1)
+                .is_ok()
+        );
+        assert!(
+            validate_playlist_content("#EXTM3U\n#EXTINF:-1,Canal\nhttps://cdn.test/a.mp4\n", 1)
+                .is_err()
+        );
+        assert!(
+            validate_playlist_content("#EXTINF:-1,Canal\nhttps://cdn.test/a.m3u8\n", 1).is_err()
+        );
     }
 
     #[test]
