@@ -691,8 +691,7 @@ mod tests {
         assert_eq!(latam.matches("#EXTINF:").count(), 4);
         assert!(!latam.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
         assert!(
-            latam.find("tvg-id=\"cl-only\"").unwrap()
-                < latam.find("tvg-id=\"mx-only\"").unwrap()
+            latam.find("tvg-id=\"cl-only\"").unwrap() < latam.find("tvg-id=\"mx-only\"").unwrap()
         );
         assert_eq!(worldwide.matches("#EXTINF:").count(), 5);
         assert!(worldwide.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
@@ -716,5 +715,4 @@ mod tests {
         let old = "#EXTM3U\n#EXTINF:-1 tvg-id=\"old-1\" tvg-name=\"Uno\",Uno\nhttps://old.test/1.m3u8\n#EXTINF:-1 tvg-id=\"old-2\" tvg-name=\"Dos\",Dos\nhttps://old.test/2.m3u8\n#EXTINF:-1 tvg-id=\"old-3\" tvg-name=\"Tres\",Tres\nhttps://old.test/3.m3u8\n#EXTINF:-1 tvg-id=\"old-4\" tvg-name=\"Cuatro\",Cuatro\nhttps://old.test/4.m3u8\n#EXTINF:-1 tvg-id=\"old-5\" tvg-name=\"Cinco\",Cinco\nhttps://old.test/5.m3u8\n#EXTINF:-1 tvg-id=\"old-6\" tvg-name=\"Seis\",Seis\nhttps://old.test/6.m3u8\n#EXTINF:-1 tvg-id=\"old-7\" tvg-name=\"Siete\",Siete\nhttps://old.test/7.m3u8\n#EXTINF:-1 tvg-id=\"old-8\" tvg-name=\"Ocho\",Ocho\nhttps://old.test/8.m3u8\n";
         assert!(build_aggregate_playlists_from_references(&regions, old, "").is_err());
     }
-
 }
