@@ -45,7 +45,13 @@ impl PlutoClient {
                     }
                     let retry_after = response.headers().get(reqwest::header::RETRY_AFTER)
                         .and_then(|value| value.to_str().ok())
-                        .and_then(|value| value.parse::<u64>().ok())
+                         .and_then(|value| {
+                            value.parse::<u64>().ok().or_else(|| {
+                                httpdate::parse_http_date(value).ok().and_then(|date| {
+                                    date.duration_since(SystemTime::now()).ok().map(|delay| delay.as_secs())
+                                })
+                            })
+                        })
                         .map(|seconds| seconds.min(MAX_RETRY_AFTER_SECONDS));
                     drop(response);
                     let delay = retry_after.unwrap_or(1_u64 << attempt);
@@ -75,7 +81,11 @@ impl PlutoClient {
         headers.insert(ACCEPT, HeaderValue::from_static("*/*"));
         headers.insert(ORIGIN, HeaderValue::from_static("https://pluto.tv"));
         headers.insert(REFERER, HeaderValue::from_static("https://pluto.tv/"));
-        let http = Client::builder().timeout(timeout).default_headers(headers).build()?;
+        let http = Client::builder()
+            .connect_timeout(Duration::from_secs(8))
+            .timeout(timeout)
+            .default_headers(headers)
+            .build()?;
         Ok(Self {
             http,
             region,
