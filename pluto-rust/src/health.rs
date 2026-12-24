@@ -293,7 +293,7 @@ pub async fn audit_channels(
                 health_score: score,
                 cooldown_seconds: cooldown,
                 cooldown_until: if cooldown > 0 { now + cooldown } else { 0 },
-                state: if cooldown > 0 { "COOLDOWN" } else if shared.ok { "HEALTHY" } else { "DEGRADED" }.to_owned(),
+                state: (if cooldown > 0 { "COOLDOWN" } else if shared.ok { "HEALTHY" } else { "DEGRADED" }).to_owned(),
                 channel_name: channel.name.clone(),
                 category: channel.category.clone(),
                 audio_tracks: tracks.map_or_else(Vec::new, |v| v.audio_tracks.clone()),
