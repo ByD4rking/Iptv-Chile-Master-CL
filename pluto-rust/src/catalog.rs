@@ -48,3 +48,17 @@ impl Channel {
         })
     }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct NormalizedChannel {
+    pub channel: Channel,
+    pub source_category: String,
+    pub category: String,
+    pub stream: String,
+}
+
+pub fn normalize_channel(channel: Channel, stream: String) -> NormalizedChannel {
+    let source_category = channel.category.clone();
+    let category = crate::categories::classify(&channel);
+    NormalizedChannel { channel, source_category, category, stream }
+}
