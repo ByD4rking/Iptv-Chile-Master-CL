@@ -29,7 +29,7 @@ impl Channel {
             .and_then(Value::as_str).filter(|s| !s.is_empty())
             .ok_or_else(|| anyhow::anyhow!("canal Pluto sin id"))?;
         let logo = value.get("colorLogoPNG")
-            .and_then(|v| v.get("path"))
+            .and_then(|v| v.get("path").or_else(|| v.as_str()))
             .or_else(|| value.get("logo").and_then(|v| v.get("path")))
             .or_else(|| value.get("logo"))
             .and_then(Value::as_str).unwrap_or_default();
