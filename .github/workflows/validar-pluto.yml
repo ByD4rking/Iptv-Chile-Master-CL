@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: validar-pluto-${{ github.ref }}
+  group: validar-pluto-${{ github.head_ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
