@@ -34,7 +34,10 @@ pub struct FullRun {
 pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
     let regions = all_regions();
     if regions.len() != 30 {
-        bail!("Se esperaban exactamente 30 mercados Pluto; configurados: {}", regions.len());
+        bail!(
+            "Se esperaban exactamente 30 mercados Pluto; configurados: {}",
+            regions.len()
+        );
     }
     let expected: HashSet<String> = regions.iter().map(|r| r.code.clone()).collect();
     if expected.len() != regions.len() {
@@ -43,9 +46,11 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
 
     let timeout = config.request_timeout;
     let workers = config.max_concurrent_regions.max(1);
-    let results: Vec<Result<RegionRun>> = stream::iter(regions.into_iter().map(|region| async move {
-        run_region(region, timeout).await
-    }))
+    let results: Vec<Result<RegionRun>> = stream::iter(
+        regions
+            .into_iter()
+            .map(|region| async move { run_region(region, timeout).await }),
+    )
     .buffer_unordered(workers)
     .collect()
     .await;
@@ -58,10 +63,16 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
 
     let actual: HashSet<String> = completed.iter().map(|r| r.code.clone()).collect();
     if actual != expected || completed.len() != 30 {
-        bail!("Ejecución integral incompleta: {}/30 mercados", completed.len());
+        bail!(
+            "Ejecución integral incompleta: {}/30 mercados",
+            completed.len()
+        );
     }
     let total_channels = completed.iter().map(|r| r.channel_count).sum();
-    Ok(FullRun { regions: completed, total_channels })
+    Ok(FullRun {
+        regions: completed,
+        total_channels,
+    })
 }
 
 async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
@@ -69,36 +80,56 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
     let mut client = PlutoClient::new(region.clone(), timeout)
         .with_context(|| format!("{}: crear cliente regional", code))?;
     // Always request a new session for this run; never reuse an earlier JWT.
-    client.ensure_fresh_session().await
+    client
+        .ensure_fresh_session()
+        .await
         .with_context(|| format!("{}: obtener JWT regional nuevo", code))?;
-    let channels = client.get_normalized_channels().await
+    let channels = client
+        .get_normalized_channels()
+        .await
         .with_context(|| format!("{}: obtener catálogo y URLs firmadas", code))?;
     if channels.is_empty() {
         bail!("{}: catálogo vacío", code);
     }
 
-    let entries: Vec<PlaylistEntry> = channels.iter().map(|item| PlaylistEntry {
-        channel: item.channel.clone(),
-        stream_url: item.stream.clone(),
-        group_title: item.category.clone(),
-        logo_url: if item.channel.logo.is_empty() {
-            format!("https://images.pluto.tv/channels/{}/colorLogoPNG.png", item.channel.id)
-        } else {
-            item.channel.logo.clone()
-        },
-    }).collect();
+    let entries: Vec<PlaylistEntry> = channels
+        .iter()
+        .map(|item| PlaylistEntry {
+            channel: item.channel.clone(),
+            stream_url: item.stream.clone(),
+            group_title: item.category.clone(),
+            logo_url: if item.channel.logo.is_empty() {
+                format!(
+                    "https://images.pluto.tv/channels/{}/colorLogoPNG.png",
+                    item.channel.id
+                )
+            } else {
+                item.channel.logo.clone()
+            },
+        })
+        .collect();
 
-    let urls: Vec<String> = entries.iter().map(|entry| entry.stream_url.clone()).collect();
+    let urls: Vec<String> = entries
+        .iter()
+        .map(|entry| entry.stream_url.clone())
+        .collect();
     let unique_urls: HashSet<&str> = urls.iter().map(String::as_str).collect();
     if unique_urls.len() != urls.len() {
-        bail!("{}: URLs firmadas duplicadas entre canales; se detiene para no perder alternativas", code);
+        bail!(
+            "{}: URLs firmadas duplicadas entre canales; se detiene para no perder alternativas",
+            code
+        );
     }
-    let playlist = render_m3u(&entries)
-        .with_context(|| format!("{}: renderizar M3U", code))?;
+    let playlist = render_m3u(&entries).with_context(|| format!("{}: renderizar M3U", code))?;
     let rendered = validate_playlist_content(&playlist, entries.len())
         .with_context(|| format!("{}: validar M3U", code))?;
     if rendered != entries.len() {
-        bail!("{}: M3U incompleta: {} de {} canales", code, rendered, entries.len());
+        bail!(
+            "{}: M3U incompleta: {} de {} canales",
+            code,
+            rendered,
+            entries.len()
+        );
     }
     let now = chrono::Utc::now().timestamp();
     let minimum_jwt_expiry = validate_fresh_jwt_urls(&urls, now, 300)
