@@ -17,6 +17,18 @@ const TOKEN_REFRESH_MARGIN_SECONDS: u64 = 300;
 const MAX_RETRIES: usize = 2;
 const MAX_RETRY_AFTER_SECONDS: u64 = 8;
 
+fn bounded_retry_after(value: Option<&str>) -> Option<u64> {
+    value
+        .and_then(|raw| {
+            raw.parse::<u64>().ok().or_else(|| {
+                httpdate::parse_http_date(raw).ok().and_then(|date| {
+                    date.duration_since(SystemTime::now()).ok().map(|delay| delay.as_secs())
+                })
+            })
+        })
+        .map(|seconds| seconds.min(MAX_RETRY_AFTER_SECONDS))
+}
+
 pub struct PlutoClient {
     pub http: Client,
     pub region: Region,
@@ -45,14 +57,7 @@ impl PlutoClient {
                     }
                     let retry_after = response.headers().get(reqwest::header::RETRY_AFTER)
                         .and_then(|value| value.to_str().ok())
-                         .and_then(|value| {
-                            value.parse::<u64>().ok().or_else(|| {
-                                httpdate::parse_http_date(value).ok().and_then(|date| {
-                                    date.duration_since(SystemTime::now()).ok().map(|delay| delay.as_secs())
-                                })
-                            })
-                        })
-                        .map(|seconds| seconds.min(MAX_RETRY_AFTER_SECONDS));
+                        .and_then(|value| bounded_retry_after(Some(value)));
                     drop(response);
                     let delay = retry_after.unwrap_or(1_u64 << attempt);
                     tokio::time::sleep(Duration::from_secs(delay)).await;
@@ -315,6 +320,15 @@ impl PlutoClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retry_after_is_parsed_and_capped() {
+        assert_eq!(bounded_retry_after(Some("30")), Some(MAX_RETRY_AFTER_SECONDS));
+        assert_eq!(bounded_retry_after(Some("invalid")), None);
+        let date = httpdate::fmt_http_date(SystemTime::now() + Duration::from_secs(3));
+        let delay = bounded_retry_after(Some(&date)).unwrap();
+        assert!(delay <= 3);
+    }
 
     #[test]
     fn rejects_malformed_or_unverifiable_jwt() {
