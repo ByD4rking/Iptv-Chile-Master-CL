@@ -29,6 +29,7 @@ use crate::{
 pub struct RegionRun {
     pub code: String,
     pub channel_count: usize,
+    pub preserved_channels: usize,
     pub playlist: String,
     pub minimum_jwt_expiry: i64,
     audit_channels: Vec<AuditChannel>,
@@ -239,6 +240,7 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
     Ok(RegionRun {
         code,
         channel_count: entries.len(),
+        preserved_channels: preserved_count,
         playlist,
         minimum_jwt_expiry,
         audit_channels,
