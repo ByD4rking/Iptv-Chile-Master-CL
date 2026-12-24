@@ -21,14 +21,8 @@ def make_jwt(expiry: int) -> str:
 
 class BoundedRetryAfterTests(unittest.TestCase):
     def setUp(self):
-        from urllib3.util.retry import Retry
-
-        class RetryProbe(Retry):
-            def get_retry_after(self, response):
-                value = super().get_retry_after(response)
-                return None if value is None else min(value, MAX_RETRY_AFTER_SECONDS)
-
-        self.retry = RetryProbe(respect_retry_after_header=True)
+        client = PlutoClient(get_region("mx"))
+        self.retry = client.session.get_adapter("https://").max_retries
 
     def test_retry_after_below_limit_is_respected(self):
         response = type("Response", (), {"headers": {"Retry-After": "3"}})()
