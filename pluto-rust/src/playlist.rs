@@ -131,8 +131,8 @@ mod tests {
             entry("a", "Canal A", "https://cdn.test/a.m3u8?jwt=1", "Anime"),
         ];
         let output = render_m3u(&rows).unwrap();
-        let b = output.find("tvg-id=\\\"b\\\"").unwrap();
-        let a = output.find("tvg-id=\\\"a\\\"").unwrap();
+        let b = output.find("tvg-id=\"b\"").unwrap();
+        let a = output.find("tvg-id=\"a\"").unwrap();
         assert!(b < a, "renderer changed the historical order");
     }
 
