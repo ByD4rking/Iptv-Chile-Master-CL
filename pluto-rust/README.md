@@ -27,7 +27,7 @@ This is an isolated, non-publishing Rust implementation. Python remains the prod
 ## Still required before migration can be called complete
 
 1. Port and verify the full Python regional orchestration, including all 30 regions, retry/rate-limit behavior, and US fallback semantics.
-2. Port historical channel absence confirmation/state, reference-playlist metadata/logo/category restoration, and wire ordering/preservation into the full regional generation path; do not rely on a simple category/number sort as a substitute.
+2. Wire historical absence confirmation/state, reference-playlist metadata/logo/category restoration, and ordering/preservation into the full regional generation path; the isolated primitives are not yet invoked by a full-run orchestrator.
 3. Complete HLS parity: bounded retries and confirmations, all distinct signed URLs, audio/subtitle metadata, and integrate the health primitives into a full concurrent audit with Python-equivalent identity/history semantics.
 4. Implement a non-publishing full-run orchestrator with controlled concurrency and temporary outputs.
 5. Add mock-server tests for boot, fresh JWT per region/run, 401/403 renewal, 429, 5xx, timeouts, empty/partial catalogs, and HLS failure modes.
