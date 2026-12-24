@@ -141,9 +141,10 @@ async fn main() -> anyhow::Result<()> {
             );
             for region in &full.regions {
                 println!(
-                    "{}: {} canales | JWT expira en {}",
+                    "{}: {} canales ({} preservados) | JWT expira en {}",
                     region.code.to_uppercase(),
                     region.channel_count,
+                    region.preserved_channels,
                     region.minimum_jwt_expiry
                 );
             }
