@@ -22,7 +22,7 @@ use crate::{
         preserve_previous_order,
     },
     regions::{Region, all_regions},
-    validation::{validate_fresh_jwt_urls, validate_playlist_content},
+    validation::{enforce_previous_catalog_floor, validate_fresh_jwt_urls, validate_playlist_content},
 };
 
 #[derive(Debug, Clone)]
@@ -200,6 +200,20 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         })
         .with_context(|| format!("{}: preservar canales temporalmente omitidos", code))?;
     entries = preserved_entries;
+
+    let previous_count = previous_m3u
+        .lines()
+        .filter(|line| line.starts_with("#EXTINF:"))
+        .count();
+    enforce_previous_catalog_floor(previous_count, entries.len())
+        .with_context(|| format!("{}: protección frente a catálogo catastróficamente parcial", code))?;
+
+    let mut channel_ids = HashSet::new();
+    for entry in &entries {
+        if entry.channel.id.trim().is_empty() || !channel_ids.insert(entry.channel.id.clone()) {
+            bail!("{}: ID de canal vacío o duplicado: {}", code, entry.channel.id);
+        }
+    }
 
     let urls: Vec<String> = entries
         .iter()
