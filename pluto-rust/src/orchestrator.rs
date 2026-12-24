@@ -83,7 +83,7 @@ pub async fn run_all_regions(config: &RuntimeConfig) -> Result<FullRun> {
     completed.sort_by_key(|run| {
         region_priority
             .iter()
-            .position(|code| *code == run.code)
+            .position(|code| *code == run.code.as_str())
             .map(|index| (0usize, index, run.code.clone()))
             .unwrap_or_else(|| (1usize, 0usize, run.code.clone()))
     });
@@ -411,7 +411,7 @@ fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> 
     codes.sort_by_key(|code| {
         priority
             .iter()
-            .position(|item| *item == code)
+            .position(|item| *item == code.as_str())
             .map(|i| (0usize, i, code.clone()))
             .unwrap_or_else(|| (1usize, 0usize, code.clone()))
     });
