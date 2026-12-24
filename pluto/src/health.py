@@ -500,13 +500,28 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     recoveries = 0
     new_failures = 0
 
-    # Keep all channel identities for each URL; only the network probe is shared.
+    # Every channel identity must be represented in the audit. Exact duplicate
+    # URLs share one network probe because they are the same signed resource;
+    # distinct URLs (including distinct JWT query strings) are probed separately.
     by_stream: dict[str, list[tuple[str, str, str]]] = {}
-    for ch in channels:
+    seen_health_keys: set[str] = set()
+    for index, ch in enumerate(channels, 1):
         stream_url = str(ch.get("stream") or "").strip()
         if not stream_url:
-            continue
-        key = str(ch.get("health_key") or ch.get("id") or ch.get("name") or "")
+            raise RuntimeError(
+                f"HLS audit incompleto: canal {index} ({ch.get('name') or ch.get('id') or 'sin identidad'}) "
+                "no tiene URL; no se puede declarar la comprobación completa."
+            )
+        key = str(ch.get("health_key") or ch.get("id") or ch.get("name") or "").strip()
+        if not key:
+            raise RuntimeError(
+                f"HLS audit incompleto: canal {index} no tiene health_key, ID ni nombre."
+            )
+        if key in seen_health_keys:
+            raise RuntimeError(
+                f"HLS audit incompleto: identidad duplicada {key}; se rechaza para no sobrescribir resultados."
+            )
+        seen_health_keys.add(key)
         by_stream.setdefault(stream_url, []).append((
             key, str(ch.get("name") or ""), str(ch.get("category") or "")
         ))
@@ -569,6 +584,11 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
                         }
             stream_results[url] = result
 
+    if len(stream_results) != total:
+        raise RuntimeError(
+            f"HLS audit incompleto: {len(stream_results)}/{total} URLs únicas recibieron resultado."
+        )
+
     # Apply the shared network result independently to each channel's history.
     for stream_url, identities in by_stream.items():
         result = stream_results[stream_url]
@@ -605,9 +625,17 @@ def audit(channels: list[dict], workers: int = 12) -> dict:
     tmp.replace(HISTORY)
     ok = sum(1 for item in results.values() if item.get("ok"))
     failed = len(results) - ok
+    if len(results) != len(channels):
+        raise RuntimeError(
+            f"HLS audit incompleto: {len(results)}/{len(channels)} identidades quedaron registradas."
+        )
+
     return {
         "checked": len(results),
+        "channel_entries": len(channels),
         "unique_streams": total,
+        "probed_urls": len(stream_results),
+        "verification_complete": len(results) == len(channels) and len(stream_results) == total,
         "ok": ok,
         "failed": failed,
         "regressions": regressions,
