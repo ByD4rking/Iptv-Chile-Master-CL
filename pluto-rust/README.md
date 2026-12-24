@@ -19,6 +19,7 @@ This is an isolated, non-publishing Rust implementation. Python remains the prod
 - M3U serialization and structural validation.
 - HLS manifest traversal, variant selection, partial-segment handling, nested-manifest detection, media-signature checks, and the Python connect/read timeout envelope.
 - HLS probe retry and independent confirmation entrypoints, with regression tests for playlist and track parsing.
+- Health-history data model, atomic JSON persistence, diagnostic scoring, exponential cooldown policy, and publication-guard thresholds ported as isolated primitives with unit tests; the complete concurrent URL audit/orchestration is still pending.
 - Catalog floor, channel-ID comparison, and JWT URL validation helpers.
 - `self-check`, `regions`, and live `region-check --region <code>` CLI commands. The live command fetches one regional catalog, renders and validates an M3U in memory, checks JWT expiry, and never writes or publishes files.
 
@@ -26,7 +27,7 @@ This is an isolated, non-publishing Rust implementation. Python remains the prod
 
 1. Port and verify the full Python regional orchestration, including all 30 regions, retry/rate-limit behavior, and US fallback semantics.
 2. Port historical channel preservation and exact ordering behavior; do not rely on a simple category/number sort as a substitute.
-3. Complete HLS parity: bounded retries and confirmations, all distinct signed URLs, audio/subtitle metadata, health history, and publication guard semantics.
+3. Complete HLS parity: bounded retries and confirmations, all distinct signed URLs, audio/subtitle metadata, and integrate the health primitives into a full concurrent audit with Python-equivalent identity/history semantics.
 4. Implement a non-publishing full-run orchestrator with controlled concurrency and temporary outputs.
 5. Add mock-server tests for boot, fresh JWT per region/run, 401/403 renewal, 429, 5xx, timeouts, empty/partial catalogs, and HLS failure modes.
 6. Run exact fixture comparisons against Python for IDs, names, categories, order, logos, regional metadata, and M3U structure. Compare signed URLs semantically because JWTs must be fresh.
