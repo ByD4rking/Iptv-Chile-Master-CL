@@ -74,7 +74,18 @@ async fn main() -> anyhow::Result<()> {
             }).collect();
 
             let playlist = render_m3u(&entries)?;
-            let rendered = validate_playlist_content(&playlist, channels.len())?;
+            let expected_unique_streams = entries
+                .iter()
+                .map(|entry| entry.stream_url.as_str())
+                .collect::<std::collections::HashSet<_>>()
+                .len();
+            let rendered = validate_playlist_content(&playlist, expected_unique_streams)?;
+            anyhow::ensure!(
+                rendered == expected_unique_streams,
+                "M3U incompleta: {} URLs únicas esperadas, {} generadas",
+                expected_unique_streams,
+                rendered
+            );
             let urls: Vec<String> = entries.iter().map(|entry| entry.stream_url.clone()).collect();
             let now = chrono::Utc::now().timestamp();
             let earliest_expiry = validate_fresh_jwt_urls(&urls, now, 300)?;
