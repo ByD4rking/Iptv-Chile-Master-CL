@@ -415,8 +415,8 @@ mod tests {
         use wiremock::{Mock, MockServer, ResponseTemplate, matchers::{method, path}};
         let server = MockServer::start().await;
         let body = format!(
-            "#EXTM3U\\n#EXT-X-VERSION:3\\n{}#EXT-X-ENDLIST\\n",
-            "# padding\\n".repeat(1400)
+            "#EXTM3U\n#EXT-X-VERSION:3\n{}#EXT-X-ENDLIST\n",
+            "# padding\n".repeat(1400)
         );
         Mock::given(method("GET"))
             .and(path("/nested.m3u8"))
