@@ -98,7 +98,13 @@ fn merge_tracks(audit: &mut HlsAudit, body: &str) {
             uri_declared: attrs.contains_key("URI"),
             instream_id: attrs.get("INSTREAM-ID").cloned().unwrap_or_default(),
         };
-        if !target.contains(&track) { target.push(track); }
+        let identity_exists = target.iter().any(|known| {
+            known.group_id == track.group_id
+                && known.name == track.name
+                && known.language == track.language
+                && known.instream_id == track.instream_id
+        });
+        if !identity_exists { target.push(track); }
     }
 }
 
@@ -376,6 +382,22 @@ mod tests {
         assert!(audit.audio_tracks[0].default);
         assert_eq!(audit.subtitle_tracks[0].language_class, "inglés");
         assert!(audit.subtitle_tracks[0].forced);
+    }
+
+    #[test]
+    fn track_merge_uses_python_identity_key_not_mutable_flags() {
+        let mut audit = HlsAudit {
+            master_manifest_valid: false, variants_checked: 0, segments_checked: 0,
+            partial_segments_checked: 0, audio_tracks: Vec::new(), subtitle_tracks: Vec::new(),
+            closed_caption_tracks: Vec::new(), errors: Vec::new(),
+        };
+        let body = r#"#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Español",LANGUAGE="es-419",DEFAULT=YES,URI="audio-a.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Español",LANGUAGE="es-419",DEFAULT=NO,URI="audio-b.m3u8"
+"#;
+        merge_tracks(&mut audit, body);
+        assert_eq!(audit.audio_tracks.len(), 1);
+        assert!(audit.audio_tracks[0].default);
     }
 
     #[test]
