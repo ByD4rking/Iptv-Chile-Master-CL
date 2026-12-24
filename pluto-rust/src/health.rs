@@ -153,8 +153,8 @@ mod tests {
         assert_eq!(cooldown_seconds(4), 0);
         assert_eq!(cooldown_seconds(5), 60);
         assert_eq!(cooldown_seconds(6), 120);
-        assert_eq!(cooldown_seconds(13), MAX_COOLDOWN_SECONDS);
-        assert_eq!(cooldown_seconds(100), MAX_COOLDOWN_SECONDS);
+        assert_eq!(cooldown_seconds(13), 60 * 256);
+        assert_eq!(cooldown_seconds(100), 60 * 256);
     }
 
     #[test]
