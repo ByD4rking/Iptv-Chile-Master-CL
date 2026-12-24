@@ -36,17 +36,11 @@ class BoundedRetryAfterTests(unittest.TestCase):
         response = type("Response", (), {"headers": {}})()
         self.assertIsNone(self.retry.get_retry_after(response))
 
-    def test_retry_policy_keeps_finite_retry_count_and_429_status(self):
-        from urllib3.util.retry import Retry
-
-        retry = Retry(
-            total=2, connect=2, read=2, status=2,
-            status_forcelist=(429, 500, 502, 503, 504),
-            allowed_methods=frozenset({"GET"}),
-            respect_retry_after_header=True,
-        )
-        self.assertEqual(retry.total, 2)
-        self.assertIn(429, retry.status_forcelist)
+    def test_actual_client_retry_policy_is_finite_and_retries_429(self):
+        self.assertEqual(self.retry.total, 2)
+        self.assertEqual(self.retry.status, 2)
+        self.assertIn(429, self.retry.status_forcelist)
+        self.assertTrue(self.retry.respect_retry_after_header)
 
 
 class FreshPlutoTokenTests(unittest.TestCase):
