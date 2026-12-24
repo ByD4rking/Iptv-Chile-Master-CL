@@ -215,10 +215,12 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
 
     let mut channel_ids = HashSet::new();
     for entry in &entries {
-        if entry.channel.id.trim().is_empty()
-            || !channel_ids.insert(entry.channel.id.clone())
-        {
-            bail!("{}: ID de canal vacío o duplicado: {}", code, entry.channel.id);
+        if entry.channel.id.trim().is_empty() || !channel_ids.insert(entry.channel.id.clone()) {
+            bail!(
+                "{}: ID de canal vacío o duplicado: {}",
+                code,
+                entry.channel.id
+            );
         }
     }
 
