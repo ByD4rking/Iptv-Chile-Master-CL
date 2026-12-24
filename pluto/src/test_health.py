@@ -192,6 +192,38 @@ class HLSAuditCoverageTests(unittest.TestCase):
             self.assertEqual(summary["probed_urls"], 2)
             self.assertTrue(summary["verification_complete"])
 
+    def test_same_run_preverified_url_is_reused_without_a_second_network_probe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            stream = "https://cdn.test/channel/master.m3u8?jwt=fresh-token"
+            channels = [{
+                "health_key": "cl:channel-1",
+                "id": "channel-1",
+                "name": "Canal candidato",
+                "category": "Competencia",
+                "stream": stream,
+            }]
+            preverified = {
+                stream: {"ok": True, "message": "HLS OK", "attempts": 1}
+            }
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe") as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=1, preverified=preverified)
+
+            mocked_probe.assert_not_called()
+            self.assertEqual(summary["checked"], 1)
+            self.assertEqual(summary["probed_urls"], 1)
+            self.assertEqual(summary["reused_preverified_urls"], 1)
+            self.assertTrue(summary["verification_complete"])
+
+
     def test_audit_fails_closed_when_a_channel_has_no_url(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
