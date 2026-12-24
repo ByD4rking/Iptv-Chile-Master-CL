@@ -224,6 +224,13 @@ async fn run_region(region: Region, timeout: Duration) -> Result<RegionRun> {
         })
         .with_context(|| format!("{}: preservar canales temporalmente omitidos", code))?;
     entries = preserve_previous_order(&previous_m3u, preserved_entries, true);
+    // Python's worldwide renderer uses the configured source market for every
+    // channel, including entries restored from the preservation snapshot.
+    for entry in &mut entries {
+        entry.channel.country = client.region.country.clone();
+        entry.channel.region = client.region.code.to_uppercase();
+        entry.channel.language = client.region.language.clone();
+    }
 
     let previous_count = previous_m3u
         .lines()
@@ -375,6 +382,16 @@ async fn add_verified_candidates(
 }
 
 fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> {
+    let old_latam = read_optional_reference(&output_dir.join("pluto_latam.m3u"))?;
+    let old_world = read_optional_reference(&output_dir.join("pluto_all.m3u"))?;
+    build_aggregate_playlists_from_references(regions, &old_latam, &old_world)
+}
+
+fn build_aggregate_playlists_from_references(
+    regions: &[RegionRun],
+    old_latam: &str,
+    old_world: &str,
+) -> Result<(String, String)> {
     const EXCLUDED: &[&str] = &[
         "6ae9d1faa0c7adad77acf7e4",
         "6ae9d256d2ae5a36b3d3103d",
@@ -409,13 +426,12 @@ fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> 
     if latam.is_empty() {
         bail!("LATAM: no hay canales válidos");
     }
-    let old_latam = read_optional_reference(&output_dir.join("pluto_latam.m3u"))?;
     let old_count = old_latam
         .lines()
         .filter(|line| line.starts_with("#EXTINF:"))
         .count();
     enforce_previous_catalog_floor(old_count, latam.len()).context("LATAM: catálogo parcial")?;
-    latam = preserve_previous_order(&old_latam, latam, false);
+    latam = preserve_previous_order(old_latam, latam, false);
     let latam_content = render_m3u(&latam)?;
     validate_playlist_content(&latam_content, latam.len())?;
 
@@ -449,13 +465,12 @@ fn build_aggregate_playlists(regions: &[RegionRun]) -> Result<(String, String)> 
     if worldwide.is_empty() {
         bail!("ALL: no hay canales válidos");
     }
-    let old_world = read_optional_reference(&output_dir.join("pluto_all.m3u"))?;
     let old_count = old_world
         .lines()
         .filter(|line| line.starts_with("#EXTINF:"))
         .count();
     enforce_previous_catalog_floor(old_count, worldwide.len()).context("ALL: catálogo parcial")?;
-    worldwide = preserve_previous_order(&old_world, worldwide, false);
+    worldwide = preserve_previous_order(old_world, worldwide, false);
     let world_content = render_worldwide_m3u(&worldwide)?;
     validate_playlist_content(&world_content, worldwide.len())?;
     Ok((latam_content, world_content))
