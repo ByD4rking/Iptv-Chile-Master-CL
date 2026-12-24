@@ -40,8 +40,16 @@ fn render_m3u_inner(entries: &[PlaylistEntry], include_region: bool) -> anyhow::
         let name = esc(&entry.channel.name);
         let stream = esc(&entry.stream_url);
         let logo = esc(&entry.logo_url);
-        let group = esc(if entry.group_title.is_empty() { "Otros" } else { &entry.group_title });
-        if id.is_empty() || name.is_empty() || !valid_stream(&stream) || !seen_streams.insert(stream.clone()) {
+        let group = esc(if entry.group_title.is_empty() {
+            "Otros"
+        } else {
+            &entry.group_title
+        });
+        if id.is_empty()
+            || name.is_empty()
+            || !valid_stream(&stream)
+            || !seen_streams.insert(stream.clone())
+        {
             continue;
         }
         if include_region {
