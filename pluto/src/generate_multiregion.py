@@ -35,6 +35,10 @@ ABSENCE_MIN_COVERAGE_RATIO = 0.80
 # Preserved entries get a freshly signed Pluto HLS URL before publication.
 PRESERVE_RETRY_COUNT = 2
 
+# Successful HLS probes from this run, keyed by the exact signed URL.
+# A token rotation changes the URL and therefore cannot reuse a stale result.
+PREVERIFIED_HLS_RESULTS: dict[str, dict] = {}
+
 # Extra Pluto IDs discovered outside the regional API response. They are added
 # only after a fresh regional JWT and a full HLS master/variant/segment probe.
 # English-only additions stay in their country list and Mundial, not in LATAM.
@@ -286,6 +290,7 @@ def add_verified_candidates(region: Region, client: PlutoClient, channels: list[
                 continue
             if stream in seen_streams:
                 continue
+            PREVERIFIED_HLS_RESULTS[stream] = dict(result)
             channels.append({
                 "id": channel_id,
                 "name": name,
@@ -1203,7 +1208,11 @@ def main() -> None:
                 entry["health_key"] = f"{code}:{entry.get('id') or entry.get('name') or ''}"
                 all_channels.append(entry)
         print(f"[PLUTO] Iniciando auditoría HLS: {len(all_channels)} canales, 6 workers.", flush=True)
-        health = audit_hls(all_channels, workers=6)
+        health = audit_hls(
+            all_channels,
+            workers=6,
+            preverified=PREVERIFIED_HLS_RESULTS,
+        )
         print("[PLUTO] Auditoría HLS terminada; evaluando barrera de publicación.", flush=True)
         if (
             not health.get("verification_complete")
@@ -1217,7 +1226,8 @@ def main() -> None:
         print(
             f"HLS HEALTH: {health['ok']} OK / {health['failed']} fallos / "
             f"{health['checked']} canales comprobados; "
-            f"{health['probed_urls']} URLs HLS únicas verificadas; "
+            f"{health['probed_urls']} URLs HLS únicas verificadas "
+            f"({health.get('reused_preverified_urls', 0)} reutilizadas sin repetir consulta); "
             f"recuperados={health['recoveries']}; "
             f"regresiones={health['regressions']}; fallos nuevos={health['new_failures']}"
         )
