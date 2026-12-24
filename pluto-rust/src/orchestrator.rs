@@ -620,7 +620,7 @@ mod tests {
                     logo: format!("https://images.pluto.tv/channels/{id}/colorLogoPNG.png"),
                     country: country.to_owned(),
                     region: code.to_uppercase(),
-                    language: if code == "cl" { "es-CL" } else if code == "mx" { "es-MX" } else { "es-AR" }.to_owned(),
+                    language: (if code == "cl" { "es-CL" } else if code == "mx" { "es-MX" } else { "es-AR" }).to_owned(),
                 },
                 stream_url: (*stream).to_owned(),
                 group_title: "Series".to_owned(),
