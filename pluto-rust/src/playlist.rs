@@ -48,7 +48,7 @@ fn render_m3u_inner(entries: &[PlaylistEntry], include_region: bool) -> anyhow::
         if id.is_empty()
             || name.is_empty()
             || !valid_stream(&stream)
-            || !seen_streams.insert(stream.clone())
+            || (include_region && !seen_streams.insert(stream.clone()))
         {
             continue;
         }
@@ -97,7 +97,7 @@ mod tests {
     }
 
     #[test]
-    fn emits_valid_m3u_and_deduplicates_exact_urls() {
+    fn regional_and_latam_renderer_preserve_distinct_ids_with_same_url() {
         let rows = vec![
             entry(
                 "a",
@@ -114,6 +114,26 @@ mod tests {
         ];
         let output = render_m3u(&rows).unwrap();
         assert!(output.starts_with("#EXTM3U\n"));
+        assert_eq!(output.matches("#EXTINF").count(), 2);
+    }
+
+    #[test]
+    fn worldwide_renderer_deduplicates_exact_stream_urls() {
+        let rows = vec![
+            entry(
+                "a",
+                "Canal A",
+                "https://cdn.test/a.m3u8?jwt=1",
+                "Competencia",
+            ),
+            entry(
+                "b",
+                "Canal B",
+                "https://cdn.test/a.m3u8?jwt=1",
+                "Competencia",
+            ),
+        ];
+        let output = render_worldwide_m3u(&rows).unwrap();
         assert_eq!(output.matches("#EXTINF").count(), 1);
     }
 
