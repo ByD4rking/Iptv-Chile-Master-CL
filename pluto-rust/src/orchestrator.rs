@@ -412,7 +412,6 @@ fn build_aggregate_playlists_from_references(
         regions.iter().map(|run| (run.code.as_str(), run)).collect();
     let mut latam = Vec::new();
     let mut ids = HashSet::new();
-    let mut urls = HashSet::new();
     for code in ["mx", "cl", "ar"] {
         let run = by_code
             .get(code)
@@ -421,7 +420,9 @@ fn build_aggregate_playlists_from_references(
             if EXCLUDED.contains(&entry.channel.id.as_str()) {
                 continue;
             }
-            if ids.insert(entry.channel.id.clone()) && urls.insert(entry.stream_url.clone()) {
+            // Python's LATAM aggregator deduplicates by channel ID, not URL.
+            // Distinct channel IDs sharing a stream must remain represented.
+            if ids.insert(entry.channel.id.clone()) {
                 latam.push(entry.clone());
             }
         }
@@ -688,8 +689,9 @@ mod tests {
         let (latam, worldwide) =
             build_aggregate_playlists_from_references(&regions, old_latam, "").unwrap();
 
-        assert_eq!(latam.matches("#EXTINF:").count(), 4);
+        assert_eq!(latam.matches("#EXTINF:").count(), 5);
         assert!(!latam.contains("tvg-id=\"6ae9d1faa0c7adad77acf7e4\""));
+        assert!(latam.contains("tvg-id=\"cl-url-duplicate\""));
         assert!(
             latam.find("tvg-id=\"cl-only\"").unwrap() < latam.find("tvg-id=\"mx-only\"").unwrap()
         );
