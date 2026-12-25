@@ -106,3 +106,66 @@ pub fn normalize_channel(channel: Channel, stream: String) -> NormalizedChannel 
         stream,
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn maps_service_catalog_fields_without_losing_metadata() {
+        let raw = json!({
+            "id": "channel-123",
+            "name": "Canal de prueba",
+            "slug": "canal-de-prueba",
+            "description": "Descripción oficial",
+            "summary": "Resumen alternativo",
+            "number": 123,
+            "category": "Entertainment",
+            "logo": "https://img.example/logo.png",
+            "country": "CL",
+            "region": "CL",
+            "language": "es-CL"
+        });
+
+        let channel = Channel::from_pluto(&raw, "US", "en-US").unwrap();
+        assert_eq!(channel.id, "channel-123");
+        assert_eq!(channel.name, "Canal de prueba");
+        assert_eq!(channel.slug, "canal-de-prueba");
+        assert_eq!(channel.description, "Descripción oficial");
+        assert_eq!(channel.number, Some(json!(123)));
+        assert_eq!(channel.category, "Entertainment");
+        assert_eq!(channel.logo, "https://img.example/logo.png");
+        assert_eq!(channel.country, "CL");
+        assert_eq!(channel.region, "CL");
+        assert_eq!(channel.language, "es-CL");
+    }
+
+    #[test]
+    fn maps_legacy_catalog_aliases_and_region_defaults() {
+        let raw = json!({
+            "_id": "legacy-channel",
+            "name": "Canal legado",
+            "summary": "Descripción heredada",
+            "number": "45",
+            "category": "Movies",
+            "colorLogoPNG": {"path": "https://img.example/legacy.png"}
+        });
+
+        let channel = Channel::from_pluto(&raw, "US", "en-US").unwrap();
+        assert_eq!(channel.id, "legacy-channel");
+        assert_eq!(channel.description, "Descripción heredada");
+        assert_eq!(channel.number, Some(json!("45")));
+        assert_eq!(channel.logo, "https://img.example/legacy.png");
+        assert_eq!(channel.country, "US");
+        assert_eq!(channel.region, "US");
+        assert_eq!(channel.language, "en-US");
+    }
+
+    #[test]
+    fn rejects_missing_or_empty_channel_ids() {
+        assert!(Channel::from_pluto(&json!({"name": "Sin ID"}), "CL", "es-CL").is_err());
+        assert!(Channel::from_pluto(&json!({"id": "", "name": "ID vacío"}), "CL", "es-CL").is_err());
+    }
+}
