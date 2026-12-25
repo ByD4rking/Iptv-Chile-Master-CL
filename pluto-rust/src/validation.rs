@@ -42,6 +42,23 @@ fn extinf_attribute(line: &str, name: &str) -> Option<String> {
 }
 
 pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyhow::Result<usize> {
+    validate_playlist_content_inner(content, minimum_channels, true)
+}
+
+/// LATAM follows Python's ID-only deduplication: distinct channel IDs may
+/// legitimately retain the same stream URL.
+pub fn validate_playlist_content_allow_duplicate_urls(
+    content: &str,
+    minimum_channels: usize,
+) -> anyhow::Result<usize> {
+    validate_playlist_content_inner(content, minimum_channels, false)
+}
+
+fn validate_playlist_content_inner(
+    content: &str,
+    minimum_channels: usize,
+    require_unique_urls: bool,
+) -> anyhow::Result<usize> {
     let mut lines = content.lines();
     if lines.next().map(str::trim) != Some("#EXTM3U") {
         anyhow::bail!("M3U inválida: falta cabecera #EXTM3U");
@@ -76,7 +93,7 @@ pub fn validate_playlist_content(content: &str, minimum_channels: usize) -> anyh
             if !valid_hls_url(line) {
                 anyhow::bail!("M3U contiene una URL no HLS o no HTTP(S)");
             }
-            if !seen_streams.insert(line.to_owned()) {
+            if require_unique_urls && !seen_streams.insert(line.to_owned()) {
                 anyhow::bail!("M3U inválida: URL duplicada");
             }
             count += 1;
