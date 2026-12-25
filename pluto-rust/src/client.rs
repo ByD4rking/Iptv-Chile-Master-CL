@@ -500,6 +500,30 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn does_not_retry_non_retryable_client_errors() {
+        use wiremock::{Mock, MockServer, ResponseTemplate, matchers::method};
+
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(400))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let client = PlutoClient::new(
+            crate::regions::get_region("cl").unwrap(),
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        let response = client
+            .send_with_retry(client.http.get(server.uri()))
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), reqwest::StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
     async fn retries_transient_server_errors_with_a_bounded_attempt_count() {
         use wiremock::{Mock, MockServer, ResponseTemplate, matchers::method};
 
