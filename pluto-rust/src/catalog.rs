@@ -107,7 +107,6 @@ pub fn normalize_channel(channel: Channel, stream: String) -> NormalizedChannel 
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,6 +165,8 @@ mod tests {
     #[test]
     fn rejects_missing_or_empty_channel_ids() {
         assert!(Channel::from_pluto(&json!({"name": "Sin ID"}), "CL", "es-CL").is_err());
-        assert!(Channel::from_pluto(&json!({"id": "", "name": "ID vacío"}), "CL", "es-CL").is_err());
+        assert!(
+            Channel::from_pluto(&json!({"id": "", "name": "ID vacío"}), "CL", "es-CL").is_err()
+        );
     }
 }
