@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2026-12-25T05:49:02.855252+00:00",
+  "checked_at": "2026-12-25T14:09:11.254146+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
   "sources_checked": 33,
@@ -15,11 +15,11 @@
   "unassociated_endpoints_url_changed": 0,
   "changed_sources": 1,
   "new_sources": 0,
-  "total_added_channels": 11,
-  "total_removed_channels": 0,
-  "total_changed_stream_urls": 7,
+  "total_added_channels": 0,
+  "total_removed_channels": 1,
+  "total_changed_stream_urls": 1,
   "writable_changed_sources": 1,
-  "writable_changed_stream_urls": 7,
+  "writable_changed_stream_urls": 1,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -1090,10 +1090,10 @@
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 11,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 7,
+      "added_channels": 0,
+      "removed_channels": 1,
+      "renamed_channels": 31,
+      "changed_stream_urls": 1,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1107,56 +1107,167 @@
       "content_hash_changed": true,
       "channel_order_changed": true,
       "samples": {
-        "added": [
-          "AE.us@East",
-          "CBSSportsNetworkUSA.us@HD",
-          "GODTV.uk@USA",
-          "Lifetime.us@East",
-          "MLBNetwork.us@SD",
-          "MeTV.us@SD",
-          "NBCSportsBoston.us@SD",
-          "NBCSportsCaliforniaPlus.us@HD",
-          "NFLRedZone.us@SD",
-          "WWENetwork.us@SD",
-          "beINSportsUSA.us@SD"
+        "added": [],
+        "removed": [
+          "PleasantProgramming.us@HD"
         ],
-        "removed": [],
-        "renamed": [],
+        "renamed": [
+          {
+            "key": "Bravo.us@East",
+            "before_fingerprint": "8123f58e72483f14",
+            "after_fingerprint": "b0c3460dc3082835"
+          },
+          {
+            "key": "Fox.us@East",
+            "before_fingerprint": "f55bd2cdfae79728",
+            "after_fingerprint": "f8f8f48d8b60cd89"
+          },
+          {
+            "key": "Fox.us@KBSI",
+            "before_fingerprint": "88d476f72e2be6d4",
+            "after_fingerprint": "ec5e91a9026ccd0f"
+          },
+          {
+            "key": "Fox.us@KCPQ",
+            "before_fingerprint": "b5c38fafec026f2a",
+            "after_fingerprint": "20abd86bf205f147"
+          },
+          {
+            "key": "Fox.us@KDFW",
+            "before_fingerprint": "d03f7a10372aa79e",
+            "after_fingerprint": "b23b9a14a3f5b5d5"
+          },
+          {
+            "key": "Fox.us@KMSPTV",
+            "before_fingerprint": "5d10a6d3eda7ab93",
+            "after_fingerprint": "b9ca20e017a5a6e3"
+          },
+          {
+            "key": "Fox.us@KRIV",
+            "before_fingerprint": "fcf2e45c996ddfe4",
+            "after_fingerprint": "10370d63c14aec13"
+          },
+          {
+            "key": "Fox.us@KSAZTV",
+            "before_fingerprint": "771ce179781bc0f7",
+            "after_fingerprint": "b19d5e9b0b6e0712"
+          },
+          {
+            "key": "Fox.us@KSTU",
+            "before_fingerprint": "08be815e0a3a8df4",
+            "after_fingerprint": "81021cbaa8c0972d"
+          },
+          {
+            "key": "Fox.us@KTBC",
+            "before_fingerprint": "3dccd367b8f288c8",
+            "after_fingerprint": "8858e66293a22d36"
+          },
+          {
+            "key": "Fox.us@KTTV",
+            "before_fingerprint": "2964b6e8133022b4",
+            "after_fingerprint": "8edf38b1f4921ea4"
+          },
+          {
+            "key": "Fox.us@KVVUTV",
+            "before_fingerprint": "379af6f74fdbeaae",
+            "after_fingerprint": "49c1d66c275722db"
+          },
+          {
+            "key": "Fox.us@WAGATV",
+            "before_fingerprint": "42dbc251f517f98e",
+            "after_fingerprint": "3d8fb65edf29f994"
+          },
+          {
+            "key": "Fox.us@WALATV",
+            "before_fingerprint": "d76ab4da606fd19e",
+            "after_fingerprint": "1cf6aee923308c13"
+          },
+          {
+            "key": "Fox.us@WBRC",
+            "before_fingerprint": "b970eb6ee492641d",
+            "after_fingerprint": "1eee3ca1674bff3a"
+          },
+          {
+            "key": "Fox.us@WDRB",
+            "before_fingerprint": "bf4a4dc246c42978",
+            "after_fingerprint": "984b054719191bdc"
+          },
+          {
+            "key": "Fox.us@WFTXTV",
+            "before_fingerprint": "b3aa2462a5a99d98",
+            "after_fingerprint": "e0f995ca27587d47"
+          },
+          {
+            "key": "Fox.us@WFXT",
+            "before_fingerprint": "be5bd197695b6577",
+            "after_fingerprint": "e696e88cceefa70e"
+          },
+          {
+            "key": "Fox.us@WHBQTV",
+            "before_fingerprint": "a4ba05e05ce99e4a",
+            "after_fingerprint": "90fd7917c1352e43"
+          },
+          {
+            "key": "Fox.us@WHNS",
+            "before_fingerprint": "db43ef4cca1bfd1e",
+            "after_fingerprint": "ec817b236c51d81d"
+          },
+          {
+            "key": "Fox.us@WITI",
+            "before_fingerprint": "327bee5aaf3f85cf",
+            "after_fingerprint": "12c091447a6fe04a"
+          },
+          {
+            "key": "Fox.us@WJBK",
+            "before_fingerprint": "73480509adc12ccd",
+            "after_fingerprint": "e2ed534e86582447"
+          },
+          {
+            "key": "Fox.us@WNYW",
+            "before_fingerprint": "148bb10edd5001de",
+            "after_fingerprint": "49704dcd55d58e36"
+          },
+          {
+            "key": "Fox.us@WTTG",
+            "before_fingerprint": "c80d968a40e348fb",
+            "after_fingerprint": "dedb2b1d95042edb"
+          },
+          {
+            "key": "Fox.us@WTVT",
+            "before_fingerprint": "4994f3459d5b7865",
+            "after_fingerprint": "3b18a5328e574a21"
+          },
+          {
+            "key": "Fox.us@WTXFTV",
+            "before_fingerprint": "af7a815c9eb61385",
+            "after_fingerprint": "b1ad9f6e40f33a1d"
+          },
+          {
+            "key": "Fox.us@WVUEDT",
+            "before_fingerprint": "e625d2e153310910",
+            "after_fingerprint": "74a5fed99551b89d"
+          },
+          {
+            "key": "Fox.us@WXIXTV",
+            "before_fingerprint": "14ca9bc4f0a29e93",
+            "after_fingerprint": "3d69df44a3b5246e"
+          },
+          {
+            "key": "Fox.us@WXMI",
+            "before_fingerprint": "b170f5a1b6722522",
+            "after_fingerprint": "3e89068513fec669"
+          },
+          {
+            "key": "Fox.us@WXXVTV",
+            "before_fingerprint": "2510b0edb8f2d77d",
+            "after_fingerprint": "77201504692aee75"
+          }
+        ],
         "stream_urls": [
           {
             "key": "Bravo.us@East",
-            "before_fingerprint": "f6f949f553010652",
-            "after_fingerprint": "a93617c6bdf4b6cd"
-          },
-          {
-            "key": "GameShowNetwork.us@East",
-            "before_fingerprint": "d93ff3c586e9bccd",
-            "after_fingerprint": "dcbbab70af7cb17e"
-          },
-          {
-            "key": "GolfChannel.us@SD",
-            "before_fingerprint": "2439b65ae0c2a99c",
-            "after_fingerprint": "89cca8e078398c5d"
-          },
-          {
-            "key": "LocalNow.us@SD",
-            "before_fingerprint": "ece06fe7f1735915",
-            "after_fingerprint": "13be53095702f08d"
-          },
-          {
-            "key": "NHLNetwork.us@SD",
-            "before_fingerprint": "60ae0edc55a24801",
-            "after_fingerprint": "494a6e013dbb5bc4"
-          },
-          {
-            "key": "USANetwork.us@East",
-            "before_fingerprint": "cd9aaca95dfe1551",
-            "after_fingerprint": "cfb31ab25bd02cda"
-          },
-          {
-            "key": "truTV.us@East",
-            "before_fingerprint": "9afb53f85748bf1f",
-            "after_fingerprint": "284752bb646afb5b"
+            "before_fingerprint": "a93617c6bdf4b6cd",
+            "after_fingerprint": "f6f949f553010652"
           }
         ],
         "categories": []
