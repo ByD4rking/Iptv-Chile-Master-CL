@@ -214,6 +214,16 @@ mod tests {
     }
 
     #[test]
+    fn only_latam_validation_allows_distinct_ids_to_share_a_stream_url() {
+        let content = "#EXTM3U\\n#EXTINF:-1 tvg-id=\\"a\\",Canal A\\nhttps://cdn.test/shared.m3u8\\n#EXTINF:-1 tvg-id=\\"b\\",Canal B\\nhttps://cdn.test/shared.m3u8\\n";
+        assert!(validate_playlist_content(content, 2).is_err());
+        assert_eq!(
+            validate_playlist_content_allow_duplicate_urls(content, 2).unwrap(),
+            2
+        );
+    }
+
+    #[test]
     fn previous_catalog_floor_is_fail_closed() {
         assert!(enforce_previous_catalog_floor(100, 50).is_ok());
         assert!(enforce_previous_catalog_floor(100, 49).is_err());
