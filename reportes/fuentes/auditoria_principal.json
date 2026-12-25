@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2026-12-24T23:51:10.470481+00:00",
+  "checked_at": "2026-12-25T05:49:02.855252+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
   "sources_checked": 33,
@@ -13,13 +13,13 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 0,
+  "changed_sources": 1,
   "new_sources": 0,
-  "total_added_channels": 0,
+  "total_added_channels": 11,
   "total_removed_channels": 0,
-  "total_changed_stream_urls": 0,
-  "writable_changed_sources": 0,
-  "writable_changed_stream_urls": 0,
+  "total_changed_stream_urls": 7,
+  "writable_changed_sources": 1,
+  "writable_changed_stream_urls": 7,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -1084,16 +1084,16 @@
     },
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
-      "status": "unchanged",
+      "status": "changed",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 0,
+      "added_channels": 11,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 0,
+      "changed_stream_urls": 7,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1104,13 +1104,61 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": false,
-      "channel_order_changed": false,
+      "content_hash_changed": true,
+      "channel_order_changed": true,
       "samples": {
-        "added": [],
+        "added": [
+          "AE.us@East",
+          "CBSSportsNetworkUSA.us@HD",
+          "GODTV.uk@USA",
+          "Lifetime.us@East",
+          "MLBNetwork.us@SD",
+          "MeTV.us@SD",
+          "NBCSportsBoston.us@SD",
+          "NBCSportsCaliforniaPlus.us@HD",
+          "NFLRedZone.us@SD",
+          "WWENetwork.us@SD",
+          "beINSportsUSA.us@SD"
+        ],
         "removed": [],
         "renamed": [],
-        "stream_urls": [],
+        "stream_urls": [
+          {
+            "key": "Bravo.us@East",
+            "before_fingerprint": "f6f949f553010652",
+            "after_fingerprint": "a93617c6bdf4b6cd"
+          },
+          {
+            "key": "GameShowNetwork.us@East",
+            "before_fingerprint": "d93ff3c586e9bccd",
+            "after_fingerprint": "dcbbab70af7cb17e"
+          },
+          {
+            "key": "GolfChannel.us@SD",
+            "before_fingerprint": "2439b65ae0c2a99c",
+            "after_fingerprint": "89cca8e078398c5d"
+          },
+          {
+            "key": "LocalNow.us@SD",
+            "before_fingerprint": "ece06fe7f1735915",
+            "after_fingerprint": "13be53095702f08d"
+          },
+          {
+            "key": "NHLNetwork.us@SD",
+            "before_fingerprint": "60ae0edc55a24801",
+            "after_fingerprint": "494a6e013dbb5bc4"
+          },
+          {
+            "key": "USANetwork.us@East",
+            "before_fingerprint": "cd9aaca95dfe1551",
+            "after_fingerprint": "cfb31ab25bd02cda"
+          },
+          {
+            "key": "truTV.us@East",
+            "before_fingerprint": "9afb53f85748bf1f",
+            "after_fingerprint": "284752bb646afb5b"
+          }
+        ],
         "categories": []
       },
       "readonly": false
