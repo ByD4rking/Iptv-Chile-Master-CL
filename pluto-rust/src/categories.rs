@@ -99,7 +99,9 @@ const KEYWORDS: &[(&str, &[&str])] = &[
     ),
     (
         "Noticias",
-        &["noticia", "news", "cnn", "reuters", "24 horas", "telesur", "telesur"],
+        &[
+            "noticia", "news", "cnn", "reuters", "24 horas", "telesur", "telesur",
+        ],
     ),
     (
         "Música",
