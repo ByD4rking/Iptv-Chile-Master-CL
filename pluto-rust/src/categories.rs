@@ -143,6 +143,7 @@ const KEYWORDS: &[(&str, &[&str])] = &[
             "challenge",
             "game show",
             "concurso",
+            "concurso",
             "batal",
             "battle",
         ],
