@@ -74,14 +74,14 @@ def main() -> int:
     # Parse each tuple independently. The outer Rust type and value both contain
     # nested slices, so locating a closing delimiter with a regex over the whole
     # declaration can silently truncate the table.
-    declaration = re.search(r"const\\s+KEYWORDS\\s*:", rust_categories)
+    declaration = re.search(r"const\s+KEYWORDS\s*:", rust_categories)
     if not declaration:
         raise AssertionError("No se encontró const KEYWORDS en Rust")
     source = rust_categories[declaration.end():]
-    tuple_header = re.compile(r'\\(\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*,\\s*&\\[')
+    tuple_header = re.compile(r'\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*&\[')
     rust_keywords = {}
     for match in tuple_header.finditer(source):
-        group = bytes(match.group(1), "utf-8").decode("unicode_escape")
+        group = match.group(1)
         values_start = match.end()
         depth = 1
         in_string = False
@@ -92,7 +92,7 @@ def main() -> int:
             if in_string:
                 if escaped:
                     escaped = False
-                elif char == "\\\\":
+                elif char == "\\":
                     escaped = True
                 elif char == '"':
                     in_string = False
@@ -109,9 +109,9 @@ def main() -> int:
         if closing < 0:
             raise AssertionError(f"Lista de palabras clave sin cierre: {group}")
         tail = source[closing + 1:]
-        if not re.match(r"\\s*\\)", tail):
+        if not re.match(r"\s*\)", tail):
             raise AssertionError(f"Tupla KEYWORDS sin cierre válido: {group}")
-        values = re.findall(r'"((?:[^"\\\\]|\\\\.)*)"', source[values_start:closing])
+        values = re.findall(r'"((?:[^"\\]|\\.)*)"', source[values_start:closing])
         if group in rust_keywords:
             raise AssertionError(f"Grupo KEYWORDS duplicado en Rust: {group}")
         rust_keywords[group] = [value.lower() for value in values]
