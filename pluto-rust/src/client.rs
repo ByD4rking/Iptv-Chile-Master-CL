@@ -399,12 +399,12 @@ impl PlutoClient {
         if channels.is_empty() && self.region.code == "us" {
             self.boot_fresh_session().await?;
             channels = self.fetch_service_catalog(false).await?;
-            // Match Python's fallback priority: the official legacy
-            // channels.json catalogue is preferred over the time-window guide.
-            // Both paths try the regional forwarded IP first, then without it.
+            // Match Python's actual fallback priority: try the time-window
+            // guide (/v2/channels) before the legacy channels.json catalogue.
+            // Each source is attempted with and without the regional forwarded IP.
             if channels.is_empty() {
                 for forwarded in [true, false] {
-                    if let Ok(found) = self.get_us_legacy_catalog(forwarded).await {
+                    if let Ok(found) = self.get_us_legacy_channels(forwarded).await {
                         if !found.is_empty() {
                             channels = found;
                             break;
@@ -414,7 +414,7 @@ impl PlutoClient {
             }
             if channels.is_empty() {
                 for forwarded in [true, false] {
-                    if let Ok(found) = self.get_us_legacy_channels(forwarded).await {
+                    if let Ok(found) = self.get_us_legacy_catalog(forwarded).await {
                         if !found.is_empty() {
                             channels = found;
                             break;
