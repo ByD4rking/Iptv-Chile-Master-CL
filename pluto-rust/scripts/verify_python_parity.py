@@ -109,7 +109,7 @@ def main() -> int:
         if closing < 0:
             raise AssertionError(f"Lista de palabras clave sin cierre: {group}")
         tail = source[closing + 1:]
-        if not re.match(r"\s*\)", tail):
+        if not re.match(r"\s*,?\s*\)", tail):
             raise AssertionError(f"Tupla KEYWORDS sin cierre válido: {group}")
         values = re.findall(r'"((?:[^"\\]|\\.)*)"', source[values_start:closing])
         if group in rust_keywords:
