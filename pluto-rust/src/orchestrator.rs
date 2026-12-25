@@ -25,6 +25,7 @@ use crate::{
     regions::{Region, all_regions},
     validation::{
         enforce_previous_catalog_floor, validate_fresh_jwt_urls, validate_playlist_content,
+        validate_playlist_content_allow_duplicate_urls,
     },
 };
 
@@ -437,7 +438,7 @@ fn build_aggregate_playlists_from_references(
     enforce_previous_catalog_floor(old_count, latam.len()).context("LATAM: catálogo parcial")?;
     latam = preserve_previous_order(old_latam, latam, false);
     let latam_content = render_m3u(&latam)?;
-    validate_playlist_content(&latam_content, latam.len())?;
+    validate_playlist_content_allow_duplicate_urls(&latam_content, latam.len())?;
 
     let mut codes: Vec<String> = regions.iter().map(|run| run.code.clone()).collect();
     let priority = ["cl", "mx", "ar", "es", "br", "us"];
