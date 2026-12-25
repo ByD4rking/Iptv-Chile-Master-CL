@@ -498,4 +498,28 @@ mod tests {
         assert!(PlutoClient::decode_token_expiry("not-a-jwt").is_err());
         assert!(PlutoClient::decode_token_expiry("a.e30.c").is_err());
     }
+
+    #[tokio::test]
+    async fn retries_transient_server_errors_with_a_bounded_attempt_count() {
+        use wiremock::{Mock, MockServer, ResponseTemplate, matchers::method};
+
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(503))
+            .expect(3)
+            .mount(&server)
+            .await;
+
+        let client = PlutoClient::new(
+            crate::regions::get_region("cl").unwrap(),
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        let response = client
+            .send_with_retry(client.http.get(server.uri()))
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), reqwest::StatusCode::SERVICE_UNAVAILABLE);
+    }
 }
