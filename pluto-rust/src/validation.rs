@@ -215,7 +215,12 @@ mod tests {
 
     #[test]
     fn only_latam_validation_allows_distinct_ids_to_share_a_stream_url() {
-        let content = "#EXTM3U\\n#EXTINF:-1 tvg-id=\\"a\\",Canal A\\nhttps://cdn.test/shared.m3u8\\n#EXTINF:-1 tvg-id=\\"b\\",Canal B\\nhttps://cdn.test/shared.m3u8\\n";
+        let content = r#"#EXTM3U
+#EXTINF:-1 tvg-id="a",Canal A
+https://cdn.test/shared.m3u8
+#EXTINF:-1 tvg-id="b",Canal B
+https://cdn.test/shared.m3u8
+"#;
         assert!(validate_playlist_content(content, 2).is_err());
         assert_eq!(
             validate_playlist_content_allow_duplicate_urls(content, 2).unwrap(),
