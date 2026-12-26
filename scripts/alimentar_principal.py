@@ -4085,12 +4085,32 @@ def integrar_pluto_mx(lineas, session):
     }
 
 
+def _get_pluto_identity_source(session, url, max_attempts=3):
+    """Descarga una fuente de identidad con reintentos acotados ante fallos transitorios."""
+    retryable_statuses = {429, 500, 502, 503, 504}
+    for attempt in range(max_attempts):
+        try:
+            response = session.get(url, timeout=30)
+            try:
+                response.raise_for_status()
+            except requests.HTTPError:
+                status = getattr(response, "status_code", None)
+                if status not in retryable_statuses or attempt + 1 >= max_attempts:
+                    raise
+            else:
+                return response
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt + 1 >= max_attempts:
+                raise
+        time.sleep(2 ** attempt)
+    raise RuntimeError("Se agotaron los reintentos de descarga de identidad Pluto ES")
+
+
 def cargar_ids_pluto_es_anime(session):
     """Carga identidades Pluto ES de Anime; si la fuente falla, aborta antes de publicar."""
     ids_pluto_es_anime = set(PLUTO_ES_ANIME_IDS_HISTORICOS)
     try:
-        respuesta_es = session.get(FUENTES_PLUTO[1], timeout=30)
-        respuesta_es.raise_for_status()
+        respuesta_es = _get_pluto_identity_source(session, FUENTES_PLUTO[1])
         contenido_es = respuesta_es.text or ""
         if "#EXTM3U" not in contenido_es:
             raise ValueError("la respuesta no contiene una cabecera M3U válida")
