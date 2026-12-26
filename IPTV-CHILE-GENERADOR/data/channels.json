@@ -138,7 +138,7 @@
         "channel_key": "cl:a573f988627813aab0b0"
       },
       {
-        "url": "http://45.185.163.75:8000/play/a02j/index.m3u8",
+        "url": "http://38.250.174.39:8199/play/a03h/index.m3u8",
         "source": "IPTV-ORG-CHILE",
         "priority": 100,
         "match": "nombre_exacto_fallback",
@@ -224,6 +224,13 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
+        "channel_key": "cl:1084d90b4cf5458fcb62"
+      },
+      {
+        "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:1084d90b4cf5458fcb62"
       }
     ]
@@ -312,7 +319,7 @@
         "channel_key": "cl:d822304b74ef75e17ae7"
       },
       {
-        "url": "http://190.93.224.42/COMEDY-CENTRAL/index.m3u8",
+        "url": "http://38.250.174.39:8199/play/a01d/index.m3u8",
         "source": "IPTV-ORG-CHILE",
         "priority": 100,
         "match": "nombre_exacto_fallback",
@@ -896,7 +903,9 @@
     "name": "Chile Channel (720p)",
     "group": "Entertainment;Travel",
     "logo": "https://i.imgur.com/F1it6fh.png",
-    "aliases": [],
+    "aliases": [
+      "Chile Channel (480p)"
+    ],
     "channel_key": "cl:83e05b185658111755ed",
     "sources": [
       {
@@ -1364,9 +1373,9 @@
     "sources": [
       {
         "url": "https://unlimited2-cl-isp.dps.live/decimatv/decimatv.smil/playlist.m3u8",
-        "source": "NUESTRA-MAESTRA-CORREGIDO",
-        "priority": 120,
-        "match": "channel_key_por_url",
+        "source": "CATALOGO",
+        "priority": 100,
+        "match": "catalogo",
         "channel_key": "cl:6557c0d33f1073e1e6e7"
       }
     ]
@@ -1510,13 +1519,6 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
-        "channel_key": "cl:86c947085bf2ac5c0f2b"
-      },
-      {
-        "url": "https://v4.tustreaming.cl/edusauriotv/index.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
         "channel_key": "cl:86c947085bf2ac5c0f2b"
       }
     ]
@@ -1788,8 +1790,7 @@
     "group": "General",
     "logo": "https://i.imgur.com/widaSu3.png",
     "aliases": [
-      "Lila TV Pencahue (720p)",
-      "Lila TV Pencahue (360p)"
+      "Lila TV Pencahue (720p)"
     ],
     "channel_key": "cl:65f03dfbb5a2f94f0e30",
     "sources": [
@@ -2780,6 +2781,13 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:8c90f71d588692ff063f"
+      },
+      {
+        "url": "http://38.250.174.39:8199/play/a03c/index.m3u8",
+        "source": "IPTV-ORG-CHILE",
+        "priority": 100,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:8c90f71d588692ff063f"
       }
     ]
   },
@@ -3037,7 +3045,9 @@
     "name": "Patagonia Radio TV (720p)",
     "group": "Music",
     "logo": "https://i.imgur.com/oFuWBZO.png",
-    "aliases": [],
+    "aliases": [
+      "Patagonia Radio TV (480p)"
+    ],
     "channel_key": "cl:fdb0dea1ca4cb670b20d",
     "sources": [
       {
@@ -4124,20 +4134,12 @@
       "DSports [Opción 9]",
       "DSports [Opción 10]",
       "DSports [Opción 11]",
-      "DSports [Opción 12]",
-      "DSports [Opción 13]"
+      "DSports [Opción 12]"
     ],
     "channel_key": "cl:d1febdf0ef75af9e42f5",
     "sources": [
       {
         "url": "http://138.121.113.175:8000/play/a0cj/index.m3u8",
-        "source": "NUESTRA-MAESTRA-CORREGIDO",
-        "priority": 120,
-        "match": "nombre_exacto_fallback",
-        "channel_key": "cl:d1febdf0ef75af9e42f5"
-      },
-      {
-        "url": "http://157.100.9.51:8000/play/a26e",
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "nombre_exacto_fallback",
@@ -4596,7 +4598,8 @@
     "group": "Undefined",
     "logo": "https://i.imgur.com/6fmQLF8.png",
     "aliases": [
-      "Club TV (720p)"
+      "Club TV (720p)",
+      "Club TV (Chile) (720p)"
     ],
     "channel_key": "cl:89e8c32b54f31aa63af6",
     "sources": [
@@ -5254,6 +5257,13 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
+        "channel_key": "cl:807c57a519855c5ed5a5"
+      },
+      {
+        "url": "https://unlimited6-cl.dps.live/vtv/vtv.smil/playlist.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:807c57a519855c5ed5a5"
       }
     ]
