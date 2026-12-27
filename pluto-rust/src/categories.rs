@@ -99,9 +99,7 @@ const KEYWORDS: &[(&str, &[&str])] = &[
     ),
     (
         "Noticias",
-        &[
-            "noticia", "news", "cnn", "reuters", "24 horas", "telesur", "telesur",
-        ],
+        &["noticia", "news", "cnn", "reuters", "24 horas", "telesur"],
     ),
     (
         "Música",
@@ -375,4 +373,23 @@ mod tests {
         };
         assert_eq!(classify(&channel), "Documentales");
     }
+    #[test]
+    fn news_keywords_match_python_classifier() {
+        for name in ["CNN", "Reuters", "24 horas"] {
+            let channel = Channel {
+                id: "news-test".into(),
+                name: name.into(),
+                slug: String::new(),
+                description: String::new(),
+                number: None,
+                category: String::new(),
+                logo: String::new(),
+                country: "CL".into(),
+                region: "CL".into(),
+                language: "es-CL".into(),
+            };
+            assert_eq!(classify(&channel), "Noticias", "falló la palabra clave {name}");
+        }
+    }
+
 }
