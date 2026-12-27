@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byd4rking.github.io/iptv-fast/catalog.schema.json",
+  "title": "FAST global channel catalog",
+  "type": "object",
+  "required": ["schema_version", "records"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "updated_at": {"type": ["string", "null"], "format": "date-time"},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["provider", "provider_channel_id", "name", "countries", "playback_sources"],
+        "properties": {
+          "provider": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+          "provider_channel_id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "countries": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]{2}$"}, "uniqueItems": true},
+          "languages": {"type": "array", "items": {"type": "string"}},
+          "genres": {"type": "array", "items": {"type": "string"}},
+          "logo_url": {"type": "string"},
+          "public_page_url": {"type": "string"},
+          "playback_sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["url", "format", "status", "authorization", "source_url"],
+              "properties": {
+                "url": {"type": "string", "format": "uri"},
+                "format": {"const": "hls"},
+                "status": {"enum": ["candidate", "verified", "inactive"]},
+                "authorization": {"enum": ["unknown", "public_official", "partner_authorized", "redistribution_permitted"]},
+                "source_url": {"type": "string", "format": "uri"},
+                "checked_at": {"type": ["string", "null"], "format": "date-time"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "source_type": {"type": "string"},
+          "source_url": {"type": "string"},
+          "first_seen": {"type": ["string", "null"], "format": "date-time"},
+          "last_seen": {"type": ["string", "null"], "format": "date-time"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

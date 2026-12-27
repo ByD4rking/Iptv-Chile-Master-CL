@@ -1,0 +1,41 @@
+name: Generador FAST - lote de pruebas HLS y decodificación A/V
+# Validate manifest, variants, segments, and short audio/video decode for candidates.
+# TVR Chile endpoints are exploratory community references only; never authorize or auto-promote them.
+
+on:
+  push:
+    branches: ["feature/fast-generator"]
+    paths:
+      - "generador-fast/probes/official_candidates.json"
+      - "generador-fast/src/probe_candidate.py"
+      - ".github/workflows/fast-candidate-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar FFmpeg para validar audio y video
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Probar manifiesto, variante, segmento y decodificación A/V
+        run: python generador-fast/src/probe_candidate.py
+      - name: Publicar informe técnico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-candidate-probe-report
+          path: generador-fast/probes/probe-report.json
+          if-no-files-found: warn
+          retention-days: 7

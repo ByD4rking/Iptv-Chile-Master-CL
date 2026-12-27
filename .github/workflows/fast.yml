@@ -1,0 +1,72 @@
+name: Generador FAST - validación y generación
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**"]
+    paths:
+      - "generador-fast/**"
+      - ".github/workflows/fast.yml"
+  pull_request:
+    paths:
+      - "generador-fast/**"
+      - ".github/workflows/fast.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-generator-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxis Python
+        run: python -m compileall -q generador-fast/src generador-fast/tests
+      - name: Validar configuración y catálogos
+        run: python generador-fast/src/generator.py --check
+      - name: Validar base maestra FAST
+        run: python generador-fast/src/catalog_db.py check
+      - name: Construir catálogos independientes por plataforma y país
+        run: python generador-fast/src/build_platform_catalogs.py
+      - name: Ejecutar pruebas FAST
+        run: python -m unittest discover -s generador-fast/tests -v
+      - name: Proyectar señales autorizadas desde la base FAST
+        run: python generador-fast/src/catalog_export.py
+      - name: Generar M3U reproducibles ALL y por plataforma (solo HLS autorizado)
+        run: python generador-fast/src/export_catalog_m3u.py
+      - name: Generar listas FAST
+        run: python generador-fast/src/generator.py
+      - name: Publicar inventario ALL y catálogos separados por plataforma
+        if: hashFiles('generador-fast/output/catalogos/**/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAST-ALL-y-por-plataforma
+          path: generador-fast/output/catalogos/**
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Publicar catálogos descriptivos por plataforma y país
+        if: hashFiles('generador-fast/catalogs/platforms/**/*.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: generador-fast-catalogs
+          path: generador-fast/catalogs/platforms/**/*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Publicar listas reproducibles FAST
+        if: hashFiles('generador-fast/output/playlists/**/*.m3u') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-playlists
+          path: generador-fast/output/playlists/**/*.m3u
+          if-no-files-found: ignore
+          retention-days: 7
