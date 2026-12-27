@@ -257,7 +257,7 @@ impl PlutoClient {
                 .ok_or_else(|| anyhow::anyhow!("Renovación sin JWT"))?;
             let mut retry = self
                 .http
-                .get(CHANNELS_URL)
+                .get(&self.channels_url)
                 .query(&[
                     ("channelIds", ""),
                     ("offset", "0"),
