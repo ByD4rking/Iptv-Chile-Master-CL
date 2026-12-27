@@ -30,12 +30,17 @@ Implementación Rust aislada y no publicadora del generador Pluto. Python contin
 
 ## Validaciones ya ejecutadas
 
-En el commit `af5fbf8c3f845a8fbdd2b6d6a0196ca864dcc44f`:
-- CI Rust: formato, compilación de todos los targets, tests, Clippy, CLI self-check y comprobación de 30 mercados: aprobado.
-- Workflow de estabilidad IPTV: aprobado.
-- Workflow de sincronización IPTV en rama, incluida reconciliación real y auditoría de la playlist resultante: aprobado.
+Estado comprobado sobre el HEAD `ddd7e5dda20b619e1c249783f0c028fd4d7dbe8b` (27-12-2026):
 
-Estos resultados no demuestran por sí solos paridad completa ni disponibilidad en vivo de los 30 mercados.
+- Workflow `Pluto Rust candidate (non-publishing)`: aprobado. Incluye formato, compilación de todos los targets, tests, Clippy, autochequeo CLI, 30 mercados únicos y comparación de tablas fuente Python/Rust.
+- Integración live Pluto `30 markets + HLS`: aprobada en el mismo HEAD. El flujo integral comprobó los 30 mercados y la auditoría HLS sin publicar archivos.
+- Sincronización IPTV en rama: aprobada, incluida reconciliación real y auditoría de playlist.
+- Sincronización complementaria: aprobada.
+- Actualización y verificación de listas IPTV: aprobada.
+- Protección de listas críticas y logos: aprobada.
+- Estabilidad IPTV y orden fijo de Competencia: aprobados.
+
+Estas ejecuciones prueban que los controles indicados pasaron en ese commit. La comparación Python/Rust ejecutada actualmente valida tablas de configuración y reglas; **no equivale a paridad runtime campo por campo**. Tampoco existe todavía un benchmark comparativo reproducible. Por tanto, el estado sigue siendo candidato no publicador y no está listo para fusionar.
 
 ## Pendiente antes de declarar la migración lista para fusionar
 
