@@ -336,7 +336,7 @@ impl PlutoClient {
                     .ok_or_else(|| anyhow::anyhow!("Renovación US sin JWT"))?;
                 let mut retry = self
                     .http
-                    .get(LEGACY_GUIDE_URL)
+                    .get(&self.legacy_guide_url)
                     .query(&params)
                     .bearer_auth(token)
                     .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
