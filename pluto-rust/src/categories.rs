@@ -99,7 +99,9 @@ const KEYWORDS: &[(&str, &[&str])] = &[
     ),
     (
         "Noticias",
-        &["noticia", "news", "cnn", "reuters", "24 horas", "telesur", "telesur"],
+        &[
+            "noticia", "news", "cnn", "reuters", "24 horas", "telesur", "telesur",
+        ],
     ),
     (
         "Música",
@@ -388,8 +390,11 @@ mod tests {
                 region: "CL".into(),
                 language: "es-CL".into(),
             };
-            assert_eq!(classify(&channel), "Noticias", "falló la palabra clave {name}");
+            assert_eq!(
+                classify(&channel),
+                "Noticias",
+                "falló la palabra clave {name}"
+            );
         }
     }
-
 }
