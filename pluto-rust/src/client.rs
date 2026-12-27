@@ -579,7 +579,11 @@ mod tests {
         }
 
         let server = MockServer::start().await;
-        let expiry = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() as i64 + 3600;
+        let expiry = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64
+            + 3600;
         let payload = URL_SAFE_NO_PAD.encode(format!(r#"{{"exp":{expiry}}}"#));
         let fresh_token = format!("e30.{payload}.signature");
 
@@ -618,5 +622,4 @@ mod tests {
         assert_eq!(client.session_token.as_deref(), Some(fresh_token.as_str()));
         assert!(client.token_expiry > expiry - 10);
     }
-
 }
