@@ -48,6 +48,10 @@ pub struct PlutoClient {
     pub stitcher_url: Option<String>,
     pub stitcher_params: String,
     client_id: String,
+    boot_url: String,
+    channels_url: String,
+    legacy_channels_url: String,
+    legacy_guide_url: String,
 }
 
 impl PlutoClient {
@@ -117,6 +121,10 @@ impl PlutoClient {
             stitcher_url: None,
             stitcher_params: String::new(),
             client_id: Uuid::new_v4().to_string(),
+            boot_url: BOOT_URL.to_owned(),
+            channels_url: CHANNELS_URL.to_owned(),
+            legacy_channels_url: LEGACY_CHANNELS_URL.to_owned(),
+            legacy_guide_url: LEGACY_GUIDE_URL.to_owned(),
         })
     }
 
@@ -162,7 +170,7 @@ impl PlutoClient {
         ];
         let request = self
             .http
-            .get(BOOT_URL)
+            .get(&self.boot_url)
             .query(&params)
             .header(
                 ACCEPT_LANGUAGE,
@@ -221,7 +229,7 @@ impl PlutoClient {
             .ok_or_else(|| anyhow::anyhow!("No existe sessionToken"))?;
         let mut request = self
             .http
-            .get(CHANNELS_URL)
+            .get(&self.channels_url)
             .query(&[
                 ("channelIds", ""),
                 ("offset", "0"),
@@ -310,7 +318,7 @@ impl PlutoClient {
                 .ok_or_else(|| anyhow::anyhow!("No existe JWT para guía US"))?;
             let mut request = self
                 .http
-                .get(LEGACY_GUIDE_URL)
+                .get(&self.legacy_guide_url)
                 .query(&params)
                 .bearer_auth(token)
                 .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
@@ -368,7 +376,7 @@ impl PlutoClient {
         ];
         let mut request = self
             .http
-            .get(LEGACY_CHANNELS_URL)
+            .get(&self.legacy_channels_url)
             .query(&params)
             .header(ACCEPT, "application/json, text/javascript, */*; q=0.01");
         if use_forwarded_ip {
@@ -549,4 +557,66 @@ mod tests {
 
         assert_eq!(response.status(), reqwest::StatusCode::SERVICE_UNAVAILABLE);
     }
+    #[tokio::test]
+    async fn renews_session_once_after_unauthorized_catalog_response() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use wiremock::{
+            Mock, MockServer, Request, Respond, ResponseTemplate,
+            matchers::{method, path},
+        };
+
+        struct CatalogSequence(AtomicUsize);
+        impl Respond for CatalogSequence {
+            fn respond(&self, _request: &Request) -> ResponseTemplate {
+                if self.0.fetch_add(1, Ordering::SeqCst) == 0 {
+                    ResponseTemplate::new(401)
+                } else {
+                    ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                        "data": [{"id": "channel-1", "name": "Canal Uno"}]
+                    }))
+                }
+            }
+        }
+
+        let server = MockServer::start().await;
+        let expiry = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() as i64 + 3600;
+        let payload = URL_SAFE_NO_PAD.encode(format!(r#"{{"exp":{expiry}}}"#));
+        let fresh_token = format!("e30.{payload}.signature");
+
+        Mock::given(method("GET"))
+            .and(path("/boot"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "sessionToken": fresh_token,
+                "servers": {"stitcher": "https://stitcher.test"},
+                "stitcherParams": ""
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let sequence = CatalogSequence(AtomicUsize::new(0));
+        Mock::given(method("GET"))
+            .and(path("/channels"))
+            .respond_with(sequence)
+            .expect(2)
+            .mount(&server)
+            .await;
+
+        let mut client = PlutoClient::new(
+            crate::regions::get_region("cl").unwrap(),
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        client.boot_url = format!("{}/boot", server.uri());
+        client.channels_url = format!("{}/channels", server.uri());
+        client.session_token = Some("old.invalid.token".to_owned());
+
+        let channels = client.fetch_service_catalog(true).await.unwrap();
+
+        assert_eq!(channels.len(), 1);
+        assert_eq!(channels[0].id, "channel-1");
+        assert_eq!(client.session_token.as_deref(), Some(fresh_token.as_str()));
+        assert!(client.token_expiry > expiry - 10);
+    }
+
 }
