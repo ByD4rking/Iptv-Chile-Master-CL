@@ -586,7 +586,7 @@ mod tests {
         Mock::given(method("GET"))
             .and(path("/boot"))
             .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
-                "sessionToken": fresh_token,
+                "sessionToken": fresh_token.clone(),
                 "servers": {"stitcher": "https://stitcher.test"},
                 "stitcherParams": ""
             })))
