@@ -13,7 +13,7 @@ import quality
 
 
 class EndpointFailureClassificationTests(unittest.TestCase):
-    def test_http_404_and_410_are_confirmed_not_found_candidates(self):
+    def test_http_404_and_410_start_as_unconfirmed_candidates(self):
         channel = {"id": "test-channel", "name": "Canal de prueba"}
         for code in (404, 410):
             with self.subTest(code=code):
@@ -34,7 +34,7 @@ class EndpointFailureClassificationTests(unittest.TestCase):
                         },
                     })
                 self.assertEqual(result["failure_class"], "not_found_candidate")
-                self.assertTrue(result["failure_confirmed"])
+                self.assertFalse(result["failure_confirmed"])
                 self.assertFalse(result["playback_checked"])
 
     def test_http_403_remains_transient(self):
@@ -111,6 +111,32 @@ class HlsVodValidationTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(count, 0)
         self.assertIn("inválido", error)
+
+
+    def test_404_requires_two_distinct_run_observations(self):
+        state = {}
+        first = {"failure_class": "not_found_candidate", "failure_confirmed": False}
+        second_same_run = {"failure_class": "not_found_candidate", "failure_confirmed": False}
+        second_run = {"failure_class": "not_found_candidate", "failure_confirmed": False}
+
+        quality.confirm_not_found_observation(first, state, "2026-12-05T20:00:00+00:00")
+        self.assertFalse(first["failure_confirmed"])
+        self.assertEqual(state["not_found_observations"], 1)
+
+        quality.confirm_not_found_observation(second_same_run, state, "2026-12-05T20:00:00+00:00")
+        self.assertFalse(second_same_run["failure_confirmed"])
+        self.assertEqual(state["not_found_observations"], 1)
+
+        quality.confirm_not_found_observation(second_run, state, "2026-12-06T20:00:00+00:00")
+        self.assertTrue(second_run["failure_confirmed"])
+        self.assertEqual(state["not_found_observations"], 2)
+
+    def test_success_clears_pending_not_found_observation(self):
+        state = {"not_found_observations": 1, "last_not_found_at": "2026-12-05T20:00:00+00:00"}
+        healthy = {"failure_class": "healthy", "failure_confirmed": False, "playback_ok": True}
+        quality.confirm_not_found_observation(healthy, state, "2026-12-06T20:00:00+00:00")
+        self.assertEqual(state["not_found_observations"], 0)
+        self.assertIsNone(state["last_not_found_at"])
 
 
 if __name__ == "__main__":
