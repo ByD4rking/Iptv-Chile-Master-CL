@@ -225,6 +225,13 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:1084d90b4cf5458fcb62"
+      },
+      {
+        "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:1084d90b4cf5458fcb62"
       }
     ]
   },
@@ -889,7 +896,9 @@
     "name": "Chile Channel (720p)",
     "group": "Entertainment;Travel",
     "logo": "https://i.imgur.com/F1it6fh.png",
-    "aliases": [],
+    "aliases": [
+      "Chile Channel (480p)"
+    ],
     "channel_key": "cl:83e05b185658111755ed",
     "sources": [
       {
@@ -2899,9 +2908,7 @@
     "name": "EnerGeek Radio (1080p)",
     "group": "Music",
     "logo": "https://cdn.energeek.cl/logos/EG-Radio-2025_pfp.png",
-    "aliases": [
-      "EnerGeek Radio (720p)"
-    ],
+    "aliases": [],
     "channel_key": "cl:1dcddc288b223b149330",
     "sources": [
       {
@@ -3036,9 +3043,7 @@
     "name": "Patagonia Radio TV (720p)",
     "group": "Music",
     "logo": "https://i.imgur.com/oFuWBZO.png",
-    "aliases": [
-      "Patagonia Radio TV (1080p)"
-    ],
+    "aliases": [],
     "channel_key": "cl:fdb0dea1ca4cb670b20d",
     "sources": [
       {
@@ -4771,7 +4776,8 @@
     "group": "Undefined",
     "logo": "https://i.imgur.com/QFzCKRa.png",
     "aliases": [
-      "Rocco TV (720p)"
+      "Rocco TV (720p)",
+      "Rocco TV (240p)"
     ],
     "channel_key": "cl:bb12f48bc43e822e2426",
     "sources": [

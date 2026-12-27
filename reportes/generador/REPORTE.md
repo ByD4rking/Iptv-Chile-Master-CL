@@ -1,10 +1,10 @@
 # Reporte de estado - IPTV-CHILE-GENERADOR
 
-- Canales publicados: **185**
-- URLs únicas: **185**
-- Candidatos evaluados: **329**
-- Playback OK: **210**
-- Manifest generado: **185 canales**
+- Canales publicados: **188**
+- URLs únicas: **188**
+- Candidatos evaluados: **330**
+- Playback OK: **214**
+- Manifest generado: **188 canales**
 - Teleon candidatos validados: **0**
 - Teleon playback OK: **0**
 
