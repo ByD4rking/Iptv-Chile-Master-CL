@@ -26,7 +26,7 @@ Implementación Rust aislada y no publicadora del generador Pluto. Python contin
 - Candidatos adicionales incorporados solo después de una auditoría HLS satisfactoria.
 - Auditoría HLS concurrente de URLs firmadas únicas, distribución de resultados por identidad regional, reutilización solo de probes exitosos de la misma ejecución, historial compatible con el esquema Python y publication guard.
 - Recorrido HLS de manifiestos anidados/variantes, segmentos completos y parciales, firmas multimedia, audio, subtítulos y closed captions.
-- CLI: `self-check`, `regions`, `region-check --region <code>` y `all-regions-check`. Los comandos de comprobación generan y validan en memoria; no escriben ni publican playlists.
+- CLI: `self-check`, `regions`, `region-check --region <code>` y `all-regions-check`. Los comandos de comprobación generan y validan en memoria; no escriben ni publican playlists.\n- Harness nuevo `scripts/verify_runtime_parity.py` + fixture compartido: compara campos normalizados, clasificación, orden de canales nuevos y salida M3U entre Python y Rust; se ejecuta en CI después de instalar las dependencias Python.
 
 ## Validaciones ya ejecutadas
 
@@ -40,7 +40,7 @@ Estado comprobado sobre el HEAD `ddd7e5dda20b619e1c249783f0c028fd4d7dbe8b` (27-1
 - Protección de listas críticas y logos: aprobada.
 - Estabilidad IPTV y orden fijo de Competencia: aprobados.
 
-Estas ejecuciones prueban que los controles indicados pasaron en ese commit. La comparación Python/Rust ejecutada actualmente valida tablas de configuración y reglas; **no equivale a paridad runtime campo por campo**. Tampoco existe todavía un benchmark comparativo reproducible. Por tanto, el estado sigue siendo candidato no publicador y no está listo para fusionar.
+Estas ejecuciones prueban que los controles indicados pasaron en ese commit histórico. El harness runtime se añadió después y todavía debe pasar CI sobre el HEAD actual. Su cobertura inicial incluye normalización y M3U con fixtures; **no demuestra todavía paridad integral del generador**, especialmente preservación histórica, restauración de metadatos, rotación de IDs, fallbacks regionales y agregados. Tampoco existe todavía un benchmark comparativo medido. Por tanto, el estado sigue siendo candidato no publicador y no está listo para fusionar.
 
 ## Pendiente antes de declarar la migración lista para fusionar
 
