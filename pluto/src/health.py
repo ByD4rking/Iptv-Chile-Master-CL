@@ -123,18 +123,8 @@ def _collect_media_candidates(
     if collected:
         return list(dict.fromkeys(collected)), ""
 
-    # A master playlist's bare URI lines are variant playlists, not media
-    # segments. Never send them through the segment validator when all variant
-    # fetches fail or return an empty rendition.
-    if variants:
-        return [], (errors[0] if errors else "variantes HLS sin segmentos multimedia disponibles")
-
-    candidates = _playlist_uri_candidates(body, playlist_url)
-    if candidates:
-        return list(dict.fromkeys(candidates)), ""
-
     # Some low-latency/live manifests expose the next rendition only through
-    # RENDITION-REPORT. Follow it as a fallback instead of calling it empty.
+    # RENDITION-REPORT. Follow it before deciding that a master has no media.
     for raw in str(body or "").splitlines():
         line = raw.strip()
         if not line.startswith("#EXT-X-RENDITION-REPORT:"):
@@ -160,6 +150,16 @@ def _collect_media_candidates(
             errors.append(_safe_error(exc))
     if collected:
         return list(dict.fromkeys(collected)), ""
+
+    # A master playlist's bare URI lines are variant playlists, not media
+    # segments. Never send them through the segment validator when all variant
+    # fetches fail or return an empty rendition.
+    if variants:
+        return [], (errors[0] if errors else "variantes HLS sin segmentos multimedia disponibles")
+
+    candidates = _playlist_uri_candidates(body, playlist_url)
+    if candidates:
+        return list(dict.fromkeys(candidates)), ""
     return [], (errors[0] if errors else "playlist sin segmentos disponibles")
 
 
