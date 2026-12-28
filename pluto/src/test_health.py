@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import health
@@ -141,10 +143,32 @@ class HLSManifestParsingTests(unittest.TestCase):
             health._is_hls_playlist("video/mp2t", b"\xef\xbb\xbf\r\n#EXTM3U\n")
         )
 
-    def test_hls_mime_is_case_insensitive(self):
+    def test_hls_mime_is_case_insensitive_when_payload_is_a_manifest(self):
         self.assertTrue(
-            health._is_hls_playlist("application/x-mpegURL; charset=utf-8", b"")
+            health._is_hls_playlist(
+                "application/x-mpegURL; charset=utf-8",
+                b"\xef\xbb\xbf\r\n#EXTM3U\n#EXT-X-TARGETDURATION:6\n",
+            )
         )
+
+    def test_mpegurl_mime_without_manifest_signature_is_not_a_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist(
+                "application/vnd.apple.mpegurl",
+                b"\\x47\\x40\\x00\\x10\\x00\\x00\\x00\\x00",
+            )
+        )
+
+    def test_mpegurl_mime_with_html_error_body_is_not_a_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist(
+                "application/vnd.apple.mpegurl",
+                b"<!doctype html><html><body>upstream error</body></html>",
+            )
+        )
+
+    def test_text_manifest_with_utf8_bom_is_recognized(self):
+        self.assertTrue(health._is_hls_manifest_text("\ufeff\r\n#EXTM3U\n"))
 
     def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
         self.assertFalse(
@@ -267,6 +291,35 @@ class HLSAuditCoverageTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "identidad duplicada"):
                     health.audit(channels, workers=1)
             mocked_probe.assert_not_called()
+
+
+class HLSFailureDiagnosticsTests(unittest.TestCase):
+    def test_failed_channel_reason_is_printed_without_exposing_signed_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+            channels = [{
+                "health_key": "cl:diagnostic-1",
+                "id": "diagnostic-1",
+                "name": "Canal diagnóstico",
+                "category": "Entretenimiento",
+                "stream": "https://cdn.example/master.m3u8?jwt=secret-token",
+            }]
+            buffer = io.StringIO()
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", return_value=failed),
+                redirect_stdout(buffer),
+            ):
+                summary = health.audit(channels, workers=1)
+            self.assertEqual(summary["failed"], 1)
+            self.assertIn("Canal diagnóstico", buffer.getvalue())
+            self.assertIn("HTTP 503", buffer.getvalue())
+            self.assertNotIn("secret-token", buffer.getvalue())
 
 
 if __name__ == "__main__":

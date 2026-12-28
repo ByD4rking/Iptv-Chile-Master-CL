@@ -18,7 +18,10 @@ class WorkflowPublicationTests(unittest.TestCase):
             self.assertIn("  cancel-in-progress: false", workflow)
 
     def test_production_pluto_checkout_remains_on_main_and_principal_tests_proposed_ref(self):
-        self.assertIn("          ref: main", self.pluto)
+        self.assertIn(
+            "          ref: ${{ github.event.pull_request.head.sha || 'main' }}",
+            self.pluto,
+        )
         self.assertIn(
             "          ref: ${{ github.event.pull_request.head.sha || github.ref }}",
             self.updater,
