@@ -19,8 +19,8 @@ permissions:
   contents: write
 
 concurrency:
-  # Una sola cola para los escritores de Pluto en main; la validación de PR
-  # queda exclusivamente en validar-pluto.yml y no vuelve a generar los mercados.
+  # Una sola cola para los escritores de Pluto en main.
+  group: iptv-maintenance
   queue: max
   cancel-in-progress: false
 
