@@ -722,7 +722,10 @@ def audit(
             if not channel_result.get("ok"):
                 if previous.get("ok") is True:
                     regressions += 1
-                elif not previous and old:
+                elif not previous:
+                    # A missing baseline is not evidence that a failed stream is
+                    # healthy. Count first-run/new identities as new failures so
+                    # an empty or unreadable history cannot bypass publication_guard.
                     new_failures += 1
             elif previous.get("ok") is False:
                 recoveries += 1
