@@ -123,6 +123,12 @@ def _collect_media_candidates(
     if collected:
         return list(dict.fromkeys(collected)), ""
 
+    # A master playlist's bare URI lines are variant playlists, not media
+    # segments. Never send them through the segment validator when all variant
+    # fetches fail or return an empty rendition.
+    if variants:
+        return [], (errors[0] if errors else "variantes HLS sin segmentos multimedia disponibles")
+
     candidates = _playlist_uri_candidates(body, playlist_url)
     if candidates:
         return list(dict.fromkeys(candidates)), ""
@@ -179,11 +185,36 @@ def _is_hls_manifest_text(body: str) -> bool:
     return str(body or "").lstrip("\ufeff\r\n\t ").startswith("#EXTM3U")
 
 
-def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -> bytes:
+def _read_initial_sample(response, *, minimum: int = 16):
+    """Accumulate a small prefix across HTTP chunks before sniffing HLS/media bytes.
+
+    Some CDN/proxy responses split the BOM or #EXTM3U signature across chunks.
+    Treating the first short chunk as a complete sample caused false negatives.
+    """
+    iterator = iter(response.iter_content(8192))
+    chunks = []
+    size = 0
+    while size < minimum:
+        try:
+            chunk = next(iterator)
+        except StopIteration:
+            break
+        if not chunk:
+            continue
+        piece = bytes(chunk)
+        chunks.append(piece)
+        size += len(piece)
+    return b"".join(chunks), iterator
+
+
+def _read_bounded_stream(
+    response, first_chunk: bytes, limit: int = 2_000_000, *, iterator=None
+) -> bytes:
     """Read a manifest only after its first bytes identify it as HLS."""
     chunks = [bytes(first_chunk or b"")]
     size = len(chunks[0])
-    for chunk in response.iter_content(65536):
+    source = iterator if iterator is not None else response.iter_content(65536)
+    for chunk in source:
         if not chunk:
             continue
         remaining = limit - size
@@ -355,13 +386,13 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
                 sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
                 sr.raise_for_status()
                 content_type = sr.headers.get("Content-Type", "")
-                sample = next(sr.iter_content(8192), b"")
+                sample, sample_iterator = _read_initial_sample(sr)
                 if _is_hls_playlist(content_type, sample):
                     media_candidates -= 1
                     # Some CDNs mislabel a nested M3U8 as video/octet-stream.
                     # Sniff its payload and recurse instead of rejecting it as
                     # an invalid media segment.
-                    nested_bytes = _read_bounded_stream(sr, sample)
+                    nested_bytes = _read_bounded_stream(sr, sample, iterator=sample_iterator)
                     nested_body = nested_bytes.decode(
                         getattr(sr, "encoding", None) or "utf-8",
                         errors="replace",
