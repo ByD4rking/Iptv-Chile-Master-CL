@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -83,6 +84,95 @@ def _variant_uri_candidates(body: str, base_url: str) -> list[str]:
     return list(dict.fromkeys(url for _, url in variants))
 
 
+def _playlist_segment_encryption(body: str, base_url: str) -> dict[str, dict]:
+    """Map each media URI to the HLS encryption key and IV context in effect."""
+    contexts: dict[str, dict] = {}
+    sequence = 0
+    current_key = None
+    for raw in str(body or "").splitlines():
+        line = raw.strip()
+        if line.startswith("#EXT-X-MEDIA-SEQUENCE:"):
+            try:
+                sequence = max(0, int(line.split(":", 1)[1].strip()))
+            except (TypeError, ValueError):
+                raise ValueError("EXT-X-MEDIA-SEQUENCE inválido")
+            continue
+        if line.startswith("#EXT-X-KEY:"):
+            attrs = _parse_hls_attributes(line.split(":", 1)[1])
+            method = str(attrs.get("METHOD") or "").strip().upper()
+            if method == "NONE":
+                current_key = None
+            else:
+                current_key = {
+                    "method": method,
+                    "key_uri": urljoin(base_url, attrs.get("URI", "")) if attrs.get("URI") else "",
+                    "iv": attrs.get("IV", ""),
+                    "keyformat": attrs.get("KEYFORMAT", "identity"),
+                }
+                methods = tracks_methods = None
+            continue
+        if line.startswith("#EXT-X-PART:"):
+            uri = _uri_attribute(line)
+            if uri:
+                contexts[urljoin(base_url, uri)] = {
+                    **(current_key or {}),
+                    "sequence": sequence,
+                }
+            continue
+        if line and not line.startswith("#"):
+            contexts[urljoin(base_url, line)] = {
+                **(current_key or {}),
+                "sequence": sequence,
+            }
+            sequence += 1
+    return contexts
+
+
+def _decrypt_hls_aes128_sample(
+    session, context: dict, sample: bytes, headers: dict, key_cache: dict[str, bytes]
+) -> bytes:
+    """Decrypt an AES-128-CBC HLS media prefix before validating its media signature."""
+    method = str(context.get("method") or "").upper()
+    if method != "AES-128":
+        raise ValueError(f"método HLS cifrado no compatible: {method or 'desconocido'}")
+    if str(context.get("keyformat") or "identity").lower() != "identity":
+        raise ValueError("formato de clave DRM no compatible")
+    key_uri = str(context.get("key_uri") or "")
+    if not key_uri.startswith(("http://", "https://")):
+        raise ValueError("URI de clave AES-128 ausente o no permitida")
+    key = key_cache.get(key_uri)
+    if key is None:
+        response = session.get(key_uri, headers=headers, timeout=TIMEOUT)
+        response.raise_for_status()
+        key = bytes(response.content)
+        response.close()
+        if len(key) != 16:
+            raise ValueError("la clave AES-128 no contiene exactamente 16 bytes")
+        key_cache[key_uri] = key
+
+    iv_value = str(context.get("iv") or "").strip()
+    if iv_value:
+        if not iv_value.lower().startswith("0x"):
+            raise ValueError("IV AES-128 con formato inválido")
+        try:
+            iv = bytes.fromhex(iv_value[2:])
+        except ValueError as exc:
+            raise ValueError("IV AES-128 con formato inválido") from exc
+        if len(iv) != 16:
+            raise ValueError("IV AES-128 debe contener 16 bytes")
+    else:
+        sequence = int(context.get("sequence", 0))
+        if sequence < 0 or sequence >= 2 ** 128:
+            raise ValueError("secuencia HLS fuera de rango para IV")
+        iv = sequence.to_bytes(16, byteorder="big")
+
+    usable = len(sample) - (len(sample) % 16)
+    if usable < 16:
+        raise ValueError("muestra cifrada demasiado corta para AES-128")
+    decryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+    return decryptor.update(bytes(sample[:usable])) + decryptor.finalize()
+
+
 def _collect_media_candidates(
     session,
     playlist_url: str,
@@ -91,15 +181,24 @@ def _collect_media_candidates(
     tracks: dict,
     depth: int = 0,
     visited: set | None = None,
+    segment_encryption: dict[str, dict] | None = None,
 ) -> tuple[list[str], str]:
     """Resolve all usable master/variant playlists, with bounded recursion."""
     visited = visited if visited is not None else set()
+    segment_encryption = segment_encryption if segment_encryption is not None else {}
     if depth > 4:
         return [], "profundidad HLS anidada excedida"
     if not _is_hls_manifest_text(body):
         return [], "respuesta anidada no es M3U8"
 
     _merge_track_metadata(tracks, parse_master_tracks(body))
+    encryption_contexts = _playlist_segment_encryption(body, playlist_url)
+    segment_encryption.update(encryption_contexts)
+    encryption_methods = tracks.setdefault("encryption_methods", [])
+    for context in encryption_contexts.values():
+        method = str(context.get("method") or "NONE")
+        if method not in encryption_methods:
+            encryption_methods.append(method)
     variants = _variant_uri_candidates(body, playlist_url)
     collected = []
     errors = []
@@ -113,7 +212,7 @@ def _collect_media_candidates(
             child_body = response.text[:2_000_000]
             candidates, error = _collect_media_candidates(
                 session, response.url or variant, child_body, headers,
-                tracks, depth + 1, visited,
+                tracks, depth + 1, visited, segment_encryption,
             )
             collected.extend(candidates)
             if error:
@@ -141,7 +240,7 @@ def _collect_media_candidates(
             response.raise_for_status()
             nested, error = _collect_media_candidates(
                 session, response.url or target, response.text[:2_000_000],
-                headers, tracks, depth + 1, visited,
+                headers, tracks, depth + 1, visited, segment_encryption,
             )
             collected.extend(nested)
             if error:
@@ -363,7 +462,10 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
         "audio_tracks": [],
         "subtitle_tracks": [],
         "closed_caption_tracks": [],
+        "encryption_methods": [],
     }
+    segment_encryption: dict[str, dict] = {}
+    key_cache: dict[str, bytes] = {}
     # Reuse one connection pool for the initial probe and its independent
     # confirmations. A caller-owned session stays open; standalone probes
     # still create and close their own session.
@@ -379,6 +481,7 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
 
         candidates, playlist_error = _collect_media_candidates(
             session, response.url or url, body, headers, tracks,
+            segment_encryption=segment_encryption,
         )
         if not candidates:
             return False, playlist_error, time.monotonic() - started, tracks
@@ -404,7 +507,7 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
                 sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
                 sr.raise_for_status()
                 content_type = sr.headers.get("Content-Type", "")
-                sample, sample_iterator = _read_initial_sample(sr)
+                sample, sample_iterator = _read_initial_sample(sr, minimum=8192)
                 if _is_hls_playlist(content_type, sample):
                     media_candidates -= 1
                     # Some CDNs mislabel a nested M3U8 as video/octet-stream.
@@ -420,6 +523,7 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
                     nested, nested_error = _collect_media_candidates(
                         session, nested_url, nested_body, headers, tracks,
                         depth=1, visited={url, nested_url},
+                        segment_encryption=segment_encryption,
                     )
                     pending.extend(item for item in nested if item not in seen)
                     if nested_error:
@@ -429,7 +533,16 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
                 if not sample:
                     last_error = "segmento vacío"
                     continue
-                if not _segment_signature_ok(sample, content_type):
+                encryption = segment_encryption.get(segment) or {}
+                if encryption.get("method"):
+                    try:
+                        sample = _decrypt_hls_aes128_sample(
+                            session, encryption, sample, headers, key_cache,
+                        )
+                    except Exception as exc:
+                        last_error = f"segmento cifrado no verificable: {type(exc).__name__}"
+                        continue
+                if not _segment_signature_ok(sample, "" if encryption.get("method") else content_type):
                     last_error = _segment_signature_diagnostic(sample, content_type)
                     continue
                 samples.append((segment, content_type))
@@ -454,6 +567,7 @@ def probe(url: str, *, session=None) -> dict:
         "audio_tracks": [],
         "subtitle_tracks": [],
         "closed_caption_tracks": [],
+        "encryption_methods": [],
     }
     for attempt in range(1, ATTEMPTS + 1):
         try:
