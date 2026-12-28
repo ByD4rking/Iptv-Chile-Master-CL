@@ -94,7 +94,7 @@ def _collect_media_candidates(
     visited = visited if visited is not None else set()
     if depth > 4:
         return [], "profundidad HLS anidada excedida"
-    if not str(body or "").lstrip().startswith("#EXTM3U"):
+    if not _is_hls_manifest_text(body):
         return [], "respuesta anidada no es M3U8"
 
     _merge_track_metadata(tracks, parse_master_tracks(body))
@@ -155,13 +155,26 @@ def _collect_media_candidates(
     return [], (errors[0] if errors else "playlist sin segmentos disponibles")
 
 
-def _is_hls_playlist(content_type: str, sample: bytes) -> bool:
-    """Recognize HLS manifests by MIME type or payload, not MIME type alone."""
-    media_type = (content_type or "").split(";", 1)[0].strip().lower()
-    if "mpegurl" in media_type:
-        return True
+def _has_hls_manifest_signature(sample: bytes) -> bool:
+    """Return true only when the payload itself starts with the HLS signature.
+
+    Content-Type is advisory: several CDN edges mislabel media segments or
+    error documents as application/vnd.apple.mpegurl. Trusting MIME alone
+    recursively parsed those non-playlist responses and created false HLS
+    regressions.
+    """
     prefix = bytes(sample or b"").lstrip(b"\xef\xbb\xbf\r\n\t ")
     return prefix.startswith(b"#EXTM3U")
+
+
+def _is_hls_playlist(content_type: str, sample: bytes) -> bool:
+    """Identify a nested HLS manifest from its bytes, never MIME alone."""
+    return _has_hls_manifest_signature(sample)
+
+
+def _is_hls_manifest_text(body: str) -> bool:
+    """Recognize decoded playlist text, including a UTF-8 BOM."""
+    return str(body or "").lstrip("\ufeff\r\n\t ").startswith("#EXTM3U")
 
 
 def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -> bytes:
@@ -176,8 +189,7 @@ def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -
             break
         piece = bytes(chunk[:remaining])
         chunks.append(piece)
-        size += len(piece)
-        if size >= limit:
+        size += len(piece)        if size >= limit:
             break
     return b"".join(chunks)
 
@@ -304,7 +316,7 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
         response = session.get(url, headers=headers, timeout=TIMEOUT)
         response.raise_for_status()
         body = response.text[:2_000_000]
-        if not body.lstrip().startswith("#EXTM3U"):
+        if not _is_hls_manifest_text(body):
             return False, "respuesta no es M3U8", time.monotonic() - started, tracks
         if "#EXT-X-" not in body:
             return False, "M3U8 sin etiquetas HLS", time.monotonic() - started, tracks
@@ -357,7 +369,6 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                     if nested_error:
                         last_error = nested_error
                     continue
-
                 sr.close()
                 if not sample:
                     last_error = "segmento vacío"
@@ -536,8 +547,7 @@ def audit(
     print(
         f"HLS HEALTH: {len(channels)} entradas, {total} URLs únicas; "
         f"{max(1, workers)} workers.",
-        flush=True,
-    )
+        flush=True,    )
     # Reuse successful probes performed earlier in this same generator run
     # (for example, manually discovered candidates). The exact signed URL is
     # the cache key, so a token rotation automatically invalidates the entry.
