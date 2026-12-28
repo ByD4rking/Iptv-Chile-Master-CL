@@ -243,6 +243,15 @@ def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
         "application/mp4", "application/octet-stream",
     }
 
+def _segment_signature_diagnostic(sample: bytes, content_type: str) -> str:
+    """Describe an unrecognized payload without logging URLs, JWTs, or media data."""
+    media_type = (content_type or "").split(";", 1)[0].strip() or "desconocido"
+    prefix = bytes(sample or b"")[:24].hex() or "vacio"
+    return (
+        f"segmento no reconocible (Content-Type={media_type}; "
+        f"prefijo_hex={prefix})"
+    )
+
 
 def _parse_hls_attributes(raw: str) -> dict[str, str]:
     """Parse HLS attributes without splitting commas inside quoted strings."""
@@ -421,9 +430,7 @@ def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
                     last_error = "segmento vacío"
                     continue
                 if not _segment_signature_ok(sample, content_type):
-                    last_error = (
-                        f"segmento no reconocible (Content-Type={content_type or 'desconocido'})"
-                    )
+                    last_error = _segment_signature_diagnostic(sample, content_type)
                     continue
                 samples.append((segment, content_type))
             except Exception as exc:
