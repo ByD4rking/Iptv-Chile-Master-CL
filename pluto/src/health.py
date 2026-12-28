@@ -109,7 +109,6 @@ def _playlist_segment_encryption(body: str, base_url: str) -> dict[str, dict]:
                     "iv": attrs.get("IV", ""),
                     "keyformat": attrs.get("KEYFORMAT", "identity"),
                 }
-                methods = tracks_methods = None
             continue
         if line.startswith("#EXT-X-PART:"):
             uri = _uri_attribute(line)
