@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "pluto-rust/**"
+      - "pluto/src/**"
       - ".github/workflows/pluto-rust-candidate.yml"
   push:
     branches:
@@ -20,7 +21,8 @@ concurrency:
   # Push and pull_request events for the same head branch share one run group.
   # This prevents two identical 30-market/HLS audits from running concurrently.
   group: pluto-rust-candidate-${{ github.event.pull_request.head.ref || github.ref_name }}
-  cancel-in-progress: true
+  # Never cancel the full 30-market/HLS audit when push and PR events overlap.
+  cancel-in-progress: false
 
 jobs:
   rust-candidate:
