@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  # Comparte cola con la principal: solo un escritor de main a la vez.
+  # Una sola cola para los escritores de Pluto en main.
   group: iptv-maintenance
   queue: max
   cancel-in-progress: false
@@ -36,7 +36,7 @@ jobs:
         with:
           fetch-depth: 0
           # Si quedó esperando en cola, partir del main vigente, no de un SHA antiguo.
-          ref: main
+          ref: ${{ github.event.pull_request.head.sha || 'main' }}
 
       - name: Configurar Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
@@ -164,6 +164,15 @@ jobs:
         working-directory: pluto
         run: |
           python src/generate_multiregion.py
+
+      - name: Guardar diagnóstico HLS aunque la publicación quede bloqueada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluto-hls-health-${{ github.run_id }}
+          path: pluto/output/health/streams.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Comparar las 32 listas Pluto con el inventario anterior
         run: python scripts/auditar_fuentes.py --scope pluto
@@ -352,6 +361,7 @@ jobs:
           Path('reportes/pluto/REPORTE.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
           PY
       - name: Verificar exactamente lo que se va a publicar
+        if: github.event_name != 'pull_request'
         run: |
           set -e
           git add pluto/output/playlists/pluto_*.m3u
@@ -386,6 +396,7 @@ jobs:
           PY
 
       - name: Publicar cambios
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
