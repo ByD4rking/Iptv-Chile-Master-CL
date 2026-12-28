@@ -195,8 +195,8 @@ def _collect_media_candidates(
     segment_encryption.update(encryption_contexts)
     encryption_methods = tracks.setdefault("encryption_methods", [])
     for context in encryption_contexts.values():
-        method = str(context.get("method") or "NONE")
-        if method not in encryption_methods:
+        method = str(context.get("method") or "").strip().upper()
+        if method and method not in encryption_methods:
             encryption_methods.append(method)
     variants = _variant_uri_candidates(body, playlist_url)
     collected = []
