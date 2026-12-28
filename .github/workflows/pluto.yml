@@ -165,6 +165,15 @@ jobs:
         run: |
           python src/generate_multiregion.py
 
+      - name: Guardar diagnóstico HLS aunque la publicación quede bloqueada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluto-hls-health-${{ github.run_id }}
+          path: pluto/output/health/streams.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Comparar las 32 listas Pluto con el inventario anterior
         run: python scripts/auditar_fuentes.py --scope pluto
 
