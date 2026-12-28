@@ -265,6 +265,14 @@ class HLSManifestParsingTests(unittest.TestCase):
             health._is_hls_playlist("video/mp2t", b"\x47\x40\x00\x10")
         )
 
+    def test_unknown_segment_diagnostic_exposes_only_a_short_hex_prefix(self):
+        self.assertEqual(
+            health._segment_signature_diagnostic(
+                b"\x49\x44\x33\x04", "application/x-mpegURL; charset=utf-8"
+            ),
+            "segmento no reconocible (Content-Type=application/x-mpegURL; prefijo_hex=49443304)",
+        )
+
 
 
 
