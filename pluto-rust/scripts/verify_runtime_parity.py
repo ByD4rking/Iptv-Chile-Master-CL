@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "pluto-rust" / "tests" / "fixtures" / "runtime_channels.json"
 sys.path.insert(0, str(ROOT / "pluto" / "src"))
 from channels import classify_channel  # noqa: E402
-from playlist import GROUPS, channel_sort_key, channel_to_m3u  # noqa: E402
+from playlist import channel_sort_key, channel_to_m3u  # noqa: E402
 
 
 def python_normalize(channel: dict) -> dict:
@@ -55,7 +55,16 @@ def python_playlist(channels: list[dict]) -> str:
 def main() -> int:
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     expected = [python_normalize(row) for row in fixture["channels"]]
-    expected_playlist = python_playlist(fixture["channels"])
+    python_channels = [
+        {
+            **item["channel"],
+            "category": item["category"],
+            "source_category": item["source_category"],
+            "stream": item["stream"],
+        }
+        for item in expected
+    ]
+    expected_playlist = python_playlist(python_channels)
     process = subprocess.run(
         ["cargo", "run", "--quiet", "--bin", "parity_fixture"],
         cwd=ROOT / "pluto-rust",
