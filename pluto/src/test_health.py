@@ -113,6 +113,36 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
             self.assertEqual(summary["regressions"], 0)
 
 
+    def test_confirmation_passes_reuse_one_http_session(self):
+        failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+        recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
+        session = object()
+        session_context = unittest.mock.MagicMock()
+        session_context.__enter__.return_value = session
+        with (
+            patch.object(health.requests, "Session", return_value=session_context),
+            patch.object(health, "probe", side_effect=[failed, recovered]) as mocked_probe,
+            tempfile.TemporaryDirectory() as directory,
+        ):
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with patch.object(health, "OUTPUT", output), patch.object(health, "HISTORY", history):
+                summary = health.audit([{
+                    "health_key": "cl:channel-1",
+                    "id": "channel-1",
+                    "name": "Canal de prueba",
+                    "category": "Entretenimiento",
+                    "stream": "https://example.test/master.m3u8",
+                }], workers=1)
+
+        self.assertEqual(mocked_probe.call_count, 2)
+        self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
+        self.assertEqual(summary["ok"], 1)
+
+
 class HLSManifestParsingTests(unittest.TestCase):
     def test_init_map_and_preload_hint_are_not_media_segments(self):
         body = """#EXTM3U
