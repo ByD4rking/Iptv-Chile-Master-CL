@@ -147,7 +147,7 @@ class HLSManifestParsingTests(unittest.TestCase):
         self.assertTrue(
             health._is_hls_playlist(
                 "application/x-mpegURL; charset=utf-8",
-                b"\\xef\\xbb\\xbf\\r\\n#EXTM3U\\n#EXT-X-TARGETDURATION:6\\n",
+                b"\xef\xbb\xbf\r\n#EXTM3U\n#EXT-X-TARGETDURATION:6\n",
             )
         )
 
@@ -168,7 +168,7 @@ class HLSManifestParsingTests(unittest.TestCase):
         )
 
     def test_text_manifest_with_utf8_bom_is_recognized(self):
-        self.assertTrue(health._is_hls_manifest_text("\\ufeff\\r\\n#EXTM3U\\n"))
+        self.assertTrue(health._is_hls_manifest_text("\ufeff\r\n#EXTM3U\n"))
 
     def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
         self.assertFalse(
