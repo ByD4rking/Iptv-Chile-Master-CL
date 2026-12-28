@@ -10,9 +10,9 @@ on:
       - "IPTV-CHILE-GENERADOR/scripts/guard.py"
       - "config/**"
       - ".github/workflows/actualizar.yml"
-  # La actualización principal se encadena al ciclo Pluto, pero sólo
-  # continúa cuando la ejecución de Pluto termina con conclusion=success.
-  # Si Pluto falla o se cancela, la principal no se inicia.
+  # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
+  # Así se siguen reconciliando fuentes externas; la barrera JWT impide publicar
+  # si el último catálogo Pluto disponible ya no permite una renovación segura.
   workflow_run:
     workflows:
       - "Pluto TV - Actualizar listas regionales"
@@ -42,14 +42,12 @@ concurrency:
 
 jobs:
   actualizar:
-    # La actualización disparada por Pluto sólo continúa si Pluto terminó correctamente.
-    # Los disparos directos de código/PR conservan su comportamiento independiente.
+    # Este workflow publica en main; no ejecutar desde ramas de trabajo.
     if: >-
       github.event_name == 'pull_request' ||
       (github.ref == 'refs/heads/fix/principal-terminal-category-order-20261218' && github.event_name == 'push') ||
       (github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
-      (github.event_name != 'workflow_run' && github.actor != 'github-actions[bot]')))
+      (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -74,10 +72,8 @@ jobs:
         run: |
           echo "Workflow Pluto anterior: run $PLUTO_RUN_ID; resultado=$PLUTO_CONCLUSION"
           if [ "$PLUTO_CONCLUSION" != "success" ]; then
-            echo "::error::Pluto no terminó correctamente. Se bloquea la actualización de la lista principal."
-            exit 1
+            echo "::warning::Pluto no terminó correctamente. Se intentará sincronizar el resto de fuentes con el último catálogo disponible; la barrera JWT bloqueará una publicación insegura."
           fi
-          echo "Pluto terminó correctamente; se habilita la actualización principal."
 
       - name: Auditar cambios de canales y URLs de la lista principal (solo lectura)
         run: python scripts/auditar_fuentes.py --scope principal
