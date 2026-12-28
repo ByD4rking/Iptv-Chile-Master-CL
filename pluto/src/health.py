@@ -12,6 +12,7 @@ import math
 import os
 import re
 import time
+from contextlib import nullcontext
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -305,7 +306,7 @@ def _merge_track_metadata(target: dict, source: dict) -> None:
                 known.add(identity)
 
 
-def _probe_once(url: str) -> tuple[bool, str, float, dict]:
+def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
     started = time.monotonic()
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     tracks = {
@@ -313,7 +314,11 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
         "subtitle_tracks": [],
         "closed_caption_tracks": [],
     }
-    with requests.Session() as session:
+    # Reuse one connection pool for the initial probe and its independent
+    # confirmations. A caller-owned session stays open; standalone probes
+    # still create and close their own session.
+    session_context = requests.Session() if session is None else nullcontext(session)
+    with session_context as session:
         response = session.get(url, headers=headers, timeout=TIMEOUT)
         response.raise_for_status()
         body = response.text[:2_000_000]
@@ -395,7 +400,7 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
         )
 
 
-def probe(url: str) -> dict:
+def probe(url: str, *, session=None) -> dict:
     last = "sin intento"
     last_tracks = {
         "audio_tracks": [],
@@ -404,7 +409,7 @@ def probe(url: str) -> dict:
     }
     for attempt in range(1, ATTEMPTS + 1):
         try:
-            ok, message, latency, tracks = _probe_once(url)
+            ok, message, latency, tracks = _probe_once(url, session=session)
             last_tracks = tracks
             if ok:
                 return {
@@ -563,8 +568,14 @@ def audit(
         # Keep the full verification policy, but run each URL's confirmation
         # inside its worker. The coordinator must never perform network I/O:
         # doing so left worker slots idle while a failed URL was retried twice.
+        # One worker owns this URL and reuses its HTTP connection pool across
+        # the initial probe and both independent confirmation passes.
+        with requests.Session() as session:
+            return _probe_with_session(url, session)
+
+    def _probe_with_session(url: str, session) -> dict:
         try:
-            result = probe(url)
+            result = probe(url, session=session)
         except Exception as exc:
             result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
 
@@ -572,7 +583,7 @@ def audit(
             return result
 
         try:
-            confirmation = probe(url)
+            confirmation = probe(url, session=session)
         except Exception as exc:
             confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
         if confirmation.get("ok") is True:
@@ -584,7 +595,7 @@ def audit(
         # Preserve the independent third pass; no retries or audit checks are
         # removed. This work remains bounded by the same per-request timeouts.
         try:
-            final_confirmation = probe(url)
+            final_confirmation = probe(url, session=session)
         except Exception as exc:
             final_confirmation = {
                 "ok": False,
