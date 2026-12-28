@@ -2,13 +2,6 @@ name: Pluto TV - Actualizar listas regionales
 # Ejecución automática cada hora + disparo por cambios del generador.
 
 on:
-  pull_request:
-    paths:
-      - "pluto/src/**"
-      - "pluto/requirements.txt"
-      - ".github/workflows/pluto.yml"
-      - "scripts/auditar_fuentes.py"
-      - "scripts/test_auditar_fuentes.py"
   push:
     branches:
       - main
@@ -26,9 +19,8 @@ permissions:
   contents: write
 
 concurrency:
-  # Las validaciones de PR no publican; no deben bloquearse detrás del escritor de main.
-  # Las ejecuciones programadas/manuales conservan el bloqueo compartido de publicación.
-  group: ${{ github.event_name == 'pull_request' && format('pluto-pr-validation-{0}', github.event.pull_request.number) || 'iptv-maintenance' }}
+  # Una sola cola para los escritores de Pluto en main; la validación de PR
+  # queda exclusivamente en validar-pluto.yml y no vuelve a generar los mercados.
   queue: max
   cancel-in-progress: false
 
