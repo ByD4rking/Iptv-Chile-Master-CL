@@ -227,6 +227,39 @@ class HLSManifestParsingTests(unittest.TestCase):
     def test_text_manifest_with_utf8_bom_is_recognized(self):
         self.assertTrue(health._is_hls_manifest_text("\ufeff\r\n#EXTM3U\n"))
 
+    def test_hls_signature_split_across_http_chunks_is_recognized(self):
+        class ChunkedResponse:
+            def iter_content(self, chunk_size):
+                self.requested_chunk_size = chunk_size
+                yield b"\xef\xbb"
+                yield b"\xbf\r\n#EXT"
+                yield b"M3U\n#EXT-X-TARGETDURATION:6\n"
+
+        response = ChunkedResponse()
+        prefix, remaining = health._read_initial_sample(response)
+        self.assertTrue(health._is_hls_playlist("", prefix))
+        self.assertEqual(b"".join(remaining), b"")
+
+    def test_master_variant_uri_is_never_returned_as_media_segment(self):
+        class Response:
+            url = "https://cdn.test/master.m3u8"
+            text = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n"
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def get(self, url, **kwargs):
+                return Response()
+
+        body = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\nvariant.m3u8\n"
+        candidates, error = health._collect_media_candidates(
+            Session(), "https://cdn.test/master.m3u8", body,
+            {"User-Agent": "test"}, {},
+        )
+        self.assertEqual(candidates, [])
+        self.assertTrue(error)
+
     def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
         self.assertFalse(
             health._is_hls_playlist("video/mp2t", b"\x47\x40\x00\x10")
