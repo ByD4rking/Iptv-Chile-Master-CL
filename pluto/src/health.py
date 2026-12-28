@@ -12,6 +12,7 @@ import math
 import os
 import re
 import time
+import threading
 from contextlib import nullcontext
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -564,14 +565,35 @@ def audit(
         if url in preverified and preverified[url].get("ok") is True
     }
     pending_urls = [url for url in by_stream if url not in stream_results]
+    # A session per worker (not per URL) lets requests reuse TCP/TLS pools
+    # across different signed streams on the same CDN. Each Session is confined
+    # to one executor thread; it is never shared concurrently between workers.
+    worker_local = threading.local()
+    worker_sessions = []
+    worker_sessions_lock = threading.Lock()
+
+    def get_worker_session():
+        session = getattr(worker_local, "session", None)
+        if session is None:
+            session = requests.Session()
+            # One worker performs requests sequentially. A modest pool avoids
+            # needless socket churn without increasing upstream concurrency.
+            adapter = requests.adapters.HTTPAdapter(
+                pool_connections=16,
+                pool_maxsize=4,
+                pool_block=True,
+            )
+            session.mount("https://", adapter)
+            session.mount("http://", adapter)
+            worker_local.session = session
+            with worker_sessions_lock:
+                worker_sessions.append(session)
+        return session
+
     def probe_with_confirmations(url: str) -> dict:
         # Keep the full verification policy, but run each URL's confirmation
-        # inside its worker. The coordinator must never perform network I/O:
-        # doing so left worker slots idle while a failed URL was retried twice.
-        # One worker owns this URL and reuses its HTTP connection pool across
-        # the initial probe and both independent confirmation passes.
-        with requests.Session() as session:
-            return _probe_with_session(url, session)
+        # inside its worker. The same worker-local pool is reused for later URLs.
+        return _probe_with_session(url, get_worker_session())
 
     def _probe_with_session(url: str, session) -> dict:
         try:
@@ -617,22 +639,27 @@ def audit(
 
     # Each worker owns the complete probe + confirmation sequence for one URL.
     # This keeps all workers productive even when many URLs fail transiently.
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(probe_with_confirmations, url): url for url in pending_urls}
-        completed = len(stream_results)
-        for future in as_completed(futures):
-            url = futures[future]
-            completed += 1
-            if completed == 1 or completed % 50 == 0 or completed == total:
-                print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
-            try:
-                stream_results[url] = future.result()
-            except Exception as exc:
-                stream_results[url] = {
-                    "ok": False,
-                    "message": f"Error de auditoría: {type(exc).__name__}",
-                    "attempts": 0,
-                }
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            futures = {pool.submit(probe_with_confirmations, url): url for url in pending_urls}
+            completed = len(stream_results)
+            for future in as_completed(futures):
+                url = futures[future]
+                completed += 1
+                if completed == 1 or completed % 50 == 0 or completed == total:
+                    print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
+                try:
+                    stream_results[url] = future.result()
+                except Exception as exc:
+                    stream_results[url] = {
+                        "ok": False,
+                        "message": f"Error de auditoría: {type(exc).__name__}",
+                        "attempts": 0,
+                    }
+    finally:
+        # The executor has joined all workers before sessions are closed.
+        for session in worker_sessions:
+            session.close()
 
     if len(stream_results) != total:
         raise RuntimeError(
