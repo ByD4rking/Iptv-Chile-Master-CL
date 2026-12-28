@@ -225,13 +225,6 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:1084d90b4cf5458fcb62"
-      },
-      {
-        "url": "https://v4.tustreaming.cl/tevexinter/index.m3u8",
-        "source": "DEARBULUT-CHILE",
-        "priority": 90,
-        "match": "nombre_exacto_fallback",
-        "channel_key": "cl:1084d90b4cf5458fcb62"
       }
     ]
   },
@@ -1512,6 +1505,13 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
+        "channel_key": "cl:86c947085bf2ac5c0f2b"
+      },
+      {
+        "url": "https://v4.tustreaming.cl/edusauriotv/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:86c947085bf2ac5c0f2b"
       }
     ]
@@ -2903,7 +2903,9 @@
     "name": "EnerGeek Radio (1080p)",
     "group": "Music",
     "logo": "https://cdn.energeek.cl/logos/EG-Radio-2025_pfp.png",
-    "aliases": [],
+    "aliases": [
+      "EnerGeek Radio (720p)"
+    ],
     "channel_key": "cl:1dcddc288b223b149330",
     "sources": [
       {
@@ -4754,7 +4756,7 @@
     "logo": "https://i.imgur.com/qU3E0kX.png",
     "aliases": [
       "Radio Ritmo FM (1080p)",
-      "Radio Ritmo FM (480p)"
+      "Radio Ritmo FM (360p)"
     ],
     "channel_key": "cl:7b5e31985b8d851101b4",
     "sources": [
@@ -5251,6 +5253,13 @@
         "source": "NUESTRA-MAESTRA-CORREGIDO",
         "priority": 120,
         "match": "channel_key_por_url",
+        "channel_key": "cl:807c57a519855c5ed5a5"
+      },
+      {
+        "url": "https://unlimited6-cl.dps.live/vtv/vtv.smil/playlist.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:807c57a519855c5ed5a5"
       }
     ]
