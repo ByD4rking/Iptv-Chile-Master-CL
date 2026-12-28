@@ -42,12 +42,14 @@ concurrency:
 
 jobs:
   actualizar:
-    # Este workflow publica en main; no ejecutar desde ramas de trabajo.
+    # La actualización disparada por Pluto sólo continúa si Pluto terminó correctamente.
+    # Los disparos directos de código/PR conservan su comportamiento independiente.
     if: >-
       github.event_name == 'pull_request' ||
       (github.ref == 'refs/heads/fix/principal-terminal-category-order-20261218' && github.event_name == 'push') ||
       (github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_run' || github.actor != 'github-actions[bot]'))
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name != 'workflow_run' && github.actor != 'github-actions[bot]')))
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
