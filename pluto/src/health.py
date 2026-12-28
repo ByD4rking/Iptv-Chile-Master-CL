@@ -12,6 +12,8 @@ import math
 import os
 import re
 import time
+import threading
+from contextlib import nullcontext
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -121,12 +123,8 @@ def _collect_media_candidates(
     if collected:
         return list(dict.fromkeys(collected)), ""
 
-    candidates = _playlist_uri_candidates(body, playlist_url)
-    if candidates:
-        return list(dict.fromkeys(candidates)), ""
-
     # Some low-latency/live manifests expose the next rendition only through
-    # RENDITION-REPORT. Follow it as a fallback instead of calling it empty.
+    # RENDITION-REPORT. Follow it before deciding that a master has no media.
     for raw in str(body or "").splitlines():
         line = raw.strip()
         if not line.startswith("#EXT-X-RENDITION-REPORT:"):
@@ -152,6 +150,16 @@ def _collect_media_candidates(
             errors.append(_safe_error(exc))
     if collected:
         return list(dict.fromkeys(collected)), ""
+
+    # A master playlist's bare URI lines are variant playlists, not media
+    # segments. Never send them through the segment validator when all variant
+    # fetches fail or return an empty rendition.
+    if variants:
+        return [], (errors[0] if errors else "variantes HLS sin segmentos multimedia disponibles")
+
+    candidates = _playlist_uri_candidates(body, playlist_url)
+    if candidates:
+        return list(dict.fromkeys(candidates)), ""
     return [], (errors[0] if errors else "playlist sin segmentos disponibles")
 
 
@@ -177,11 +185,36 @@ def _is_hls_manifest_text(body: str) -> bool:
     return str(body or "").lstrip("\ufeff\r\n\t ").startswith("#EXTM3U")
 
 
-def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -> bytes:
+def _read_initial_sample(response, *, minimum: int = 16):
+    """Accumulate a small prefix across HTTP chunks before sniffing HLS/media bytes.
+
+    Some CDN/proxy responses split the BOM or #EXTM3U signature across chunks.
+    Treating the first short chunk as a complete sample caused false negatives.
+    """
+    iterator = iter(response.iter_content(8192))
+    chunks = []
+    size = 0
+    while size < minimum:
+        try:
+            chunk = next(iterator)
+        except StopIteration:
+            break
+        if not chunk:
+            continue
+        piece = bytes(chunk)
+        chunks.append(piece)
+        size += len(piece)
+    return b"".join(chunks), iterator
+
+
+def _read_bounded_stream(
+    response, first_chunk: bytes, limit: int = 2_000_000, *, iterator=None
+) -> bytes:
     """Read a manifest only after its first bytes identify it as HLS."""
     chunks = [bytes(first_chunk or b"")]
     size = len(chunks[0])
-    for chunk in response.iter_content(65536):
+    source = iterator if iterator is not None else response.iter_content(65536)
+    for chunk in source:
         if not chunk:
             continue
         remaining = limit - size
@@ -209,6 +242,15 @@ def _segment_signature_ok(sample: bytes, content_type: str) -> bool:
         "video/mp2t", "video/mp4", "audio/aac", "audio/mp4",
         "application/mp4", "application/octet-stream",
     }
+
+def _segment_signature_diagnostic(sample: bytes, content_type: str) -> str:
+    """Describe an unrecognized payload without logging URLs, JWTs, or media data."""
+    media_type = (content_type or "").split(";", 1)[0].strip() or "desconocido"
+    prefix = bytes(sample or b"")[:24].hex() or "vacio"
+    return (
+        f"segmento no reconocible (Content-Type={media_type}; "
+        f"prefijo_hex={prefix})"
+    )
 
 
 def _parse_hls_attributes(raw: str) -> dict[str, str]:
@@ -290,10 +332,19 @@ def parse_master_tracks(body: str) -> dict:
 
 
 def _merge_track_metadata(target: dict, source: dict) -> None:
+    """Merge parsed track declarations into a possibly partial metadata mapping.
+
+    Callers may provide an empty/partial mapping (for example, when resolving
+    nested playlists independently). Initialize each collection defensively and
+    de-duplicate by stable HLS track identity while preserving discovery order.
+    """
     for key in ("audio_tracks", "subtitle_tracks", "closed_caption_tracks"):
+        destination = target.setdefault(key, [])
+        if not isinstance(destination, list):
+            raise TypeError(f"metadata HLS inválida: {key} debe ser una lista")
         known = {
             (item.get("group_id"), item.get("name"), item.get("language"), item.get("instream_id"))
-            for item in target[key]
+            for item in destination
         }
         for item in source.get(key, []):
             identity = (
@@ -301,11 +352,11 @@ def _merge_track_metadata(target: dict, source: dict) -> None:
                 item.get("language"), item.get("instream_id"),
             )
             if identity not in known:
-                target[key].append(item)
+                destination.append(item)
                 known.add(identity)
 
 
-def _probe_once(url: str) -> tuple[bool, str, float, dict]:
+def _probe_once(url: str, session=None) -> tuple[bool, str, float, dict]:
     started = time.monotonic()
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     tracks = {
@@ -313,7 +364,11 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
         "subtitle_tracks": [],
         "closed_caption_tracks": [],
     }
-    with requests.Session() as session:
+    # Reuse one connection pool for the initial probe and its independent
+    # confirmations. A caller-owned session stays open; standalone probes
+    # still create and close their own session.
+    session_context = requests.Session() if session is None else nullcontext(session)
+    with session_context as session:
         response = session.get(url, headers=headers, timeout=TIMEOUT)
         response.raise_for_status()
         body = response.text[:2_000_000]
@@ -349,13 +404,13 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                 sr = session.get(segment, headers=headers, timeout=TIMEOUT, stream=True)
                 sr.raise_for_status()
                 content_type = sr.headers.get("Content-Type", "")
-                sample = next(sr.iter_content(8192), b"")
+                sample, sample_iterator = _read_initial_sample(sr)
                 if _is_hls_playlist(content_type, sample):
                     media_candidates -= 1
                     # Some CDNs mislabel a nested M3U8 as video/octet-stream.
                     # Sniff its payload and recurse instead of rejecting it as
                     # an invalid media segment.
-                    nested_bytes = _read_bounded_stream(sr, sample)
+                    nested_bytes = _read_bounded_stream(sr, sample, iterator=sample_iterator)
                     nested_body = nested_bytes.decode(
                         getattr(sr, "encoding", None) or "utf-8",
                         errors="replace",
@@ -375,9 +430,7 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
                     last_error = "segmento vacío"
                     continue
                 if not _segment_signature_ok(sample, content_type):
-                    last_error = (
-                        f"segmento no reconocible (Content-Type={content_type or 'desconocido'})"
-                    )
+                    last_error = _segment_signature_diagnostic(sample, content_type)
                     continue
                 samples.append((segment, content_type))
             except Exception as exc:
@@ -395,7 +448,7 @@ def _probe_once(url: str) -> tuple[bool, str, float, dict]:
         )
 
 
-def probe(url: str) -> dict:
+def probe(url: str, *, session=None) -> dict:
     last = "sin intento"
     last_tracks = {
         "audio_tracks": [],
@@ -404,7 +457,7 @@ def probe(url: str) -> dict:
     }
     for attempt in range(1, ATTEMPTS + 1):
         try:
-            ok, message, latency, tracks = _probe_once(url)
+            ok, message, latency, tracks = _probe_once(url, session=session)
             last_tracks = tracks
             if ok:
                 return {
@@ -559,12 +612,39 @@ def audit(
         if url in preverified and preverified[url].get("ok") is True
     }
     pending_urls = [url for url in by_stream if url not in stream_results]
+    # A session per worker (not per URL) lets requests reuse TCP/TLS pools
+    # across different signed streams on the same CDN. Each Session is confined
+    # to one executor thread; it is never shared concurrently between workers.
+    worker_local = threading.local()
+    worker_sessions = []
+    worker_sessions_lock = threading.Lock()
+
+    def get_worker_session():
+        session = getattr(worker_local, "session", None)
+        if session is None:
+            session = requests.Session()
+            # One worker performs requests sequentially. A modest pool avoids
+            # needless socket churn without increasing upstream concurrency.
+            adapter = requests.adapters.HTTPAdapter(
+                pool_connections=16,
+                pool_maxsize=4,
+                pool_block=True,
+            )
+            session.mount("https://", adapter)
+            session.mount("http://", adapter)
+            worker_local.session = session
+            with worker_sessions_lock:
+                worker_sessions.append(session)
+        return session
+
     def probe_with_confirmations(url: str) -> dict:
         # Keep the full verification policy, but run each URL's confirmation
-        # inside its worker. The coordinator must never perform network I/O:
-        # doing so left worker slots idle while a failed URL was retried twice.
+        # inside its worker. The same worker-local pool is reused for later URLs.
+        return _probe_with_session(url, get_worker_session())
+
+    def _probe_with_session(url: str, session) -> dict:
         try:
-            result = probe(url)
+            result = probe(url, session=session)
         except Exception as exc:
             result = {"ok": False, "message": f"Error de auditoría: {exc}", "attempts": 0}
 
@@ -572,7 +652,7 @@ def audit(
             return result
 
         try:
-            confirmation = probe(url)
+            confirmation = probe(url, session=session)
         except Exception as exc:
             confirmation = {"ok": False, "message": f"Error confirmatorio: {exc}", "attempts": 0}
         if confirmation.get("ok") is True:
@@ -584,7 +664,7 @@ def audit(
         # Preserve the independent third pass; no retries or audit checks are
         # removed. This work remains bounded by the same per-request timeouts.
         try:
-            final_confirmation = probe(url)
+            final_confirmation = probe(url, session=session)
         except Exception as exc:
             final_confirmation = {
                 "ok": False,
@@ -606,22 +686,27 @@ def audit(
 
     # Each worker owns the complete probe + confirmation sequence for one URL.
     # This keeps all workers productive even when many URLs fail transiently.
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(probe_with_confirmations, url): url for url in pending_urls}
-        completed = len(stream_results)
-        for future in as_completed(futures):
-            url = futures[future]
-            completed += 1
-            if completed == 1 or completed % 50 == 0 or completed == total:
-                print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
-            try:
-                stream_results[url] = future.result()
-            except Exception as exc:
-                stream_results[url] = {
-                    "ok": False,
-                    "message": f"Error de auditoría: {type(exc).__name__}",
-                    "attempts": 0,
-                }
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            futures = {pool.submit(probe_with_confirmations, url): url for url in pending_urls}
+            completed = len(stream_results)
+            for future in as_completed(futures):
+                url = futures[future]
+                completed += 1
+                if completed == 1 or completed % 50 == 0 or completed == total:
+                    print(f"HLS HEALTH: progreso {completed}/{total} URLs únicas.", flush=True)
+                try:
+                    stream_results[url] = future.result()
+                except Exception as exc:
+                    stream_results[url] = {
+                        "ok": False,
+                        "message": f"Error de auditoría: {type(exc).__name__}",
+                        "attempts": 0,
+                    }
+    finally:
+        # The executor has joined all workers before sessions are closed.
+        for session in worker_sessions:
+            session.close()
 
     if len(stream_results) != total:
         raise RuntimeError(

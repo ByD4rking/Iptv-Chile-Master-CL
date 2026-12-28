@@ -113,6 +113,63 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
             self.assertEqual(summary["regressions"], 0)
 
 
+    def test_confirmation_passes_reuse_one_http_session(self):
+        failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+        recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
+        session = unittest.mock.MagicMock()
+        with (
+            patch.object(health.requests, "Session", return_value=session),
+            patch.object(health, "probe", side_effect=[failed, recovered]) as mocked_probe,
+            tempfile.TemporaryDirectory() as directory,
+        ):
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with patch.object(health, "OUTPUT", output), patch.object(health, "HISTORY", history):
+                summary = health.audit([{
+                    "health_key": "cl:channel-1",
+                    "id": "channel-1",
+                    "name": "Canal de prueba",
+                    "category": "Entretenimiento",
+                    "stream": "https://example.test/master.m3u8",
+                }], workers=1)
+
+        self.assertEqual(mocked_probe.call_count, 2)
+        self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
+        self.assertEqual(summary["ok"], 1)
+
+    def test_worker_reuses_http_session_across_distinct_urls(self):
+        healthy = {"ok": True, "message": "HLS OK", "attempts": 1}
+        session = unittest.mock.MagicMock()
+        channels = [
+            {"health_key": "cl:one", "id": "one", "name": "Canal uno",
+             "category": "Entretenimiento", "stream": "https://cdn.test/one.m3u8"},
+            {"health_key": "cl:two", "id": "two", "name": "Canal dos",
+             "category": "Entretenimiento", "stream": "https://cdn.test/two.m3u8"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health.requests, "Session", return_value=session) as session_factory,
+                patch.object(health, "probe", return_value=healthy) as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=1)
+
+        self.assertEqual(session_factory.call_count, 1)
+        self.assertEqual(mocked_probe.call_count, 2)
+        self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
+        session.close.assert_called_once()
+        self.assertEqual(summary["probed_urls"], 2)
+        self.assertTrue(summary["verification_complete"])
+
+
 class HLSManifestParsingTests(unittest.TestCase):
     def test_init_map_and_preload_hint_are_not_media_segments(self):
         body = """#EXTM3U
@@ -170,9 +227,50 @@ class HLSManifestParsingTests(unittest.TestCase):
     def test_text_manifest_with_utf8_bom_is_recognized(self):
         self.assertTrue(health._is_hls_manifest_text("\ufeff\r\n#EXTM3U\n"))
 
+    def test_hls_signature_split_across_http_chunks_is_recognized(self):
+        class ChunkedResponse:
+            def iter_content(self, chunk_size):
+                self.requested_chunk_size = chunk_size
+                yield b"\xef\xbb"
+                yield b"\xbf\r\n#EXT"
+                yield b"M3U\n#EXT-X-TARGETDURATION:6\n"
+
+        response = ChunkedResponse()
+        prefix, remaining = health._read_initial_sample(response)
+        self.assertTrue(health._is_hls_playlist("", prefix))
+        self.assertEqual(b"".join(remaining), b"")
+
+    def test_master_variant_uri_is_never_returned_as_media_segment(self):
+        class Response:
+            url = "https://cdn.test/master.m3u8"
+            text = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n"
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def get(self, url, **kwargs):
+                return Response()
+
+        body = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\nvariant.m3u8\n"
+        candidates, error = health._collect_media_candidates(
+            Session(), "https://cdn.test/master.m3u8", body,
+            {"User-Agent": "test"}, {},
+        )
+        self.assertEqual(candidates, [])
+        self.assertTrue(error)
+
     def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
         self.assertFalse(
             health._is_hls_playlist("video/mp2t", b"\x47\x40\x00\x10")
+        )
+
+    def test_unknown_segment_diagnostic_exposes_only_a_short_hex_prefix(self):
+        self.assertEqual(
+            health._segment_signature_diagnostic(
+                b"\x49\x44\x33\x04", "application/x-mpegURL; charset=utf-8"
+            ),
+            "segmento no reconocible (Content-Type=application/x-mpegURL; prefijo_hex=49443304)",
         )
 
 
