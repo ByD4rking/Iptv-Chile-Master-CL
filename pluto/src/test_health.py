@@ -143,10 +143,32 @@ class HLSManifestParsingTests(unittest.TestCase):
             health._is_hls_playlist("video/mp2t", b"\xef\xbb\xbf\r\n#EXTM3U\n")
         )
 
-    def test_hls_mime_is_case_insensitive(self):
+    def test_hls_mime_is_case_insensitive_when_payload_is_a_manifest(self):
         self.assertTrue(
-            health._is_hls_playlist("application/x-mpegURL; charset=utf-8", b"")
+            health._is_hls_playlist(
+                "application/x-mpegURL; charset=utf-8",
+                b"\\xef\\xbb\\xbf\\r\\n#EXTM3U\\n#EXT-X-TARGETDURATION:6\\n",
+            )
         )
+
+    def test_mpegurl_mime_without_manifest_signature_is_not_a_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist(
+                "application/vnd.apple.mpegurl",
+                b"\\x47\\x40\\x00\\x10\\x00\\x00\\x00\\x00",
+            )
+        )
+
+    def test_mpegurl_mime_with_html_error_body_is_not_a_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist(
+                "application/vnd.apple.mpegurl",
+                b"<!doctype html><html><body>upstream error</body></html>",
+            )
+        )
+
+    def test_text_manifest_with_utf8_bom_is_recognized(self):
+        self.assertTrue(health._is_hls_manifest_text("\\ufeff\\r\\n#EXTM3U\\n"))
 
     def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
         self.assertFalse(
