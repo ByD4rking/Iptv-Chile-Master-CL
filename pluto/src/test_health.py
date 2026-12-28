@@ -232,6 +232,66 @@ class HLSManifestParsingTests(unittest.TestCase):
             )
         )
 
+    def test_playlist_aes128_context_tracks_media_sequence_and_iv(self):
+        body = """#EXTM3U
+#EXT-X-MEDIA-SEQUENCE:42
+#EXT-X-KEY:METHOD=AES-128,URI="keys/key.bin"
+#EXTINF:6,
+seg-42.ts
+#EXT-X-KEY:METHOD=NONE
+#EXTINF:6,
+seg-43.ts
+"""
+        contexts = health._playlist_segment_encryption(
+            body, "https://cdn.test/live/index.m3u8"
+        )
+        encrypted = contexts["https://cdn.test/live/seg-42.ts"]
+        self.assertEqual(encrypted["method"], "AES-128")
+        self.assertEqual(encrypted["key_uri"], "https://cdn.test/live/keys/key.bin")
+        self.assertEqual(encrypted["sequence"], 42)
+        self.assertNotIn("method", contexts["https://cdn.test/live/seg-43.ts"])
+
+    def test_aes128_segment_is_decrypted_before_signature_validation(self):
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        key = bytes(range(16))
+        iv = bytes(range(16, 32))
+        plaintext = b"\x47" + (b"\x00" * 2047)
+        encryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+        encrypted = encryptor.update(plaintext) + encryptor.finalize()
+
+        class KeyResponse:
+            content = key
+            def raise_for_status(self):
+                return None
+            def close(self):
+                return None
+
+        class Session:
+            def __init__(self):
+                self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append(url)
+                return KeyResponse()
+
+        session = Session()
+        decrypted = health._decrypt_hls_aes128_sample(
+            session,
+            {"method": "AES-128", "key_uri": "https://cdn.test/key.bin",
+             "iv": "0x" + iv.hex(), "sequence": 42},
+            encrypted,
+            {"User-Agent": "test"},
+            {},
+        )
+        self.assertEqual(decrypted[:188], plaintext[:188])
+        self.assertTrue(health._segment_signature_ok(decrypted, ""))
+        self.assertEqual(session.calls, ["https://cdn.test/key.bin"])
+
+    def test_sample_aes_is_not_misclassified_as_valid_media(self):
+        with self.assertRaisesRegex(ValueError, "no compatible"):
+            health._decrypt_hls_aes128_sample(
+                object(), {"method": "SAMPLE-AES"}, b"\x47" * 32, {}, {}
+            )
+
     def test_mpegurl_mime_without_manifest_signature_is_not_a_playlist(self):
         self.assertFalse(
             health._is_hls_playlist(
