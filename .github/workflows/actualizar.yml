@@ -10,9 +10,9 @@ on:
       - "IPTV-CHILE-GENERADOR/scripts/guard.py"
       - "config/**"
       - ".github/workflows/actualizar.yml"
-  # Se ejecuta al terminar cada ciclo horario de Pluto, incluso si falla.
-  # Así se siguen reconciliando fuentes externas; la barrera JWT impide publicar
-  # si el último catálogo Pluto disponible ya no permite una renovación segura.
+  # La actualización principal se encadena al ciclo Pluto, pero sólo
+  # continúa cuando la ejecución de Pluto termina con conclusion=success.
+  # Si Pluto falla o se cancela, la principal no se inicia.
   workflow_run:
     workflows:
       - "Pluto TV - Actualizar listas regionales"
@@ -74,8 +74,10 @@ jobs:
         run: |
           echo "Workflow Pluto anterior: run $PLUTO_RUN_ID; resultado=$PLUTO_CONCLUSION"
           if [ "$PLUTO_CONCLUSION" != "success" ]; then
-            echo "::warning::Pluto no terminó correctamente. Se intentará sincronizar el resto de fuentes con el último catálogo disponible; la barrera JWT bloqueará una publicación insegura."
+            echo "::error::Pluto no terminó correctamente. Se bloquea la actualización de la lista principal."
+            exit 1
           fi
+          echo "Pluto terminó correctamente; se habilita la actualización principal."
 
       - name: Auditar cambios de canales y URLs de la lista principal (solo lectura)
         run: python scripts/auditar_fuentes.py --scope principal
