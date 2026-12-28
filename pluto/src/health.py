@@ -189,7 +189,8 @@ def _read_bounded_stream(response, first_chunk: bytes, limit: int = 2_000_000) -
             break
         piece = bytes(chunk[:remaining])
         chunks.append(piece)
-        size += len(piece)        if size >= limit:
+        size += len(piece)
+        if size >= limit:
             break
     return b"".join(chunks)
 
