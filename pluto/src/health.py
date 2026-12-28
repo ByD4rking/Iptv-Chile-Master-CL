@@ -323,10 +323,19 @@ def parse_master_tracks(body: str) -> dict:
 
 
 def _merge_track_metadata(target: dict, source: dict) -> None:
+    """Merge parsed track declarations into a possibly partial metadata mapping.
+
+    Callers may provide an empty/partial mapping (for example, when resolving
+    nested playlists independently). Initialize each collection defensively and
+    de-duplicate by stable HLS track identity while preserving discovery order.
+    """
     for key in ("audio_tracks", "subtitle_tracks", "closed_caption_tracks"):
+        destination = target.setdefault(key, [])
+        if not isinstance(destination, list):
+            raise TypeError(f"metadata HLS inválida: {key} debe ser una lista")
         known = {
             (item.get("group_id"), item.get("name"), item.get("language"), item.get("instream_id"))
-            for item in target[key]
+            for item in destination
         }
         for item in source.get(key, []):
             identity = (
@@ -334,7 +343,7 @@ def _merge_track_metadata(target: dict, source: dict) -> None:
                 item.get("language"), item.get("instream_id"),
             )
             if identity not in known:
-                target[key].append(item)
+                destination.append(item)
                 known.add(identity)
 
 
