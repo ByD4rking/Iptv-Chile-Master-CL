@@ -12,6 +12,7 @@ import math
 import os
 import re
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urljoin
@@ -656,6 +657,40 @@ def audit(
         raise RuntimeError(
             f"HLS audit incompleto: {len(results)}/{len(channels)} identidades quedaron registradas."
         )
+
+    # Emit actionable diagnostics before the publication guard can abort the
+    # job. The persisted history contains the same per-channel detail, but a
+    # failed Actions step previously hid it because later report steps were
+    # skipped. Never print signed stream URLs or JWTs.
+    failed_records = [
+        (key, item) for key, item in results.items() if item.get("ok") is not True
+    ]
+    regression_keys = {
+        key for key, item in failed_records if old.get(key, {}).get("ok") is True
+    }
+    reason_counts = Counter(
+        str(item.get("message") or "error sin detalle")
+        for _, item in failed_records
+    )
+    if failed_records:
+        print(
+            f"HLS HEALTH: diagnóstico de {len(failed_records)} canales fallidos "
+            f"({len(regression_keys)} regresiones). Motivos:",
+            flush=True,
+        )
+        for reason, count in reason_counts.most_common():
+            print(f"  - {count}x {reason}", flush=True)
+        print("HLS HEALTH: detalle por canal (sin URLs firmadas):", flush=True)
+        for key, item in sorted(failed_records):
+            print(
+                "  - "
+                f"{key} | {item.get('channel_name') or 'sin nombre'} | "
+                f"{item.get('category') or 'sin categoría'} | "
+                f"{'REGRESIÓN' if key in regression_keys else 'FALLO'} | "
+                f"{item.get('message') or 'error sin detalle'} | "
+                f"intentos={item.get('attempts', 0)}",
+                flush=True,
+            )
 
     return {
         "checked": len(results),
