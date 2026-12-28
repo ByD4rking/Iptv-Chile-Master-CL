@@ -55,8 +55,12 @@ jobs:
           cargo run --quiet -- regions > /tmp/pluto-regions.txt
           test "$(wc -l < /tmp/pluto-regions.txt)" -eq 30
           test "$(cut -f1 /tmp/pluto-regions.txt | sort -u | wc -l)" -eq 30
+      - name: Install Python generator dependencies for parity
+        run: python3 -m pip install -r ../pluto/requirements.txt
       - name: Compare Python and Rust source tables
         run: python3 scripts/verify_python_parity.py
+      - name: Compare Python and Rust runtime normalization on shared fixtures
+        run: python3 scripts/verify_runtime_parity.py
 
   live-all-regions:
     name: Live Pluto integration (30 markets + HLS)
