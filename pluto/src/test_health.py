@@ -45,6 +45,30 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
                 )
             return summary, mocked_probe.call_count
 
+    def test_first_run_failure_counts_as_new_failure_with_empty_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", side_effect=[failed, failed, failed]),
+            ):
+                summary = health.audit([{
+                    "health_key": "cl:first-run-channel",
+                    "id": "first-run-channel",
+                    "name": "Canal primer ciclo",
+                    "category": "Entretenimiento",
+                    "stream": "https://example.test/master.m3u8",
+                }], workers=1)
+            self.assertEqual(summary["failed"], 1)
+            self.assertEqual(summary["regressions"], 0)
+            self.assertEqual(summary["new_failures"], 1)
+
     def test_transient_failure_recovered_by_confirmation_is_not_a_regression(self):
         failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
         recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
