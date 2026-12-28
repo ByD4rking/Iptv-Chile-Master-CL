@@ -286,6 +286,79 @@ seg-43.ts
         self.assertTrue(health._segment_signature_ok(decrypted, ""))
         self.assertEqual(session.calls, ["https://cdn.test/key.bin"])
 
+    def test_probe_validates_aes128_media_even_when_cdn_mislabels_mime(self):
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+        key = bytes(range(16))
+        manifest = """#EXTM3U
+#EXT-X-TARGETDURATION:6
+#EXT-X-MEDIA-SEQUENCE:7
+#EXT-X-KEY:METHOD=AES-128,URI="key.bin"
+#EXTINF:6,
+seg-7.ts
+#EXTINF:6,
+seg-8.ts
+#EXTINF:6,
+seg-9.ts
+"""
+        encrypted_segments = {}
+        for sequence in (7, 8, 9):
+            plaintext = bytearray(8192)
+            for offset in range(0, len(plaintext), 188):
+                plaintext[offset] = 0x47
+            iv = sequence.to_bytes(16, "big")
+            encryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+            encrypted_segments[f"https://cdn.test/live/seg-{sequence}.ts"] = (
+                encryptor.update(bytes(plaintext)) + encryptor.finalize()
+            )
+
+        class Response:
+            def __init__(self, *, url, text="", content=b"", headers=None):
+                self.url = url
+                self.text = text
+                self.content = content
+                self.headers = headers or {}
+                self.encoding = "utf-8"
+
+            def raise_for_status(self):
+                return None
+
+            def iter_content(self, chunk_size):
+                if self.content:
+                    yield self.content
+
+            def close(self):
+                return None
+
+        class Session:
+            def __init__(self):
+                self.key_requests = 0
+
+            def get(self, url, **kwargs):
+                if url.endswith("/master.m3u8"):
+                    return Response(url=url, text=manifest)
+                if url.endswith("/key.bin"):
+                    self.key_requests += 1
+                    return Response(url=url, content=key)
+                if url in encrypted_segments:
+                    # Pluto/CDN has historically returned this MIME for binary
+                    # encrypted media. Payload must be decrypted and inspected.
+                    return Response(
+                        url=url,
+                        content=encrypted_segments[url],
+                        headers={"Content-Type": "application/x-mpegURL"},
+                    )
+                raise AssertionError(f"Unexpected HLS request: {url}")
+
+        session = Session()
+        ok, message, _, tracks = health._probe_once(
+            "https://cdn.test/live/master.m3u8", session=session
+        )
+        self.assertTrue(ok, message)
+        self.assertIn("3 muestras", message)
+        self.assertEqual(tracks["encryption_methods"], ["AES-128"])
+        self.assertEqual(session.key_requests, 1)
+
     def test_sample_aes_is_not_misclassified_as_valid_media(self):
         with self.assertRaisesRegex(ValueError, "no compatible"):
             health._decrypt_hls_aes128_sample(
