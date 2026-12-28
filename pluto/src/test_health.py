@@ -116,11 +116,9 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
     def test_confirmation_passes_reuse_one_http_session(self):
         failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
         recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
-        session = object()
-        session_context = unittest.mock.MagicMock()
-        session_context.__enter__.return_value = session
+        session = unittest.mock.MagicMock()
         with (
-            patch.object(health.requests, "Session", return_value=session_context),
+            patch.object(health.requests, "Session", return_value=session),
             patch.object(health, "probe", side_effect=[failed, recovered]) as mocked_probe,
             tempfile.TemporaryDirectory() as directory,
         ):
@@ -141,6 +139,35 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
         self.assertEqual(mocked_probe.call_count, 2)
         self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
         self.assertEqual(summary["ok"], 1)
+
+    def test_worker_reuses_http_session_across_distinct_urls(self):
+        healthy = {"ok": True, "message": "HLS OK", "attempts": 1}
+        session = unittest.mock.MagicMock()
+        channels = [
+            {"health_key": "cl:one", "id": "one", "name": "Canal uno",
+             "category": "Entretenimiento", "stream": "https://cdn.test/one.m3u8"},
+            {"health_key": "cl:two", "id": "two", "name": "Canal dos",
+             "category": "Entretenimiento", "stream": "https://cdn.test/two.m3u8"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health.requests, "Session", return_value=session) as session_factory,
+                patch.object(health, "probe", return_value=healthy) as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=1)
+
+        self.assertEqual(session_factory.call_count, 1)
+        self.assertEqual(mocked_probe.call_count, 2)
+        self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
+        session.close.assert_called_once()
+        self.assertEqual(summary["probed_urls"], 2)
+        self.assertTrue(summary["verification_complete"])
 
 
 class HLSManifestParsingTests(unittest.TestCase):
