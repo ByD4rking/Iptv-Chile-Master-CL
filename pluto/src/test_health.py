@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import health
@@ -42,6 +44,30 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
                     workers=1,
                 )
             return summary, mocked_probe.call_count
+
+    def test_first_run_failure_counts_as_new_failure_with_empty_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            failed = {"ok": False, "message": "HTTP 404", "attempts": 3}
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", side_effect=[failed, failed, failed]),
+            ):
+                summary = health.audit([{
+                    "health_key": "cl:first-run-channel",
+                    "id": "first-run-channel",
+                    "name": "Canal primer ciclo",
+                    "category": "Entretenimiento",
+                    "stream": "https://example.test/master.m3u8",
+                }], workers=1)
+            self.assertEqual(summary["failed"], 1)
+            self.assertEqual(summary["regressions"], 0)
+            self.assertEqual(summary["new_failures"], 1)
 
     def test_transient_failure_recovered_by_confirmation_is_not_a_regression(self):
         failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
@@ -111,6 +137,63 @@ class HLSRegressionConfirmationTests(unittest.TestCase):
             self.assertEqual(summary["regressions"], 0)
 
 
+    def test_confirmation_passes_reuse_one_http_session(self):
+        failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+        recovered = {"ok": True, "message": "HLS OK", "attempts": 1}
+        session = unittest.mock.MagicMock()
+        with (
+            patch.object(health.requests, "Session", return_value=session),
+            patch.object(health, "probe", side_effect=[failed, recovered]) as mocked_probe,
+            tempfile.TemporaryDirectory() as directory,
+        ):
+            root = Path(directory)
+            output = root / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with patch.object(health, "OUTPUT", output), patch.object(health, "HISTORY", history):
+                summary = health.audit([{
+                    "health_key": "cl:channel-1",
+                    "id": "channel-1",
+                    "name": "Canal de prueba",
+                    "category": "Entretenimiento",
+                    "stream": "https://example.test/master.m3u8",
+                }], workers=1)
+
+        self.assertEqual(mocked_probe.call_count, 2)
+        self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
+        self.assertEqual(summary["ok"], 1)
+
+    def test_worker_reuses_http_session_across_distinct_urls(self):
+        healthy = {"ok": True, "message": "HLS OK", "attempts": 1}
+        session = unittest.mock.MagicMock()
+        channels = [
+            {"health_key": "cl:one", "id": "one", "name": "Canal uno",
+             "category": "Entretenimiento", "stream": "https://cdn.test/one.m3u8"},
+            {"health_key": "cl:two", "id": "two", "name": "Canal dos",
+             "category": "Entretenimiento", "stream": "https://cdn.test/two.m3u8"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health.requests, "Session", return_value=session) as session_factory,
+                patch.object(health, "probe", return_value=healthy) as mocked_probe,
+            ):
+                summary = health.audit(channels, workers=1)
+
+        self.assertEqual(session_factory.call_count, 1)
+        self.assertEqual(mocked_probe.call_count, 2)
+        self.assertTrue(all(call.kwargs["session"] is session for call in mocked_probe.call_args_list))
+        session.close.assert_called_once()
+        self.assertEqual(summary["probed_urls"], 2)
+        self.assertTrue(summary["verification_complete"])
+
+
 class HLSManifestParsingTests(unittest.TestCase):
     def test_init_map_and_preload_hint_are_not_media_segments(self):
         body = """#EXTM3U
@@ -141,14 +224,137 @@ class HLSManifestParsingTests(unittest.TestCase):
             health._is_hls_playlist("video/mp2t", b"\xef\xbb\xbf\r\n#EXTM3U\n")
         )
 
-    def test_hls_mime_is_case_insensitive(self):
+    def test_hls_mime_is_case_insensitive_when_payload_is_a_manifest(self):
         self.assertTrue(
-            health._is_hls_playlist("application/x-mpegURL; charset=utf-8", b"")
+            health._is_hls_playlist(
+                "application/x-mpegURL; charset=utf-8",
+                b"\xef\xbb\xbf\r\n#EXTM3U\n#EXT-X-TARGETDURATION:6\n",
+            )
         )
+
+    def test_playlist_aes128_context_tracks_media_sequence_and_iv(self):
+        body = """#EXTM3U
+#EXT-X-MEDIA-SEQUENCE:42
+#EXT-X-KEY:METHOD=AES-128,URI="keys/key.bin"
+#EXTINF:6,
+seg-42.ts
+#EXT-X-KEY:METHOD=NONE
+#EXTINF:6,
+seg-43.ts
+"""
+        contexts = health._playlist_segment_encryption(
+            body, "https://cdn.test/live/index.m3u8"
+        )
+        encrypted = contexts["https://cdn.test/live/seg-42.ts"]
+        self.assertEqual(encrypted["method"], "AES-128")
+        self.assertEqual(encrypted["key_uri"], "https://cdn.test/live/keys/key.bin")
+        self.assertEqual(encrypted["sequence"], 42)
+        self.assertNotIn("method", contexts["https://cdn.test/live/seg-43.ts"])
+
+    def test_aes128_segment_is_decrypted_before_signature_validation(self):
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        key = bytes(range(16))
+        iv = bytes(range(16, 32))
+        plaintext = b"\x47" + (b"\x00" * 2047)
+        encryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+        encrypted = encryptor.update(plaintext) + encryptor.finalize()
+
+        class KeyResponse:
+            content = key
+            def raise_for_status(self):
+                return None
+            def close(self):
+                return None
+
+        class Session:
+            def __init__(self):
+                self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append(url)
+                return KeyResponse()
+
+        session = Session()
+        decrypted = health._decrypt_hls_aes128_sample(
+            session,
+            {"method": "AES-128", "key_uri": "https://cdn.test/key.bin",
+             "iv": "0x" + iv.hex(), "sequence": 42},
+            encrypted,
+            {"User-Agent": "test"},
+            {},
+        )
+        self.assertEqual(decrypted[:188], plaintext[:188])
+        self.assertTrue(health._segment_signature_ok(decrypted, ""))
+        self.assertEqual(session.calls, ["https://cdn.test/key.bin"])
+
+    def test_sample_aes_is_not_misclassified_as_valid_media(self):
+        with self.assertRaisesRegex(ValueError, "no compatible"):
+            health._decrypt_hls_aes128_sample(
+                object(), {"method": "SAMPLE-AES"}, b"\x47" * 32, {}, {}
+            )
+
+    def test_mpegurl_mime_without_manifest_signature_is_not_a_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist(
+                "application/vnd.apple.mpegurl",
+                b"\\x47\\x40\\x00\\x10\\x00\\x00\\x00\\x00",
+            )
+        )
+
+    def test_mpegurl_mime_with_html_error_body_is_not_a_playlist(self):
+        self.assertFalse(
+            health._is_hls_playlist(
+                "application/vnd.apple.mpegurl",
+                b"<!doctype html><html><body>upstream error</body></html>",
+            )
+        )
+
+    def test_text_manifest_with_utf8_bom_is_recognized(self):
+        self.assertTrue(health._is_hls_manifest_text("\ufeff\r\n#EXTM3U\n"))
+
+    def test_hls_signature_split_across_http_chunks_is_recognized(self):
+        class ChunkedResponse:
+            def iter_content(self, chunk_size):
+                self.requested_chunk_size = chunk_size
+                yield b"\xef\xbb"
+                yield b"\xbf\r\n#EXT"
+                yield b"M3U\n#EXT-X-TARGETDURATION:6\n"
+
+        response = ChunkedResponse()
+        prefix, remaining = health._read_initial_sample(response)
+        self.assertTrue(health._is_hls_playlist("", prefix))
+        self.assertEqual(b"".join(remaining), b"")
+
+    def test_master_variant_uri_is_never_returned_as_media_segment(self):
+        class Response:
+            url = "https://cdn.test/master.m3u8"
+            text = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n"
+
+            def raise_for_status(self):
+                return None
+
+        class Session:
+            def get(self, url, **kwargs):
+                return Response()
+
+        body = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\nvariant.m3u8\n"
+        candidates, error = health._collect_media_candidates(
+            Session(), "https://cdn.test/master.m3u8", body,
+            {"User-Agent": "test"}, {},
+        )
+        self.assertEqual(candidates, [])
+        self.assertTrue(error)
 
     def test_regular_transport_stream_is_not_mistaken_for_playlist(self):
         self.assertFalse(
             health._is_hls_playlist("video/mp2t", b"\x47\x40\x00\x10")
+        )
+
+    def test_unknown_segment_diagnostic_exposes_only_a_short_hex_prefix(self):
+        self.assertEqual(
+            health._segment_signature_diagnostic(
+                b"\x49\x44\x33\x04", "application/x-mpegURL; charset=utf-8"
+            ),
+            "segmento no reconocible (Content-Type=application/x-mpegURL; prefijo_hex=49443304)",
         )
 
 
@@ -267,6 +473,35 @@ class HLSAuditCoverageTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "identidad duplicada"):
                     health.audit(channels, workers=1)
             mocked_probe.assert_not_called()
+
+
+class HLSFailureDiagnosticsTests(unittest.TestCase):
+    def test_failed_channel_reason_is_printed_without_exposing_signed_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "health"
+            output.mkdir()
+            history = output / "streams.json"
+            history.write_text("{}", encoding="utf-8")
+            failed = {"ok": False, "message": "HTTP 503", "attempts": 3}
+            channels = [{
+                "health_key": "cl:diagnostic-1",
+                "id": "diagnostic-1",
+                "name": "Canal diagnóstico",
+                "category": "Entretenimiento",
+                "stream": "https://cdn.example/master.m3u8?jwt=secret-token",
+            }]
+            buffer = io.StringIO()
+            with (
+                patch.object(health, "OUTPUT", output),
+                patch.object(health, "HISTORY", history),
+                patch.object(health, "probe", return_value=failed),
+                redirect_stdout(buffer),
+            ):
+                summary = health.audit(channels, workers=1)
+            self.assertEqual(summary["failed"], 1)
+            self.assertIn("Canal diagnóstico", buffer.getvalue())
+            self.assertIn("HTTP 503", buffer.getvalue())
+            self.assertNotIn("secret-token", buffer.getvalue())
 
 
 if __name__ == "__main__":
