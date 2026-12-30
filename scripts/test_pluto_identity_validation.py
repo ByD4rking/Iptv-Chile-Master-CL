@@ -16,6 +16,7 @@ from alimentar_principal import (
     jwt_necesita_renovacion_en_url,
     auditar_urls_pluto,
     cargar_catalogo_pluto_propio,
+    _get_pluto_identity_source,
 )
 
 
@@ -439,6 +440,66 @@ class PlutoIdentityValidationTests(unittest.TestCase):
         self.assertEqual(stats["eliminados_sin_reemplazo"], 1)
 
 
+
+
+    def test_identity_source_retries_transient_503_then_succeeds(self):
+        import requests
+        class FakeResponse:
+            status_code = 503
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise requests.HTTPError("503", response=self)
+        first, second = FakeResponse(), FakeResponse()
+        second.status_code = 200
+        class FakeSession:
+            def __init__(self):
+                self.responses = [first, second]
+                self.calls = 0
+            def get(self, url, timeout):
+                self.calls += 1
+                return self.responses.pop(0)
+        session = FakeSession()
+        with patch("alimentar_principal.time.sleep") as sleep:
+            response = _get_pluto_identity_source(session, "https://example.test/pluto_es.m3u")
+        self.assertIs(response, second)
+        self.assertEqual(session.calls, 2)
+        sleep.assert_called_once_with(1)
+
+    def test_identity_source_does_not_retry_permanent_404(self):
+        import requests
+        class FakeResponse:
+            status_code = 404
+            def raise_for_status(self):
+                raise requests.HTTPError("404", response=self)
+        class FakeSession:
+            calls = 0
+            def get(self, url, timeout):
+                self.calls += 1
+                return FakeResponse()
+        session = FakeSession()
+        with patch("alimentar_principal.time.sleep") as sleep:
+            with self.assertRaises(requests.HTTPError):
+                _get_pluto_identity_source(session, "https://example.test/missing.m3u")
+        self.assertEqual(session.calls, 1)
+        sleep.assert_not_called()
+
+    def test_identity_source_stops_after_three_transient_failures(self):
+        import requests
+        class FakeResponse:
+            status_code = 503
+            def raise_for_status(self):
+                raise requests.HTTPError("503", response=self)
+        class FakeSession:
+            calls = 0
+            def get(self, url, timeout):
+                self.calls += 1
+                return FakeResponse()
+        session = FakeSession()
+        with patch("alimentar_principal.time.sleep") as sleep:
+            with self.assertRaises(requests.HTTPError):
+                _get_pluto_identity_source(session, "https://example.test/pluto_es.m3u")
+        self.assertEqual(session.calls, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1, 2])
 
 
 if __name__ == "__main__":

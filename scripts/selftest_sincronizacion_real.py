@@ -140,12 +140,27 @@ def parse_entries(path: Path) -> list[dict]:
 
 
 def source_channels(url: str) -> list[dict]:
-    response = requests.get(url, timeout=45, headers={"User-Agent": "IPTV-PR-E2E/1.0"})
-    response.raise_for_status()
-    parsed = ap.parsear_m3u(response.text)
-    if not parsed:
-        raise RuntimeError(f"Fuente sin canales M3U: {url}")
-    return parsed
+    """Descarga una fuente externa con reintentos acotados ante fallos transitorios."""
+    headers = {"User-Agent": "IPTV-PR-E2E/1.0"}
+    retryable_statuses = {429, 500, 502, 503, 504}
+    delays = (1, 2, 4, 8)
+    for attempt in range(len(delays) + 1):
+        try:
+            response = requests.get(url, timeout=45, headers=headers)
+            response.raise_for_status()
+            parsed = ap.parsear_m3u(response.text)
+            if not parsed:
+                raise RuntimeError(f"Fuente sin canales M3U: {url}")
+            return parsed
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            if status not in retryable_statuses or attempt == len(delays):
+                raise
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == len(delays):
+                raise
+        time.sleep(delays[attempt])
+    raise RuntimeError(f"No se pudo descargar la fuente tras reintentos: {url}")
 
 
 def stream_id(channel: dict) -> str:
