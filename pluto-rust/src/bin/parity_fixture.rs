@@ -37,9 +37,12 @@ fn main() -> Result<()> {
     // the same canonical group/number/name ordering used for newly discovered rows.
     let ordered = preserve_previous_order("", entries, true);
     let playlist = render_m3u(&ordered)?;
-    println!("{}", serde_json::to_string(&json!({
-        "normalized": normalized,
-        "playlist": playlist
-    }))?);
+    println!(
+        "{}",
+        serde_json::to_string(&json!({
+            "normalized": normalized,
+            "playlist": playlist
+        }))?
+    );
     Ok(())
 }
