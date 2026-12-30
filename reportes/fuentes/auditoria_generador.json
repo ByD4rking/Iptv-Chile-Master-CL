@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "generador",
-  "checked_at": "2026-12-30T06:56:47.024874+00:00",
+  "checked_at": "2026-12-30T19:47:23.337743+00:00",
   "sources_configured": 31,
   "sources_unique_urls": 31,
   "sources_checked": 16,
@@ -13,13 +13,13 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 3,
+  "changed_sources": 1,
   "new_sources": 0,
   "total_added_channels": 0,
   "total_removed_channels": 0,
-  "total_changed_stream_urls": 6,
-  "writable_changed_sources": 3,
-  "writable_changed_stream_urls": 6,
+  "total_changed_stream_urls": 7,
+  "writable_changed_sources": 1,
+  "writable_changed_stream_urls": 7,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -27,9 +27,34 @@
   "removed_sources": [],
   "errors": [
     {
+      "source": "GENERADOR/M3UCL-MX",
+      "url": "https://m3u.cl/lista/MX.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-PE",
+      "url": "https://m3u.cl/lista/PE.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-CL",
+      "url": "https://m3u.cl/lista/CL.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
       "source": "GENERADOR/M3UCL-CO",
       "url": "https://m3u.cl/lista/CO.m3u",
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://liveingesta118.cdnmedia.tv/teleamigatvlive/smil:dvrlive.smil/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-BO",
+      "url": "https://m3u.cl/lista/BO.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://614013e273786.streamlock.net:443/XtoTv/XtoTv/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "source": "GENERADOR/M3UCL-AR",
+      "url": "https://m3u.cl/lista/AR.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-EC",
@@ -37,9 +62,9 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://asomatv.duckdns.org/livestream/stream.m3u8?PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-PY",
-      "url": "https://m3u.cl/lista/PY.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-VE",
+      "url": "https://m3u.cl/lista/VE.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-CR",
@@ -52,29 +77,9 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-MX",
-      "url": "https://m3u.cl/lista/MX.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
       "source": "GENERADOR/M3UCL-BR",
       "url": "https://m3u.cl/lista/BR.m3u",
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-CL",
-      "url": "https://m3u.cl/lista/CL.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-AR",
-      "url": "https://m3u.cl/lista/AR.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-PE",
-      "url": "https://m3u.cl/lista/PE.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stv1.voxbr.com.br/emanuel7tv/emanuel7tv/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/M3UCL-DO",
@@ -82,14 +87,9 @@
       "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://stream.pridetvlatam.cl/iptv/channel/2.m3u8?mode=segmenter&PlaylistM3UCL"
     },
     {
-      "source": "GENERADOR/M3UCL-VE",
-      "url": "https://m3u.cl/lista/VE.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://lbgo.bozztv.com/ssh101/ssh101/contactv/playlist.m3u8?PlaylistM3UCL"
-    },
-    {
-      "source": "GENERADOR/M3UCL-BO",
-      "url": "https://m3u.cl/lista/BO.m3u",
-      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://614013e273786.streamlock.net:443/XtoTv/XtoTv/playlist.m3u8?PlaylistM3UCL"
+      "source": "GENERADOR/M3UCL-PY",
+      "url": "https://m3u.cl/lista/PY.m3u",
+      "error": "https://m3u.cl: contenido suelto no asociado a #EXTINF: https://59ce1298bfb98.streamlock.net/uniradiotv/uniradiotv/playlist.m3u8?PlaylistM3UCL"
     },
     {
       "source": "GENERADOR/JMIGUE-IPTVSV",
@@ -114,7 +114,7 @@
       "added_channels": 0,
       "removed_channels": 0,
       "renamed_channels": 0,
-      "changed_stream_urls": 6,
+      "changed_stream_urls": 7,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -133,34 +133,39 @@
         "renamed": [],
         "stream_urls": [
           {
-            "key": "ITVPatagonia.cl",
-            "before_fingerprint": "23b5e659a9a6d941",
-            "after_fingerprint": "381a2834dc0c44b0"
+            "key": "Canal13.cl",
+            "before_fingerprint": "2f65af79e41fc3c4",
+            "after_fingerprint": "61ddedfeaac56576"
           },
           {
-            "key": "Mega2.cl",
-            "before_fingerprint": "cc11c1fdb3759d67",
-            "after_fingerprint": "d2a1c40c7950f1f4"
+            "key": "ITVPatagonia.cl",
+            "before_fingerprint": "381a2834dc0c44b0",
+            "after_fingerprint": "23b5e659a9a6d941"
           },
           {
             "key": "RadioSuyaiTV.cl",
-            "before_fingerprint": "945df91a0df765e4",
-            "after_fingerprint": "f3114774ec0838e2"
+            "before_fingerprint": "f3114774ec0838e2",
+            "after_fingerprint": "945df91a0df765e4"
           },
           {
             "key": "TVN.cl",
-            "before_fingerprint": "b9c0f01e022b43a6",
-            "after_fingerprint": "671f9bafff6c33e6"
+            "before_fingerprint": "671f9bafff6c33e6",
+            "after_fingerprint": "b9c0f01e022b43a6"
+          },
+          {
+            "key": "Tevex.cl",
+            "before_fingerprint": "1084d90b4cf5458f",
+            "after_fingerprint": "44fc1dc774e011de"
           },
           {
             "key": "ThemaTelevision.cl",
-            "before_fingerprint": "06d8395608fb1899",
-            "after_fingerprint": "e39f0e536a3e75c9"
+            "before_fingerprint": "e39f0e536a3e75c9",
+            "after_fingerprint": "06d8395608fb1899"
           },
           {
             "key": "VTVValledeAconcagua.cl",
-            "before_fingerprint": "807c57a519855c5e",
-            "after_fingerprint": "3e5e5741480c98de"
+            "before_fingerprint": "3e5e5741480c98de",
+            "after_fingerprint": "807c57a519855c5e"
           }
         ],
         "categories": []
@@ -598,7 +603,7 @@
     },
     {
       "source": "GENERADOR/M3UCL-TOP",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -618,8 +623,8 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
@@ -631,7 +636,7 @@
     },
     {
       "source": "GENERADOR/M3UCL-TOTAL",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
@@ -651,8 +656,8 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
         "added": [],
         "removed": [],
