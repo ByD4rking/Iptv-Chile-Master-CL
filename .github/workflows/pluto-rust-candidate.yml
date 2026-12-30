@@ -49,10 +49,10 @@ jobs:
       - name: Run Clippy on all targets
         run: cargo clippy --all-targets -- -D warnings
       - name: CLI self-check
-        run: cargo run -- self-check
+        run: cargo run --bin pluto-rust -- self-check
       - name: Verify the CLI exposes exactly 30 unique markets
         run: |
-          cargo run --quiet -- regions > /tmp/pluto-regions.txt
+          cargo run --quiet --bin pluto-rust -- regions > /tmp/pluto-regions.txt
           test "$(wc -l < /tmp/pluto-regions.txt)" -eq 30
           test "$(cut -f1 /tmp/pluto-regions.txt | sort -u | wc -l)" -eq 30
       - name: Install Python generator dependencies for parity
@@ -76,4 +76,4 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Run complete live check without publishing
-        run: cargo run -- all-regions-check
+        run: cargo run --bin pluto-rust -- all-regions-check
