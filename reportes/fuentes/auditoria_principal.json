@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2026-12-30T22:42:12.658017+00:00",
+  "checked_at": "2026-12-31T02:44:36.220269+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
   "sources_checked": 33,
@@ -13,12 +13,12 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 0,
+  "changed_sources": 1,
   "new_sources": 0,
-  "total_added_channels": 0,
+  "total_added_channels": 4,
   "total_removed_channels": 0,
   "total_changed_stream_urls": 0,
-  "writable_changed_sources": 0,
+  "writable_changed_sources": 1,
   "writable_changed_stream_urls": 0,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
@@ -1084,15 +1084,15 @@
     },
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
-      "status": "unchanged",
+      "status": "changed",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 0,
+      "added_channels": 4,
       "removed_channels": 0,
-      "renamed_channels": 0,
+      "renamed_channels": 2,
       "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
@@ -1104,12 +1104,28 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": false,
-      "channel_order_changed": false,
+      "content_hash_changed": true,
+      "channel_order_changed": true,
       "samples": {
-        "added": [],
+        "added": [
+          "ESNETV.us@SD",
+          "EnlaceTBN.us@SD",
+          "UniversalPremiere.us@East",
+          "UniversalReality.us@SD"
+        ],
         "removed": [],
-        "renamed": [],
+        "renamed": [
+          {
+            "key": "E.us@East",
+            "before_fingerprint": "c8bfdd11937ada1f",
+            "after_fingerprint": "d629f6aca5e351d0"
+          },
+          {
+            "key": "Circle.us@SD",
+            "before_fingerprint": "b93d3bcecff5d749",
+            "after_fingerprint": "1857d3a9deb51665"
+          }
+        ],
         "stream_urls": [],
         "categories": []
       },
