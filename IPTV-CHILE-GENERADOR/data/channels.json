@@ -438,6 +438,13 @@
         "priority": 100,
         "match": "catalogo",
         "channel_key": "cl:cc11c1fdb3759d6730ad"
+      },
+      {
+        "url": "http://186.33.57.100:8000/play/a2q5/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:cc11c1fdb3759d6730ad"
       }
     ]
   },
@@ -1086,6 +1093,13 @@
         "source": "CATALOGO",
         "priority": 100,
         "match": "catalogo",
+        "channel_key": "cl:61ddedfeaac565763257"
+      },
+      {
+        "url": "http://186.33.57.100:8000/play/a1yh/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
         "channel_key": "cl:61ddedfeaac565763257"
       }
     ]
@@ -3021,9 +3035,7 @@
     "name": "Patagonia Radio TV (720p)",
     "group": "Music",
     "logo": "https://i.imgur.com/oFuWBZO.png",
-    "aliases": [
-      "Patagonia Radio TV (360p)"
-    ],
+    "aliases": [],
     "channel_key": "cl:fdb0dea1ca4cb670b20d",
     "sources": [
       {
@@ -3315,7 +3327,8 @@
     "group": "Music",
     "logo": "https://i.imgur.com/nhPFGs8.png",
     "aliases": [
-      "Teleangol Radio (1080p)"
+      "Teleangol Radio (1080p)",
+      "Teleangol Radio (360p)"
     ],
     "channel_key": "cl:e35ebe0a732bef0e5ee0",
     "sources": [
@@ -3555,7 +3568,9 @@
     "name": "NCTV (1080p)",
     "group": "News",
     "logo": "https://i.imgur.com/oo5vDBv.png",
-    "aliases": [],
+    "aliases": [
+      "NCTV (360p)"
+    ],
     "channel_key": "cl:e5b3ebd0230d3e12953e",
     "sources": [
       {
@@ -4420,7 +4435,8 @@
     "group": "Undefined",
     "logo": "https://i.imgur.com/MOwLCwT.png",
     "aliases": [
-      "Canal 2 Quellon (1080p)"
+      "Canal 2 Quellon (1080p)",
+      "Canal 2 Quellon (360p)"
     ],
     "channel_key": "cl:b9bdfabb6f87501b8b27",
     "sources": [
@@ -4691,6 +4707,13 @@
         "priority": 120,
         "match": "channel_key_por_url",
         "channel_key": "cl:55a3f16404afea8da664"
+      },
+      {
+        "url": "https://v2.tustreaming.cl/radioamericatv/index.m3u8",
+        "source": "DEARBULUT-CHILE",
+        "priority": 90,
+        "match": "nombre_exacto_fallback",
+        "channel_key": "cl:55a3f16404afea8da664"
       }
     ]
   },
@@ -4812,7 +4835,8 @@
     "group": "Undefined",
     "logo": "https://i.imgur.com/SnbGpoK.png",
     "aliases": [
-      "Santa Maria Television (720p)"
+      "Santa Maria Television (720p)",
+      "Santa Maria Television (360p)"
     ],
     "channel_key": "cl:cd509fe1ce5ed12517a3",
     "sources": [
