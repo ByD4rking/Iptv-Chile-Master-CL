@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2027-01-01T01:03:52.158763+00:00",
+  "checked_at": "2027-01-01T08:24:56.780422+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
   "sources_checked": 33,
@@ -13,12 +13,12 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 1,
+  "changed_sources": 0,
   "new_sources": 0,
-  "total_added_channels": 14,
-  "total_removed_channels": 3,
+  "total_added_channels": 0,
+  "total_removed_channels": 0,
   "total_changed_stream_urls": 0,
-  "writable_changed_sources": 1,
+  "writable_changed_sources": 0,
   "writable_changed_stream_urls": 0,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
@@ -1084,17 +1084,17 @@
     },
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 14,
-      "removed_channels": 3,
-      "renamed_channels": 6,
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
       "changed_stream_urls": 0,
-      "changed_categories": 2,
+      "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
       "unassociated_endpoints_removed": 0,
@@ -1104,75 +1104,14 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "ABC.us@East",
-          "CBS.us@KWCHDT",
-          "CBS.us@WBTV",
-          "CBS.us@WOIO",
-          "Fox.us@KTVU",
-          "Fox.us@WFLD",
-          "Fox.us@WOFL",
-          "NBC.us@KNBC",
-          "NBC.us@KNSD",
-          "NBC.us@WNBC",
-          "NBC5ChicagoNews.us@HD",
-          "ScreamboxTV.us@SD",
-          "ShowtimeExtreme.us@East",
-          "TaiwanPlusTV.tw@SD"
-        ],
-        "removed": [
-          "Fox.us@West",
-          "NBC.us@East",
-          "NBC.us@West"
-        ],
-        "renamed": [
-          {
-            "key": "Roar.us@WTVF",
-            "before_fingerprint": "f7dd7ca910c457e6",
-            "after_fingerprint": "2b1d789529303124"
-          },
-          {
-            "key": "MNT.us@KCTV",
-            "before_fingerprint": "1256f782d705c5ae",
-            "after_fingerprint": "a908d8b124d2c859"
-          },
-          {
-            "key": "WFTSTV321.us@HD",
-            "before_fingerprint": "8f7e8d9a28e8963a",
-            "after_fingerprint": "9813f1e6013f0beb"
-          },
-          {
-            "key": "MNT.us@KPTV",
-            "before_fingerprint": "33150e91f80a858b",
-            "after_fingerprint": "51754215c90a6a68"
-          },
-          {
-            "key": "KNXVTV611.us@HD",
-            "before_fingerprint": "e3af867c7e4ef186",
-            "after_fingerprint": "f8dc1a00be24de4e"
-          },
-          {
-            "key": "TheCW.us@WWBT",
-            "before_fingerprint": "519b8103d6edc3c3",
-            "after_fingerprint": "8783b922274feca4"
-          }
-        ],
+        "added": [],
+        "removed": [],
+        "renamed": [],
         "stream_urls": [],
-        "categories": [
-          {
-            "key": "Roar.us@WTVF",
-            "before_fingerprint": "ceaa553e838fb9f1",
-            "after_fingerprint": "c910d474dcd724bf"
-          },
-          {
-            "key": "WFTSTV321.us@HD",
-            "before_fingerprint": "69752f2313b2f017",
-            "after_fingerprint": "c910d474dcd724bf"
-          }
-        ]
+        "categories": []
       },
       "readonly": false
     },
