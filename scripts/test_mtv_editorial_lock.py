@@ -27,6 +27,10 @@ class MTVEditorialLockTests(unittest.TestCase):
             "https://example.test/mtv80s.m3u8",
             '#EXTINF:-1 group-title="Música",MTV 00s',
             "https://example.test/mtv00s.m3u8",
+            '#EXTINF:-1 group-title="Música",Totalmusic Concerts (Internacional)',
+            "https://example.test/totalmusic-concerts.m3u8",
+            '#EXTINF:-1 group-title="Música",Totalmusic Dance (Internacional)',
+            "https://example.test/totalmusic-dance.m3u8",
             '#EXTINF:-1 group-title="Música",MTV 90s',
             "https://example.test/mtv90s.m3u8",
         ))
