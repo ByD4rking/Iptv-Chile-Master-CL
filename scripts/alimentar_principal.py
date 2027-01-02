@@ -686,6 +686,16 @@ def categoria_forzada_por_nombre(nombre):
     nombre_norm = normalizar(nombre or "")
     if es_canal_competencia_protegido(nombre):
         return "Competencia"
+    # Bloqueos editoriales persistentes para las regeneraciones futuras.
+    if nombre_norm in {"mtv 80s", "mtv 00s"}:
+        return "__EXCLUIR__"
+    if nombre_norm == "mtv originals":
+        return "Competencia"
+    if nombre_norm in {
+        "mtv teen mom", "mtv catfish tv show", "mtv embarazada a los 16",
+        "mtv reality", "mtv jerseys", "mtv vergüenza ajena",
+    }:
+        return "Reality"
     if nombre_norm.startswith("pauta"):
         return "Noticieros"
     if re.match(r"^chocolate\s*fm\b", nombre_norm):
