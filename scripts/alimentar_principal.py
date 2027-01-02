@@ -224,9 +224,15 @@ def parsear_m3u(texto):
         if linea.startswith("#EXTINF"):
             linea = normalizar_extinf_line(linea)
         if linea.startswith("#EXTINF"):
+            nombre = extraer_nombre(linea)
+            # Exclusiones editoriales permanentes: no reimportar señales que
+            # fueron retiradas por entregar contenido incorrecto o no funcionar.
+            if normalizar(nombre) in {"mtv 80s", "mtv 00s"}:
+                actual = None
+                continue
             actual = {
                 "extinf": linea,
-                "nombre": extraer_nombre(linea),
+                "nombre": nombre,
                 "categoria": extraer_categoria(linea),
                 "extras": [],
             }
@@ -686,9 +692,7 @@ def categoria_forzada_por_nombre(nombre):
     nombre_norm = normalizar(nombre or "")
     if es_canal_competencia_protegido(nombre):
         return "Competencia"
-    # Bloqueos editoriales persistentes para las regeneraciones futuras.
-    if nombre_norm in {"mtv 80s", "mtv 00s"}:
-        return "__EXCLUIR__"
+    # MTV 80s y MTV 00s se filtran al parsear fuentes (señales retiradas).
     if nombre_norm == "mtv originals":
         return "Competencia"
     if nombre_norm in {
