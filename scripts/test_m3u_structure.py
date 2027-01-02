@@ -16,16 +16,16 @@ class M3UStructureTests(unittest.TestCase):
 
     def test_repara_coma_omitida_tras_group_title_y_conserva_nombre(self):
         raw = (
-            b'#EXTM3U\\n'
-            b'#EXTINF:-1 tvg-logo="https://logo.test/a.png" group-title="Rep\\xc3\\xbablica Dominicana"Canalda 26 HD\\n'
-            b'https://stream.example/canalda26.m3u8\\n'
+            b'#EXTM3U\n'
+            b'#EXTINF:-1 tvg-logo="https://logo.test/a.png" group-title="Rep\xc3\xbablica Dominicana"Canalda 26 HD\n'
+            b'https://stream.example/canalda26.m3u8\n'
         )
         normalized = normalize_m3u_bytes(raw)
-        self.assertIn(b'group-title="Rep\\xc3\\xbablica Dominicana",Canalda 26 HD', normalized)
+        self.assertIn(b'group-title="Rep\xc3\xbablica Dominicana",Canalda 26 HD', normalized)
         self.assertEqual(validate_m3u_bytes(normalized), 1)
 
     def test_no_inventa_nombre_si_falta_coma_y_group_title(self):
-        raw = b'#EXTM3U\\n#EXTINF:-1 tvg-id="canal"\\nhttps://stream.example/live\\n'
+        raw = b'#EXTM3U\n#EXTINF:-1 tvg-id="canal"\nhttps://stream.example/live\n'
         normalized = normalize_m3u_bytes(raw)
         with self.assertRaisesRegex(ValueError, "mal formada o sin nombre"):
             validate_m3u_bytes(normalized)
