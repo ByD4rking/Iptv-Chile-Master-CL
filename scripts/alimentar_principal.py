@@ -224,9 +224,19 @@ def parsear_m3u(texto):
         if linea.startswith("#EXTINF"):
             linea = normalizar_extinf_line(linea)
         if linea.startswith("#EXTINF"):
+            nombre = extraer_nombre(linea)
+            # Exclusiones editoriales permanentes: no reimportar señales que
+            # fueron retiradas por entregar contenido incorrecto o no funcionar.
+            if normalizar(nombre) in {
+                "mtv 80s", "mtv 00s",
+                "totalmusic concerts (internacional)",
+                "totalmusic dance (internacional)",
+            }:
+                actual = None
+                continue
             actual = {
                 "extinf": linea,
-                "nombre": extraer_nombre(linea),
+                "nombre": nombre,
                 "categoria": extraer_categoria(linea),
                 "extras": [],
             }
@@ -686,6 +696,14 @@ def categoria_forzada_por_nombre(nombre):
     nombre_norm = normalizar(nombre or "")
     if es_canal_competencia_protegido(nombre):
         return "Competencia"
+    # MTV 80s y MTV 00s se filtran al parsear fuentes (señales retiradas).
+    if nombre_norm == "mtv originals":
+        return "Competencia"
+    if nombre_norm in {
+        "mtv teen mom", "mtv catfish tv show", "mtv embarazada a los 16",
+        "mtv reality", "mtv jerseys", "mtv verguenza ajena",
+    }:
+        return "Reality"
     if nombre_norm.startswith("pauta"):
         return "Noticieros"
     if re.match(r"^chocolate\s*fm\b", nombre_norm):
