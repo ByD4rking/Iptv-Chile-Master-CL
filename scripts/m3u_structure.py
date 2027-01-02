@@ -10,8 +10,16 @@ ALLOWED_STREAM_SCHEMES = {
 }
 
 
+def normalizar_extinf_line(line: str) -> str:
+    """Repara únicamente la coma omitida tras group-title cuando el nombre quedó pegado al atributo."""
+    if not line.lstrip().upper().startswith("#EXTINF:") or "," in line:
+        return line
+    repaired, count = re.subn(r'(\bgroup-title="[^"]*")(?=\S)', r"\1,", line, count=1, flags=re.I)
+    return repaired if count == 1 else line
+
+
 def normalize_m3u_bytes(data: bytes) -> bytes:
-    """Normaliza solo BOM, saltos de línea y espacios periféricos; no inventa datos."""
+    """Normaliza BOM/espacios y una omisión inequívoca de coma tras group-title."""
     if not data:
         return data
     try:
@@ -19,7 +27,7 @@ def normalize_m3u_bytes(data: bytes) -> bytes:
     except UnicodeDecodeError as exc:
         raise ValueError("la fuente no contiene UTF-8 válido") from exc
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    lines = [line.strip() for line in text.split("\n")]
+    lines = [normalizar_extinf_line(line.strip()) for line in text.split("\n")]
     while lines and not lines[0]:
         lines.pop(0)
     while lines and not lines[-1]:
