@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2027-01-02T11:43:36.767692+00:00",
+  "checked_at": "2027-01-02T18:42:05.067886+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
   "sources_checked": 33,
@@ -13,13 +13,13 @@
   "unassociated_endpoints_added": 0,
   "unassociated_endpoints_removed": 0,
   "unassociated_endpoints_url_changed": 0,
-  "changed_sources": 0,
+  "changed_sources": 1,
   "new_sources": 0,
-  "total_added_channels": 0,
-  "total_removed_channels": 0,
-  "total_changed_stream_urls": 0,
-  "writable_changed_sources": 0,
-  "writable_changed_stream_urls": 0,
+  "total_added_channels": 5,
+  "total_removed_channels": 1,
+  "total_changed_stream_urls": 1,
+  "writable_changed_sources": 1,
+  "writable_changed_stream_urls": 1,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
@@ -1084,16 +1084,16 @@
     },
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
-      "status": "unchanged",
+      "status": "changed",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 0,
-      "removed_channels": 0,
-      "renamed_channels": 0,
-      "changed_stream_urls": 0,
+      "added_channels": 5,
+      "removed_channels": 1,
+      "renamed_channels": 3,
+      "changed_stream_urls": 1,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1104,13 +1104,43 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": false,
-      "channel_order_changed": false,
+      "content_hash_changed": true,
+      "channel_order_changed": true,
       "samples": {
-        "added": [],
-        "removed": [],
-        "renamed": [],
-        "stream_urls": [],
+        "added": [
+          "ABC.us@East",
+          "MTVClassic.us@East",
+          "MTVLive.us@HD",
+          "Pop.us@East",
+          "TNTSports4.uk@SD"
+        ],
+        "removed": [
+          "LLBNTVArabic.us@SD"
+        ],
+        "renamed": [
+          {
+            "key": "E.us@East",
+            "before_fingerprint": "d629f6aca5e351d0",
+            "after_fingerprint": "c8bfdd11937ada1f"
+          },
+          {
+            "key": "ESPN.us@HD",
+            "before_fingerprint": "bd56ce585543bf1c",
+            "after_fingerprint": "7437112a4b992980"
+          },
+          {
+            "key": "ESPN.us@SD",
+            "before_fingerprint": "5ae966b52033db9f",
+            "after_fingerprint": "f78e464a61c7a5a9"
+          }
+        ],
+        "stream_urls": [
+          {
+            "key": "DisneyChannel.us@East",
+            "before_fingerprint": "ec2ff3adbe51cff4",
+            "after_fingerprint": "41767e5bfef5e1fa"
+          }
+        ],
         "categories": []
       },
       "readonly": false
