@@ -7,6 +7,10 @@ import time
 import unicodedata
 import requests
 from collections import defaultdict
+try:
+    from scripts.m3u_structure import normalizar_extinf_line
+except ImportError:
+    from m3u_structure import normalizar_extinf_line
 # Soportar ejecución como paquete en CI y como script directo.
 try:
     from .sincronizar_canales import sincronizar_enlaces_existentes as _sincronizar_enlaces_existentes
@@ -217,6 +221,8 @@ def parsear_m3u(texto):
         linea = linea.strip()
         if not linea:
             continue
+        if linea.startswith("#EXTINF"):
+            linea = normalizar_extinf_line(linea)
         if linea.startswith("#EXTINF"):
             actual = {
                 "extinf": linea,
