@@ -227,7 +227,11 @@ def parsear_m3u(texto):
             nombre = extraer_nombre(linea)
             # Exclusiones editoriales permanentes: no reimportar señales que
             # fueron retiradas por entregar contenido incorrecto o no funcionar.
-            if normalizar(nombre) in {"mtv 80s", "mtv 00s"}:
+            if normalizar(nombre) in {
+                "mtv 80s", "mtv 00s",
+                "totalmusic concerts (internacional)",
+                "totalmusic dance (internacional)",
+            }:
                 actual = None
                 continue
             actual = {
