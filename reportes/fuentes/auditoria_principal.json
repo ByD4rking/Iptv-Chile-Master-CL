@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "scope": "principal",
-  "checked_at": "2027-01-02T18:42:05.067886+00:00",
+  "checked_at": "2027-01-02T20:30:41.172229+00:00",
   "sources_configured": 34,
   "sources_unique_urls": 34,
-  "sources_checked": 33,
-  "sources_failed": 1,
+  "sources_checked": 34,
+  "sources_failed": 0,
   "sources_partial": 0,
   "partial_sources": [],
   "partial_warnings_total": 13,
@@ -15,24 +15,415 @@
   "unassociated_endpoints_url_changed": 0,
   "changed_sources": 1,
   "new_sources": 0,
-  "total_added_channels": 5,
-  "total_removed_channels": 1,
-  "total_changed_stream_urls": 1,
+  "total_added_channels": 148,
+  "total_removed_channels": 52,
+  "total_changed_stream_urls": 159,
   "writable_changed_sources": 1,
-  "writable_changed_stream_urls": 1,
+  "writable_changed_stream_urls": 159,
   "readonly_changed_sources": 0,
   "readonly_changed_stream_urls": 0,
   "total_source_url_changes": 0,
   "configured_source_url_changes": [],
   "removed_sources": [],
-  "errors": [
+  "errors": [],
+  "changes": [
     {
       "source": "PRINCIPAL/JMIGUE-IPTVSV",
-      "url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
-      "error": "ValueError: https://raw.githubusercontent.com: línea #EXTINF mal formada o sin nombre"
-    }
-  ],
-  "changes": [
+      "status": "changed",
+      "source_complete": true,
+      "partial_warnings": [],
+      "source_url_changed": false,
+      "old_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
+      "new_source_url": "https://raw.githubusercontent.com/JMigue85/IPTV-SV/refs/heads/main/IPTVSV.m3u",
+      "added_channels": 148,
+      "removed_channels": 52,
+      "renamed_channels": 90,
+      "changed_stream_urls": 159,
+      "changed_categories": 0,
+      "unassociated_endpoints": 0,
+      "unassociated_endpoints_added": 0,
+      "unassociated_endpoints_removed": 0,
+      "unassociated_endpoints_url_changed": 0,
+      "unassociated_endpoint_samples": {
+        "added": [],
+        "removed": [],
+        "url_changed": []
+      },
+      "content_hash_changed": true,
+      "channel_order_changed": true,
+      "samples": {
+        "added": [
+          "Canal5.hn#3",
+          "CineAr.ar#3",
+          "ExaTV.cr#2",
+          "ExaTV.cr#3",
+          "FOXSports.sv#3",
+          "FOXSports2.sv#3",
+          "FOXSports3.sv#3",
+          "FUTV.cr#2",
+          "FUTV.cr#3",
+          "HTV.sv#3",
+          "TeleAntillas.dr#2",
+          "TeleAntillas.dr#3",
+          "a7 tv|republica dominicana",
+          "adoram (rd)|religiosos",
+          "adrenalina pura tv latam (youtube)|cine / peliculas",
+          "adult swim sd|anime",
+          "aguila tv|republica dominicana",
+          "alcarrizos tv hd|republica dominicana",
+          "alegre tv rd sd|republica dominicana",
+          "altanto tv (rd)|religiosos",
+          "amc series hd [opc.3]|entretenimiento premium",
+          "antena 7 hd|republica dominicana",
+          "atabal tv hd|republica dominicana",
+          "bajo techo tv hd|republica dominicana",
+          "bani vision tv hd|republica dominicana",
+          "bella vision hd|republica dominicana",
+          "bonao tv (rd)|religiosos",
+          "camu tv sd|republica dominicana",
+          "cana tv digital hd|republica dominicana",
+          "canal 13 hd (nacional) (opc.2)|chile"
+        ],
+        "removed": [
+          "13 internacional hd (nacional)|chile",
+          "CartoonNetwork.sv#4",
+          "LasEstrellas.mx#7",
+          "Locomotion#2",
+          "Locomotion#3",
+          "TNTNovelas.ni#4",
+          "Telemicro.dr",
+          "adult swim sd (opc.1)|anime",
+          "amc series sd [opc.3]|entretenimiento premium",
+          "animash [opc.2]|anime",
+          "anime tv (br)|anime",
+          "antena 7 sd [geo-blocked]|republica dominicana",
+          "antena 7 sd|republica dominicana",
+          "canal 13 hd (nacional)(opc.2)|chile",
+          "caracol hd [opc.1]|colombia",
+          "cedros tv hd [no 24/7]|costa rica",
+          "chinola tv (rep. dominicana)|infantiles",
+          "cine familiar hd (opc.1)|cine / peliculas premium",
+          "cine hispano hd (opc.1)|cine / peliculas premium",
+          "cine premium hd (opc.1)|cine / peliculas premium",
+          "cnc medellin hd [opc.2]|colombia",
+          "color vision 9 hd|republica dominicana",
+          "curiquingue tv hd (pichincha)|ecuador",
+          "etc tv (chile)[opc.3]|anime",
+          "fabian vision [no 24/7]|cine / peliculas",
+          "fox + premier liga|fox sports",
+          "fox hn|fox",
+          "fox sport premiumm|fox sports",
+          "garabito tv hd (puntarenas)|costa rica",
+          "history channel hd [opc.3]|documentales y cultura"
+        ],
+        "renamed": [
+          {
+            "key": "AnimalPlanet.sv",
+            "before_fingerprint": "427e74833639c62a",
+            "after_fingerprint": "caac85408fa255eb"
+          },
+          {
+            "key": "AzCorazon.sv#3",
+            "before_fingerprint": "f0972712bd010494",
+            "after_fingerprint": "7ce73241204de3e0"
+          },
+          {
+            "key": "AztecaUno.mx#3",
+            "before_fingerprint": "505c24bdba9e7465",
+            "after_fingerprint": "711b0e560d037024"
+          },
+          {
+            "key": "BitMe.ni",
+            "before_fingerprint": "277f17bc4dcae469",
+            "after_fingerprint": "aef0ffa80dbd5791"
+          },
+          {
+            "key": "BitMe.ni#2",
+            "before_fingerprint": "952be9dbf983aa1e",
+            "after_fingerprint": "1fd7064f2b875488"
+          },
+          {
+            "key": "BitMe.ni#3",
+            "before_fingerprint": "e0ea7a6e49a6c936",
+            "after_fingerprint": "bf26fc9da286e2f0"
+          },
+          {
+            "key": "Canal2.sv#3",
+            "before_fingerprint": "f9cb7858a1946d2b",
+            "after_fingerprint": "8c31e4bb7c8fcba8"
+          },
+          {
+            "key": "Canal3.gt",
+            "before_fingerprint": "4f6b893b1f62fe10",
+            "after_fingerprint": "883809dd12f536b9"
+          },
+          {
+            "key": "Canal4.sv",
+            "before_fingerprint": "07cbc91db3581d54",
+            "after_fingerprint": "03fa59d0002e2c38"
+          },
+          {
+            "key": "Canal4.sv#2",
+            "before_fingerprint": "9c0c5d3dcf732c1e",
+            "after_fingerprint": "1e029c797dee3dc0"
+          },
+          {
+            "key": "Canal4.sv#3",
+            "before_fingerprint": "84417bf9bf299820",
+            "after_fingerprint": "c6d7b7795715fac4"
+          },
+          {
+            "key": "Canal5.hn#2",
+            "before_fingerprint": "ac760c6e6188fb0a",
+            "after_fingerprint": "07bf86419b0505fa"
+          },
+          {
+            "key": "Canal6.sv#3",
+            "before_fingerprint": "f1a56955ca9ebc4a",
+            "after_fingerprint": "00c684f7678b16fc"
+          },
+          {
+            "key": "Canal7-Televisiete.gt",
+            "before_fingerprint": "af8eb173a0774ef4",
+            "after_fingerprint": "6c2ac919a01bbf18"
+          },
+          {
+            "key": "CaracolInternacional.gt",
+            "before_fingerprint": "a0c83b6384df3afd",
+            "after_fingerprint": "1be86bc9c0cd867f"
+          },
+          {
+            "key": "CaracolInternacional.gt#2",
+            "before_fingerprint": "00f8e138e728a6b6",
+            "after_fingerprint": "f771d22c7f94c2c7"
+          },
+          {
+            "key": "CaracolInternacional.gt#3",
+            "before_fingerprint": "ad4168802b5bb7a7",
+            "after_fingerprint": "24b8853c725538b7"
+          },
+          {
+            "key": "CartoonNetwork.sv#2",
+            "before_fingerprint": "90685d5930ae213f",
+            "after_fingerprint": "92c203e78fc4f6cd"
+          },
+          {
+            "key": "Cinelatino.sv",
+            "before_fingerprint": "e9ee43fc2ac5864e",
+            "after_fingerprint": "38db57801cd7c022"
+          },
+          {
+            "key": "Cinelatino.sv#2",
+            "before_fingerprint": "3b201eacd42074c8",
+            "after_fingerprint": "9831a85746401521"
+          },
+          {
+            "key": "Cinelatino.sv#3",
+            "before_fingerprint": "ebddc3b22918b86c",
+            "after_fingerprint": "7f1358de973683cb"
+          },
+          {
+            "key": "Cinemax.sv",
+            "before_fingerprint": "6a8d5cbfce0fa19d",
+            "after_fingerprint": "9cce412fe2b281cb"
+          },
+          {
+            "key": "Cinemax.sv#2",
+            "before_fingerprint": "ccff4e325196fdc9",
+            "after_fingerprint": "8d522d1eb89a0dfe"
+          },
+          {
+            "key": "Cinemax.sv#3",
+            "before_fingerprint": "ccff4e325196fdc9",
+            "after_fingerprint": "3d6872ed6854bff8"
+          },
+          {
+            "key": "CiudadMagazine.ar",
+            "before_fingerprint": "dd0fc894092e59ca",
+            "after_fingerprint": "fb5e8bc1ca0a0ebc"
+          },
+          {
+            "key": "DePelicula.sv#3",
+            "before_fingerprint": "59548420486566bc",
+            "after_fingerprint": "d0fd6faf39c9722a"
+          },
+          {
+            "key": "DisneyJr.pa",
+            "before_fingerprint": "0d96232eab062a25",
+            "after_fingerprint": "a037e7c14c1ab861"
+          },
+          {
+            "key": "DistritoComedia.gt",
+            "before_fingerprint": "3ade8982492b912d",
+            "after_fingerprint": "82ae696b04445470"
+          },
+          {
+            "key": "ESPN.sv#2",
+            "before_fingerprint": "73099ae350ec30bc",
+            "after_fingerprint": "0e3f5e30c9afbddc"
+          },
+          {
+            "key": "ESPN.sv#3",
+            "before_fingerprint": "75173399a92c2bbd",
+            "after_fingerprint": "a3fe886e0a5163cf"
+          }
+        ],
+        "stream_urls": [
+          {
+            "key": "AMC.sv#3",
+            "before_fingerprint": "f850c5f66d9d2c56",
+            "after_fingerprint": "4d2914fba046b6d7"
+          },
+          {
+            "key": "AnimalPlanet.sv",
+            "before_fingerprint": "b01c285b078d2316",
+            "after_fingerprint": "fb8771b4d46a0dbf"
+          },
+          {
+            "key": "AnimalPlanet.sv#3",
+            "before_fingerprint": "2945830d4af29353",
+            "after_fingerprint": "52dbe4fe14102e1a"
+          },
+          {
+            "key": "AzCorazon.sv#3",
+            "before_fingerprint": "4f72313c79569bfa",
+            "after_fingerprint": "29cdc1ad5b772e90"
+          },
+          {
+            "key": "AztecaUno.mx",
+            "before_fingerprint": "3779852b15fef7c9",
+            "after_fingerprint": "b9f189b171c902f5"
+          },
+          {
+            "key": "BitMe.ni#3",
+            "before_fingerprint": "fe8c31be506a9530",
+            "after_fingerprint": "4ef26f53737548ae"
+          },
+          {
+            "key": "Canal11.cr#3",
+            "before_fingerprint": "d073df955e5da047",
+            "after_fingerprint": "149480e2b75e40e2"
+          },
+          {
+            "key": "Canal2.sv",
+            "before_fingerprint": "27085b0e1a0d41fb",
+            "after_fingerprint": "26162c32f51a21c9"
+          },
+          {
+            "key": "Canal2.sv#3",
+            "before_fingerprint": "2ba4f52e0bed073c",
+            "after_fingerprint": "a144adc0408d4375"
+          },
+          {
+            "key": "Canal3.gt",
+            "before_fingerprint": "17fbc08996d722df",
+            "after_fingerprint": "089af16632fc3e2a"
+          },
+          {
+            "key": "Canal4.sv",
+            "before_fingerprint": "dda1b136218cb347",
+            "after_fingerprint": "3078d4561ecfdb84"
+          },
+          {
+            "key": "Canal4.sv#2",
+            "before_fingerprint": "faddaca6ccb97628",
+            "after_fingerprint": "7124a726c2cfa795"
+          },
+          {
+            "key": "Canal4.sv#3",
+            "before_fingerprint": "3c0a851730d86e6c",
+            "after_fingerprint": "f4ed263bf33fa9c8"
+          },
+          {
+            "key": "Canal5.hn#2",
+            "before_fingerprint": "d02551a8b8d0c50b",
+            "after_fingerprint": "4fddc2c662565b08"
+          },
+          {
+            "key": "Canal7-Televisiete.gt",
+            "before_fingerprint": "7e6b2bd2982b7d60",
+            "after_fingerprint": "a2d0d20467aa499e"
+          },
+          {
+            "key": "CanalClaro.sv",
+            "before_fingerprint": "dfe7b72d272fd1f1",
+            "after_fingerprint": "61c69b2ea5d63c1e"
+          },
+          {
+            "key": "CaracolInternacional.gt",
+            "before_fingerprint": "93eba307e8da7baf",
+            "after_fingerprint": "48a0cb8939bc1d37"
+          },
+          {
+            "key": "CartoonNetwork.sv",
+            "before_fingerprint": "5990a48043078be2",
+            "after_fingerprint": "146580119103dc09"
+          },
+          {
+            "key": "CartoonNetwork.sv#2",
+            "before_fingerprint": "2a157cb441d1846a",
+            "after_fingerprint": "1ee9bf29eaf85816"
+          },
+          {
+            "key": "CartoonNetwork.sv#3",
+            "before_fingerprint": "45cfcc12e6e2be1a",
+            "after_fingerprint": "ee26e736cda12a5e"
+          },
+          {
+            "key": "Cartoonito.sv#2",
+            "before_fingerprint": "49810c567a671d43",
+            "after_fingerprint": "e1da7daba59e4115"
+          },
+          {
+            "key": "CineAr.ar#2",
+            "before_fingerprint": "c23429f8c21f3f18",
+            "after_fingerprint": "5cbe5e0e150f0c8b"
+          },
+          {
+            "key": "Cinelatino.sv#3",
+            "before_fingerprint": "f1084383565af065",
+            "after_fingerprint": "d8bc8f781af2b153"
+          },
+          {
+            "key": "Cinemax.sv#2",
+            "before_fingerprint": "03f0b77d924cbb24",
+            "after_fingerprint": "317011a16d5b6d6e"
+          },
+          {
+            "key": "Citytv.gt",
+            "before_fingerprint": "adb8449d10c6d212",
+            "after_fingerprint": "15e4a9ecec10f032"
+          },
+          {
+            "key": "CiudadMagazine.ar",
+            "before_fingerprint": "651f7260e2af4bac",
+            "after_fingerprint": "3380b26025a13514"
+          },
+          {
+            "key": "CiudadMagazine.ar#2",
+            "before_fingerprint": "3380b26025a13514",
+            "after_fingerprint": "77d61b1d6f8c4426"
+          },
+          {
+            "key": "ComedyCentral.ni",
+            "before_fingerprint": "3fde99be4211804f",
+            "after_fingerprint": "d47ee181522071af"
+          },
+          {
+            "key": "DePelicula.sv",
+            "before_fingerprint": "7bd90ea172c0a283",
+            "after_fingerprint": "d5ee5cc9b410a00c"
+          },
+          {
+            "key": "DePelicula.sv#2",
+            "before_fingerprint": "9b5272732cde320e",
+            "after_fingerprint": "7582051b3a525b3c"
+          }
+        ],
+        "categories": []
+      },
+      "readonly": false
+    },
     {
       "source": "PRINCIPAL/M3UCL-AR",
       "status": "unchanged",
@@ -1084,16 +1475,16 @@
     },
     {
       "source": "PRINCIPAL/SPECIAL-FEAR_FACTOR",
-      "status": "changed",
+      "status": "unchanged",
       "source_complete": true,
       "partial_warnings": [],
       "source_url_changed": false,
       "old_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
       "new_source_url": "https://raw.githubusercontent.com/CeresLabX/us-tv/refs/heads/main/playlist.m3u",
-      "added_channels": 5,
-      "removed_channels": 1,
-      "renamed_channels": 3,
-      "changed_stream_urls": 1,
+      "added_channels": 0,
+      "removed_channels": 0,
+      "renamed_channels": 0,
+      "changed_stream_urls": 0,
       "changed_categories": 0,
       "unassociated_endpoints": 0,
       "unassociated_endpoints_added": 0,
@@ -1104,43 +1495,13 @@
         "removed": [],
         "url_changed": []
       },
-      "content_hash_changed": true,
-      "channel_order_changed": true,
+      "content_hash_changed": false,
+      "channel_order_changed": false,
       "samples": {
-        "added": [
-          "ABC.us@East",
-          "MTVClassic.us@East",
-          "MTVLive.us@HD",
-          "Pop.us@East",
-          "TNTSports4.uk@SD"
-        ],
-        "removed": [
-          "LLBNTVArabic.us@SD"
-        ],
-        "renamed": [
-          {
-            "key": "E.us@East",
-            "before_fingerprint": "d629f6aca5e351d0",
-            "after_fingerprint": "c8bfdd11937ada1f"
-          },
-          {
-            "key": "ESPN.us@HD",
-            "before_fingerprint": "bd56ce585543bf1c",
-            "after_fingerprint": "7437112a4b992980"
-          },
-          {
-            "key": "ESPN.us@SD",
-            "before_fingerprint": "5ae966b52033db9f",
-            "after_fingerprint": "f78e464a61c7a5a9"
-          }
-        ],
-        "stream_urls": [
-          {
-            "key": "DisneyChannel.us@East",
-            "before_fingerprint": "ec2ff3adbe51cff4",
-            "after_fingerprint": "41767e5bfef5e1fa"
-          }
-        ],
+        "added": [],
+        "removed": [],
+        "renamed": [],
+        "stream_urls": [],
         "categories": []
       },
       "readonly": false
