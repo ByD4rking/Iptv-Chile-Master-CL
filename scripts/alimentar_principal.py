@@ -701,7 +701,7 @@ def categoria_forzada_por_nombre(nombre):
         return "Competencia"
     if nombre_norm in {
         "mtv teen mom", "mtv catfish tv show", "mtv embarazada a los 16",
-        "mtv reality", "mtv jerseys", "mtv vergüenza ajena",
+        "mtv reality", "mtv jerseys", "mtv verguenza ajena",
     }:
         return "Reality"
     if nombre_norm.startswith("pauta"):
