@@ -14,7 +14,7 @@ def normalizar_extinf_line(line: str) -> str:
     """Repara únicamente la coma omitida tras group-title cuando el nombre quedó pegado al atributo."""
     if not line.lstrip().upper().startswith("#EXTINF:") or "," in line:
         return line
-    repaired, count = re.subn(r'(\\bgroup-title="[^"]*")(?=\\S)', r"\\1,", line, count=1, flags=re.I)
+    repaired, count = re.subn(r'(\bgroup-title="[^"]*")(?=\S)', r"\1,", line, count=1, flags=re.I)
     return repaired if count == 1 else line
 
 
